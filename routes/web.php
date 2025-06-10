@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\PermissionController;
 use Illuminate\Support\Facades\Auth;
 
@@ -32,4 +33,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('roles', RoleController::class);
     Route::resource('permissions', PermissionController::class);
+    
+    // Configuration routes
+    Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
+    Route::post('configs', [ConfigController::class, 'update'])->name('configs.update');
+    Route::get('configs/seed', [ConfigController::class, 'seed'])->name('configs.seed');
 });

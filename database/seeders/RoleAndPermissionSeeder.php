@@ -35,6 +35,7 @@ class RoleAndPermissionSeeder extends Seeder
             'create_categories',
             'edit_categories',
             'delete_categories',
+            'manage_configs',
         ];
 
         // Create permissions if they don't exist
@@ -66,6 +67,7 @@ class RoleAndPermissionSeeder extends Seeder
                 'create_categories',
                 'edit_categories',
                 'delete_categories',
+                'manage_configs',
             ]);
         } else {
             $adminRole = Role::create(['name' => 'admin']);
@@ -81,6 +83,7 @@ class RoleAndPermissionSeeder extends Seeder
                 'create_categories',
                 'edit_categories',
                 'delete_categories',
+                'manage_configs',
             ]);
         }
 
