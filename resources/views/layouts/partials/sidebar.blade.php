@@ -43,6 +43,14 @@
                 </a>
             </li>
             @endcan
+            @can('view_permissions')
+            <li class="nav-item {{ request()->is('permissions*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('permissions.index') }}">
+                    <i data-feather="key"></i>
+                    <span class="menu-title text-truncate">Permissions</span>
+                </a>
+            </li>
+            @endcan
         </ul>
     </div>
 </div>

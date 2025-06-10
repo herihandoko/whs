@@ -23,6 +23,10 @@ class RoleAndPermissionSeeder extends Seeder
             'create_roles',
             'edit_roles',
             'delete_roles',
+            'view_permissions',
+            'create_permissions',
+            'edit_permissions',
+            'delete_permissions',
             'view_products',
             'create_products',
             'edit_products',
@@ -33,32 +37,66 @@ class RoleAndPermissionSeeder extends Seeder
             'delete_categories',
         ];
 
+        // Create permissions if they don't exist
         foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+            Permission::findOrCreate($permission);
         }
 
-        // Create roles and assign permissions
-        $role = Role::create(['name' => 'super-admin']);
-        $role->givePermissionTo(Permission::all());
+        // Update super-admin role with all permissions
+        $superAdminRole = Role::where('name', 'super-admin')->first();
+        if ($superAdminRole) {
+            $superAdminRole->syncPermissions(Permission::all());
+        } else {
+            $superAdminRole = Role::create(['name' => 'super-admin']);
+            $superAdminRole->givePermissionTo(Permission::all());
+        }
 
-        $role = Role::create(['name' => 'admin']);
-        $role->givePermissionTo([
-            'view_users',
-            'view_roles',
-            'view_products',
-            'create_products',
-            'edit_products',
-            'delete_products',
-            'view_categories',
-            'create_categories',
-            'edit_categories',
-            'delete_categories',
-        ]);
+        // Update admin role with specific permissions
+        $adminRole = Role::where('name', 'admin')->first();
+        if ($adminRole) {
+            $adminRole->syncPermissions([
+                'view_users',
+                'view_roles',
+                'view_permissions',
+                'view_products',
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_categories',
+                'create_categories',
+                'edit_categories',
+                'delete_categories',
+            ]);
+        } else {
+            $adminRole = Role::create(['name' => 'admin']);
+            $adminRole->givePermissionTo([
+                'view_users',
+                'view_roles',
+                'view_permissions',
+                'view_products',
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_categories',
+                'create_categories',
+                'edit_categories',
+                'delete_categories',
+            ]);
+        }
 
-        $role = Role::create(['name' => 'staff']);
-        $role->givePermissionTo([
-            'view_products',
-            'view_categories',
-        ]);
+        // Update staff role with specific permissions
+        $staffRole = Role::where('name', 'staff')->first();
+        if ($staffRole) {
+            $staffRole->syncPermissions([
+                'view_products',
+                'view_categories',
+            ]);
+        } else {
+            $staffRole = Role::create(['name' => 'staff']);
+            $staffRole->givePermissionTo([
+                'view_products',
+                'view_categories',
+            ]);
+        }
     }
 }
