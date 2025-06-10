@@ -1,0 +1,125 @@
+/* Override primary color in various components */
+.btn-primary {
+    border-color: #048001 !important;
+    background-color: #048001 !important;
+}
+
+.btn-primary:focus, 
+.btn-primary:active, 
+.btn-primary.active {
+    background-color: #036801 !important;
+}
+
+.btn-primary:hover:not(.disabled):not(:disabled) {
+    box-shadow: 0 8px 25px -8px #048001;
+}
+
+.btn-check:checked + .btn-primary, 
+.btn-check:active + .btn-primary {
+    background-color: #036801 !important;
+}
+
+.btn-flat-primary {
+    color: #048001;
+}
+
+.btn-flat-primary:hover:not(.disabled):not(:disabled) {
+    background-color: rgba(4, 128, 1, 0.12);
+}
+
+.btn-flat-primary:active, 
+.btn-flat-primary.active, 
+.btn-flat-primary:focus {
+    background-color: rgba(4, 128, 1, 0.2);
+    color: #048001;
+}
+
+.btn-outline-primary {
+    border: 1px solid #048001 !important;
+    color: #048001;
+}
+
+.btn-outline-primary:hover:not(.disabled):not(:disabled) {
+    background-color: rgba(4, 128, 1, 0.04);
+    color: #048001;
+}
+
+.btn-outline-primary:active, 
+.btn-outline-primary.active,
+.btn-outline-primary:focus {
+    background-color: rgba(4, 128, 1, 0.2);
+    color: #048001;
+}
+
+.badge-light-primary {
+    background-color: rgba(4, 128, 1, 0.12);
+    color: #048001 !important;
+}
+
+.bg-primary,
+.bg-gradient-primary {
+    background: #048001 !important;
+}
+
+.border-primary {
+    border-color: #048001 !important;
+}
+
+.text-primary {
+    color: #048001 !important;
+}
+
+/* Form Control Focus Styles */
+.form-control:focus {
+    border-color: #048001 !important;
+    box-shadow: 0 3px 10px 0 rgba(4, 128, 1, 0.1) !important;
+}
+
+.form-control:focus ~ .form-control-position i {
+    color: #048001 !important;
+}
+
+.form-control-position:hover i {
+    color: #048001 !important;
+}
+
+/* Input Group Focus */
+.input-group:focus-within .input-group-text {
+    border-color: #048001 !important;
+}
+
+/* Form Select Focus */
+select.form-control:focus {
+    border-color: #048001 !important;
+}
+
+/* Custom Select Focus */
+.custom-select:focus {
+    border-color: #048001 !important;
+    box-shadow: 0 3px 10px 0 rgba(4, 128, 1, 0.1) !important;
+}
+
+/* Form Check Focus */
+.form-check-input:focus {
+    border-color: #048001 !important;
+    box-shadow: 0 2px 4px 0 rgba(4, 128, 1, 0.4) !important;
+}
+
+/* Input Group Text Focus */
+.input-group-text:focus {
+    border-color: #048001 !important;
+}
+
+/* Form Password Toggle */
+.form-password-toggle .input-group-text {
+    color: #048001;
+}
+
+.form-password-toggle .input-group-text:hover {
+    color: #036801;
+}
+
+.input-group.input-group-merge.form-password-toggle .form-control:focus ~ .input-group-text {
+    border-color: #048001 !important;
+    color: #048001;
+} 

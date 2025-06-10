@@ -35,6 +35,7 @@
 
     <!-- BEGIN: Custom CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/custom.css') }}">
     <!-- END: Custom CSS-->
 </head>
 <!-- END: Head-->
@@ -66,6 +67,10 @@
     <script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
     <script src="{{ asset('app-assets/js/core/app.js') }}"></script>
     <!-- END: Theme JS-->
+
+    <!-- BEGIN: Custom JS-->
+    <script src="{{ asset('assets/js/custom.js') }}"></script>
+    <!-- END: Custom JS-->
 
     <!-- BEGIN: Page JS-->
     <script src="{{ asset('app-assets/js/scripts/pages/auth-login.js') }}"></script>

@@ -38,6 +38,7 @@
 
     <!-- BEGIN: Custom CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/custom.css') }}">
     <!-- END: Custom CSS-->
 
     @stack('css')
@@ -69,6 +70,17 @@
 
     @include('layouts.partials.footer')
     @include('layouts.partials.scripts')
+
+    <!-- BEGIN: Theme JS-->
+    <script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
+    <script src="{{ asset('app-assets/js/core/app.js') }}"></script>
+    <!-- END: Theme JS-->
+
+    <!-- BEGIN: Custom JS-->
+    <script src="{{ asset('assets/js/custom.js') }}"></script>
+    <!-- END: Custom JS-->
+
+    @stack('js')
 </body>
 <!-- END: Body-->
 </html>
