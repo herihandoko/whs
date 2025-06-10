@@ -63,7 +63,7 @@
                                 <td>{{ ucfirst($role->name) }}</td>
                                 <td>{{ $role->users_count }}</td>
                                 <td>
-                                    <span class="badge rounded-pill badge-light-primary">
+                                    <span class="badge rounded-pill badge-light-success">
                                         {{ $role->permissions->count() }} Permissions
                                     </span>
                                 </td>

@@ -39,7 +39,7 @@
                                 <td>{{ $user->email }}</td>
                                 <td>
                                     @foreach($user->roles as $role)
-                                        <span class="badge rounded-pill badge-light-primary">{{ $role->name }}</span>
+                                        <span class="badge rounded-pill badge-light-success">{{ $role->name }}</span>
                                     @endforeach
                                 </td>
                                 <td>{{ $user->created_at->format('d M Y') }}</td>

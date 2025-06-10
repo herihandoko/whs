@@ -129,4 +129,25 @@ select.form-control:focus {
     background: linear-gradient(118deg, #048001, rgba(4, 128, 1, .7));
     box-shadow: 0 0 10px 1px rgba(4, 128, 1, .7);
     color: #fff !important;
+}
+
+/* Custom styles */
+
+/* Pagination styles */
+.page-link {
+    color: #048001 !important;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+}
+
+.page-link:hover {
+    color: #fff !important;
+    background-color: #048001;
+    border-color: #048001;
+}
+
+.page-item.active .page-link {
+    color: #fff !important;
+    background-color: #048001 !important;
+    border-color: #048001 !important;
 } 

@@ -114,7 +114,7 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td><span class="badge rounded-pill badge-light-primary me-1">Active</span></td>
+                                <td><span class="badge rounded-pill badge-light-success me-1">Active</span></td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow py-0" data-bs-toggle="dropdown">
