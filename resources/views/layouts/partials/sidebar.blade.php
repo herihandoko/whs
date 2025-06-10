@@ -4,7 +4,8 @@
         <ul class="nav navbar-nav flex-row">
             <li class="nav-item me-auto">
                 <a class="navbar-brand" href="{{ route('home') }}">
-                    <span class="brand-logo">
+                    <img src="{{ asset('app-assets/images/logo/logo-runa.svg') }}" alt="Logo" height="40">
+                    {{-- <span class="brand-logo">
                         <svg viewbox="0 0 139 95" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="24">
                             <defs>
                                 <lineargradient id="linearGradient-1" x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%">
@@ -29,7 +30,7 @@
                             </g>
                         </svg>
                     </span>
-                    <h2 class="brand-text">WMS</h2>
+                    <h2 class="brand-text">WMS</h2> --}}
                 </a>
             </li>
             <li class="nav-item nav-toggle">
