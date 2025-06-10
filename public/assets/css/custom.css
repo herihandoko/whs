@@ -122,4 +122,11 @@ select.form-control:focus {
 .input-group.input-group-merge.form-password-toggle .form-control:focus ~ .input-group-text {
     border-color: #048001 !important;
     color: #048001;
+}
+
+/* Menu Styles */
+.main-menu.menu-light .navigation > li.active > a {
+    background: linear-gradient(118deg, #048001, rgba(4, 128, 1, .7));
+    box-shadow: 0 0 10px 1px rgba(4, 128, 1, .7);
+    color: #fff !important;
 } 
