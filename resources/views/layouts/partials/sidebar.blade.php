@@ -26,7 +26,7 @@
                     <span class="menu-title text-truncate">Dashboard</span>
                 </a>
             </li>
-            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek'])
+            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang'])
             <li class=" navigation-header">
                 <span data-i18n="Apps &amp; Pages">Master Data</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
             </li>
@@ -60,6 +60,14 @@
                 <a class="d-flex align-items-center" href="{{ route('merek.index') }}">
                     <i data-feather="tag"></i>
                     <span class="menu-title text-truncate">Merek</span>
+                </a>
+            </li>
+            @endcan
+            @can('view_jenis_barang')
+            <li class="nav-item {{ request()->is('jenis-barang*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('jenis-barang.index') }}">
+                    <i data-feather="package"></i>
+                    <span class="menu-title text-truncate">Jenis Barang</span>
                 </a>
             </li>
             @endcan
