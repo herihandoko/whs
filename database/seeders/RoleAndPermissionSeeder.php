@@ -44,6 +44,10 @@ class RoleAndPermissionSeeder extends Seeder
             'create_satuan',
             'edit_satuan',
             'delete_satuan',
+            'view_unit',
+            'create_unit',
+            'edit_unit',
+            'delete_unit',
         ];
 
         // Create permissions if they don't exist

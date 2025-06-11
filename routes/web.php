@@ -8,6 +8,8 @@ use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\MasterDataLokasiController;
 use App\Http\Controllers\MasterSatuanController;
+use App\Http\Controllers\MasterUnitController;
+use App\Http\Controllers\MasterMerekController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -35,8 +37,17 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('roles', RoleController::class);
     Route::resource('permissions', PermissionController::class);
+    
+    Route::get('lokasi/data', [MasterDataLokasiController::class, 'getData'])->name('lokasi.data');
     Route::resource('lokasi', MasterDataLokasiController::class);
+    
+    Route::get('satuan/data', [MasterSatuanController::class, 'getData'])->name('satuan.data');
     Route::resource('satuan', MasterSatuanController::class);
+    
+    Route::get('unit/data', [MasterUnitController::class, 'getData'])->name('unit.data');
+    Route::resource('unit', MasterUnitController::class);
+    
+    Route::resource('merek', MasterMerekController::class);
     
     // Configuration routes
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
