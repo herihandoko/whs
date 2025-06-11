@@ -36,6 +36,10 @@ class RoleAndPermissionSeeder extends Seeder
             'edit_categories',
             'delete_categories',
             'manage_configs',
+            'view_lokasi',
+            'create_lokasi',
+            'edit_lokasi',
+            'delete_lokasi',
         ];
 
         // Create permissions if they don't exist
@@ -68,6 +72,10 @@ class RoleAndPermissionSeeder extends Seeder
                 'edit_categories',
                 'delete_categories',
                 'manage_configs',
+                'view_lokasi',
+                'create_lokasi',
+                'edit_lokasi',
+                'delete_lokasi',
             ]);
         } else {
             $adminRole = Role::create(['name' => 'admin']);
@@ -84,6 +92,10 @@ class RoleAndPermissionSeeder extends Seeder
                 'edit_categories',
                 'delete_categories',
                 'manage_configs',
+                'view_lokasi',
+                'create_lokasi',
+                'edit_lokasi',
+                'delete_lokasi',
             ]);
         }
 

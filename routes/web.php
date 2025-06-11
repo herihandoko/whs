@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\MasterDataLokasiController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -33,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('roles', RoleController::class);
     Route::resource('permissions', PermissionController::class);
+    Route::resource('lokasi', MasterDataLokasiController::class);
     
     // Configuration routes
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
