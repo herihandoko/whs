@@ -40,6 +40,10 @@ class RoleAndPermissionSeeder extends Seeder
             'create_lokasi',
             'edit_lokasi',
             'delete_lokasi',
+            'view_satuan',
+            'create_satuan',
+            'edit_satuan',
+            'delete_satuan',
         ];
 
         // Create permissions if they don't exist
