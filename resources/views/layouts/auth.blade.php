@@ -6,12 +6,17 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimal-ui">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Warehouse Management System">
-    <meta name="keywords" content="wms, warehouse, inventory">
-    <meta name="author" content="WMS">
-    <title>{{ config('app.name', 'Laravel') }}</title>
-    <link rel="apple-touch-icon" href="{{ asset('app-assets/images/ico/apple-icon-120.png') }}">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('app-assets/images/ico/favicon.ico') }}">
+    <meta name="description" content="{{ config_app('app_description', 'WMS Application') }}" />
+    <meta name="keywords" content="{{ config_app('app_keywords', 'WMS, Warehouse Management System') }}" />
+    <meta name="author" content="{{ config_app('app_author', 'WMS') }}" />
+    <title>{{ config('app.name', 'WMS') }}</title>
+    
+    <link rel="icon" type="image/png" href="{{ asset('app-assets/images/favicon/favicon-96x96.png') }}" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('app-assets/images/favicon/favicon.svg') }}" />
+    <link rel="shortcut icon" href="{{ asset('app-assets/images/favicon/favicon.ico') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('app-assets/images/favicon/apple-touch-icon.png') }}" />
+    <link rel="manifest" href="{{ asset('app-assets/images/favicon/site.webmanifest') }}" />
+
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600" rel="stylesheet">
 
     <!-- BEGIN: Vendor CSS-->
