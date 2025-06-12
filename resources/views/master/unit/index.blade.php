@@ -38,7 +38,25 @@
                                 </div>
                                 <div class="col-md-3 mb-1">
                                     <label class="form-label">Merek</label>
-                                    <input type="text" class="form-control" name="merek" value="{{ request('merek') }}" placeholder="Cari merek...">
+                                    <select name="kode_merek" class="form-control">
+                                        <option value="">Semua Merek</option>
+                                        @foreach($merek as $m)
+                                        <option value="{{ $m->kode_merek }}" {{ request('kode_merek') == $m->kode_merek ? 'selected' : '' }}>
+                                            {{ $m->nama_merek }}
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-1">
+                                    <label class="form-label">Jenis Unit</label>
+                                    <select name="id_jenis_unit" class="form-control">
+                                        <option value="">Semua Jenis Unit</option>
+                                        @foreach($jenisUnit as $ju)
+                                        <option value="{{ $ju->id }}" {{ request('id_jenis_unit') == $ju->id ? 'selected' : '' }}>
+                                            {{ $ju->nama }}
+                                        </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="col-md-3 mb-1">
                                     <label class="form-label">Serial Number</label>
@@ -65,6 +83,7 @@
                                 <th>Kode Unit</th>
                                 <th>Nama Unit</th>
                                 <th>Merek</th>
+                                <th>Jenis Unit</th>
                                 <th>Serial Number</th>
                                 <th>Aksi</th>
                             </tr>
@@ -75,7 +94,8 @@
                                 <td>{{ $loop->iteration + $unit->firstItem() - 1 }}</td>
                                 <td>{{ $item->kode_unit }}</td>
                                 <td>{{ $item->nama_unit }}</td>
-                                <td>{{ $item->merek }}</td>
+                                <td>{{ $item->merek ? $item->merek->nama_merek : '-' }}</td>
+                                <td>{{ $item->jenisUnit ? $item->jenisUnit->nama : '-' }}</td>
                                 <td>{{ $item->serial_number }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -105,7 +125,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="7" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

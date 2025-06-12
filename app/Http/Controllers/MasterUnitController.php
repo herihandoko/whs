@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\MasterUnit;
+use App\Models\MasterMerek;
+use App\Models\MasterJenisUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
 
 class MasterUnitController extends Controller
 {
@@ -16,7 +19,7 @@ class MasterUnitController extends Controller
     public function index(Request $request)
     {
         $this->middleware(['permission:view_unit']);
-        $query = MasterUnit::query();
+        $query = MasterUnit::with(['merek', 'jenisUnit']);
 
         // Filter kode unit
         if ($request->has('kode_unit') && !empty($request->kode_unit)) {
@@ -29,8 +32,13 @@ class MasterUnitController extends Controller
         }
 
         // Filter merek
-        if ($request->has('merek') && !empty($request->merek)) {
-            $query->where('merek', 'like', '%' . $request->merek . '%');
+        if ($request->has('kode_merek') && !empty($request->kode_merek)) {
+            $query->where('kode_merek', 'like', '%' . $request->kode_merek . '%');
+        }
+
+        // Filter jenis unit
+        if ($request->has('id_jenis_unit') && !empty($request->id_jenis_unit)) {
+            $query->where('id_jenis_unit', $request->id_jenis_unit);
         }
 
         // Filter serial number
@@ -39,13 +47,18 @@ class MasterUnitController extends Controller
         }
 
         $unit = $query->paginate(10);
-        return view('master.unit.index', compact('unit'));
+        $merek = MasterMerek::orderBy('nama_merek', 'asc')->get();
+        $jenisUnit = MasterJenisUnit::orderBy('nama', 'asc')->get();
+        
+        return view('master.unit.index', compact('unit', 'merek', 'jenisUnit'));
     }
 
     public function create()
     {
         $this->middleware(['permission:create_unit']);
-        return view('master.unit.create');
+        $merek = MasterMerek::orderBy('nama_merek', 'asc')->get();
+        $jenisUnit = MasterJenisUnit::orderBy('nama', 'asc')->get();
+        return view('master.unit.create', compact('merek', 'jenisUnit'));
     }
 
     public function store(Request $request)
@@ -53,10 +66,11 @@ class MasterUnitController extends Controller
         $this->middleware(['permission:create_unit']);
         
         $validator = Validator::make($request->all(), [
-            'kode_unit' => 'required|max:50',
+            'kode_unit' => 'required|unique:master_unit,kode_unit|max:20',
             'nama_unit' => 'required|max:100',
-            'merek' => 'nullable|max:100',
-            'serial_number' => 'nullable|max:100',
+            'kode_merek' => 'required|exists:master_merek,kode_merek',
+            'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
+            'serial_number' => 'required|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -66,7 +80,10 @@ class MasterUnitController extends Controller
                 ->withInput();
         }
 
-        MasterUnit::create($request->all());
+        $data = $request->all();
+        $data['created_by'] = Auth::id();
+        
+        MasterUnit::create($data);
         return redirect()
             ->route('unit.index')
             ->with('success', 'Data unit berhasil ditambahkan');
@@ -81,7 +98,9 @@ class MasterUnitController extends Controller
     public function edit(MasterUnit $unit)
     {
         $this->middleware(['permission:edit_unit']);
-        return view('master.unit.edit', compact('unit'));
+        $merek = MasterMerek::orderBy('nama_merek', 'asc')->get();
+        $jenisUnit = MasterJenisUnit::orderBy('nama', 'asc')->get();
+        return view('master.unit.edit', compact('unit', 'merek', 'jenisUnit'));
     }
 
     public function update(Request $request, MasterUnit $unit)
@@ -89,10 +108,11 @@ class MasterUnitController extends Controller
         $this->middleware(['permission:edit_unit']);
         
         $validator = Validator::make($request->all(), [
-            'kode_unit' => 'required|max:50',
+            'kode_unit' => 'required|max:20|unique:master_unit,kode_unit,' . $unit->id,
             'nama_unit' => 'required|max:100',
-            'merek' => 'nullable|max:100',
-            'serial_number' => 'nullable|max:100',
+            'kode_merek' => 'required|exists:master_merek,kode_merek',
+            'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
+            'serial_number' => 'required|max:50',
         ]);
 
         if ($validator->fails()) {
@@ -102,16 +122,23 @@ class MasterUnitController extends Controller
                 ->withInput();
         }
 
-        $unit->update($request->all());
+        $data = $request->all();
+        $data['updated_by'] = Auth::id();
+        
+        $unit->update($data);
         return redirect()
             ->route('unit.index')
-            ->with('success', 'Data unit berhasil diperbarui');
+            ->with('success', 'Data unit berhasil diupdate');
     }
 
     public function destroy(MasterUnit $unit)
     {
         $this->middleware(['permission:delete_unit']);
+        
+        $unit->deleted_by = Auth::id();
+        $unit->save();
         $unit->delete();
+        
         return redirect()
             ->route('unit.index')
             ->with('success', 'Data unit berhasil dihapus');
