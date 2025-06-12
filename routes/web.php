@@ -12,6 +12,7 @@ use App\Http\Controllers\MasterUnitController;
 use App\Http\Controllers\MasterMerekController;
 use App\Http\Controllers\MasterJenisBarangController;
 use App\Http\Controllers\MasterPosisiBarangController;
+use App\Http\Controllers\MasterSupplierController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -52,6 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('merek', MasterMerekController::class);
     Route::resource('jenis-barang', MasterJenisBarangController::class);
     Route::resource('posisi-barang', MasterPosisiBarangController::class);
+    Route::resource('supplier', MasterSupplierController::class);
     
     // Configuration routes
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
