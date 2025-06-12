@@ -10,6 +10,8 @@ class Config extends Model
 {
     use HasFactory;
 
+    protected $table = 'configs';
+
     protected $fillable = [
         'key',
         'value',
@@ -38,8 +40,7 @@ class Config extends Model
             $config = static::where('key', $key)->first();
             return $config ? $config->value : null;
         });
-
-        return $value ?? $default;
+        return $value;
     }
 
     /**
@@ -52,7 +53,7 @@ class Config extends Model
     public static function set($key, $value)
     {
         $config = static::where('key', $key)->first();
-        
+
         if ($config) {
             $config->update(['value' => $value]);
         } else {
