@@ -13,6 +13,7 @@ use App\Http\Controllers\MasterMerekController;
 use App\Http\Controllers\MasterJenisBarangController;
 use App\Http\Controllers\MasterPosisiBarangController;
 use App\Http\Controllers\MasterSupplierController;
+use App\Http\Controllers\MasterStatusOrderListController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -59,4 +60,6 @@ Route::middleware('auth')->group(function () {
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
     Route::post('configs', [ConfigController::class, 'update'])->name('configs.update');
     Route::get('configs/seed', [ConfigController::class, 'seed'])->name('configs.seed');
+
+    Route::resource('status-order', MasterStatusOrderListController::class);
 });

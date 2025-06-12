@@ -1,43 +1,48 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title', 'Tambah Satuan')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header border-bottom p-1">
-                <div class="head-label">
-                    <h4 class="mb-0">Tambah Satuan</h4>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Tambah Satuan</h4>
                 </div>
-                <div class="dt-action-buttons text-end">
-                    <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('satuan.index') }}" class="dt-button create-new btn btn-warning">
-                            <i data-feather="arrow-left"></i> Kembali
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="card-body">
-                <form action="{{ route('satuan.store') }}" method="POST">
-                    @csrf
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="nama_satuan">Nama Satuan</label>
-                                <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror" 
-                                    id="nama_satuan" name="nama_satuan" value="{{ old('nama_satuan') }}" 
-                                    placeholder="Masukkan nama satuan">
-                                @error('nama_satuan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                <div class="card-body">
+                    <form action="{{ route('satuan.store') }}" method="POST">
+                        @csrf
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="kode_satuan">Kode Satuan <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control @error('kode_satuan') is-invalid @enderror" id="kode_satuan" name="kode_satuan" value="{{ old('kode_satuan') }}" required>
+                                    @error('kode_satuan')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="nama_satuan">Nama Satuan <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror" id="nama_satuan" name="nama_satuan" value="{{ old('nama_satuan') }}" required>
+                                    @error('nama_satuan')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                    @enderror
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary mt-2">
-                        <i data-feather="save"></i> Simpan
-                    </button>
-                </form>
+                        <div class="mt-2">
+                            <button type="submit" class="btn btn-primary me-1">Simpan</button>
+                            <a href="{{ route('satuan.index') }}" class="btn btn-outline-secondary">Kembali</a>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

@@ -25,6 +25,18 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
+                                <label class="form-label" for="kode_satuan">Kode Satuan</label>
+                                <input type="text" class="form-control @error('kode_satuan') is-invalid @enderror" 
+                                    id="kode_satuan" name="kode_satuan" 
+                                    value="{{ old('kode_satuan', $satuan->kode_satuan) }}" 
+                                    placeholder="Masukkan kode satuan">
+                                @error('kode_satuan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
                                 <label class="form-label" for="nama_satuan">Nama Satuan</label>
                                 <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror" 
                                     id="nama_satuan" name="nama_satuan" 

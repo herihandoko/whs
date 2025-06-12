@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterSupplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class MasterSupplierController extends Controller
@@ -43,12 +44,16 @@ class MasterSupplierController extends Controller
         $this->middleware(['permission:create_supplier']);
         
         $validator = Validator::make($request->all(), [
-            'kode_supplier' => 'required|max:50|unique:master_supplier',
-            'nama_supplier' => 'required|max:100',
-            'alamat' => 'nullable',
-            'telepon' => 'nullable|max:20',
-            'email' => 'nullable|email|max:100',
-            'kontak_person' => 'nullable|max:100',
+            'kode_supplier' => 'required|unique:master_supplier,kode_supplier|max:20',
+            'nama_supplier' => 'required|max:255',
+            'alamat' => 'required',
+            'kota' => 'nullable|max:100',
+            'propinsi' => 'nullable|max:100',
+            'negara' => 'nullable|max:100',
+            'kode_pos' => 'nullable|max:10',
+            'telepon' => 'required|max:20',
+            'email' => 'required|email|max:100',
+            'kontak_person' => 'required|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -58,7 +63,10 @@ class MasterSupplierController extends Controller
                 ->withInput();
         }
 
-        MasterSupplier::create($request->all());
+        $data = $request->all();
+        $data['created_by'] = Auth::id();
+        
+        MasterSupplier::create($data);
         return redirect()
             ->route('supplier.index')
             ->with('success', 'Data supplier berhasil ditambahkan');
@@ -81,12 +89,16 @@ class MasterSupplierController extends Controller
         $this->middleware(['permission:edit_supplier']);
         
         $validator = Validator::make($request->all(), [
-            'kode_supplier' => 'required|max:50|unique:master_supplier,kode_supplier,' . $supplier->id,
-            'nama_supplier' => 'required|max:100',
-            'alamat' => 'nullable',
-            'telepon' => 'nullable|max:20',
-            'email' => 'nullable|email|max:100',
-            'kontak_person' => 'nullable|max:100',
+            'kode_supplier' => 'required|max:20|unique:master_supplier,kode_supplier,' . $supplier->id,
+            'nama_supplier' => 'required|max:255',
+            'alamat' => 'required',
+            'kota' => 'nullable|max:100',
+            'propinsi' => 'nullable|max:100',
+            'negara' => 'nullable|max:100',
+            'kode_pos' => 'nullable|max:10',
+            'telepon' => 'required|max:20',
+            'email' => 'required|email|max:100',
+            'kontak_person' => 'required|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -96,7 +108,10 @@ class MasterSupplierController extends Controller
                 ->withInput();
         }
 
-        $supplier->update($request->all());
+        $data = $request->all();
+        $data['updated_by'] = Auth::id();
+        
+        $supplier->update($data);
         return redirect()
             ->route('supplier.index')
             ->with('success', 'Data supplier berhasil diperbarui');
@@ -105,7 +120,11 @@ class MasterSupplierController extends Controller
     public function destroy(MasterSupplier $supplier)
     {
         $this->middleware(['permission:delete_supplier']);
+        
+        $supplier->deleted_by = Auth::id();
+        $supplier->save();
         $supplier->delete();
+        
         return redirect()
             ->route('supplier.index')
             ->with('success', 'Data supplier berhasil dihapus');

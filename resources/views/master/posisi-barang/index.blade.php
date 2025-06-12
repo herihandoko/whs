@@ -8,39 +8,6 @@
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
-                    <h4 class="mb-0">Filter</h4>
-                </div>
-            </div>
-            <div class="card-body">
-                <form method="GET" action="{{ route('posisi-barang.index') }}">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label class="form-label" for="nama">Nama Posisi</label>
-                                <input type="text" 
-                                    class="form-control" 
-                                    id="nama" 
-                                    name="nama" 
-                                    value="{{ request('nama') }}"
-                                    placeholder="Cari nama posisi...">
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="search" class="me-1"></i> Cari
-                            </button>
-                            <a href="{{ route('posisi-barang.index') }}" class="btn btn-warning">
-                                <i data-feather="refresh-ccw" class="me-1"></i> Reset
-                            </a>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header border-bottom p-1">
-                <div class="head-label">
                     <h4 class="mb-0">Master Data Posisi Barang</h4>
                 </div>
                 @can('create_posisi_barang')
@@ -56,13 +23,27 @@
                 @endcan
             </div>
             <div class="card-body">
-                @if (session('success'))
-                    <div class="alert alert-success" role="alert">
-                        <div class="alert-body">
-                            {{ session('success') }}
-                        </div>
+                <!-- Filter Form -->
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <form method="GET" action="{{ route('posisi-barang.index') }}">
+                            <div class="row">
+                                <div class="col-md-4 mb-1">
+                                    <label class="form-label">Nama Posisi</label>
+                                    <input type="text" class="form-control" name="nama" value="{{ request('nama') }}" placeholder="Cari nama posisi...">
+                                </div>
+                                <div class="col-md-4 mb-1 align-self-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i data-feather="search"></i> Cari
+                                    </button>
+                                    <a href="{{ route('posisi-barang.index') }}" class="btn btn-warning">
+                                        <i data-feather="refresh-ccw"></i> Reset
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                @endif
+                </div>
 
                 <div class="table-responsive">
                     <table class="table table-hover">
@@ -70,14 +51,16 @@
                             <tr>
                                 <th>No</th>
                                 <th>Nama Posisi</th>
+                                <th>Deskripsi</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse ($posisi_barang as $item)
+                            @forelse ($posisiBarang as $item)
                             <tr>
-                                <td>{{ $loop->iteration + $posisi_barang->firstItem() - 1 }}</td>
+                                <td>{{ $loop->iteration + $posisiBarang->firstItem() - 1 }}</td>
                                 <td>{{ $item->nama }}</td>
+                                <td>{{ $item->description }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
@@ -106,13 +89,13 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="3" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="4" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
                     <div class="d-flex justify-content-center mt-2">
-                        {{ $posisi_barang->links() }}
+                        {{ $posisiBarang->links() }}
                     </div>
                 </div>
             </div>

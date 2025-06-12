@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterSatuan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class MasterSatuanController extends Controller
@@ -23,6 +24,11 @@ class MasterSatuanController extends Controller
             $query->where('nama_satuan', 'like', '%' . $request->nama_satuan . '%');
         }
 
+        // Filter kode satuan
+        if ($request->has('kode_satuan') && !empty($request->kode_satuan)) {
+            $query->where('kode_satuan', 'like', '%' . $request->kode_satuan . '%');
+        }
+
         $satuan = $query->paginate(10);
         return view('master.satuan.index', compact('satuan'));
     }
@@ -38,6 +44,7 @@ class MasterSatuanController extends Controller
         $this->middleware(['permission:create_satuan']);
         
         $validator = Validator::make($request->all(), [
+            'kode_satuan' => 'required|unique:master_satuan,kode_satuan|max:20',
             'nama_satuan' => 'required|max:50',
         ]);
 
@@ -48,7 +55,10 @@ class MasterSatuanController extends Controller
                 ->withInput();
         }
 
-        MasterSatuan::create($request->all());
+        $data = $request->all();
+        $data['created_by'] = Auth::id();
+        
+        MasterSatuan::create($data);
         return redirect()
             ->route('satuan.index')
             ->with('success', 'Data satuan berhasil ditambahkan');
@@ -71,6 +81,7 @@ class MasterSatuanController extends Controller
         $this->middleware(['permission:edit_satuan']);
         
         $validator = Validator::make($request->all(), [
+            'kode_satuan' => 'required|max:20|unique:master_satuan,kode_satuan,' . $satuan->id,
             'nama_satuan' => 'required|max:50',
         ]);
 
@@ -81,7 +92,10 @@ class MasterSatuanController extends Controller
                 ->withInput();
         }
 
-        $satuan->update($request->all());
+        $data = $request->all();
+        $data['updated_by'] = Auth::id();
+        
+        $satuan->update($data);
         return redirect()
             ->route('satuan.index')
             ->with('success', 'Data satuan berhasil diperbarui');
@@ -90,7 +104,11 @@ class MasterSatuanController extends Controller
     public function destroy(MasterSatuan $satuan)
     {
         $this->middleware(['permission:delete_satuan']);
+        
+        $satuan->deleted_by = Auth::id();
+        $satuan->save();
         $satuan->delete();
+        
         return redirect()
             ->route('satuan.index')
             ->with('success', 'Data satuan berhasil dihapus');

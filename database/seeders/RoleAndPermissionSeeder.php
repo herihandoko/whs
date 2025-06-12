@@ -15,6 +15,7 @@ class RoleAndPermissionSeeder extends Seeder
 
         // Create permissions
         $permissions = [
+            'view_dashboard',
             'view_users',
             'create_users',
             'edit_users',
@@ -27,27 +28,24 @@ class RoleAndPermissionSeeder extends Seeder
             'create_permissions',
             'edit_permissions',
             'delete_permissions',
-            'view_products',
-            'create_products',
-            'edit_products',
-            'delete_products',
-            'view_categories',
-            'create_categories',
-            'edit_categories',
-            'delete_categories',
-            'manage_configs',
-            'view_lokasi',
-            'create_lokasi',
-            'edit_lokasi',
-            'delete_lokasi',
+            'view_settings',
+            'edit_settings',
             'view_satuan',
             'create_satuan',
             'edit_satuan',
             'delete_satuan',
-            'view_unit',
-            'create_unit',
-            'edit_unit',
-            'delete_unit',
+            'view_supplier',
+            'create_supplier',
+            'edit_supplier',
+            'delete_supplier',
+            'view_posisi_barang',
+            'create_posisi_barang',
+            'edit_posisi_barang',
+            'delete_posisi_barang',
+            'view_status_order',
+            'create_status_order',
+            'edit_status_order',
+            'delete_status_order',
         ];
 
         // Create permissions if they don't exist
@@ -68,42 +66,66 @@ class RoleAndPermissionSeeder extends Seeder
         $adminRole = Role::where('name', 'admin')->first();
         if ($adminRole) {
             $adminRole->syncPermissions([
+                'view_dashboard',
                 'view_users',
+                'create_users',
+                'edit_users',
+                'delete_users',
                 'view_roles',
+                'create_roles',
+                'edit_roles',
+                'delete_roles',
                 'view_permissions',
-                'view_products',
-                'create_products',
-                'edit_products',
-                'delete_products',
-                'view_categories',
-                'create_categories',
-                'edit_categories',
-                'delete_categories',
-                'manage_configs',
-                'view_lokasi',
-                'create_lokasi',
-                'edit_lokasi',
-                'delete_lokasi',
+                'view_settings',
+                'edit_settings',
+                'view_satuan',
+                'create_satuan',
+                'edit_satuan',
+                'delete_satuan',
+                'view_supplier',
+                'create_supplier',
+                'edit_supplier',
+                'delete_supplier',
+                'view_posisi_barang',
+                'create_posisi_barang',
+                'edit_posisi_barang',
+                'delete_posisi_barang',
+                'view_status_order',
+                'create_status_order',
+                'edit_status_order',
+                'delete_status_order',
             ]);
         } else {
             $adminRole = Role::create(['name' => 'admin']);
             $adminRole->givePermissionTo([
+                'view_dashboard',
                 'view_users',
+                'create_users',
+                'edit_users',
+                'delete_users',
                 'view_roles',
+                'create_roles',
+                'edit_roles',
+                'delete_roles',
                 'view_permissions',
-                'view_products',
-                'create_products',
-                'edit_products',
-                'delete_products',
-                'view_categories',
-                'create_categories',
-                'edit_categories',
-                'delete_categories',
-                'manage_configs',
-                'view_lokasi',
-                'create_lokasi',
-                'edit_lokasi',
-                'delete_lokasi',
+                'view_settings',
+                'edit_settings',
+                'view_satuan',
+                'create_satuan',
+                'edit_satuan',
+                'delete_satuan',
+                'view_supplier',
+                'create_supplier',
+                'edit_supplier',
+                'delete_supplier',
+                'view_posisi_barang',
+                'create_posisi_barang',
+                'edit_posisi_barang',
+                'delete_posisi_barang',
+                'view_status_order',
+                'create_status_order',
+                'edit_status_order',
+                'delete_status_order',
             ]);
         }
 
@@ -119,6 +141,27 @@ class RoleAndPermissionSeeder extends Seeder
             $staffRole->givePermissionTo([
                 'view_products',
                 'view_categories',
+            ]);
+        }
+
+        // Create user role with specific permissions
+        $userRole = Role::where('name', 'user')->first();
+        if ($userRole) {
+            $userRole->syncPermissions([
+                'view_dashboard',
+                'view_satuan',
+                'view_supplier',
+                'view_posisi_barang',
+                'view_status_order',
+            ]);
+        } else {
+            $userRole = Role::create(['name' => 'user']);
+            $userRole->givePermissionTo([
+                'view_dashboard',
+                'view_satuan',
+                'view_supplier',
+                'view_posisi_barang',
+                'view_status_order',
             ]);
         }
     }

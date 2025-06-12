@@ -12,10 +12,8 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('posisi-barang.index') }}" class="dt-button btn btn-secondary">
-                            <span>
-                                <i data-feather="arrow-left"></i> Kembali
-                            </span>
+                        <a href="{{ route('posisi-barang.index') }}" class="dt-button create-new btn btn-warning">
+                            <i data-feather="arrow-left"></i> Kembali
                         </a>
                     </div>
                 </div>
@@ -37,25 +35,30 @@
                 <form action="{{ route('posisi-barang.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-lg-6">
-                            <div class="mb-3">
-                                <label for="nama" class="form-label">Nama Posisi</label>
-                                <input type="text" 
-                                    class="form-control @error('nama') is-invalid @enderror" 
-                                    id="nama" 
-                                    name="nama" 
-                                    value="{{ old('nama') }}"
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="form-label" for="nama">Nama Posisi</label>
+                                <input type="text" class="form-control @error('nama') is-invalid @enderror" 
+                                    id="nama" name="nama" value="{{ old('nama') }}" 
                                     placeholder="Masukkan nama posisi"
                                     required>
                                 @error('nama')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="form-label" for="description">Deskripsi</label>
+                                <textarea class="form-control @error('description') is-invalid @enderror" 
+                                    id="description" name="description" rows="3" 
+                                    placeholder="Masukkan deskripsi">{{ old('description') }}</textarea>
+                                @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
                     </div>
-
                     <div class="row mt-2">
                         <div class="col-12 text-end">
                             <button type="submit" class="btn btn-primary me-1">

@@ -29,6 +29,10 @@
                         <form method="GET" action="{{ route('satuan.index') }}">
                             <div class="row">
                                 <div class="col-md-4 mb-1">
+                                    <label class="form-label">Kode Satuan</label>
+                                    <input type="text" class="form-control" name="kode_satuan" value="{{ request('kode_satuan') }}" placeholder="Cari kode satuan...">
+                                </div>
+                                <div class="col-md-4 mb-1">
                                     <label class="form-label">Nama Satuan</label>
                                     <input type="text" class="form-control" name="nama_satuan" value="{{ request('nama_satuan') }}" placeholder="Cari nama satuan...">
                                 </div>
@@ -50,6 +54,7 @@
                         <thead>
                             <tr>
                                 <th>No</th>
+                                <th>Kode Satuan</th>
                                 <th>Nama Satuan</th>
                                 <th>Aksi</th>
                             </tr>
@@ -58,6 +63,7 @@
                             @forelse ($satuan as $item)
                             <tr>
                                 <td>{{ $loop->iteration + $satuan->firstItem() - 1 }}</td>
+                                <td>{{ $item->kode_satuan }}</td>
                                 <td>{{ $item->nama_satuan }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -87,7 +93,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="3" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="4" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
