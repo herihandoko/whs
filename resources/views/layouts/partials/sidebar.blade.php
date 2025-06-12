@@ -63,6 +63,14 @@
                 </a>
             </li>
             @endcan
+            @can('view_jenis_unit')
+            <li class="nav-item {{ request()->is('jenis-unit*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('jenis-unit.index') }}">
+                    <i data-feather="layers"></i>
+                    <span class="menu-title text-truncate">Jenis Unit</span>
+                </a>
+            </li>
+            @endcan
             @can('view_jenis_barang')
             <li class="nav-item {{ request()->is('jenis-barang*') ? 'active' : '' }}">
                 <a class="d-flex align-items-center" href="{{ route('jenis-barang.index') }}">

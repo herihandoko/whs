@@ -12,5 +12,13 @@
             </a>
         </li>
         @endcan
+        @can('view_jenis_unit')
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" href="{{ route('jenis-unit.index') }}">
+                <i data-feather="box"></i>
+                <span class="menu-title text-truncate">Jenis Unit</span>
+            </a>
+        </li>
+        @endcan
     </ul>
 </li> 

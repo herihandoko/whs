@@ -14,6 +14,7 @@ use App\Http\Controllers\MasterJenisBarangController;
 use App\Http\Controllers\MasterPosisiBarangController;
 use App\Http\Controllers\MasterSupplierController;
 use App\Http\Controllers\MasterStatusOrderListController;
+use App\Http\Controllers\MasterJenisUnitController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -62,4 +63,6 @@ Route::middleware('auth')->group(function () {
     Route::get('configs/seed', [ConfigController::class, 'seed'])->name('configs.seed');
 
     Route::resource('status-order', MasterStatusOrderListController::class);
+
+    Route::resource('jenis-unit', MasterJenisUnitController::class);
 });
