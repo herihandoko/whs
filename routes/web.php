@@ -11,6 +11,7 @@ use App\Http\Controllers\MasterSatuanController;
 use App\Http\Controllers\MasterUnitController;
 use App\Http\Controllers\MasterMerekController;
 use App\Http\Controllers\MasterJenisBarangController;
+use App\Http\Controllers\MasterPosisiBarangController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -49,13 +50,11 @@ Route::middleware('auth')->group(function () {
     Route::resource('unit', MasterUnitController::class);
     
     Route::resource('merek', MasterMerekController::class);
+    Route::resource('jenis-barang', MasterJenisBarangController::class);
+    Route::resource('posisi-barang', MasterPosisiBarangController::class);
     
     // Configuration routes
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
     Route::post('configs', [ConfigController::class, 'update'])->name('configs.update');
     Route::get('configs/seed', [ConfigController::class, 'seed'])->name('configs.seed');
-
-    Route::prefix('master')->group(function () {
-        Route::resource('jenis-barang', MasterJenisBarangController::class);
-    });
 });
