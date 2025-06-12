@@ -10,5 +10,5 @@ class MasterMerek extends Model
     use HasFactory;
     
     protected $table = 'master_merek';
-    protected $fillable = ['nama_merek'];
+    protected $fillable = ['kode_merek', 'nama_merek'];
 }

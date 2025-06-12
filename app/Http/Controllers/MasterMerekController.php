@@ -22,6 +22,11 @@ class MasterMerekController extends Controller
     {
         $query = MasterMerek::query();
 
+        // Filter kode merek
+        if ($request->filled('kode_merek')) {
+            $query->where('kode_merek', 'like', '%' . $request->kode_merek . '%');
+        }
+
         // Filter nama merek
         if ($request->filled('nama_merek')) {
             $query->where('nama_merek', 'like', '%' . $request->nama_merek . '%');
@@ -64,6 +69,7 @@ class MasterMerekController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'kode_merek' => 'required|max:50|unique:master_merek,kode_merek',
             'nama_merek' => 'required|max:100|unique:master_merek,nama_merek'
         ]);
 
@@ -90,6 +96,7 @@ class MasterMerekController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
+            'kode_merek' => 'required|max:50|unique:master_merek,kode_merek,' . $id,
             'nama_merek' => 'required|max:100|unique:master_merek,nama_merek,' . $id
         ]);
 

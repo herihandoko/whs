@@ -39,6 +39,23 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="mb-3">
+                                <label for="kode_merek" class="form-label">Kode Merek</label>
+                                <input type="text" 
+                                    class="form-control @error('kode_merek') is-invalid @enderror" 
+                                    id="kode_merek" 
+                                    name="kode_merek" 
+                                    value="{{ old('kode_merek') }}" 
+                                    placeholder="Masukkan kode merek"
+                                    required>
+                                @error('kode_merek')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
                                 <label for="nama_merek" class="form-label">Nama Merek</label>
                                 <input type="text" 
                                     class="form-control @error('nama_merek') is-invalid @enderror" 

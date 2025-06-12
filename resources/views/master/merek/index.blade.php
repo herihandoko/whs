@@ -16,6 +16,17 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="mb-1">
+                                <label class="form-label" for="kode_merek">Kode Merek</label>
+                                <input type="text" 
+                                    class="form-control" 
+                                    id="kode_merek" 
+                                    name="kode_merek" 
+                                    value="{{ request('kode_merek') }}"
+                                    placeholder="Cari kode merek...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-1">
                                 <label class="form-label" for="nama_merek">Nama Merek</label>
                                 <input type="text" 
                                     class="form-control" 
@@ -69,6 +80,7 @@
                         <thead>
                             <tr>
                                 <th>No</th>
+                                <th>Kode Merek</th>
                                 <th>Nama Merek</th>
                                 <th>Aksi</th>
                             </tr>
@@ -77,6 +89,7 @@
                             @forelse ($merek as $item)
                             <tr>
                                 <td>{{ $loop->iteration + $merek->firstItem() - 1 }}</td>
+                                <td>{{ $item->kode_merek }}</td>
                                 <td>{{ $item->nama_merek }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -106,7 +119,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="3" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="4" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
