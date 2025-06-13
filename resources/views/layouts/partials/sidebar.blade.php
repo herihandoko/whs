@@ -26,15 +26,15 @@
                     <span class="menu-title text-truncate">Dashboard</span>
                 </a>
             </li>
-            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok'])
-            <li class="nav-item open">
+            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order'])
+            <li class="nav-item {{ request()->is('lokasi*', 'satuan*', 'unit*', 'merek*', 'jenis-barang*', 'posisi-barang*', 'supplier*', 'jenis-unit*', 'biaya-tambahan*', 'kelompok*', 'status-order*') ? 'open' : '' }}">
                 <a class="nav-link d-flex align-items-center" href="#">
                     <i data-feather="database"></i>
                     <span class="menu-title text-truncate">Master Data</span>
                 </a>
                 <ul class="menu-content">
                     @can('view_lokasi')
-                    <li class="nav-item active">
+                    <li class="nav-item {{ request()->is('lokasi*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('lokasi.index') }}">
                             <i data-feather="map-pin"></i>
                             <span class="menu-title text-truncate">Lokasi</span>
@@ -42,7 +42,7 @@
                     </li>
                     @endcan
                     @can('view_satuan')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('satuan*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('satuan.index') }}">
                             <i data-feather="tag"></i>
                             <span class="menu-title text-truncate">Satuan</span>
@@ -50,7 +50,7 @@
                     </li>
                     @endcan
                     @can('view_unit')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('unit*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('unit.index') }}">
                             <i data-feather="box"></i>
                             <span class="menu-title text-truncate">Unit</span>
@@ -58,7 +58,7 @@
                     </li>
                     @endcan
                     @can('view_merek')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('merek*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('merek.index') }}">
                             <i data-feather="tag"></i>
                             <span class="menu-title text-truncate">Merek</span>
@@ -66,7 +66,7 @@
                     </li>
                     @endcan
                     @can('view_jenis_barang')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('jenis-barang*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('jenis-barang.index') }}">
                             <i data-feather="package"></i>
                             <span class="menu-title text-truncate">Jenis Barang</span>
@@ -74,7 +74,7 @@
                     </li>
                     @endcan
                     @can('view_posisi_barang')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('posisi-barang*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('posisi-barang.index') }}">
                             <i data-feather="grid"></i>
                             <span class="menu-title text-truncate">Posisi Barang</span>
@@ -82,7 +82,7 @@
                     </li>
                     @endcan
                     @can('view_supplier')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('supplier*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('supplier.index') }}">
                             <i data-feather="truck"></i>
                             <span class="menu-title text-truncate">Supplier</span>
@@ -90,7 +90,7 @@
                     </li>
                     @endcan
                     @can('view_jenis_unit')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('jenis-unit*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('jenis-unit.index') }}">
                             <i data-feather="box"></i>
                             <span class="menu-title text-truncate">Jenis Unit</span>
@@ -98,7 +98,7 @@
                     </li>
                     @endcan
                     @can('view_biaya_tambahan')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('biaya-tambahan*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('biaya-tambahan.index') }}">
                             <i data-feather="dollar-sign"></i>
                             <span class="menu-title text-truncate">Biaya Tambahan</span>
@@ -106,7 +106,7 @@
                     </li>
                     @endcan
                     @can('view_kelompok')
-                    <li class="nav-item">
+                    <li class="nav-item {{ request()->is('kelompok*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('kelompok.index') }}">
                             <i data-feather="layers"></i>
                             <span class="menu-title text-truncate">Kelompok</span>

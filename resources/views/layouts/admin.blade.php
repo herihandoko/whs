@@ -48,6 +48,12 @@
         :root {
             --primary: {{ config_app('primary_color', '#7367f0') }};
         }
+        .main-menu.menu-light .navigation > li ul .active {
+            background: #048001 !important;
+            box-shadow: 0 0 10px 1px rgba(4, 128, 1, 0.7) !important;
+            border-radius: 4px;
+            z-index: 1;
+        }
     </style>
 
     @stack('css')
