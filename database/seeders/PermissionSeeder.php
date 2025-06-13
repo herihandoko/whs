@@ -4,15 +4,23 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class PermissionSeeder extends Seeder
 {
     public function run()
     {
         // Jenis Unit
-        Permission::create(['name' => 'view_jenis_unit']);
-        Permission::create(['name' => 'create_jenis_unit']);
-        Permission::create(['name' => 'edit_jenis_unit']);
-        Permission::create(['name' => 'delete_jenis_unit']);
+        Permission::firstOrCreate(['name' => 'view_jenis_unit']);
+        Permission::firstOrCreate(['name' => 'create_jenis_unit']);
+        Permission::firstOrCreate(['name' => 'edit_jenis_unit']);
+        Permission::firstOrCreate(['name' => 'delete_jenis_unit']);
+
+        // Permission untuk menu Activities
+        $permission = Permission::firstOrCreate(['name' => 'view_activities']);
+        $role = Role::where('name', 'super-admin')->first();
+        if ($role) {
+            $role->givePermissionTo($permission);
+        }
     }
 } 
