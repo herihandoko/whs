@@ -113,6 +113,14 @@
                         </a>
                     </li>
                     @endcan
+                    @can('view_sparepart')
+                    <li class="nav-item {{ request()->is('sparepart*') ? 'active' : '' }}">
+                        <a class="nav-link d-flex align-items-center" href="{{ route('sparepart.index') }}">
+                            <i data-feather="tool"></i>
+                            <span class="menu-title text-truncate">Sparepart</span>
+                        </a>
+                    </li>
+                    @endcan
                     @can('view_status_order')
                     <li class="nav-item {{ request()->is('status-order*') ? 'active' : '' }}">
                         <a class="d-flex align-items-center" href="{{ route('status-order.index') }}">

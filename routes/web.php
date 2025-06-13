@@ -17,6 +17,7 @@ use App\Http\Controllers\MasterStatusOrderListController;
 use App\Http\Controllers\MasterJenisUnitController;
 use App\Http\Controllers\MasterBiayaTambahanController;
 use App\Http\Controllers\MasterKelompokController;
+use App\Http\Controllers\SparepartController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -71,4 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('biaya-tambahan', MasterBiayaTambahanController::class);
 
     Route::resource('kelompok', MasterKelompokController::class);
+
+    // Sparepart Routes
+    Route::resource('sparepart', SparepartController::class);
 });
