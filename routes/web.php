@@ -16,6 +16,7 @@ use App\Http\Controllers\MasterSupplierController;
 use App\Http\Controllers\MasterStatusOrderListController;
 use App\Http\Controllers\MasterJenisUnitController;
 use App\Http\Controllers\MasterBiayaTambahanController;
+use App\Http\Controllers\MasterKelompokController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -68,4 +69,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('jenis-unit', MasterJenisUnitController::class);
 
     Route::resource('biaya-tambahan', MasterBiayaTambahanController::class);
+
+    Route::resource('kelompok', MasterKelompokController::class);
 });

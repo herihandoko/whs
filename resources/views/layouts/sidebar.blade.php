@@ -77,5 +77,13 @@
             </a>
         </li>
         @endcan
+        @can('view_kelompok')
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" href="{{ route('kelompok.index') }}">
+                <i data-feather="layers"></i>
+                <span class="menu-title text-truncate">Kelompok</span>
+            </a>
+        </li>
+        @endcan
     </ul>
 </li> 
