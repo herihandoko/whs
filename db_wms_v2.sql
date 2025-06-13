@@ -11,11 +11,45 @@
  Target Server Version : 80023 (8.0.23)
  File Encoding         : 65001
 
- Date: 13/06/2025 14:12:22
+ Date: 13/06/2025 16:01:32
 */
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for activity_log
+-- ----------------------------
+DROP TABLE IF EXISTS `activity_log`;
+CREATE TABLE `activity_log` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `log_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `event` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `subject_id` bigint unsigned DEFAULT NULL,
+  `causer_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `causer_id` bigint unsigned DEFAULT NULL,
+  `properties` json DEFAULT NULL,
+  `batch_uuid` char(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `subject` (`subject_type`,`subject_id`),
+  KEY `causer` (`causer_type`,`causer_id`),
+  KEY `activity_log_log_name_index` (`log_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------
+-- Records of activity_log
+-- ----------------------------
+BEGIN;
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (1, 'master_satuan', 'created', 'App\\Models\\MasterSatuan', 'created', 5, NULL, NULL, '{\"attributes\": {\"id\": 5, \"created_at\": \"2025-06-13T08:00:00.000000Z\", \"created_by\": 1, \"deleted_at\": null, \"deleted_by\": null, \"updated_at\": \"2025-06-13T08:00:00.000000Z\", \"updated_by\": null, \"kode_satuan\": \"X\", \"nama_satuan\": \"Test\"}}', NULL, '2025-06-13 08:00:01', '2025-06-13 08:00:01');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (2, 'master_unit', 'created', 'App\\Models\\MasterUnit', 'created', 3, 'App\\Models\\User', 1, '{\"attributes\": {\"id\": 3, \"kode_unit\": \"testx\", \"nama_unit\": \"test\", \"created_at\": \"2025-06-13T08:01:19.000000Z\", \"created_by\": 1, \"deleted_at\": null, \"deleted_by\": null, \"kode_merek\": \"BLD\", \"updated_at\": \"2025-06-13T08:01:19.000000Z\", \"updated_by\": null, \"id_jenis_unit\": 1, \"serial_number\": \"123123\"}}', NULL, '2025-06-13 08:01:19', '2025-06-13 08:01:19');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (3, 'master_unit', 'updated', 'App\\Models\\MasterUnit', 'updated', 3, 'App\\Models\\User', 1, '{\"old\": {\"deleted_by\": null, \"updated_at\": \"2025-06-13T08:01:19.000000Z\"}, \"attributes\": {\"deleted_by\": 1, \"updated_at\": \"2025-06-13T08:01:36.000000Z\"}}', NULL, '2025-06-13 08:01:36', '2025-06-13 08:01:36');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (4, 'master_unit', 'deleted', 'App\\Models\\MasterUnit', 'deleted', 3, 'App\\Models\\User', 1, '{\"old\": {\"id\": 3, \"kode_unit\": \"testx\", \"nama_unit\": \"test\", \"created_at\": \"2025-06-13T08:01:19.000000Z\", \"created_by\": 1, \"deleted_at\": \"2025-06-13T08:01:36.000000Z\", \"deleted_by\": 1, \"kode_merek\": \"BLD\", \"updated_at\": \"2025-06-13T08:01:36.000000Z\", \"updated_by\": null, \"id_jenis_unit\": 1, \"serial_number\": \"123123\"}}', NULL, '2025-06-13 08:01:36', '2025-06-13 08:01:36');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (5, 'master_supplier', 'updated', 'App\\Models\\MasterSupplier', 'updated', 1, 'App\\Models\\User', 1, '{\"old\": {\"updated_at\": \"2025-06-12T01:11:44.000000Z\", \"updated_by\": null, \"kontak_person\": \"Agus\"}, \"attributes\": {\"updated_at\": \"2025-06-13T08:01:56.000000Z\", \"updated_by\": 1, \"kontak_person\": \"Agus Indra\"}}', NULL, '2025-06-13 08:01:56', '2025-06-13 08:01:56');
+COMMIT;
 
 -- ----------------------------
 -- Table structure for configs
@@ -112,6 +146,7 @@ CREATE TABLE `master_data_lokasi` (
   `lokasi_alamat` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -119,7 +154,7 @@ CREATE TABLE `master_data_lokasi` (
 -- Records of master_data_lokasi
 -- ----------------------------
 BEGIN;
-INSERT INTO `master_data_lokasi` (`id`, `lokasi_nama`, `lokasi_initial`, `lokasi_kota`, `country_supplier`, `city_supplier`, `province_supplier`, `kode_pos`, `lokasi_alamat`, `created_at`, `updated_at`) VALUES (1, 'Head Office Jakarta', 'HO', 'Jakarta Barat', 'Indonesia', 'Jakarta Barat', 'Jakarta', '11470', 'Jl Perjuangan', '2025-06-11 22:47:07', '2025-06-11 22:47:07');
+INSERT INTO `master_data_lokasi` (`id`, `lokasi_nama`, `lokasi_initial`, `lokasi_kota`, `country_supplier`, `city_supplier`, `province_supplier`, `kode_pos`, `lokasi_alamat`, `created_at`, `updated_at`, `deleted_at`) VALUES (1, 'Head Office Jakarta', 'HO', 'Jakarta Barat', 'Indonesia', 'Jakarta Barat', 'Jakarta', '11470', 'Jl Perjuangan', '2025-06-11 22:47:07', '2025-06-11 22:47:07', NULL);
 COMMIT;
 
 -- ----------------------------
@@ -131,6 +166,7 @@ CREATE TABLE `master_jenis_barang` (
   `nama_jenis` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -138,7 +174,7 @@ CREATE TABLE `master_jenis_barang` (
 -- Records of master_jenis_barang
 -- ----------------------------
 BEGIN;
-INSERT INTO `master_jenis_barang` (`id`, `nama_jenis`, `created_at`, `updated_at`) VALUES (1, 'Oil', '2025-06-11 23:48:34', '2025-06-11 23:48:34');
+INSERT INTO `master_jenis_barang` (`id`, `nama_jenis`, `created_at`, `updated_at`, `deleted_at`) VALUES (1, 'Oil', '2025-06-11 23:48:34', '2025-06-11 23:48:34', NULL);
 COMMIT;
 
 -- ----------------------------
@@ -198,6 +234,7 @@ CREATE TABLE `master_merek` (
   `nama_merek` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `master_merek_kode_merek_unique` (`kode_merek`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -206,7 +243,7 @@ CREATE TABLE `master_merek` (
 -- Records of master_merek
 -- ----------------------------
 BEGIN;
-INSERT INTO `master_merek` (`id`, `kode_merek`, `nama_merek`, `created_at`, `updated_at`) VALUES (1, 'BLD', 'Bolde', '2025-06-12 23:08:04', '2025-06-12 23:08:04');
+INSERT INTO `master_merek` (`id`, `kode_merek`, `nama_merek`, `created_at`, `updated_at`, `deleted_at`) VALUES (1, 'BLD', 'Bolde', '2025-06-12 23:08:04', '2025-06-12 23:08:04', NULL);
 COMMIT;
 
 -- ----------------------------
@@ -260,7 +297,7 @@ CREATE TABLE `master_satuan` (
   CONSTRAINT `master_satuan_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `master_satuan_deleted_by_foreign` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `master_satuan_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of master_satuan
@@ -270,6 +307,7 @@ INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `created_at`, `
 INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (2, 'PCS', 'Pieces', '2025-06-11 23:11:43', NULL, '2025-06-12 00:53:35', 1, NULL, NULL);
 INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (3, 'GRM', 'Gram', '2025-06-11 23:11:58', NULL, '2025-06-12 00:53:44', 1, NULL, NULL);
 INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (4, 'ROL', 'Roll', '2025-06-11 23:12:18', NULL, '2025-06-12 00:53:58', 1, NULL, NULL);
+INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (5, 'X', 'Test', '2025-06-13 08:00:00', 1, '2025-06-13 08:00:00', NULL, NULL, NULL);
 COMMIT;
 
 -- ----------------------------
@@ -386,7 +424,7 @@ CREATE TABLE `master_supplier` (
 -- Records of master_supplier
 -- ----------------------------
 BEGIN;
-INSERT INTO `master_supplier` (`id`, `kode_supplier`, `nama_supplier`, `alamat`, `kota`, `propinsi`, `negara`, `kode_pos`, `telepon`, `email`, `kontak_person`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (1, 'PTJM', 'PT Jaya Mandiri', 'Jl. Perjuangan No.1', 'Kbn Jeruk', 'Jakarta Barat', 'Indonesia', '110270', '02109012', 'agu@mail.com', 'Agus', '2025-06-12 01:11:44', 1, '2025-06-12 01:11:44', NULL, NULL, NULL);
+INSERT INTO `master_supplier` (`id`, `kode_supplier`, `nama_supplier`, `alamat`, `kota`, `propinsi`, `negara`, `kode_pos`, `telepon`, `email`, `kontak_person`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (1, 'PTJM', 'PT Jaya Mandiri', 'Jl. Perjuangan No.1', 'Kbn Jeruk', 'Jakarta Barat', 'Indonesia', '110270', '02109012', 'agu@mail.com', 'Agus Indra', '2025-06-12 01:11:44', 1, '2025-06-13 08:01:56', 1, NULL, NULL);
 COMMIT;
 
 -- ----------------------------
@@ -407,7 +445,7 @@ CREATE TABLE `master_unit` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `deleted_by` bigint unsigned DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of master_unit
@@ -415,6 +453,7 @@ CREATE TABLE `master_unit` (
 BEGIN;
 INSERT INTO `master_unit` (`id`, `created_by`, `kode_unit`, `nama_unit`, `kode_merek`, `id_jenis_unit`, `serial_number`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES (1, NULL, 'WHO', 'WORKSHOP HO', 'BLD', 1, '213123', 1, '2025-06-11 23:21:20', '2025-06-13 00:43:17', NULL, NULL);
 INSERT INTO `master_unit` (`id`, `created_by`, `kode_unit`, `nama_unit`, `kode_merek`, `id_jenis_unit`, `serial_number`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES (2, 1, 'test', 'test', 'BLD', 1, '1234567', NULL, '2025-06-13 00:43:07', '2025-06-13 00:43:07', NULL, NULL);
+INSERT INTO `master_unit` (`id`, `created_by`, `kode_unit`, `nama_unit`, `kode_merek`, `id_jenis_unit`, `serial_number`, `updated_by`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES (3, 1, 'testx', 'test', 'BLD', 1, '123123', NULL, '2025-06-13 08:01:19', '2025-06-13 08:01:36', '2025-06-13 08:01:36', 1);
 COMMIT;
 
 -- ----------------------------
@@ -426,7 +465,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of migrations
@@ -463,6 +502,9 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (34, '2025_06_13_03
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (35, '2025_06_13_031457_add_kelompok_permissions', 20);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (36, '2025_06_13_032216_add_kelompok_permissions', 21);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (37, '2024_03_21_create_master_sparepart_table', 22);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (38, '2025_06_13_073433_create_activity_log_table', 23);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (39, '2025_06_13_073434_add_event_column_to_activity_log_table', 23);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (40, '2025_06_13_073435_add_batch_uuid_column_to_activity_log_table', 23);
 COMMIT;
 
 -- ----------------------------
@@ -534,7 +576,7 @@ CREATE TABLE `permissions` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `permissions_name_guard_name_unique` (`name`,`guard_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=83 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of permissions
@@ -612,6 +654,7 @@ INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at
 INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES (79, 'create_sparepart', 'web', '2025-06-13 03:48:50', '2025-06-13 03:48:50');
 INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES (80, 'update_sparepart', 'web', '2025-06-13 03:48:50', '2025-06-13 03:48:50');
 INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES (81, 'delete_sparepart', 'web', '2025-06-13 03:48:50', '2025-06-13 03:48:50');
+INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES (82, 'view_activities', 'web', '2025-06-13 08:05:47', '2025-06-13 08:05:47');
 COMMIT;
 
 -- ----------------------------
@@ -729,6 +772,7 @@ INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (78, 1);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (79, 1);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (80, 1);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (81, 1);
+INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (82, 1);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (1, 2);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (2, 2);
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES (3, 2);
@@ -813,7 +857,7 @@ CREATE TABLE `users` (
 -- Records of users
 -- ----------------------------
 BEGIN;
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES (1, 'Super Admin', 'admin@admin.com', '2025-06-10 15:16:26', '$2y$10$upt6XiT97BZa6zjfRR6VWeDF2CVrpM0p23t.7YRK2GCdZzM2cAUIy', 'g0PO65b2Wz33Fj4xus6tQe6DDvKOaK6p3kIgkCjR5jYiHlIbiwlD5jANIsXh', '2025-06-10 15:16:26', '2025-06-10 15:16:26');
+INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES (1, 'Super Admin', 'admin@admin.com', '2025-06-10 15:16:26', '$2y$10$upt6XiT97BZa6zjfRR6VWeDF2CVrpM0p23t.7YRK2GCdZzM2cAUIy', 'QmMiTkE08hoE9U3RaONIMVuqTRIihprqUAMebbwvzwzba9ulKZhP5CEBlTzS', '2025-06-10 15:16:26', '2025-06-10 15:16:26');
 COMMIT;
 
 SET FOREIGN_KEY_CHECKS = 1;
