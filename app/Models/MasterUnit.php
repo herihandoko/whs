@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class MasterUnit extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'master_unit';
     
@@ -22,6 +24,10 @@ class MasterUnit extends Model
         'updated_by',
         'deleted_by'
     ];
+
+    protected static $logAttributes = ['*'];
+    protected static $logName = 'master_unit';
+    protected static $logOnlyDirty = true;
 
     public function merek()
     {
@@ -46,5 +52,13 @@ class MasterUnit extends Model
     public function deletedBy()
     {
         return $this->belongsTo(User::class, 'deleted_by');
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty()
+            ->useLogName('master_unit');
     }
 } 

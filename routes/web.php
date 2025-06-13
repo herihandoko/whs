@@ -75,4 +75,6 @@ Route::middleware('auth')->group(function () {
 
     // Sparepart Routes
     Route::resource('sparepart', SparepartController::class);
+
+    Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 });
