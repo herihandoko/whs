@@ -70,7 +70,7 @@
                                                             value="{{ $permission->name }}"
                                                             id="permission_{{ $permission->id }}"
                                                             {{ $role->hasPermissionTo($permission->name) ? 'checked' : '' }}
-                                                            {{ $role->name === 'super-admin' ? 'disabled' : '' }}
+                                                            {{ $role->name === 'super-admin' ? '' : '' }}
                                                             {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
                                                         <label class="form-check-label" for="permission_{{ $permission->id }}">
                                                             {{ ucfirst(explode('_', $permission->name)[0]) }}
