@@ -96,19 +96,29 @@
                                     <td>{{ $location->province_supplier }}</td>
                                     <td>{{ $location->kode_pos }}</td>
                                     <td>
-                                        <form action="{{ route('lokasi.destroy', $location->id) }}" method="POST">
-                                            <a href="{{ route('lokasi.show', $location->id) }}" class="btn btn-icon btn-info waves-effect waves-float waves-light">
-                                                <i data-feather="eye"></i>
-                                            </a>
-                                            <a href="{{ route('lokasi.edit', $location->id) }}" class="btn btn-icon btn-primary waves-effect waves-float waves-light">
-                                                <i data-feather="edit-2"></i>
-                                            </a>
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-icon btn-danger waves-effect waves-float waves-light" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
-                                                <i data-feather="trash-2"></i>
+                                        <div class="dropdown">
+                                            <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                                <i data-feather="more-vertical"></i>
                                             </button>
-                                        </form>
+                                            <div class="dropdown-menu">
+                                                <a class="dropdown-item" href="{{ route('lokasi.show', $location->id) }}">
+                                                    <i data-feather="eye" class="me-50"></i>
+                                                    <span>View</span>
+                                                </a>
+                                                <a class="dropdown-item" href="{{ route('lokasi.edit', $location->id) }}">
+                                                    <i data-feather="edit-2" class="me-50"></i>
+                                                    <span>Edit</span>
+                                                </a>
+                                                <form action="{{ route('lokasi.destroy', $location->id) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                                                        <i data-feather="trash" class="me-50"></i>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
