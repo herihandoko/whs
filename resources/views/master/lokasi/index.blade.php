@@ -35,7 +35,7 @@
                             <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                                 <i data-feather="search"></i> Cari
                             </button>
-                            <a href="{{ route('lokasi.index') }}" class="btn btn-secondary waves-effect waves-float waves-light">
+                            <a href="{{ route('lokasi.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
                                 <i data-feather="refresh-ccw"></i> Reset
                             </a>
                         </div>
