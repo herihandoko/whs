@@ -12,7 +12,7 @@ class SparepartPermissionSeeder extends Seeder
         $permissions = [
             'view_sparepart',
             'create_sparepart',
-            'update_sparepart',
+            'edit_sparepart',
             'delete_sparepart'
         ];
 
