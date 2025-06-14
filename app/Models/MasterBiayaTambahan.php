@@ -16,16 +16,11 @@ class MasterBiayaTambahan extends Model
 
     protected $fillable = [
         'nama_biaya',
-        'kode_biaya',
-        'deskripsi',
-        'nominal',
-        'satuan',
-        'aktif'
+        'deskripsi'
     ];
 
     protected $casts = [
-        'nominal' => 'decimal:2',
-        'aktif' => 'boolean'
+        // removed 'nominal' and 'aktif'
     ];
 
     protected static $logAttributes = ['*'];

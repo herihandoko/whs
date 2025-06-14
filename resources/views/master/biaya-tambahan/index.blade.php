@@ -25,17 +25,6 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="mb-1">
-                                <label class="form-label" for="kode_biaya">Kode Biaya</label>
-                                <input type="text" 
-                                    class="form-control" 
-                                    id="kode_biaya" 
-                                    name="kode_biaya" 
-                                    value="{{ request('kode_biaya') }}"
-                                    placeholder="Cari kode biaya...">
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
                                 <label class="form-label" for="nama_biaya">Nama Biaya</label>
                                 <input type="text" 
                                     class="form-control" 
@@ -89,11 +78,8 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>Kode Biaya</th>
                                 <th>Nama Biaya</th>
-                                <th>Nominal</th>
-                                <th>Satuan</th>
-                                <th>Status</th>
+                                <th>Deskripsi</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -101,15 +87,8 @@
                             @forelse($biayaTambahan as $key => $item)
                             <tr>
                                 <td>{{ $key + 1 }}</td>
-                                <td>{{ $item->kode_biaya }}</td>
                                 <td>{{ $item->nama_biaya }}</td>
-                                <td>{{ number_format($item->nominal, 2) }}</td>
-                                <td>{{ $item->satuan }}</td>
-                                <td>
-                                    <span class="badge bg-{{ $item->aktif ? 'success' : 'danger' }}">
-                                        {{ $item->aktif ? 'Aktif' : 'Tidak Aktif' }}
-                                    </span>
-                                </td>
+                                <td>{{ $item->deskripsi }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -142,7 +121,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="4" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

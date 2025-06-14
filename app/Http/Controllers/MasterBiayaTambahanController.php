@@ -49,11 +49,7 @@ class MasterBiayaTambahanController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama_biaya' => 'required|string|max:150',
-            'kode_biaya' => 'required|string|max:50|unique:master_biaya_tambahan,kode_biaya',
             'deskripsi' => 'nullable|string',
-            'nominal' => 'required|numeric|min:0',
-            'satuan' => 'nullable|string|max:50',
-            'aktif' => 'required|boolean'
         ]);
 
         if ($validator->fails()) {
@@ -64,7 +60,7 @@ class MasterBiayaTambahanController extends Controller
 
         try {
             DB::beginTransaction();
-            MasterBiayaTambahan::create($request->all());
+            MasterBiayaTambahan::create($request->only(['nama_biaya', 'deskripsi']));
             DB::commit();
             return redirect()->route('biaya-tambahan.index')->with('success', 'Data berhasil disimpan');
         } catch (\Exception $e) {
@@ -109,11 +105,7 @@ class MasterBiayaTambahanController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama_biaya' => 'required|string|max:150',
-            'kode_biaya' => 'required|string|max:50|unique:master_biaya_tambahan,kode_biaya,' . $id,
             'deskripsi' => 'nullable|string',
-            'nominal' => 'required|numeric|min:0',
-            'satuan' => 'nullable|string|max:50',
-            'aktif' => 'required|boolean'
         ]);
 
         if ($validator->fails()) {
@@ -125,7 +117,7 @@ class MasterBiayaTambahanController extends Controller
         try {
             DB::beginTransaction();
             $biayaTambahan = MasterBiayaTambahan::findOrFail($id);
-            $biayaTambahan->update($request->all());
+            $biayaTambahan->update($request->only(['nama_biaya', 'deskripsi']));
             DB::commit();
             return redirect()->route('biaya-tambahan.index')->with('success', 'Data berhasil diperbarui');
         } catch (\Exception $e) {
