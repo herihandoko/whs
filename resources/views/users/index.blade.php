@@ -17,7 +17,7 @@
             <div class="card-header">
                 <h4 class="card-title">Users</h4>
                 <a href="{{ route('users.create') }}" class="btn btn-primary waves-effect waves-float waves-light">
-                    <i data-feather="plus"></i> Add New User
+                    <i data-feather="plus"></i> Tambah User
                 </a>
             </div>
             <div class="card-body">

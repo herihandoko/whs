@@ -85,9 +85,12 @@
                                     </div>
                                 </div>
                                 @endforeach
-
-                                <div class="col-12">
-                                    <button type="submit" class="btn btn-primary me-1 mt-1">Save Changes</button>
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i data-feather="save" class="me-1"></i> Simpan
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </form>

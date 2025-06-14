@@ -27,7 +27,7 @@
             <div class="card-header">
                 <h4 class="card-title">Permissions</h4>
                 <a href="{{ route('permissions.create') }}" class="btn btn-primary waves-effect waves-float waves-light">
-                    <i data-feather="plus"></i> Add New Permission
+                    <i data-feather="plus"></i> Tambah Permission
                 </a>
             </div>
             <div class="card-body">

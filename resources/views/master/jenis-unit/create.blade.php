@@ -12,10 +12,8 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('jenis-unit.index') }}" class="dt-button btn btn-secondary">
-                            <span>
-                                <i data-feather="arrow-left"></i> Kembali
-                            </span>
+                        <a href="{{ route('jenis-unit.index') }}" class="dt-button create-new btn btn-warning">
+                            <i data-feather="arrow-left"></i> Kembali
                         </a>
                     </div>
                 </div>

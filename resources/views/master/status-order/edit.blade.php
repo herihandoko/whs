@@ -46,9 +46,13 @@
                             </div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary mt-2">
-                        <i data-feather="save"></i> Simpan Perubahan
-                    </button>
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="save" class="me-1"></i> Simpan
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>

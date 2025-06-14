@@ -8,8 +8,8 @@
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title">Create New Role</h4>
-                <a href="{{ route('roles.index') }}" class="btn btn-primary waves-effect waves-float waves-light">
-                    <i data-feather="arrow-left"></i> Back to List
+                <a href="{{ route('roles.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                    <i data-feather="arrow-left"></i> Kembali
                 </a>
             </div>
             <div class="card-body">
@@ -86,8 +86,9 @@
 
                     <div class="row mt-2">
                         <div class="col-sm-9 offset-sm-3">
-                            <button type="submit" class="btn btn-primary me-1">Submit</button>
-                            <a href="{{ route('roles.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary me-1">
+                                <i data-feather="save" class="me-1"></i> Simpan
+                            </button>
                         </div>
                     </div>
                 </form>

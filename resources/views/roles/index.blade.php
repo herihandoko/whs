@@ -42,7 +42,7 @@
             <div class="card-header">
                 <h4 class="card-title">Roles</h4>
                 <a href="{{ route('roles.create') }}" class="btn btn-primary waves-effect waves-float waves-light">
-                    <i data-feather="plus"></i> Add New Role
+                    <i data-feather="plus"></i> Tambah Role
                 </a>
             </div>
             <div class="card-body">
