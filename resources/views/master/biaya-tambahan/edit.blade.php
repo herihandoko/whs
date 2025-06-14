@@ -81,9 +81,16 @@
                             </div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary mt-2">
-                        <i data-feather="save"></i> Simpan Perubahan
-                    </button>
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-1">
+                                <i data-feather="save" class="me-1"></i> Simpan
+                            </button>
+                            <a href="{{ route('biaya-tambahan.index') }}" class="btn btn-outline-secondary">
+                                <i data-feather="x" class="me-1"></i> Batal
+                            </a>
+                        </div>
+                    </div>
                 </form>
             </div>
         </div>
