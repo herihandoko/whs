@@ -19,11 +19,6 @@ class MasterSupplierController extends Controller
         $this->middleware(['permission:view_supplier']);
         $query = MasterSupplier::query();
 
-        // Filter kode supplier
-        if ($request->has('kode_supplier') && !empty($request->kode_supplier)) {
-            $query->where('kode_supplier', 'like', '%' . $request->kode_supplier . '%');
-        }
-
         // Filter nama supplier
         if ($request->has('nama_supplier') && !empty($request->nama_supplier)) {
             $query->where('nama_supplier', 'like', '%' . $request->nama_supplier . '%');
@@ -44,7 +39,6 @@ class MasterSupplierController extends Controller
         $this->middleware(['permission:create_supplier']);
         
         $validator = Validator::make($request->all(), [
-            'kode_supplier' => 'required|unique:master_supplier,kode_supplier|max:20',
             'nama_supplier' => 'required|max:255',
             'alamat' => 'required',
             'kota' => 'nullable|max:100',
@@ -89,7 +83,6 @@ class MasterSupplierController extends Controller
         $this->middleware(['permission:edit_supplier']);
         
         $validator = Validator::make($request->all(), [
-            'kode_supplier' => 'required|max:20|unique:master_supplier,kode_supplier,' . $supplier->id,
             'nama_supplier' => 'required|max:255',
             'alamat' => 'required',
             'kota' => 'nullable|max:100',

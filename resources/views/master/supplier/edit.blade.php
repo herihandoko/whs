@@ -38,17 +38,6 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="kode_supplier">Kode Supplier <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('kode_supplier') is-invalid @enderror" 
-                                    id="kode_supplier" name="kode_supplier" value="{{ old('kode_supplier', $supplier->kode_supplier) }}" 
-                                    placeholder="Masukkan kode supplier">
-                                @error('kode_supplier')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
                                 <label class="form-label" for="nama_supplier">Nama Supplier <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nama_supplier') is-invalid @enderror" 
                                     id="nama_supplier" name="nama_supplier" value="{{ old('nama_supplier', $supplier->nama_supplier) }}" 

@@ -29,10 +29,6 @@
                         <form method="GET" action="{{ route('supplier.index') }}">
                             <div class="row">
                                 <div class="col-md-4 mb-1">
-                                    <label class="form-label">Kode Supplier</label>
-                                    <input type="text" class="form-control" name="kode_supplier" value="{{ request('kode_supplier') }}" placeholder="Cari kode supplier...">
-                                </div>
-                                <div class="col-md-4 mb-1">
                                     <label class="form-label">Nama Supplier</label>
                                     <input type="text" class="form-control" name="nama_supplier" value="{{ request('nama_supplier') }}" placeholder="Cari nama supplier...">
                                 </div>
@@ -54,7 +50,6 @@
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>Kode</th>
                                 <th>Nama</th>
                                 <th>Alamat</th>
                                 <th>Kota</th>
@@ -69,7 +64,6 @@
                             @forelse ($supplier as $item)
                             <tr>
                                 <td>{{ $loop->iteration + $supplier->firstItem() - 1 }}</td>
-                                <td>{{ $item->kode_supplier }}</td>
                                 <td>{{ $item->nama_supplier }}</td>
                                 <td>{{ $item->alamat }}</td>
                                 <td>{{ $item->kota }}</td>

@@ -15,7 +15,6 @@ class MasterSupplier extends Model
     protected $table = 'master_supplier';
     
     protected $fillable = [
-        'kode_supplier',
         'nama_supplier',
         'alamat',
         'kota',
