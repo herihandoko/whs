@@ -18,9 +18,6 @@ class MasterDataLokasi extends Model
         'lokasi_nama',
         'lokasi_initial',
         'lokasi_kota',
-        'country_supplier',
-        'city_supplier',
-        'province_supplier',
         'kode_pos',
         'lokasi_alamat'
     ];

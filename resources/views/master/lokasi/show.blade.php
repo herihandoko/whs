@@ -30,18 +30,6 @@
                             <td>{{ $lokasi->lokasi_kota }}</td>
                         </tr>
                         <tr>
-                            <th class="bg-light">Negara Supplier</th>
-                            <td>{{ $lokasi->country_supplier }}</td>
-                        </tr>
-                        <tr>
-                            <th class="bg-light">Kota Supplier</th>
-                            <td>{{ $lokasi->city_supplier }}</td>
-                        </tr>
-                        <tr>
-                            <th class="bg-light">Provinsi Supplier</th>
-                            <td>{{ $lokasi->province_supplier }}</td>
-                        </tr>
-                        <tr>
                             <th class="bg-light">Kode Pos</th>
                             <td>{{ $lokasi->kode_pos }}</td>
                         </tr>

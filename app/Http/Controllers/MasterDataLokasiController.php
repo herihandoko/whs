@@ -33,16 +33,6 @@ class MasterDataLokasiController extends Controller
             $query->where('lokasi_kota', 'like', '%' . $request->lokasi_kota . '%');
         }
 
-        // Filter negara supplier
-        if ($request->filled('country_supplier')) {
-            $query->where('country_supplier', 'like', '%' . $request->country_supplier . '%');
-        }
-
-        // Filter provinsi supplier
-        if ($request->filled('province_supplier')) {
-            $query->where('province_supplier', 'like', '%' . $request->province_supplier . '%');
-        }
-
         $locations = $query->latest()->paginate(10);
         return view('master.lokasi.index', compact('locations'));
     }
@@ -71,9 +61,6 @@ class MasterDataLokasiController extends Controller
             'lokasi_nama' => 'required|max:50',
             'lokasi_initial' => 'required|max:50',
             'lokasi_kota' => 'required|max:50',
-            'country_supplier' => 'required|max:50',
-            'city_supplier' => 'required|max:50',
-            'province_supplier' => 'required|max:50',
             'kode_pos' => 'required|max:50',
             'lokasi_alamat' => 'required'
         ]);
@@ -127,9 +114,6 @@ class MasterDataLokasiController extends Controller
             'lokasi_nama' => 'required|max:50',
             'lokasi_initial' => 'required|max:50',
             'lokasi_kota' => 'required|max:50',
-            'country_supplier' => 'required|max:50',
-            'city_supplier' => 'required|max:50',
-            'province_supplier' => 'required|max:50',
             'kode_pos' => 'required|max:50',
             'lokasi_alamat' => 'required'
         ]);

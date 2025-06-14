@@ -29,18 +29,6 @@
                                 <input type="text" class="form-control" id="lokasi_kota" name="lokasi_kota" value="{{ request('lokasi_kota') }}">
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label class="form-label" for="country_supplier">Negara Supplier</label>
-                                <input type="text" class="form-control" id="country_supplier" name="country_supplier" value="{{ request('country_supplier') }}">
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label class="form-label" for="province_supplier">Provinsi Supplier</label>
-                                <input type="text" class="form-control" id="province_supplier" name="province_supplier" value="{{ request('province_supplier') }}">
-                            </div>
-                        </div>
                     </div>
                     <div class="row mt-1">
                         <div class="col-12">
@@ -77,9 +65,6 @@
                                 <th>Nama Lokasi</th>
                                 <th>Initial</th>
                                 <th>Kota</th>
-                                <th>Negara Supplier</th>
-                                <th>Kota Supplier</th>
-                                <th>Provinsi Supplier</th>
                                 <th>Kode Pos</th>
                                 <th style="width: 150px">Aksi</th>
                             </tr>
@@ -91,9 +76,6 @@
                                     <td>{{ $location->lokasi_nama }}</td>
                                     <td>{{ $location->lokasi_initial }}</td>
                                     <td>{{ $location->lokasi_kota }}</td>
-                                    <td>{{ $location->country_supplier }}</td>
-                                    <td>{{ $location->city_supplier }}</td>
-                                    <td>{{ $location->province_supplier }}</td>
                                     <td>{{ $location->kode_pos }}</td>
                                     <td>
                                         <div class="dropdown">

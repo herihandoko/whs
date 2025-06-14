@@ -51,24 +51,6 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="country_supplier">Negara Supplier</label>
-                                <input type="text" class="form-control @error('country_supplier') is-invalid @enderror" id="country_supplier" name="country_supplier" value="{{ old('country_supplier') }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="city_supplier">Kota Supplier</label>
-                                <input type="text" class="form-control @error('city_supplier') is-invalid @enderror" id="city_supplier" name="city_supplier" value="{{ old('city_supplier') }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="province_supplier">Provinsi Supplier</label>
-                                <input type="text" class="form-control @error('province_supplier') is-invalid @enderror" id="province_supplier" name="province_supplier" value="{{ old('province_supplier') }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
                                 <label class="form-label" for="kode_pos">Kode Pos</label>
                                 <input type="text" class="form-control @error('kode_pos') is-invalid @enderror" id="kode_pos" name="kode_pos" value="{{ old('kode_pos') }}" required>
                             </div>
