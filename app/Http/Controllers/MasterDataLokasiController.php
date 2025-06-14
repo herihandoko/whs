@@ -71,7 +71,9 @@ class MasterDataLokasiController extends Controller
                 ->withInput();
         }
 
-        MasterDataLokasi::create($request->all());
+        $validated = $request->all();
+        $validated['created_by'] = auth()->id();
+        MasterDataLokasi::create($validated);
         return redirect()->route('lokasi.index')
             ->with('success', 'Lokasi berhasil ditambahkan.');
     }
@@ -124,7 +126,9 @@ class MasterDataLokasiController extends Controller
                 ->withInput();
         }
 
-        $lokasi->update($request->all());
+        $validated = $request->all();
+        $validated['updated_by'] = auth()->id();
+        $lokasi->update($validated);
         return redirect()->route('lokasi.index')
             ->with('success', 'Lokasi berhasil diperbarui.');
     }
@@ -138,6 +142,8 @@ class MasterDataLokasiController extends Controller
     public function destroy(MasterDataLokasi $lokasi)
     {
         $this->middleware(['permission:delete_lokasi']);
+        $lokasi->deleted_by = auth()->id();
+        $lokasi->save();
         $lokasi->delete();
         return redirect()->route('lokasi.index')
             ->with('success', 'Lokasi berhasil dihapus.');

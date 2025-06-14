@@ -48,7 +48,9 @@ class MasterJenisBarangController extends Controller
                 ->withInput();
         }
 
-        MasterJenisBarang::create($request->all());
+        $data = $request->all();
+        $data['created_by'] = auth()->id();
+        MasterJenisBarang::create($data);
         return redirect()
             ->route('jenis-barang.index')
             ->with('success', 'Data jenis barang berhasil ditambahkan');
@@ -81,7 +83,9 @@ class MasterJenisBarangController extends Controller
                 ->withInput();
         }
 
-        $jenis_barang->update($request->all());
+        $data = $request->all();
+        $data['updated_by'] = auth()->id();
+        $jenis_barang->update($data);
         return redirect()
             ->route('jenis-barang.index')
             ->with('success', 'Data jenis barang berhasil diperbarui');

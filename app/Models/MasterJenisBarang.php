@@ -13,7 +13,12 @@ class MasterJenisBarang extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'master_jenis_barang';
-    protected $fillable = ['nama_jenis'];
+    protected $fillable = [
+        'nama_jenis',
+        'created_by',
+        'updated_by',
+        'deleted_by'
+    ];
 
     protected static $logAttributes = ['*'];
     protected static $logName = 'master_jenis_barang';

@@ -16,7 +16,10 @@ class MasterBiayaTambahan extends Model
 
     protected $fillable = [
         'nama_biaya',
-        'deskripsi'
+        'deskripsi',
+        'created_by',
+        'updated_by',
+        'deleted_by'
     ];
 
     protected $casts = [

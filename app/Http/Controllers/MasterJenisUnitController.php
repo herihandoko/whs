@@ -115,6 +115,8 @@ class MasterJenisUnitController extends Controller
         DB::beginTransaction();
         try {
             $jenis_unit = MasterJenisUnit::findOrFail($id);
+            $jenis_unit->deleted_by = auth()->id();
+            $jenis_unit->save();
             $jenis_unit->delete();
             DB::commit();
             return redirect()->route('jenis-unit.index')

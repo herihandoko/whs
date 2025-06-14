@@ -75,7 +75,9 @@ class MasterMerekController extends Controller
 
         DB::beginTransaction();
         try {
-            MasterMerek::create($request->all());
+            $data = $request->all();
+            $data['created_by'] = auth()->id();
+            MasterMerek::create($data);
             DB::commit();
             return redirect()->route('merek.index')
                 ->with('success', 'Data merek berhasil ditambahkan');
@@ -103,7 +105,9 @@ class MasterMerekController extends Controller
         DB::beginTransaction();
         try {
             $merek = MasterMerek::findOrFail($id);
-            $merek->update($request->all());
+            $data = $request->all();
+            $data['updated_by'] = auth()->id();
+            $merek->update($data);
             DB::commit();
             return redirect()->route('merek.index')
                 ->with('success', 'Data merek berhasil diupdate');
@@ -120,6 +124,8 @@ class MasterMerekController extends Controller
         DB::beginTransaction();
         try {
             $merek = MasterMerek::findOrFail($id);
+            $merek->deleted_by = auth()->id();
+            $merek->save();
             $merek->delete();
             DB::commit();
             return redirect()->route('merek.index')

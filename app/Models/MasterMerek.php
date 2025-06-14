@@ -13,7 +13,13 @@ class MasterMerek extends Model
     use HasFactory, SoftDeletes, LogsActivity;
     
     protected $table = 'master_merek';
-    protected $fillable = ['kode_merek', 'nama_merek'];
+    protected $fillable = [
+        'kode_merek',
+        'nama_merek',
+        'created_by',
+        'updated_by',
+        'deleted_by'
+    ];
 
     protected static $logAttributes = ['*'];
     protected static $logName = 'master_merek';

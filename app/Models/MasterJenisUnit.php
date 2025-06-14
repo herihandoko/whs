@@ -13,7 +13,11 @@ class MasterJenisUnit extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'master_jenis_unit';
-    protected $fillable = ['nama', 'keterangan'];
+    protected $fillable = [
+        'nama',
+        'keterangan',
+        'deleted_by'
+    ];
 
     protected static $logAttributes = ['*'];
     protected static $logName = 'master_jenis_unit';

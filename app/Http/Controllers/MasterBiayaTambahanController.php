@@ -60,7 +60,9 @@ class MasterBiayaTambahanController extends Controller
 
         try {
             DB::beginTransaction();
-            MasterBiayaTambahan::create($request->only(['nama_biaya', 'deskripsi']));
+            $data = $request->only(['nama_biaya', 'deskripsi']);
+            $data['created_by'] = auth()->id();
+            MasterBiayaTambahan::create($data);
             DB::commit();
             return redirect()->route('biaya-tambahan.index')->with('success', 'Data berhasil disimpan');
         } catch (\Exception $e) {
@@ -117,7 +119,9 @@ class MasterBiayaTambahanController extends Controller
         try {
             DB::beginTransaction();
             $biayaTambahan = MasterBiayaTambahan::findOrFail($id);
-            $biayaTambahan->update($request->only(['nama_biaya', 'deskripsi']));
+            $data = $request->only(['nama_biaya', 'deskripsi']);
+            $data['updated_by'] = auth()->id();
+            $biayaTambahan->update($data);
             DB::commit();
             return redirect()->route('biaya-tambahan.index')->with('success', 'Data berhasil diperbarui');
         } catch (\Exception $e) {
@@ -139,6 +143,8 @@ class MasterBiayaTambahanController extends Controller
         try {
             DB::beginTransaction();
             $biayaTambahan = MasterBiayaTambahan::findOrFail($id);
+            $biayaTambahan->deleted_by = auth()->id();
+            $biayaTambahan->save();
             $biayaTambahan->delete();
             DB::commit();
             return redirect()->route('biaya-tambahan.index')->with('success', 'Data berhasil dihapus');
