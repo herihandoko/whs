@@ -85,5 +85,11 @@
             </a>
         </li>
         @endcan
+        <li class="nav-item">
+            <a href="{{ route('karyawan.index') }}" class="nav-link {{ request()->routeIs('karyawan.*') ? 'active' : '' }}">
+                <i class="nav-icon fas fa-users"></i>
+                <p>Karyawan</p>
+            </a>
+        </li>
     </ul>
 </li> 

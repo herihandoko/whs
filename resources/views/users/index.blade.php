@@ -27,6 +27,9 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
+                                <th>Jabatan</th>
+                                <th>Lokasi</th>
+                                <th>Attendance</th>
                                 <th>Role</th>
                                 <th>Created At</th>
                                 <th>Actions</th>
@@ -37,6 +40,15 @@
                             <tr>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
+                                <td>{{ $user->jabatan ?? '-' }}</td>
+                                <td>{{ $user->lokasi->lokasi_nama ?? '-' }}</td>
+                                <td>
+                                    @if($user->is_attn)
+                                    <span class="badge bg-success">Aktif</span>
+                                    @else
+                                    <span class="badge bg-danger">Tidak Aktif</span>
+                                    @endif
+                                </td>
                                 <td>
                                     @foreach($user->roles as $role)
                                         <span class="badge rounded-pill badge-light-success">{{ $role->name }}</span>

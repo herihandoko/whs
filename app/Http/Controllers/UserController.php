@@ -16,7 +16,7 @@ class UserController extends Controller
 
     public function index()
     {
-        $users = User::with('roles')->get();
+        $users = User::with(['roles', 'lokasi'])->get();
         $roles = Role::all();
         return view('users.index', compact('users', 'roles'));
     }
@@ -24,7 +24,8 @@ class UserController extends Controller
     public function create()
     {
         $roles = Role::all();
-        return view('users.create', compact('roles'));
+        $lokasi = \App\Models\MasterDataLokasi::all();
+        return view('users.create', compact('roles', 'lokasi'));
     }
 
     public function store(Request $request)
@@ -33,13 +34,20 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6',
-            'role' => 'required'
+            'role' => 'required',
+            'jabatan' => 'required',
+            'id_lokasi' => 'required|exists:master_data_lokasi,id',
+            'is_attn' => 'nullable|in:1'
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => bcrypt($request->password)
+            'password' => bcrypt($request->password),
+            'jabatan' => $request->jabatan,
+            'id_lokasi' => $request->id_lokasi,
+            'is_attn' => $request->is_attn ?? false,
+            'created_by' => auth()->id()
         ]);
 
         $user->assignRole($request->role);
@@ -51,7 +59,8 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $roles = Role::all();
-        return view('users.edit', compact('user', 'roles'));
+        $lokasi = \App\Models\MasterDataLokasi::all();
+        return view('users.edit', compact('user', 'roles', 'lokasi'));
     }
 
     public function update(Request $request, User $user)
@@ -59,18 +68,26 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:users,email,' . $user->id,
-            'role' => 'required'
+            'role' => 'required',
+            'jabatan' => 'required',
+            'id_lokasi' => 'required|exists:master_data_lokasi,id',
+            'is_attn' => 'nullable|in:1'
         ]);
 
-        $user->update([
+        $data = [
             'name' => $request->name,
-            'email' => $request->email
-        ]);
+            'email' => $request->email,
+            'jabatan' => $request->jabatan,
+            'id_lokasi' => $request->id_lokasi,
+            'is_attn' => $request->is_attn ?? false,
+            'updated_by' => auth()->id()
+        ];
 
         if ($request->password) {
-            $user->update(['password' => bcrypt($request->password)]);
+            $data['password'] = bcrypt($request->password);
         }
 
+        $user->update($data);
         $user->syncRoles([$request->role]);
 
         return redirect()->route('users.index')
@@ -79,6 +96,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        $user->deleted_by = auth()->id();
+        $user->save();
         $user->delete();
         return redirect()->route('users.index')
             ->with('success', 'User deleted successfully.');

@@ -137,6 +137,14 @@
                         </a>
                     </li>
                     @endcan
+                    @can('view_karyawan')
+                    <li class="nav-item {{ request()->is('karyawan*') ? 'active' : '' }}">
+                        <a class="nav-link d-flex align-items-center" href="{{ route('karyawan.index') }}">
+                            <i data-feather="users"></i>
+                            <span class="menu-title text-truncate">Karyawan</span>
+                        </a>
+                    </li>
+                    @endcan
                 </ul>
             </li>
             @endcanany

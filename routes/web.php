@@ -18,6 +18,7 @@ use App\Http\Controllers\MasterJenisUnitController;
 use App\Http\Controllers\MasterBiayaTambahanController;
 use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
+use App\Http\Controllers\MasterKaryawanController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -77,4 +78,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('sparepart', SparepartController::class);
 
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
+
+    Route::resource('karyawan', MasterKaryawanController::class);
 });

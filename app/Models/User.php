@@ -22,6 +22,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'jabatan',
+        'id_lokasi',
+        'is_attn'
     ];
 
     /**
@@ -41,5 +44,12 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'is_attn' => 'boolean',
     ];
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'id_lokasi');
+    }
 }

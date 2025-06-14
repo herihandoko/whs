@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             PosisiBarangPermissionSeeder::class,
             SupplierPermissionSeeder::class,
             SparepartPermissionSeeder::class,
+            KaryawanPermissionSeeder::class,
         ]);
 
         // Create default super admin user
