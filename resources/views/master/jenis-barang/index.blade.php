@@ -6,10 +6,8 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header border-bottom p-1">
-                <div class="head-label">
-                    <h4 class="mb-0">Filter</h4>
-                </div>
+            <div class="card-header">
+                <h4 class="card-title">Filter</h4>
             </div>
             <div class="card-body">
                 <form method="GET" action="{{ route('jenis-barang.index') }}">
@@ -17,20 +15,20 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_jenis">Nama Jenis</label>
-                                <input type="text" 
-                                    class="form-control" 
-                                    id="nama_jenis" 
-                                    name="nama_jenis" 
+                                <input type="text"
+                                    class="form-control"
+                                    id="nama_jenis"
+                                    name="nama_jenis"
                                     value="{{ request('nama_jenis') }}"
                                     placeholder="Cari nama jenis...">
                             </div>
                         </div>
-                        <div class="col-md-3 mt-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="search" class="me-1"></i> Cari
+                        <div class="col-md-12 mt-1 align-self-end">
+                            <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
+                                <i data-feather="search"></i> Cari
                             </button>
-                            <a href="{{ route('jenis-barang.index') }}" class="btn btn-warning">
-                                <i data-feather="refresh-ccw" class="me-1"></i> Reset
+                            <a href="{{ route('jenis-barang.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                                <i data-feather="refresh-ccw"></i> Reset
                             </a>
                         </div>
                     </div>
@@ -56,6 +54,7 @@
                 @endcan
             </div>
             <div class="card-body">
+                <br/>
                 @if (session('success'))
                     <div class="alert alert-success" role="alert">
                         <div class="alert-body">
@@ -119,4 +118,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

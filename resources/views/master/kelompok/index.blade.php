@@ -15,10 +15,8 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header border-bottom p-1">
-                <div class="head-label">
-                    <h4 class="mb-0">Filter</h4>
-                </div>
+            <div class="card-header">
+                <h4 class="card-title">Filter</h4>
             </div>
             <div class="card-body">
                 <form method="GET" action="{{ route('kelompok.index') }}">
@@ -26,10 +24,10 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="kode_kelompok">Kode Kelompok</label>
-                                <input type="text" 
-                                    class="form-control" 
-                                    id="kode_kelompok" 
-                                    name="kode_kelompok" 
+                                <input type="text"
+                                    class="form-control"
+                                    id="kode_kelompok"
+                                    name="kode_kelompok"
                                     value="{{ request('kode_kelompok') }}"
                                     placeholder="Cari kode kelompok...">
                             </div>
@@ -37,20 +35,20 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_kelompok">Nama Kelompok</label>
-                                <input type="text" 
-                                    class="form-control" 
-                                    id="nama_kelompok" 
-                                    name="nama_kelompok" 
+                                <input type="text"
+                                    class="form-control"
+                                    id="nama_kelompok"
+                                    name="nama_kelompok"
                                     value="{{ request('nama_kelompok') }}"
                                     placeholder="Cari nama kelompok...">
                             </div>
                         </div>
-                        <div class="col-md-3 mt-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="search" class="me-1"></i> Cari
+                        <div class="col-md-12 mt-1 align-self-end">
+                            <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
+                                <i data-feather="search"></i> Cari
                             </button>
-                            <a href="{{ route('kelompok.index') }}" class="btn btn-warning">
-                                <i data-feather="refresh-ccw" class="me-1"></i> Reset
+                            <a href="{{ route('kelompok.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                                <i data-feather="refresh-ccw"></i> Reset
                             </a>
                         </div>
                     </div>
@@ -76,6 +74,7 @@
                 @endcan
             </div>
             <div class="card-body">
+                <br/>
                 @if (session('success'))
                     <div class="alert alert-success" role="alert">
                         <div class="alert-body">
@@ -144,4 +143,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

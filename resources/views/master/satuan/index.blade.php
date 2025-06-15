@@ -5,6 +5,39 @@
 @section('content')
 <div class="row">
     <div class="col-12">
+        <!-- Filter Form -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Filter</h4>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ route('satuan.index') }}">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-1">
+                                <label class="form-label">Kode Satuan</label>
+                                <input type="text" class="form-control" name="kode_satuan" value="{{ request('kode_satuan') }}" placeholder="Cari kode satuan...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-1">
+                                <label class="form-label">Nama Satuan</label>
+                                    <input type="text" class="form-control" name="nama_satuan" value="{{ request('nama_satuan') }}" placeholder="Cari nama satuan...">
+                            </div>
+                        </div>
+                        <div class="col-md-12 mt-1 align-self-end">
+                            <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
+                                <i data-feather="search"></i> Cari
+                            </button>
+                            <a href="{{ route('satuan.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                                <i data-feather="refresh-ccw"></i> Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
@@ -23,32 +56,14 @@
                 @endcan
             </div>
             <div class="card-body">
-                <!-- Filter Form -->
-                <div class="row mb-2">
-                    <div class="col-12">
-                        <form method="GET" action="{{ route('satuan.index') }}">
-                            <div class="row">
-                                <div class="col-md-4 mb-1">
-                                    <label class="form-label">Kode Satuan</label>
-                                    <input type="text" class="form-control" name="kode_satuan" value="{{ request('kode_satuan') }}" placeholder="Cari kode satuan...">
-                                </div>
-                                <div class="col-md-4 mb-1">
-                                    <label class="form-label">Nama Satuan</label>
-                                    <input type="text" class="form-control" name="nama_satuan" value="{{ request('nama_satuan') }}" placeholder="Cari nama satuan...">
-                                </div>
-                                <div class="col-md-4 mb-1 align-self-end">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i data-feather="search"></i> Cari
-                                    </button>
-                                    <a href="{{ route('satuan.index') }}" class="btn btn-warning">
-                                        <i data-feather="refresh-ccw"></i> Reset
-                                    </a>
-                                </div>
-                            </div>
-                        </form>
+                <br/>
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <div class="alert-body">
+                            {{ session('success') }}
+                        </div>
                     </div>
-                </div>
-
+                @endif
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
@@ -106,4 +121,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
