@@ -5,37 +5,7 @@
 @section('content')
 <div class="row">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">Filter</h4>
-            </div>
-            <div class="card-body">
-                <form method="GET" action="{{ route('jenis-unit.index') }}">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label class="form-label" for="nama">Nama Jenis Unit</label>
-                                <input type="text"
-                                    class="form-control"
-                                    id="nama"
-                                    name="nama"
-                                    value="{{ request('nama') }}"
-                                    placeholder="Cari nama jenis unit...">
-                            </div>
-                        </div>
-                        <div class="col-md-12 mt-1 align-self-end">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="search"></i> Cari
-                            </button>
-                            <a href="{{ route('jenis-unit.index') }}" class="btn btn-warning">
-                                <i data-feather="refresh-ccw"></i> Reset
-                            </a>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-
+        @include('master.jenis-unit.filter')
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
@@ -63,7 +33,7 @@
                     </div>
                 @endif
 
-                <div class="table-responsive">
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-hover">
                         <thead>
                             <tr>
@@ -112,7 +82,7 @@
                             @endforelse
                         </tbody>
                     </table>
-                    <div class="d-flex justify-content-center mt-2">
+                    <div class="mt-2">
                         {{ $jenis_unit->links() }}
                     </div>
                 </div>

@@ -32,7 +32,7 @@
                     <div class="row mb-1">
                         <div class="col-12">
                             <h4 class="mt-2 pt-50">Role Permissions</h4>
-                            <div class="table-responsive">
+                            <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                                 <table class="table table-flush-spacing">
                                     <tbody>
                                         <tr>

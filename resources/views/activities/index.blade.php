@@ -24,7 +24,7 @@
                 <h4 class="card-title">User Activities / Log</h4>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-bordered">
                         <thead>
                             <tr>

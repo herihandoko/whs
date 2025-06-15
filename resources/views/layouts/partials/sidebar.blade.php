@@ -9,12 +9,12 @@
                          height="40">
                 </a>
             </li>
-            <li class="nav-item nav-toggle">
+            {{-- <li class="nav-item nav-toggle">
                 <a class="nav-link modern-nav-toggle pe-0" data-bs-toggle="collapse">
                     <i class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i>
                     <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="disc" data-ticon="disc"></i>
                 </a>
-            </li>
+            </li> --}}
         </ul>
     </div>
     <div class="shadow-bottom"></div>
@@ -26,14 +26,6 @@
                     <span class="menu-title text-truncate">Dashboard</span>
                 </a>
             </li>
-            @can('view_activities')
-            <li class="nav-item {{ request()->is('activities*') ? 'active' : '' }}">
-                <a class="d-flex align-items-center" href="{{ route('activities.index') }}">
-                    <i data-feather="clock"></i>
-                    <span class="menu-title text-truncate">Activities</span>
-                </a>
-            </li>
-            @endcan
             @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order'])
             <li class="nav-item {{ request()->is('lokasi*', 'satuan*', 'unit*', 'merek*', 'jenis-barang*', 'posisi-barang*', 'supplier*', 'jenis-unit*', 'biaya-tambahan*', 'kelompok*', 'status-order*') ? 'open' : '' }}">
                 <a class="nav-link d-flex align-items-center" href="#">
@@ -137,17 +129,25 @@
                         </a>
                     </li>
                     @endcan
-                    @can('view_karyawan')
+                    {{-- @can('view_karyawan')
                     <li class="nav-item {{ request()->is('karyawan*') ? 'active' : '' }}">
                         <a class="nav-link d-flex align-items-center" href="{{ route('karyawan.index') }}">
                             <i data-feather="users"></i>
                             <span class="menu-title text-truncate">Karyawan</span>
                         </a>
                     </li>
-                    @endcan
+                    @endcan --}}
                 </ul>
             </li>
             @endcanany
+            @can('view_activities')
+            <li class="nav-item {{ request()->is('activities*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('activities.index') }}">
+                    <i data-feather="clock"></i>
+                    <span class="menu-title text-truncate">Activities</span>
+                </a>
+            </li>
+            @endcan
             @canany(['manage_configs','view_users','view_roles','view_permissions'])
                 <li class=" navigation-header">
                     <span data-i18n="Apps &amp; Pages">Configuration</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
