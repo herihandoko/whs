@@ -6,6 +6,9 @@ use App\Models\MasterJenisUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class MasterJenisUnitController extends Controller
 {
@@ -63,14 +66,22 @@ class MasterJenisUnitController extends Controller
 
     public function store(Request $request)
     {
+        $this->middleware(['permission:create_jenis_unit']);
+        
         $request->validate([
-            'nama' => 'required|max:100|unique:master_jenis_unit,nama',
+            'nama' => [
+                'required',
+                'max:100',
+                Rule::unique('master_jenis_unit', 'nama')->whereNull('deleted_at')
+            ],
             'keterangan' => 'nullable'
         ]);
 
         DB::beginTransaction();
         try {
-            MasterJenisUnit::create($request->all());
+            $data = $request->all();
+            $data['created_by'] = Auth::id();
+            MasterJenisUnit::create($data);
             DB::commit();
             return redirect()->route('jenis-unit.index')
                 ->with('success', 'Data jenis unit berhasil ditambahkan');
@@ -90,15 +101,25 @@ class MasterJenisUnitController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->middleware(['permission:edit_jenis_unit']);
+        
         $request->validate([
-            'nama' => 'required|max:100|unique:master_jenis_unit,nama,' . $id,
+            'nama' => [
+                'required',
+                'max:100',
+                Rule::unique('master_jenis_unit', 'nama')
+                    ->whereNull('deleted_at')
+                    ->ignore($id)
+            ],
             'keterangan' => 'nullable'
         ]);
 
         DB::beginTransaction();
         try {
             $jenis_unit = MasterJenisUnit::findOrFail($id);
-            $jenis_unit->update($request->all());
+            $data = $request->all();
+            $data['updated_by'] = Auth::id();
+            $jenis_unit->update($data);
             DB::commit();
             return redirect()->route('jenis-unit.index')
                 ->with('success', 'Data jenis unit berhasil diupdate');
@@ -112,10 +133,12 @@ class MasterJenisUnitController extends Controller
 
     public function destroy($id)
     {
+        $this->middleware(['permission:delete_jenis_unit']);
+
         DB::beginTransaction();
         try {
             $jenis_unit = MasterJenisUnit::findOrFail($id);
-            $jenis_unit->deleted_by = auth()->id();
+            $jenis_unit->deleted_by = Auth::id();
             $jenis_unit->save();
             $jenis_unit->delete();
             DB::commit();

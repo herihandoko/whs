@@ -6,6 +6,7 @@ use App\Models\MasterStatusOrderList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class MasterStatusOrderListController extends Controller
 {
@@ -38,7 +39,11 @@ class MasterStatusOrderListController extends Controller
         $this->middleware(['permission:create_status_order']);
         
         $validator = Validator::make($request->all(), [
-            'status_name' => 'required|max:100|unique:master_status_order_list,status_name',
+            'status_name' => [
+                'required',
+                'max:100',
+                Rule::unique('master_status_order_list', 'status_name')->whereNull('deleted_at')
+            ],
             'description' => 'nullable',
         ]);
 
@@ -69,7 +74,13 @@ class MasterStatusOrderListController extends Controller
         $this->middleware(['permission:edit_status_order']);
         
         $validator = Validator::make($request->all(), [
-            'status_name' => 'required|max:100|unique:master_status_order_list,status_name,' . $statusOrder->id,
+            'status_name' => [
+                'required',
+                'max:100',
+                Rule::unique('master_status_order_list', 'status_name')
+                    ->whereNull('deleted_at')
+                    ->ignore($statusOrder->id)
+            ],
             'description' => 'nullable',
         ]);
 

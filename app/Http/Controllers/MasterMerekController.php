@@ -6,6 +6,9 @@ use App\Models\MasterMerek;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class MasterMerekController extends Controller
 {
@@ -20,23 +23,19 @@ class MasterMerekController extends Controller
 
     public function index(Request $request)
     {
+        $this->middleware(['permission:view_merek']);
+
         $query = MasterMerek::query();
 
-        // Filter kode merek
-        if ($request->filled('kode_merek')) {
-            $query->where('kode_merek', 'like', '%' . $request->kode_merek . '%');
-        }
-
-        // Filter nama merek
         if ($request->filled('nama_merek')) {
             $query->where('nama_merek', 'like', '%' . $request->nama_merek . '%');
         }
 
-        $merek = $query->orderBy('nama_merek', 'asc')->paginate(10);
-        
-        // Append query parameters to pagination links
-        $merek->appends($request->all());
-        
+        if ($request->filled('kode_merek')) {
+            $query->where('kode_merek', 'like', '%' . $request->kode_merek . '%');
+        }
+
+        $merek = $query->latest()->paginate(10);
         return view('master.merek.index', compact('merek'));
     }
 
@@ -63,77 +62,85 @@ class MasterMerekController extends Controller
 
     public function create()
     {
+        $this->middleware(['permission:create_merek']);
         return view('master.merek.create');
     }
 
     public function store(Request $request)
     {
+        $this->middleware(['permission:create_merek']);
+        
         $request->validate([
-            'kode_merek' => 'required|max:50|unique:master_merek,kode_merek',
-            'nama_merek' => 'required|max:100|unique:master_merek,nama_merek'
+            'kode_merek' => [
+                'required',
+                'max:20',
+                Rule::unique('master_merek', 'kode_merek')->whereNull('deleted_at')
+            ],
+            'nama_merek' => [
+                'required',
+                'max:100',
+                Rule::unique('master_merek', 'nama_merek')->whereNull('deleted_at')
+            ],
         ]);
 
-        DB::beginTransaction();
-        try {
-            $data = $request->all();
-            $data['created_by'] = auth()->id();
-            MasterMerek::create($data);
-            DB::commit();
-            return redirect()->route('merek.index')
-                ->with('success', 'Data merek berhasil ditambahkan');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
-                ->withInput();
-        }
+        $data = $request->all();
+        $data['created_by'] = Auth::id();
+        MasterMerek::create($data);
+
+        return redirect()->route('merek.index')
+            ->with('success', 'Merek berhasil ditambahkan.');
     }
 
-    public function edit($id)
+    public function show(MasterMerek $merek)
     {
-        $merek = MasterMerek::findOrFail($id);
+        $this->middleware(['permission:view_merek']);
+        return view('master.merek.show', compact('merek'));
+    }
+
+    public function edit(MasterMerek $merek)
+    {
+        $this->middleware(['permission:edit_merek']);
         return view('master.merek.edit', compact('merek'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, MasterMerek $merek)
     {
+        $this->middleware(['permission:edit_merek']);
+        
         $request->validate([
-            'kode_merek' => 'required|max:50|unique:master_merek,kode_merek,' . $id,
-            'nama_merek' => 'required|max:100|unique:master_merek,nama_merek,' . $id
+            'kode_merek' => [
+                'required',
+                'max:20',
+                Rule::unique('master_merek', 'kode_merek')
+                    ->whereNull('deleted_at')
+                    ->ignore($merek->id)
+            ],
+            'nama_merek' => [
+                'required',
+                'max:100',
+                Rule::unique('master_merek', 'nama_merek')
+                    ->whereNull('deleted_at')
+                    ->ignore($merek->id)
+            ],
         ]);
 
-        DB::beginTransaction();
-        try {
-            $merek = MasterMerek::findOrFail($id);
-            $data = $request->all();
-            $data['updated_by'] = auth()->id();
-            $merek->update($data);
-            DB::commit();
-            return redirect()->route('merek.index')
-                ->with('success', 'Data merek berhasil diupdate');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
-                ->withInput();
-        }
+        $data = $request->all();
+        $data['updated_by'] = Auth::id();
+        $merek->update($data);
+
+        return redirect()->route('merek.index')
+            ->with('success', 'Merek berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(MasterMerek $merek)
     {
-        DB::beginTransaction();
-        try {
-            $merek = MasterMerek::findOrFail($id);
-            $merek->deleted_by = auth()->id();
-            $merek->save();
-            $merek->delete();
-            DB::commit();
-            return redirect()->route('merek.index')
-                ->with('success', 'Data merek berhasil dihapus');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
+        $this->middleware(['permission:delete_merek']);
+
+        $merek->deleted_by = Auth::id();
+        $merek->save();
+        $merek->delete();
+
+        return redirect()->route('merek.index')
+            ->with('success', 'Merek berhasil dihapus.');
     }
 }
