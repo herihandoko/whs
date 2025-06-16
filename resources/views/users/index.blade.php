@@ -13,6 +13,7 @@
 @section('content')
 <div class="row">
     <div class="col-12">
+        @include('users.filter')
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title">Users</h4>
@@ -22,7 +23,7 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
-                    <table class="table table-hover" id="users-table">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -82,6 +83,9 @@
                             @endforeach
                         </tbody>
                     </table>
+                    <div class="mt-2">
+                        {{ $users->links() }}
+                    </div>
                 </div>
             </div>
         </div>

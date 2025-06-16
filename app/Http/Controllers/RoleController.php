@@ -13,9 +13,15 @@ class RoleController extends Controller
         $this->middleware(['auth', 'permission:view_roles|create_roles|edit_roles|delete_roles']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $roles = Role::withCount('users')->with('permissions')->get();
+        $roles = Role::withCount('users')->with('permissions');
+
+        if ($request->has('name') && !empty($request->name)) {
+            $roles->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        $roles = $roles->paginate(10);  
         $permissions = Permission::all();
         return view('roles.index', compact('roles', 'permissions'));
     }

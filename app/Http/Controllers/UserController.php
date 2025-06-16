@@ -14,9 +14,19 @@ class UserController extends Controller
         $this->middleware(['auth', 'permission:view_users|create_users|edit_users|delete_users']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with(['roles', 'lokasi'])->get();
+        $query = User::with(['roles', 'lokasi']);
+
+        if ($request->has('name') && !empty($request->name)) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        if ($request->has('email') && !empty($request->email)) {
+            $query->where('email', 'like', '%' . $request->email . '%');
+        }
+
+        $users = $query->paginate(10);
         $roles = Role::all();
         return view('users.index', compact('users', 'roles'));
     }

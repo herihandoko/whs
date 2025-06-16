@@ -13,9 +13,15 @@ class PermissionController extends Controller
         $this->middleware(['auth', 'permission:view_permissions|create_permissions|edit_permissions|delete_permissions']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $permissions = Permission::all();
+        $query = Permission::query();
+
+        if ($request->has('name') && !empty($request->name)) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        $permissions = $query->paginate(10);
         return view('permissions.index', compact('permissions'));
     }
 

@@ -19,6 +19,7 @@
 @section('content')
 <div class="row">
     <div class="col-12">
+        @include('activities.filter')
         <div class="card">
             <div class="card-header border-bottom">
                 <h4 class="card-title">User Activities / Log</h4>

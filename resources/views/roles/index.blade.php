@@ -4,40 +4,8 @@
 
 @section('content')
 <div class="row">
-    <div class="col-lg-4 col-sm-6">
-        <div class="card">
-            <div class="card-body d-flex align-items-center justify-content-between">
-                <div>
-                    <h3 class="fw-bolder mb-75">{{ $roles->count() }}</h3>
-                    <span>Total Roles</span>
-                </div>
-                <div class="avatar bg-light-primary p-50">
-                    <span class="avatar-content">
-                        <i data-feather="shield" class="font-medium-4"></i>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-4 col-sm-6">
-        <div class="card">
-            <div class="card-body d-flex align-items-center justify-content-between">
-                <div>
-                    <h3 class="fw-bolder mb-75">{{ $permissions->count() }}</h3>
-                    <span>Total Permissions</span>
-                </div>
-                <div class="avatar bg-light-success p-50">
-                    <span class="avatar-content">
-                        <i data-feather="key" class="font-medium-4"></i>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
     <div class="col-12">
+        @include('roles.filter')
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title">Roles</h4>
@@ -47,7 +15,7 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
-                    <table class="table table-hover" id="roles-table">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>Role</th>
@@ -95,6 +63,9 @@
                             @endforeach
                         </tbody>
                     </table>
+                    <div class="mt-2">
+                        {{ $roles->links() }}
+                    </div>
                 </div>
             </div>
         </div>
