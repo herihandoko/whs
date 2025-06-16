@@ -40,6 +40,8 @@
                                 <th>Nama Lokasi</th>
                                 <th>Initial</th>
                                 <th>Kota</th>
+                                <th>Provinsi</th>
+                                <th>Negara</th>
                                 <th>Kode Pos</th>
                                 <th style="width: 150px">Aksi</th>
                             </tr>
@@ -51,6 +53,8 @@
                                     <td>{{ $location->lokasi_nama }}</td>
                                     <td>{{ $location->lokasi_initial }}</td>
                                     <td>{{ $location->lokasi_kota }}</td>
+                                    <td>{{ $location->lokasi_provinsi }}</td>
+                                    <td>{{ $location->lokasi_negara }}</td>
                                     <td>{{ $location->kode_pos }}</td>
                                     <td>
                                         <div class="dropdown">

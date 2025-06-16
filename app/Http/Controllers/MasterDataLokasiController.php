@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MasterDataLokasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
 
 class MasterDataLokasiController extends Controller
 {
@@ -31,6 +32,31 @@ class MasterDataLokasiController extends Controller
         // Filter kota
         if ($request->filled('lokasi_kota')) {
             $query->where('lokasi_kota', 'like', '%' . $request->lokasi_kota . '%');
+        }
+
+        // Filter provinsi
+        if ($request->filled('lokasi_provinsi')) {
+            $query->where('lokasi_provinsi', 'like', '%' . $request->lokasi_provinsi . '%');
+        }
+
+        // Filter negara
+        if ($request->filled('lokasi_negara')) {
+            $query->where('lokasi_negara', 'like', '%' . $request->lokasi_negara . '%');
+        }
+
+        // Filter kode pos
+        if ($request->filled('lokasi_kode_pos')) {
+            $query->where('lokasi_kode_pos', 'like', '%' . $request->lokasi_kode_pos . '%');
+        }
+
+        // Filter telepon
+        if ($request->filled('lokasi_telepon')) {
+            $query->where('lokasi_telepon', 'like', '%' . $request->lokasi_telepon . '%');
+        }
+
+        // Filter email
+        if ($request->filled('lokasi_email')) {
+            $query->where('lokasi_email', 'like', '%' . $request->lokasi_email . '%');
         }
 
         $locations = $query->latest()->paginate(10);
@@ -62,7 +88,11 @@ class MasterDataLokasiController extends Controller
             'lokasi_initial' => 'required|max:50',
             'lokasi_kota' => 'required|max:50',
             'kode_pos' => 'required|max:50',
-            'lokasi_alamat' => 'required'
+            'lokasi_alamat' => 'required',
+            'lokasi_provinsi' => 'required|max:255',
+            'lokasi_negara' => 'required|max:255',
+            'lokasi_telepon' => 'nullable|string|max:20',
+            'lokasi_email' => 'nullable|email|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -117,7 +147,11 @@ class MasterDataLokasiController extends Controller
             'lokasi_initial' => 'required|max:50',
             'lokasi_kota' => 'required|max:50',
             'kode_pos' => 'required|max:50',
-            'lokasi_alamat' => 'required'
+            'lokasi_alamat' => 'required',
+            'lokasi_provinsi' => 'required|max:255',
+            'lokasi_negara' => 'required|max:255',
+            'lokasi_telepon' => 'nullable|string|max:20',
+            'lokasi_email' => 'nullable|email|max:255',
         ]);
 
         if ($validator->fails()) {

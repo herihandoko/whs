@@ -37,6 +37,22 @@
                             <th class="bg-light">Alamat</th>
                             <td>{{ $lokasi->lokasi_alamat }}</td>
                         </tr>
+                        <tr>
+                            <th class="bg-light">Provinsi</th>
+                            <td>{{ $lokasi->lokasi_provinsi }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Negara</th>
+                            <td>{{ $lokasi->lokasi_negara }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Telepon</th>
+                            <td>{{ $lokasi->lokasi_telepon }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Email</th>
+                            <td>{{ $lokasi->lokasi_email }}</td>
+                        </tr>
                     </table>
                 </div>
             </div>

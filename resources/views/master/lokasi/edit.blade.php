@@ -52,6 +52,18 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
+                                <label class="form-label" for="lokasi_provinsi">Provinsi</label>
+                                <input type="text" class="form-control @error('lokasi_provinsi') is-invalid @enderror" id="lokasi_provinsi" name="lokasi_provinsi" value="{{ old('lokasi_provinsi', $lokasi->lokasi_provinsi) }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="form-label" for="lokasi_negara">Negara</label>
+                                <input type="text" class="form-control @error('lokasi_negara') is-invalid @enderror" id="lokasi_negara" name="lokasi_negara" value="{{ old('lokasi_negara', $lokasi->lokasi_negara) }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
                                 <label class="form-label" for="kode_pos">Kode Pos</label>
                                 <input type="text" class="form-control @error('kode_pos') is-invalid @enderror" id="kode_pos" name="kode_pos" value="{{ old('kode_pos', $lokasi->kode_pos) }}" required>
                             </div>
