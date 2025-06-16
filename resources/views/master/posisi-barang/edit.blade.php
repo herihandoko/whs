@@ -36,7 +36,7 @@
                     @csrf
                     @method('PUT')
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="nama">Nama Posisi</label>
                                 <input type="text" class="form-control @error('nama') is-invalid @enderror" 
@@ -47,7 +47,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-12">  
                             <div class="mb-1">
                                 <label class="form-label" for="description">Deskripsi</label>
                                 <textarea class="form-control @error('description') is-invalid @enderror" 

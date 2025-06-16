@@ -35,7 +35,7 @@
                 <form action="{{ route('jenis-barang.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="nama_jenis" class="form-label">Nama Jenis</label>
                                 <input type="text" 

@@ -35,18 +35,6 @@
                         <input type="text" class="form-control" id="lokasi_kode_pos" name="lokasi_kode_pos" value="{{ request('lokasi_kode_pos') }}" placeholder="Cari kode pos...">
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="mb-1">
-                        <label class="form-label" for="lokasi_telepon">Telepon</label>
-                        <input type="text" class="form-control" id="lokasi_telepon" name="lokasi_telepon" value="{{ request('lokasi_telepon') }}" placeholder="Cari telepon...">
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="mb-1">
-                        <label class="form-label" for="lokasi_email">Email</label>
-                        <input type="email" class="form-control" id="lokasi_email" name="lokasi_email" value="{{ request('lokasi_email') }}" placeholder="Cari email...">
-                    </div>
-                </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari

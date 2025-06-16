@@ -35,7 +35,7 @@
                 <form action="{{ route('jenis-unit.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="nama" class="form-label">Nama Jenis Unit</label>
                                 <input type="text" 
@@ -52,7 +52,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="keterangan" class="form-label">Keterangan</label>
                                 <textarea 

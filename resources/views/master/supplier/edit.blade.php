@@ -36,7 +36,7 @@
                     @csrf
                     @method('PUT')
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_supplier">Nama Supplier <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nama_supplier') is-invalid @enderror" 
