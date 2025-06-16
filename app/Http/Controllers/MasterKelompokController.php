@@ -46,11 +46,17 @@ class MasterKelompokController extends Controller
         $this->middleware(['permission:create_kelompok']);
         
         $request->validate([
-            'nama' => [
+            'kode_kelompok' => [
                 'required',
                 'max:100',
-                Rule::unique('master_kelompok', 'nama')->whereNull('deleted_at')
+                Rule::unique('master_kelompok', 'kode_kelompok')->whereNull('deleted_at')
             ],
+            'nama_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'nama_kelompok')->whereNull('deleted_at')
+            ],
+            'keterangan' => 'nullable',
         ]);
 
         $data = $request->all();
@@ -78,10 +84,18 @@ class MasterKelompokController extends Controller
         $this->middleware(['permission:edit_kelompok']);
         
         $request->validate([
-            'nama' => [
+            'kode_kelompok' => [
                 'required',
                 'max:100',
-                Rule::unique('master_kelompok', 'nama')
+                Rule::unique('master_kelompok', 'kode_kelompok')
+                    ->whereNull('deleted_at')
+                    ->ignore($kelompok->id)
+            ],
+            'keterangan' => 'nullable',
+            'nama_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'nama_kelompok')
                     ->whereNull('deleted_at')
                     ->ignore($kelompok->id)
             ],

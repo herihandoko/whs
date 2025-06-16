@@ -20,7 +20,8 @@
             </div>
             <div class="card-body">
                 @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
+                    <br/>
+                    <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
                         <div class="alert-body">
                             <ul class="mb-0">
