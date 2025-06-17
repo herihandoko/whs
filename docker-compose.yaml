@@ -1,0 +1,14 @@
+services:
+  service:
+    build: .
+    image: ${DOCKER_SERVICE_NAME}
+    container_name: ${DOCKER_SERVICE_NAME}
+    restart: ${DOCKER_SERVICE_RESTART}
+    ports:
+      - ${DOCKER_SERVICE_PORT_MAPPING}
+    networks:
+      - network
+
+networks:
+  network:
+    driver: bridge
