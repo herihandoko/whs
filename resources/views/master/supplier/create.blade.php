@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
                     <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
@@ -38,8 +39,8 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_supplier">Nama Supplier <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_supplier') is-invalid @enderror" 
-                                    id="nama_supplier" name="nama_supplier" value="{{ old('nama_supplier') }}" 
+                                <input type="text" class="form-control @error('nama_supplier') is-invalid @enderror"
+                                    id="nama_supplier" name="nama_supplier" value="{{ old('nama_supplier') }}"
                                     placeholder="Masukkan nama supplier">
                                 @error('nama_supplier')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -49,8 +50,8 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="alamat">Alamat <span class="text-danger">*</span></label>
-                                <textarea class="form-control @error('alamat') is-invalid @enderror" 
-                                    id="alamat" name="alamat" rows="3" 
+                                <textarea class="form-control @error('alamat') is-invalid @enderror"
+                                    id="alamat" name="alamat" rows="3"
                                     placeholder="Masukkan alamat">{{ old('alamat') }}</textarea>
                                 @error('alamat')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -60,8 +61,8 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="kota">Kota</label>
-                                <input type="text" class="form-control @error('kota') is-invalid @enderror" 
-                                    id="kota" name="kota" value="{{ old('kota') }}" 
+                                <input type="text" class="form-control @error('kota') is-invalid @enderror"
+                                    id="kota" name="kota" value="{{ old('kota') }}"
                                     placeholder="Masukkan kota">
                                 @error('kota')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -71,8 +72,8 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="propinsi">Propinsi</label>
-                                <input type="text" class="form-control @error('propinsi') is-invalid @enderror" 
-                                    id="propinsi" name="propinsi" value="{{ old('propinsi') }}" 
+                                <input type="text" class="form-control @error('propinsi') is-invalid @enderror"
+                                    id="propinsi" name="propinsi" value="{{ old('propinsi') }}"
                                     placeholder="Masukkan propinsi">
                                 @error('propinsi')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -82,8 +83,8 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="negara">Negara</label>
-                                <input type="text" class="form-control @error('negara') is-invalid @enderror" 
-                                    id="negara" name="negara" value="{{ old('negara') }}" 
+                                <input type="text" class="form-control @error('negara') is-invalid @enderror"
+                                    id="negara" name="negara" value="{{ old('negara') }}"
                                     placeholder="Masukkan negara">
                                 @error('negara')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -93,8 +94,8 @@
                         <div class="col-md-3">
                             <div class="mb-1">
                                 <label class="form-label" for="kode_pos">Kode Pos</label>
-                                <input type="text" class="form-control @error('kode_pos') is-invalid @enderror" 
-                                    id="kode_pos" name="kode_pos" value="{{ old('kode_pos') }}" 
+                                <input type="text" class="form-control @error('kode_pos') is-invalid @enderror"
+                                    id="kode_pos" name="kode_pos" value="{{ old('kode_pos') }}"
                                     placeholder="Masukkan kode pos">
                                 @error('kode_pos')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -104,8 +105,8 @@
                         <div class="col-md-4">
                             <div class="mb-1">
                                 <label class="form-label" for="telepon">Telepon <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('telepon') is-invalid @enderror" 
-                                    id="telepon" name="telepon" value="{{ old('telepon') }}" 
+                                <input type="text" class="form-control @error('telepon') is-invalid @enderror"
+                                    id="telepon" name="telepon" value="{{ old('telepon') }}"
                                     placeholder="Masukkan telepon">
                                 @error('telepon')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -115,8 +116,8 @@
                         <div class="col-md-4">
                             <div class="mb-1">
                                 <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
-                                <input type="email" class="form-control @error('email') is-invalid @enderror" 
-                                    id="email" name="email" value="{{ old('email') }}" 
+                                <input type="email" class="form-control @error('email') is-invalid @enderror"
+                                    id="email" name="email" value="{{ old('email') }}"
                                     placeholder="Masukkan email">
                                 @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -126,8 +127,8 @@
                         <div class="col-md-4">
                             <div class="mb-1">
                                 <label class="form-label" for="kontak_person">Kontak Person <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('kontak_person') is-invalid @enderror" 
-                                    id="kontak_person" name="kontak_person" value="{{ old('kontak_person') }}" 
+                                <input type="text" class="form-control @error('kontak_person') is-invalid @enderror"
+                                    id="kontak_person" name="kontak_person" value="{{ old('kontak_person') }}"
                                     placeholder="Masukkan kontak person">
                                 @error('kontak_person')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -147,4 +148,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

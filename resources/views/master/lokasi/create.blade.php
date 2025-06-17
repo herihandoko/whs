@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
                     <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
@@ -111,4 +112,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

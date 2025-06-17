@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
                     <div class="alert alert-danger mt-2" role="alert">
                         <h4 class="alert-heading">Error!</h4>
@@ -39,10 +40,10 @@
                         <div class="col-lg-6">
                             <div class="mb-3">
                                 <label for="kode_merek" class="form-label">Kode Merek</label>
-                                <input type="text" 
-                                    class="form-control @error('kode_merek') is-invalid @enderror" 
-                                    id="kode_merek" 
-                                    name="kode_merek" 
+                                <input type="text"
+                                    class="form-control @error('kode_merek') is-invalid @enderror"
+                                    id="kode_merek"
+                                    name="kode_merek"
                                     value="{{ old('kode_merek', $merek->kode_merek) }}"
                                     placeholder="Masukkan kode merek"
                                     required>
@@ -56,10 +57,10 @@
                         <div class="col-lg-6">
                             <div class="mb-3">
                                 <label for="nama_merek" class="form-label">Nama Merek</label>
-                                <input type="text" 
-                                    class="form-control @error('nama_merek') is-invalid @enderror" 
-                                    id="nama_merek" 
-                                    name="nama_merek" 
+                                <input type="text"
+                                    class="form-control @error('nama_merek') is-invalid @enderror"
+                                    id="nama_merek"
+                                    name="nama_merek"
                                     value="{{ old('nama_merek', $merek->nama_merek) }}"
                                     placeholder="Masukkan nama merek"
                                     required>
@@ -72,7 +73,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
                                 <i data-feather="save" class="me-1"></i> Simpan
@@ -84,4 +85,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

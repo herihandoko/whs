@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
                     <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
@@ -38,10 +39,10 @@
                         <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="nama_jenis" class="form-label">Nama Jenis</label>
-                                <input type="text" 
-                                    class="form-control @error('nama_jenis') is-invalid @enderror" 
-                                    id="nama_jenis" 
-                                    name="nama_jenis" 
+                                <input type="text"
+                                    class="form-control @error('nama_jenis') is-invalid @enderror"
+                                    id="nama_jenis"
+                                    name="nama_jenis"
                                     value="{{ old('nama_jenis') }}"
                                     placeholder="Masukkan nama jenis"
                                     required>
@@ -54,7 +55,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
                                 <i data-feather="save" class="me-1"></i> Simpan
@@ -66,4 +67,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

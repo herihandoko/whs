@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 <form action="{{ route('unit.update', $unit->id) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -95,4 +96,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

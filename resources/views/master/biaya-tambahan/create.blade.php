@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 <form action="{{ route('biaya-tambahan.store') }}" method="POST">
                     @csrf
                     <div class="row">
@@ -53,4 +54,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

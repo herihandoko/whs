@@ -46,7 +46,7 @@ class MasterDataLokasiController extends Controller
 
         // Filter kode pos
         if ($request->filled('lokasi_kode_pos')) {
-            $query->where('lokasi_kode_pos', 'like', '%' . $request->lokasi_kode_pos . '%');
+            $query->where('kode_pos', 'like', '%' . $request->lokasi_kode_pos . '%');
         }
 
         // Filter telepon

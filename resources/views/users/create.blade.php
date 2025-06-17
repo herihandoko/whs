@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 <form action="{{ route('users.store') }}" method="POST">
                     @csrf
                     <div class="row">

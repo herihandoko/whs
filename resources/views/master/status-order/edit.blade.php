@@ -19,6 +19,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 <form action="{{ route('status-order.update', $statusOrder->id) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -26,8 +27,8 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="status_name">Nama Status <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('status_name') is-invalid @enderror" 
-                                    id="status_name" name="status_name" value="{{ old('status_name', $statusOrder->status_name) }}" 
+                                <input type="text" class="form-control @error('status_name') is-invalid @enderror"
+                                    id="status_name" name="status_name" value="{{ old('status_name', $statusOrder->status_name) }}"
                                     placeholder="Masukkan nama status">
                                 @error('status_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -37,8 +38,8 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="description">Deskripsi</label>
-                                <textarea class="form-control @error('description') is-invalid @enderror" 
-                                    id="description" name="description" rows="3" 
+                                <textarea class="form-control @error('description') is-invalid @enderror"
+                                    id="description" name="description" rows="3"
                                     placeholder="Masukkan deskripsi">{{ old('description', $statusOrder->description) }}</textarea>
                                 @error('description')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -58,4 +59,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
