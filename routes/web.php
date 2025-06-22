@@ -19,6 +19,7 @@ use App\Http\Controllers\MasterBiayaTambahanController;
 use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
 use App\Http\Controllers\MasterKaryawanController;
+use App\Http\Controllers\PermohonanBarangController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -80,4 +81,10 @@ Route::middleware('auth')->group(function () {
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 
     Route::resource('karyawan', MasterKaryawanController::class);
+
+    // Work Order Routes
+    Route::get('work-order/{id}/acknowledge', [PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
+    Route::get('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
+    Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
+    Route::resource('work-order', PermohonanBarangController::class);
 });

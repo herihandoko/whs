@@ -26,6 +26,14 @@
                     <span class="menu-title text-truncate">Dashboard</span>
                 </a>
             </li>
+            @can('view_work_order')
+            <li class="nav-item {{ request()->is('work-order*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('work-order.index') }}">
+                    <i data-feather="file-text"></i>
+                    <span class="menu-title text-truncate">Work Order</span>
+                </a>
+            </li>
+            @endcan
             @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order'])
             <li class="nav-item {{ request()->is('lokasi*', 'satuan*', 'unit*', 'merek*', 'jenis-barang*', 'posisi-barang*', 'supplier*', 'jenis-unit*', 'biaya-tambahan*', 'kelompok*', 'status-order*') ? 'open' : '' }}">
                 <a class="nav-link d-flex align-items-center" href="#">
