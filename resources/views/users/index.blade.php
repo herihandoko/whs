@@ -30,6 +30,7 @@
                                 <th>Email</th>
                                 <th>Jabatan</th>
                                 <th>Lokasi</th>
+                                <th>Signature</th>
                                 <th>Attendance</th>
                                 <th>Role</th>
                                 <th>Created At</th>
@@ -43,6 +44,13 @@
                                 <td>{{ $user->email }}</td>
                                 <td>{{ $user->jabatan ?? '-' }}</td>
                                 <td>{{ $user->lokasi->lokasi_nama ?? '-' }}</td>
+                                <td>
+                                    @if($user->signature)
+                                        <img src="{{ asset('storage/' . $user->signature) }}" class="img-fluid" style="max-height: 40px;" alt="Signature">
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>
                                     @if($user->is_attn)
                                     <span class="badge bg-success">Aktif</span>

@@ -24,7 +24,8 @@ class User extends Authenticatable
         'password',
         'jabatan',
         'id_lokasi',
-        'is_attn'
+        'is_attn',
+        'signature'
     ];
 
     /**

@@ -47,10 +47,11 @@ class UserController extends Controller
             'role' => 'required',
             'jabatan' => 'required',
             'id_lokasi' => 'required|exists:master_data_lokasi,id',
-            'is_attn' => 'nullable|in:1'
+            'is_attn' => 'nullable|in:1',
+            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $user = User::create([
+        $data = [
             'name' => $request->name,
             'email' => $request->email,
             'password' => bcrypt($request->password),
@@ -58,8 +59,17 @@ class UserController extends Controller
             'id_lokasi' => $request->id_lokasi,
             'is_attn' => $request->is_attn ?? false,
             'created_by' => auth()->id()
-        ]);
+        ];
 
+        // Handle signature upload
+        if ($request->hasFile('signature')) {
+            $signature = $request->file('signature');
+            $signatureName = time() . '_' . $request->name . '.' . $signature->getClientOriginalExtension();
+            $signature->storeAs('public/signatures', $signatureName);
+            $data['signature'] = 'signatures/' . $signatureName;
+        }
+
+        $user = User::create($data);
         $user->assignRole($request->role);
 
         return redirect()->route('users.index')
@@ -81,7 +91,8 @@ class UserController extends Controller
             'role' => 'required',
             'jabatan' => 'required',
             'id_lokasi' => 'required|exists:master_data_lokasi,id',
-            'is_attn' => 'nullable|in:1'
+            'is_attn' => 'nullable|in:1',
+            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         $data = [
@@ -95,6 +106,19 @@ class UserController extends Controller
 
         if ($request->password) {
             $data['password'] = bcrypt($request->password);
+        }
+
+        // Handle signature upload
+        if ($request->hasFile('signature')) {
+            // Delete old signature if exists
+            if ($user->signature && \Storage::disk('public')->exists($user->signature)) {
+                \Storage::disk('public')->delete($user->signature);
+            }
+            
+            $signature = $request->file('signature');
+            $signatureName = time() . '_' . $request->name . '.' . $signature->getClientOriginalExtension();
+            $signature->storeAs('public/signatures', $signatureName);
+            $data['signature'] = 'signatures/' . $signatureName;
         }
 
         $user->update($data);
