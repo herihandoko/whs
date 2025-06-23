@@ -7,6 +7,7 @@ use App\Models\PermohonanBarangDetail;
 use App\Models\Sparepart;
 use App\Models\MasterMerek;
 use App\Models\MasterUnit;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -128,10 +129,11 @@ class PermohonanBarangController extends Controller
     {
         $spareparts = Sparepart::with('merek')->get();
         $units = MasterUnit::all();
+        $users = User::all();
         $currentDate = Carbon::now()->format('d F Y');
         $woNumber = PermohonanBarang::generateWONumber();
         
-        return view('work-order.create', compact('spareparts', 'units', 'currentDate', 'woNumber'));
+        return view('work-order.create', compact('spareparts', 'units', 'users', 'currentDate', 'woNumber'));
     }
 
     /**
@@ -143,6 +145,9 @@ class PermohonanBarangController extends Controller
             'tanggal_periode' => 'required|date',
             'keperluan' => 'required|string|max:255',
             'periode_bulan' => 'nullable|string|max:50',
+            'requested_by' => 'required|exists:users,id',
+            'acknowledged_by' => 'nullable|exists:users,id',
+            'approved_by' => 'nullable|exists:users,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
@@ -151,14 +156,23 @@ class PermohonanBarangController extends Controller
 
         DB::beginTransaction();
         try {
+            // Get user names
+            $requestedByUser = User::find($request->requested_by);
+            $acknowledgedByUser = $request->acknowledged_by ? User::find($request->acknowledged_by) : null;
+            $approvedByUser = $request->approved_by ? User::find($request->approved_by) : null;
+
             // Create main permohonan
             $permohonan = PermohonanBarang::create([
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => $request->keperluan,
                 'periode_bulan' => $request->periode_bulan,
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
-                'requested_by' => Auth::user()->name,
+                'requested_by' => $requestedByUser->name,
                 'requested_at' => now(),
+                'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : null,
+                'acknowledged_at' => $acknowledgedByUser ? now() : null,
+                'approved_by' => $approvedByUser ? $approvedByUser->name : null,
+                'approved_at' => $approvedByUser ? now() : null,
                 'created_by' => Auth::id()
             ]);
 
@@ -211,8 +225,9 @@ class PermohonanBarangController extends Controller
 
         $spareparts = Sparepart::with('merek')->get();
         $units = MasterUnit::all();
+        $users = User::all();
         
-        return view('work-order.edit', compact('permohonan', 'spareparts', 'units'));
+        return view('work-order.edit', compact('permohonan', 'spareparts', 'units', 'users'));
     }
 
     /**
@@ -230,6 +245,9 @@ class PermohonanBarangController extends Controller
             'tanggal_periode' => 'required|date',
             'keperluan' => 'required|string|max:255',
             'periode_bulan' => 'nullable|string|max:50',
+            'requested_by' => 'required|exists:users,id',
+            'acknowledged_by' => 'nullable|exists:users,id',
+            'approved_by' => 'nullable|exists:users,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
@@ -238,11 +256,21 @@ class PermohonanBarangController extends Controller
 
         DB::beginTransaction();
         try {
+            // Get user names
+            $requestedByUser = User::find($request->requested_by);
+            $acknowledgedByUser = $request->acknowledged_by ? User::find($request->acknowledged_by) : null;
+            $approvedByUser = $request->approved_by ? User::find($request->approved_by) : null;
+
             // Update main permohonan
             $permohonan->update([
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => $request->keperluan,
                 'periode_bulan' => $request->periode_bulan,
+                'requested_by' => $requestedByUser->name,
+                'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : null,
+                'acknowledged_at' => $acknowledgedByUser ? now() : null,
+                'approved_by' => $approvedByUser ? $approvedByUser->name : null,
+                'approved_at' => $approvedByUser ? now() : null,
                 'updated_by' => Auth::id()
             ]);
 

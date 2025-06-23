@@ -92,6 +92,60 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
+                                <select class="form-select @error('requested_by') is-invalid @enderror" 
+                                        id="requested_by" name="requested_by" required>
+                                    <option value="">Pilih User</option>
+                                    @foreach($users as $user)
+                                        <option value="{{ $user->id }}" {{ old('requested_by', auth()->id()) == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('requested_by')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="acknowledged_by" class="form-label">Diketahui Oleh</label>
+                                <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
+                                        id="acknowledged_by" name="acknowledged_by">
+                                    <option value="">Pilih User</option>
+                                    @foreach($users as $user)
+                                        <option value="{{ $user->id }}" {{ old('acknowledged_by') == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('acknowledged_by')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="approved_by" class="form-label">Di Setujui Oleh</label>
+                                <select class="form-select @error('approved_by') is-invalid @enderror" 
+                                        id="approved_by" name="approved_by">
+                                    <option value="">Pilih User</option>
+                                    @foreach($users as $user)
+                                        <option value="{{ $user->id }}" {{ old('approved_by') == $user->id ? 'selected' : '' }}>
+                                            {{ $user->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('approved_by')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     <hr>
 
                     <!-- Items Section -->
