@@ -8,6 +8,11 @@
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title">Edit Work Order</h4>
+                <div class="card-tools">
+                    <a href="{{ route('work-order.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                        <i data-feather="arrow-left"></i> Kembali
+                    </a>
+                </div>
             </div>
             <div class="card-body">
                 <form action="{{ route('work-order.update', $permohonan->id) }}" method="POST" id="work-order-form">
@@ -69,15 +74,15 @@
                                 <table class="table table-bordered" id="items-table">
                                     <thead>
                                         <tr>
-                                            <th width="5%">No</th>
-                                            <th width="25%">Sparepart</th>
-                                            <th width="15%">Nomor Part</th>
-                                            <th width="20%">Nama Part</th>
-                                            <th width="10%">Merek</th>
-                                            <th width="10%">Sisa</th>
-                                            <th width="10%">Jumlah</th>
+                                            <th width="3%">No</th>
+                                            <th width="20%">Sparepart</th>
+                                            <th width="12%">Nomor Part</th>
+                                            <th width="18%">Nama Part</th>
+                                            <th width="8%">Merek</th>
+                                            <th width="8%">Sisa</th>
+                                            <th width="8%">Jumlah</th>
                                             <th width="15%">Keterangan</th>
-                                            <th width="10%">Aksi</th>
+                                            <th width="8%">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -85,7 +90,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <button type="button" class="btn btn-success btn-sm" id="add-item">
+                            <button type="button" class="btn btn-success btn-sm mt-2" id="add-item">
                                 <i data-feather="plus"></i> Tambah Item
                             </button>
                         </div>
@@ -96,9 +101,8 @@
                     <!-- Action Buttons -->
                     <div class="row">
                         <div class="col-12">
-                            <div class="d-flex justify-content-end">
-                                <a href="{{ route('work-order.show', $permohonan->id) }}" class="btn btn-secondary me-2">Batal</a>
-                                <button type="submit" class="btn btn-primary">Update Work Order</button>
+                            <div class="d-flex">
+                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Update Work Order</button>
                             </div>
                         </div>
                     </div>
@@ -109,108 +113,188 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-$(document).ready(function() {
-    let itemCounter = 0;
-    const spareparts = @json($spareparts);
-    const existingDetails = @json($permohonan->details);
+@push('css')
+<style>
+#items-table {
+    width: 100%;
+    table-layout: fixed;
+}
 
+#items-table th,
+#items-table td {
+    padding: 8px;
+    vertical-align: middle;
+}
+
+#items-table .form-control,
+#items-table .form-select {
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+}
+
+#items-table .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+@endpush
+
+@push('js')
+<script>
+// Initialize variables
+var itemCounter = 0;
+var spareparts = @json($spareparts);
+var existingDetails = @json($permohonan->details);
+
+// Wait for page to load
+document.addEventListener('DOMContentLoaded', function() {
+    // Get elements
+    var addButton = document.getElementById('add-item');
+    var tableBody = document.querySelector('#items-table tbody');
+    var form = document.getElementById('work-order-form');
+    
+    // Check if elements exist
+    if (!addButton || !tableBody) {
+        return;
+    }
+    
     // Add item function
     function addItem(detail = null) {
         itemCounter++;
-        const selectedSparepart = detail ? spareparts.find(sp => sp.id == detail.sparepart_id) : null;
         
-        const row = `
-            <tr id="item-${itemCounter}">
-                <td>${itemCounter}</td>
-                <td>
-                    <select class="form-select sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
-                        <option value="">Pilih Sparepart</option>
-                        ${spareparts.map(sp => `<option value="${sp.id}" data-nomor="${sp.nomor_part}" data-nama="${sp.nama_part}" data-merek="${sp.merek ? sp.merek.nama_merek : '-'}" ${selectedSparepart && sp.id == selectedSparepart.id ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`).join('')}
-                    </select>
-                </td>
-                <td>
-                    <input type="text" class="form-control nomor-part" name="details[${itemCounter}][nomor_part]" value="${detail ? detail.nomor_part : ''}" readonly>
-                </td>
-                <td>
-                    <input type="text" class="form-control nama-part" name="details[${itemCounter}][nama_part]" value="${detail ? detail.nama_part : ''}" readonly>
-                </td>
-                <td>
-                    <input type="text" class="form-control nama-merek" name="details[${itemCounter}][nama_merek]" value="${detail ? detail.nama_merek : ''}" readonly>
-                </td>
-                <td>
-                    <input type="number" class="form-control" name="details[${itemCounter}][sisa_barang]" value="${detail ? detail.sisa_barang : 0}" min="0">
-                </td>
-                <td>
-                    <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" value="${detail ? detail.jumlah_permintaan : 1}" min="1" required>
-                </td>
-                <td>
-                    <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${detail ? detail.keterangan : ''}">
-                </td>
-                <td>
-                    <button type="button" class="btn btn-danger btn-sm remove-item" data-item="${itemCounter}">
-                        <i data-feather="trash"></i>
-                    </button>
-                </td>
-            </tr>
-        `;
-        $('#items-table tbody').append(row);
-        feather.replace();
-    }
-
-    // Add item button click
-    $('#add-item').click(function() {
-        addItem();
-    });
-
-    // Remove item
-    $(document).on('click', '.remove-item', function() {
-        const itemId = $(this).data('item');
-        $(`#item-${itemId}`).remove();
-        renumberItems();
-    });
-
-    // Sparepart selection change
-    $(document).on('change', '.sparepart-select', function() {
-        const selectedOption = $(this).find('option:selected');
-        const row = $(this).closest('tr');
+        // Create row
+        var newRow = document.createElement('tr');
+        newRow.id = 'item-' + itemCounter;
         
-        if (selectedOption.val()) {
-            row.find('.nomor-part').val(selectedOption.data('nomor'));
-            row.find('.nama-part').val(selectedOption.data('nama'));
-            row.find('.nama-merek').val(selectedOption.data('merek'));
-        } else {
-            row.find('.nomor-part').val('');
-            row.find('.nama-part').val('');
-            row.find('.nama-merek').val('');
+        // Find selected sparepart if editing
+        var selectedSparepart = null;
+        if (detail && detail.sparepart_id) {
+            selectedSparepart = spareparts.find(function(sp) {
+                return sp.id == detail.sparepart_id;
+            });
         }
-    });
-
+        
+        // Create sparepart options
+        var sparepartOptions = '<option value="">Pilih Sparepart</option>';
+        if (spareparts && spareparts.length > 0) {
+            for (var i = 0; i < spareparts.length; i++) {
+                var sp = spareparts[i];
+                var merekName = sp.merek && sp.merek.nama_merek ? sp.merek.nama_merek : '-';
+                var selected = selectedSparepart && sp.id == selectedSparepart.id ? 'selected' : '';
+                sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + '</option>';
+            }
+        }
+        
+        // Create row content
+        var rowContent = 
+            '<td style="width: 3%;">' + itemCounter + '</td>' +
+            '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required>' + sparepartOptions + '</select></td>' +
+            '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" value="' + (detail ? detail.nomor_part || '' : '') + '" readonly></td>' +
+            '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" value="' + (detail ? detail.nama_part || '' : '') + '" readonly></td>' +
+            '<td style="width: 8%;"><input type="text" class="form-control nama-merek" name="details[' + itemCounter + '][nama_merek]" value="' + (detail ? detail.nama_merek || '' : '') + '" readonly></td>' +
+            '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][sisa_barang]" value="' + (detail ? detail.sisa_barang || 0 : 0) + '" min="0"></td>' +
+            '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="' + (detail ? detail.jumlah_permintaan || 1 : 1) + '" min="1" required></td>' +
+            '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]" value="' + (detail ? detail.keterangan || '' : '') + '"></td>' +
+            '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
+        
+        // Add row to table
+        newRow.innerHTML = rowContent;
+        tableBody.appendChild(newRow);
+        
+        // Reinitialize feather icons
+        if (typeof feather !== 'undefined') {
+            try {
+                feather.replace();
+            } catch (e) {
+                // Silent fail
+            }
+        }
+    }
+    
+    // Remove item function
+    function removeItem(itemId) {
+        var row = document.getElementById('item-' + itemId);
+        if (row && row.parentNode) {
+            row.parentNode.removeChild(row);
+            renumberItems();
+        }
+    }
+    
     // Renumber items
     function renumberItems() {
-        $('#items-table tbody tr').each(function(index) {
-            $(this).find('td:first').text(index + 1);
-        });
+        var rows = tableBody.querySelectorAll('tr');
+        for (var i = 0; i < rows.length; i++) {
+            var firstCell = rows[i].querySelector('td:first-child');
+            if (firstCell) {
+                firstCell.textContent = i + 1;
+            }
+        }
     }
-
-    // Form validation
-    $('#work-order-form').submit(function(e) {
-        const itemCount = $('#items-table tbody tr').length;
-        if (itemCount === 0) {
-            e.preventDefault();
-            alert('Minimal harus ada satu item!');
-            return false;
+    
+    // Add button click
+    addButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        addItem();
+    });
+    
+    // Remove button click (event delegation)
+    tableBody.addEventListener('click', function(e) {
+        var target = e.target;
+        while (target && target !== tableBody) {
+            if (target.classList && target.classList.contains('remove-item')) {
+                var itemId = target.getAttribute('data-item-id');
+                if (itemId) {
+                    removeItem(itemId);
+                }
+                break;
+            }
+            target = target.parentNode;
         }
     });
-
-    // Load existing details
-    existingDetails.forEach(function(detail) {
-        addItem(detail);
+    
+    // Sparepart selection change
+    tableBody.addEventListener('change', function(e) {
+        if (e.target.classList && e.target.classList.contains('sparepart-select')) {
+            var selectedOption = e.target.options[e.target.selectedIndex];
+            var row = e.target.closest('tr');
+            
+            if (row) {
+                var nomorPart = row.querySelector('.nomor-part');
+                var namaPart = row.querySelector('.nama-part');
+                var namaMerek = row.querySelector('.nama-merek');
+                
+                if (selectedOption && selectedOption.value) {
+                    if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
+                    if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
+                    if (namaMerek) namaMerek.value = selectedOption.getAttribute('data-merek') || '';
+                } else {
+                    if (nomorPart) nomorPart.value = '';
+                    if (namaPart) namaPart.value = '';
+                    if (namaMerek) namaMerek.value = '';
+                }
+            }
+        }
     });
-
-    // If no existing details, add one empty row
-    if (existingDetails.length === 0) {
+    
+    // Form validation
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            var itemCount = tableBody.querySelectorAll('tr').length;
+            if (itemCount === 0) {
+                e.preventDefault();
+                alert('Minimal harus ada satu item!');
+                return false;
+            }
+        });
+    }
+    
+    // Load existing details
+    if (existingDetails && existingDetails.length > 0) {
+        existingDetails.forEach(function(detail) {
+            addItem(detail);
+        });
+    } else {
+        // Add initial item if no existing details
         addItem();
     }
 });

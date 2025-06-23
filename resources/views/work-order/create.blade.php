@@ -34,7 +34,16 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Buat Work Order</h4>
+                <div class="head-label">
+                    <h4 class="mb-0">Buat Work Order</h4>
+                </div>
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('work-order.index') }}" class="dt-button create-new btn btn-warning">
+                            <i data-feather="arrow-left"></i> Kembali
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <form action="{{ route('work-order.store') }}" method="POST" id="work-order-form">
@@ -118,12 +127,11 @@
                     <hr>
 
                     <!-- Action Buttons -->
-                    <div class="row">
+                    <div class="row mt-2">
                         <div class="col-12">
-                            <div class="d-flex justify-content-end">
-                                <a href="{{ route('work-order.index') }}" class="btn btn-secondary me-2">Batal</a>
-                                <button type="submit" class="btn btn-primary">Simpan Work Order</button>
-                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="save" class="me-1"></i> Simpan Work Order
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -132,6 +140,32 @@
     </div>
 </div>
 @endsection
+
+@push('css')
+<style>
+#items-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+#items-table th,
+#items-table td {
+    padding: 8px;
+    vertical-align: middle;
+}
+
+#items-table .form-control,
+#items-table .form-select {
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+}
+
+#items-table .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+@endpush
 
 @push('js')
 <script>
