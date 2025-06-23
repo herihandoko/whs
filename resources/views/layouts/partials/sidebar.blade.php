@@ -9,12 +9,6 @@
                          height="40">
                 </a>
             </li>
-            {{-- <li class="nav-item nav-toggle">
-                <a class="nav-link modern-nav-toggle pe-0" data-bs-toggle="collapse">
-                    <i class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i>
-                    <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="disc" data-ticon="disc"></i>
-                </a>
-            </li> --}}
         </ul>
     </div>
     <div class="shadow-bottom"></div>
@@ -34,6 +28,16 @@
                 </a>
             </li>
             @endcan
+            <li class="nav-item {{ request()->is('notifications*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('notifications.index') }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell ficon">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="menu-title text-truncate">Notifikasi</span>
+                    <span class="badge badge-light-danger rounded-pill ms-auto me-2" id="sidebar-notification-count" style="display: none;">0</span>
+                </a>
+            </li>
             @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order'])
             <li class="nav-item {{ request()->is('lokasi*', 'satuan*', 'unit*', 'merek*', 'jenis-barang*', 'posisi-barang*', 'supplier*', 'jenis-unit*', 'biaya-tambahan*', 'kelompok*', 'status-order*') ? 'open' : '' }}">
                 <a class="nav-link d-flex align-items-center" href="#">

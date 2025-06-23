@@ -8,6 +8,7 @@ use App\Models\Sparepart;
 use App\Models\MasterMerek;
 use App\Models\MasterUnit;
 use App\Models\User;
+use App\Notifications\WorkOrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -367,6 +368,9 @@ class PermohonanBarangController extends Controller
             'updated_by' => Auth::id()
         ]);
 
+        // Send notification to work order creator
+        $this->sendNotificationToCreator($permohonan, 'approved');
+
         return back()->with('success', 'Work Order berhasil di-approve!');
     }
 
@@ -386,7 +390,33 @@ class PermohonanBarangController extends Controller
             'updated_by' => Auth::id()
         ]);
 
+        // Send notification to users who can approve
+        $this->sendNotificationToApprovers($permohonan, 'submitted');
+
         return back()->with('success', 'Work Order berhasil di-submit!');
+    }
+
+    /**
+     * Send notification to users who can approve work orders
+     */
+    private function sendNotificationToApprovers(PermohonanBarang $workOrder, $type)
+    {
+        // Get users who have approve_work_order permission
+        $approvers = User::permission('approve_work_order')->get();
+        
+        foreach ($approvers as $approver) {
+            $approver->notify(new WorkOrderNotification($workOrder, $type));
+        }
+    }
+
+    /**
+     * Send notification to work order creator
+     */
+    private function sendNotificationToCreator(PermohonanBarang $workOrder, $type)
+    {
+        if ($workOrder->creator) {
+            $workOrder->creator->notify(new WorkOrderNotification($workOrder, $type));
+        }
     }
 
     /**
@@ -414,6 +444,9 @@ class PermohonanBarangController extends Controller
             'updated_by' => Auth::id()
         ]);
 
+        // Send notification to work order creator
+        $this->sendNotificationToCreator($permohonan, 'cancelled');
+
         return back()->with('success', 'Work Order berhasil di-cancel!');
     }
 
@@ -434,6 +467,9 @@ class PermohonanBarangController extends Controller
             'status' => PermohonanBarang::STATUS_CLOSED,
             'updated_by' => Auth::id()
         ]);
+
+        // Send notification to work order creator
+        $this->sendNotificationToCreator($permohonan, 'closed');
 
         return back()->with('success', 'Work Order berhasil di-close!');
     }

@@ -7,6 +7,31 @@
             </ul>
         </div>
         <ul class="nav navbar-nav align-items-center ms-auto">
+            <!-- Notification Dropdown -->
+            <li class="nav-item dropdown dropdown-notification me-25">
+                <a class="nav-link" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell ficon">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="badge badge-light-danger rounded-pill" id="notification-count" style="display: none;">0</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-media dropdown-menu-end">
+                    <li class="dropdown-menu-header">
+                        <div class="dropdown-header d-flex">
+                            <h4 class="notification-title mb-0 me-auto">Notifikasi</h4>
+                            <div class="badge rounded-pill badge-light-primary" id="notification-total-count">0</div>
+                        </div>
+                    </li>
+                    <li class="scrollable-container media-list" id="notification-list">
+                        <!-- Notifications will be loaded here -->
+                    </li>
+                    <li class="dropdown-menu-footer">
+                        <a class="btn btn-primary w-100" href="{{ route('notifications.index') }}">Lihat Semua</a>
+                    </li>
+                </ul>
+            </li>
+            
             <li class="nav-item dropdown dropdown-user">
                 <a class="nav-link dropdown-toggle dropdown-user-link" id="dropdown-user" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <div class="user-nav d-sm-flex d-none">
@@ -35,3 +60,97 @@
     </div>
 </nav>
 <!-- END: Header-->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load notifications on page load
+    loadNotifications();
+    
+    // Refresh notifications every 30 seconds
+    setInterval(loadNotifications, 30000);
+    
+    function loadNotifications() {
+        // Load unread count
+        fetch('{{ route("notifications.unread-count") }}')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Unread count:', data);
+                const countElement = document.getElementById('notification-count');
+                const totalCountElement = document.getElementById('notification-total-count');
+                const sidebarCountElement = document.getElementById('sidebar-notification-count');
+                
+                if (data.count > 0) {
+                    countElement.textContent = data.count;
+                    countElement.style.display = 'inline';
+                    totalCountElement.textContent = data.count;
+                    console.log('Showing badge with count:', data.count);
+                    
+                    // Update sidebar badge
+                    if (sidebarCountElement) {
+                        sidebarCountElement.textContent = data.count;
+                        sidebarCountElement.style.display = 'inline';
+                    }
+                } else {
+                    countElement.style.display = 'none';
+                    totalCountElement.textContent = '0';
+                    console.log('Hiding badge');
+                    
+                    // Hide sidebar badge
+                    if (sidebarCountElement) {
+                        sidebarCountElement.style.display = 'none';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading notification count:', error);
+            });
+        
+        // Load recent notifications
+        fetch('{{ route("notifications.recent") }}')
+            .then(response => response.json())
+            .then(data => {
+                const notificationList = document.getElementById('notification-list');
+                
+                if (data.length === 0) {
+                    notificationList.innerHTML = '<li class="dropdown-item">Tidak ada notifikasi baru</li>';
+                    return;
+                }
+                
+                notificationList.innerHTML = data.map(notification => `
+                    <li class="dropdown-item" onclick="markAsRead(${notification.id})">
+                        <div class="d-flex">
+                            <div class="me-1">
+                                <div class="avatar">
+                                    <div class="avatar-content">
+                                        <i data-feather="bell" class="text-primary"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column">
+                                <span class="fw-bolder">${notification.work_order_number}</span>
+                                <small class="text-muted">${notification.message}</small>
+                                <small class="text-muted">${notification.created_at}</small>
+                            </div>
+                        </div>
+                    </li>
+                `).join('');
+            });
+    }
+    
+    window.markAsRead = function(notificationId) {
+        fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadNotifications();
+            }
+        });
+    };
+});
+</script>
