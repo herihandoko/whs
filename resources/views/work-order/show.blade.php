@@ -7,18 +7,11 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h4 class="card-title">Detail Work Order</h4>
-                    <div>
-                        <a href="{{ route('work-order.index') }}" class="btn btn-secondary">
-                            <i data-feather="arrow-left"></i> Kembali
-                        </a>
-                        @if(!$permohonan->approved_by && auth()->user()->can('edit_work_order'))
-                            <a href="{{ route('work-order.edit', $permohonan->id) }}" class="btn btn-warning">
-                                <i data-feather="edit"></i> Edit
-                            </a>
-                        @endif
-                    </div>
+                <h4 class="card-title">Detail Work Order</h4>
+                <div class="card-tools">
+                    <a href="{{ route('work-order.index') }}" class="btn btn-warning">
+                        <i data-feather="arrow-left"></i> Kembali
+                    </a>
                 </div>
             </div>
             <div class="card-body">
@@ -70,13 +63,7 @@
                                 <td width="30%"><strong>Status</strong></td>
                                 <td width="5%">:</td>
                                 <td>
-                                    @if($permohonan->approved_by)
-                                        <span class="badge badge-success">Approved</span>
-                                    @elseif($permohonan->acknowledged_by)
-                                        <span class="badge badge-warning">Acknowledged</span>
-                                    @else
-                                        <span class="badge badge-info">Pending</span>
-                                    @endif
+                                    <span class="badge rounded-pill {{ $permohonan->status_badge_class }} me-1">{{ $permohonan->status_label }}</span>
                                 </td>
                             </tr>
                             <tr>
@@ -90,57 +77,36 @@
                                 <td>{{ $permohonan->requested_at ? $permohonan->requested_at->format('d/m/Y H:i') : '-' }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Acknowledged By</strong></td>
+                                <td><strong>Diketahui Oleh</strong></td>
                                 <td>:</td>
                                 <td>{{ $permohonan->acknowledged_by ?: '-' }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Acknowledged At</strong></td>
+                                <td><strong>Diketahui At</strong></td>
                                 <td>:</td>
                                 <td>{{ $permohonan->acknowledged_at ? $permohonan->acknowledged_at->format('d/m/Y H:i') : '-' }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Approved By</strong></td>
+                                <td><strong>Di Setujui Oleh</strong></td>
                                 <td>:</td>
                                 <td>{{ $permohonan->approved_by ?: '-' }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Approved At</strong></td>
+                                <td><strong>Di Setujui At</strong></td>
                                 <td>:</td>
                                 <td>{{ $permohonan->approved_at ? $permohonan->approved_at->format('d/m/Y H:i') : '-' }}</td>
                             </tr>
+                            @if($permohonan->status == 'cancelled')
+                            <tr>
+                                <td><strong>Alasan Pembatalan</strong></td>
+                                <td>:</td>
+                                <td>{{ $permohonan->cancelled_reason }}</td>
+                            </tr>
+                            @endif
                         </table>
                     </div>
                 </div>
-
                 <hr>
-
-                <!-- Approval Actions -->
-                @if(!$permohonan->approved_by)
-                    <div class="row mb-3">
-                        <div class="col-12">
-                            <div class="d-flex justify-content-end">
-                                @if(!$permohonan->acknowledged_by && auth()->user()->can('acknowledge_work_order'))
-                                    <form action="{{ route('work-order.acknowledge', $permohonan->id) }}" method="POST" class="me-2">
-                                        @csrf
-                                        <button type="submit" class="btn btn-warning" onclick="return confirm('Apakah Anda yakin ingin mengetahui Work Order ini?')">
-                                            <i data-feather="check-circle"></i> Diketahui
-                                        </button>
-                                    </form>
-                                @endif
-                                @if($permohonan->acknowledged_by && !$permohonan->approved_by && auth()->user()->can('approve_work_order'))
-                                    <form action="{{ route('work-order.approve', $permohonan->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-success" onclick="return confirm('Apakah Anda yakin ingin menyetujui Work Order ini?')">
-                                            <i data-feather="check"></i> Setujui
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
-
                 <!-- Items Table -->
                 <div class="row">
                     <div class="col-12">
@@ -197,8 +163,81 @@
                         </div>
                     </div>
                 </div>
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-start">
+                            @if($permohonan->status == 'draft')
+                                @can('edit_work_order')
+                                <a href="{{ route('work-order.edit', $permohonan->id) }}" class="btn btn-warning me-2">
+                                    <i data-feather="edit"></i> Edit
+                                </a>
+                                @endcan
+                                <a href="{{ route('work-order.submit', $permohonan->id) }}" class="btn btn-info me-2" onclick="return confirm('Apakah Anda yakin ingin submit Work Order ini?')">
+                                    <i data-feather="send"></i> Submit
+                                </a>
+                                <button type="button" class="btn btn-danger" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <i data-feather="x-circle"></i> Cancel
+                                </button>
+                            @endif
+                            
+                            @if($permohonan->status == 'submitted')
+                                @can('approve_work_order')
+                                <a href="{{ route('work-order.approve', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                    <i data-feather="check-square"></i> Approve
+                                </a>
+                                @endcan
+                                <button type="button" class="btn btn-danger" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <i data-feather="x-circle"></i> Cancel
+                                </button>
+                            @endif
+                            
+                            @if($permohonan->status == 'approved')
+                                <a href="{{ route('work-order.close', $permohonan->id) }}" class="btn btn-primary" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
+                                    <i data-feather="lock"></i> Close
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Work Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancelForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancelled_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="cancelled_reason" name="cancelled_reason" rows="3" required placeholder="Masukkan alasan pembatalan work order..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Cancel Work Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@push('js')
+<script>
+function showCancelModal(workOrderId) {
+    document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
+    document.getElementById('cancelled_reason').value = '';
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+</script>
+@endpush 

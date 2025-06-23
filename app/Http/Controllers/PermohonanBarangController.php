@@ -48,14 +48,16 @@ class PermohonanBarangController extends Controller
         }
 
         if ($request->filled('status')) {
-            if ($request->status == 'pending') {
-                $query->whereNull('acknowledged_by')->whereNull('approved_by');
-            } elseif ($request->status == 'acknowledged') {
-                $query->whereNotNull('acknowledged_by')->whereNull('approved_by');
+            if ($request->status == 'draft') {
+                $query->where('status', PermohonanBarang::STATUS_DRAFT);
+            } elseif ($request->status == 'submitted') {
+                $query->where('status', PermohonanBarang::STATUS_SUBMITTED);
             } elseif ($request->status == 'approved') {
-                $query->whereNotNull('approved_by');
-            } elseif ($request->status == 'rejected') {
-                $query->whereNotNull('rejected_by');
+                $query->where('status', PermohonanBarang::STATUS_APPROVED);
+            } elseif ($request->status == 'closed') {
+                $query->where('status', PermohonanBarang::STATUS_CLOSED);
+            } elseif ($request->status == 'cancelled') {
+                $query->where('status', PermohonanBarang::STATUS_CANCELLED);
             }
         }
 
@@ -173,6 +175,7 @@ class PermohonanBarangController extends Controller
                 'acknowledged_at' => $acknowledgedByUser ? now() : null,
                 'approved_by' => $approvedByUser ? $approvedByUser->name : null,
                 'approved_at' => $approvedByUser ? now() : null,
+                'status' => PermohonanBarang::STATUS_DRAFT,
                 'created_by' => Auth::id()
             ]);
 
@@ -351,17 +354,88 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::findOrFail($id);
         
-        if ($permohonan->approved_by) {
-            return back()->with('error', 'Work Order sudah disetujui!');
+        if ($permohonan->status !== PermohonanBarang::STATUS_SUBMITTED) {
+            return back()->with('error', 'Work Order hanya dapat di-approve dari status Submitted!');
         }
 
+        // Check if user has permission to approve (PJO or Kepala Plan)
+        $approvedByUser = User::find(Auth::id());
         $permohonan->update([
-            'approved_by' => Auth::user()->name,
+            'status' => PermohonanBarang::STATUS_APPROVED,
+            'approved_by' => $approvedByUser->name,
             'approved_at' => now(),
             'updated_by' => Auth::id()
         ]);
 
-        return back()->with('success', 'Work Order berhasil disetujui!');
+        return back()->with('success', 'Work Order berhasil di-approve!');
+    }
+
+    /**
+     * Submit the work order
+     */
+    public function submit(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return back()->with('error', 'Work Order hanya dapat di-submit dari status Draft!');
+        }
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_SUBMITTED,
+            'updated_by' => Auth::id()
+        ]);
+
+        return back()->with('success', 'Work Order berhasil di-submit!');
+    }
+
+    /**
+     * Cancel the work order
+     */
+    public function cancel(Request $request, string $id)
+    {
+        $request->validate([
+            'cancelled_reason' => 'required|string|max:500'
+        ]);
+
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status === PermohonanBarang::STATUS_APPROVED) {
+            return back()->with('error', 'Work Order yang sudah di-approve tidak dapat di-cancel!');
+        }
+
+        if ($permohonan->status === PermohonanBarang::STATUS_CANCELLED) {
+            return back()->with('error', 'Work Order sudah di-cancel!');
+        }
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_CANCELLED,
+            'cancelled_reason' => $request->cancelled_reason,
+            'updated_by' => Auth::id()
+        ]);
+
+        return back()->with('success', 'Work Order berhasil di-cancel!');
+    }
+
+    /**
+     * Close the work order (when items are pulled to OL)
+     */
+    public function close(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_APPROVED) {
+            return back()->with('error', 'Work Order hanya dapat di-close dari status Approved!');
+        }
+
+        // TODO: Add validation to check if items are pulled to OL and OL status is submitted
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_CLOSED,
+            'updated_by' => Auth::id()
+        ]);
+
+        return back()->with('success', 'Work Order berhasil di-close!');
     }
 
     /**

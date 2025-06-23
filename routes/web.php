@@ -85,6 +85,9 @@ Route::middleware('auth')->group(function () {
     // Work Order Routes
     Route::get('work-order/{id}/acknowledge', [PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
     Route::get('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
+    Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
+    Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
+    Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
     Route::resource('work-order', PermohonanBarangController::class);
 });

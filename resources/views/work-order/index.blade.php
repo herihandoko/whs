@@ -65,17 +65,7 @@
                                 <td>{{ Str::limit($workOrder->keperluan, 50) }}</td>
                                 <td>{{ $workOrder->requested_by }}</td>
                                 <td>
-                                    @if($workOrder->status == 'pending')
-                                        <span class="badge bg-warning">Pending</span>
-                                    @elseif($workOrder->status == 'acknowledged')
-                                        <span class="badge bg-info">Acknowledged</span>
-                                    @elseif($workOrder->status == 'approved')
-                                        <span class="badge bg-success">Approved</span>
-                                    @elseif($workOrder->status == 'rejected')
-                                        <span class="badge bg-danger">Rejected</span>
-                                    @else
-                                        <span class="badge bg-secondary">{{ ucfirst($workOrder->status) }}</span>
-                                    @endif
+                                    <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
                                 </td>
                                 <td>{{ $workOrder->details_count ?? 0 }}</td>
                                 <td>{{ $workOrder->created_at ? \Carbon\Carbon::parse($workOrder->created_at)->format('d/m/Y H:i') : '-' }}</td>
@@ -91,42 +81,56 @@
                                                 <span>View</span>
                                             </a>
                                             @endcan
-                                            @can('edit_work_order')
-                                            <a class="dropdown-item" href="{{ route('work-order.edit', $workOrder->id) }}">
-                                                <i data-feather="edit-2" class="me-50"></i>
-                                                <span>Edit</span>
-                                            </a>
-                                            @endcan
-                                            @if($workOrder->status == 'pending')
-                                                @can('acknowledge_work_order')
-                                                <form action="{{ route('work-order.acknowledge', $workOrder->id) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin acknowledge Work Order ini?')">
-                                                        <i data-feather="check-circle" class="me-50"></i>
-                                                        <span>Acknowledge</span>
-                                                    </button>
-                                                </form>
+                                            
+                                            @if($workOrder->status == 'draft')
+                                                @can('edit_work_order')
+                                                <a class="dropdown-item" href="{{ route('work-order.edit', $workOrder->id) }}">
+                                                    <i data-feather="edit-2" class="me-50"></i>
+                                                    <span>Edit</span>
+                                                </a>
                                                 @endcan
+                                                <a class="dropdown-item" href="{{ route('work-order.submit', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Work Order ini?')">
+                                                    <i data-feather="send" class="me-50"></i>
+                                                    <span>Submit</span>
+                                                </a>
+                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $workOrder->id }})">
+                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <span>Cancel</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'submitted')
                                                 @can('approve_work_order')
-                                                <form action="{{ route('work-order.approve', $workOrder->id) }}" method="POST" class="d-inline">
+                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                    <i data-feather="check-square" class="me-50"></i>
+                                                    <span>Approve</span>
+                                                </a>
+                                                @endcan
+                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $workOrder->id }})">
+                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <span>Cancel</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'approved')
+                                                <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
+                                                    <i data-feather="lock" class="me-50"></i>
+                                                    <span>Close</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'draft')
+                                                @can('delete_work_order')
+                                                <form action="{{ route('work-order.destroy', $workOrder->id) }}" method="POST" class="d-inline">
                                                     @csrf
-                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
-                                                        <i data-feather="check-square" class="me-50"></i>
-                                                        <span>Approve</span>
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus Work Order ini?')">
+                                                        <i data-feather="trash" class="me-50"></i>
+                                                        <span>Delete</span>
                                                     </button>
                                                 </form>
                                                 @endcan
                                             @endif
-                                            @can('delete_work_order')
-                                            <form action="{{ route('work-order.destroy', $workOrder->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus Work Order ini?')">
-                                                    <i data-feather="trash" class="me-50"></i>
-                                                    <span>Delete</span>
-                                                </button>
-                                            </form>
-                                            @endcan
                                         </div>
                                     </div>
                                 </td>
@@ -146,4 +150,40 @@
         </div>
     </div>
 </div>
-@endsection 
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Work Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancelForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancelled_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="cancelled_reason" name="cancelled_reason" rows="3" required placeholder="Masukkan alasan pembatalan work order..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Cancel Work Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@push('js')
+<script>
+function showCancelModal(workOrderId) {
+    document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
+    document.getElementById('cancelled_reason').value = '';
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+</script>
+@endpush 

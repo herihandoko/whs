@@ -25,6 +25,8 @@ class PermohonanBarang extends Model
         'acknowledged_at',
         'approved_by',
         'approved_at',
+        'status',
+        'cancelled_reason',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -36,6 +38,45 @@ class PermohonanBarang extends Model
         'acknowledged_at' => 'datetime',
         'approved_at' => 'datetime',
     ];
+
+    // Status Constants
+    const STATUS_DRAFT = 'draft';
+    const STATUS_SUBMITTED = 'submitted';
+    const STATUS_APPROVED = 'approved';
+    const STATUS_CLOSED = 'closed';
+    const STATUS_CANCELLED = 'cancelled';
+
+    // Status Labels
+    public static function getStatusLabels()
+    {
+        return [
+            self::STATUS_DRAFT => 'Draft',
+            self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_APPROVED => 'Approved',
+            self::STATUS_CLOSED => 'Closed',
+            self::STATUS_CANCELLED => 'Cancelled',
+        ];
+    }
+
+    // Get Status Label
+    public function getStatusLabelAttribute()
+    {
+        return self::getStatusLabels()[$this->status] ?? $this->status;
+    }
+
+    // Status Badge Classes
+    public function getStatusBadgeClassAttribute()
+    {
+        $classes = [
+            self::STATUS_DRAFT => 'badge-light-secondary',
+            self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_APPROVED => 'badge-light-success',
+            self::STATUS_CLOSED => 'badge-light-primary',
+            self::STATUS_CANCELLED => 'badge-light-danger',
+        ];
+
+        return $classes[$this->status] ?? 'badge-light-secondary';
+    }
 
     // Relationships
     public function details()
