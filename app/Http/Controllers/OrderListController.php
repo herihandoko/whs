@@ -452,4 +452,28 @@ class OrderListController extends Controller
             $orderList->update(['status' => OrderList::STATUS_OUTSTANDING_PO]);
         }
     }
+
+    /**
+     * Get order list items for AJAX
+     */
+    public function getItems(string $id)
+    {
+        $orderList = OrderList::with(['details.sparepart.merek', 'details.sparepart.satuan'])->findOrFail($id);
+        
+        $items = [];
+        foreach ($orderList->details as $detail) {
+            $items[] = [
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'qty_requested' => $detail->jumlah_permintaan,
+                'qty_ordered' => $detail->jumlah_permintaan,
+                'unit_price' => 0,
+                'keterangan' => $detail->keterangan,
+            ];
+        }
+        
+        return response()->json($items);
+    }
 } 

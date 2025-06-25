@@ -21,6 +21,7 @@ use App\Http\Controllers\SparepartController;
 use App\Http\Controllers\MasterKaryawanController;
 use App\Http\Controllers\PermohonanBarangController;
 use App\Http\Controllers\OrderListController;
+use App\Http\Controllers\PurchaseOrderController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -99,7 +100,19 @@ Route::middleware('auth')->group(function () {
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
+    Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
     Route::resource('order-list', OrderListController::class);
+
+    // Purchase Order Routes
+    Route::get('purchase-order/{id}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-order.submit');
+    Route::post('purchase-order/{id}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-order.approve');
+    Route::post('purchase-order/{id}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-order.reject');
+    Route::get('purchase-order/{id}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
+    Route::get('purchase-order/{id}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
+    Route::get('purchase-order/{id}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+    Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
+    Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
+    Route::resource('purchase-order', PurchaseOrderController::class);
 
     // Notification Routes
     Route::get('notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
