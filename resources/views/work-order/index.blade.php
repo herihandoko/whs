@@ -9,14 +9,14 @@
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
-                    <h4 class="mb-0">Work Order</h4>
+                    <h4 class="mb-0">List Permohonan Permintaan Barang</h4>
                 </div>
                 @can('create_work_order')
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
                         <a href="{{ route('work-order.create') }}" class="dt-button create-new btn btn-primary">
                             <span>
-                                <i data-feather="plus"></i> Buat Work Order
+                                <i data-feather="plus"></i> Buat Permohonan Permintaan Barang
                             </span>
                         </a>
                     </div>

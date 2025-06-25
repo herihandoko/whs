@@ -7,7 +7,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Detail Work Order</h4>
+                <h4 class="card-title">Detail Permohonan Permintaan Barang</h4>
                 <div class="card-tools">
                     <a href="{{ route('work-order.index') }}" class="btn btn-warning">
                         <i data-feather="arrow-left"></i> Kembali
