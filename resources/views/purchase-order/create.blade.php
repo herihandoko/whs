@@ -172,7 +172,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <button type="button" class="btn btn-success" onclick="addItem()">
+                            <button type="button" class="btn btn-success mt-2" onclick="addItem()">
                                 <i data-feather="plus"></i> Tambah Item
                             </button>
                         </div>

@@ -5,6 +5,8 @@
 @section('content')
 <div class="row">
     <div class="col-12">
+        @include('purchase-order.filter')
+        
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
@@ -12,7 +14,7 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        @can('create purchase-order')
+                        @can('purchase-order-create')
                         <a href="{{ route('purchase-order.create') }}" class="dt-button create-new btn btn-primary">
                             <i data-feather="plus"></i> Buat PO
                         </a>
@@ -21,99 +23,6 @@
                 </div>
             </div>
             <div class="card-body">
-                <!-- Filter Section -->
-                <div class="row mb-3">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title" data-bs-toggle="collapse" data-bs-target="#filterCollapse" style="cursor: pointer;">
-                                    <i data-feather="filter"></i> Filter
-                                    <i data-feather="chevron-down" class="float-end"></i>
-                                </h5>
-                            </div>
-                            <div class="collapse show" id="filterCollapse">
-                                <div class="card-body">
-                                    <form method="GET" action="{{ route('purchase-order.index') }}" id="filterForm">
-                                        <div class="row">
-                                            <div class="col-md-3">
-                                                <div class="mb-3">
-                                                    <label for="nomor_po" class="form-label">Nomor PO</label>
-                                                    <input type="text" class="form-control" id="nomor_po" name="nomor_po" 
-                                                           value="{{ request('nomor_po') }}" placeholder="Cari nomor PO...">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="mb-3">
-                                                    <label for="supplier_id" class="form-label">Supplier</label>
-                                                    <select class="form-control" id="supplier_id" name="supplier_id">
-                                                        <option value="">Semua Supplier</option>
-                                                        @foreach($suppliers as $supplier)
-                                                            <option value="{{ $supplier->id }}" 
-                                                                    {{ request('supplier_id') == $supplier->id ? 'selected' : '' }}>
-                                                                {{ $supplier->nama_supplier }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <div class="mb-3">
-                                                    <label for="status" class="form-label">Status</label>
-                                                    <select class="form-control" id="status" name="status">
-                                                        <option value="">Semua Status</option>
-                                                        @foreach($statuses as $key => $label)
-                                                            <option value="{{ $key }}" 
-                                                                    {{ request('status') == $key ? 'selected' : '' }}>
-                                                                {{ $label }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <div class="mb-3">
-                                                    <label for="priority" class="form-label">Priority</label>
-                                                    <select class="form-control" id="priority" name="priority">
-                                                        <option value="">Semua Priority</option>
-                                                        @foreach($priorities as $key => $label)
-                                                            <option value="{{ $key }}" 
-                                                                    {{ request('priority') == $key ? 'selected' : '' }}>
-                                                                {{ $label }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-2">
-                                                <div class="mb-3">
-                                                    <label for="date_range" class="form-label">Tanggal PO</label>
-                                                    <select class="form-control" id="date_range" name="date_range">
-                                                        <option value="">Semua Tanggal</option>
-                                                        <option value="today" {{ request('date_range') == 'today' ? 'selected' : '' }}>Hari Ini</option>
-                                                        <option value="week" {{ request('date_range') == 'week' ? 'selected' : '' }}>Minggu Ini</option>
-                                                        <option value="month" {{ request('date_range') == 'month' ? 'selected' : '' }}>Bulan Ini</option>
-                                                        <option value="quarter" {{ request('date_range') == 'quarter' ? 'selected' : '' }}>Kuartal Ini</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-12">
-                                                <button type="submit" class="btn btn-primary">
-                                                    <i data-feather="search"></i> Filter
-                                                </button>
-                                                <a href="{{ route('purchase-order.index') }}" class="btn btn-secondary">
-                                                    <i data-feather="refresh-cw"></i> Reset
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Data Table -->
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover">
@@ -259,31 +168,4 @@
         </div>
     </div>
 </div>
-@endsection
-
-@push('js')
-<script>
-// Auto submit filter form when select changes
-document.querySelectorAll('#filterForm select').forEach(select => {
-    select.addEventListener('change', function() {
-        document.getElementById('filterForm').submit();
-    });
-});
-
-// Toggle filter collapse
-document.addEventListener('DOMContentLoaded', function() {
-    const filterTitle = document.querySelector('[data-bs-toggle="collapse"]');
-    const chevronIcon = filterTitle.querySelector('.float-end');
-    
-    filterTitle.addEventListener('click', function() {
-        setTimeout(() => {
-            if (document.getElementById('filterCollapse').classList.contains('show')) {
-                chevronIcon.style.transform = 'rotate(180deg)';
-            } else {
-                chevronIcon.style.transform = 'rotate(0deg)';
-            }
-        }, 100);
-    });
-});
-</script>
-@endpush 
+@endsection 

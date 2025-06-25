@@ -48,23 +48,44 @@ class PurchaseOrderController extends Controller
             $query->where('supplier_id', $request->supplier_id);
         }
 
-        // Filter by date range
-        if ($request->filled('date_from')) {
-            $query->where('tanggal_po', '>=', $request->date_from);
+        // Filter by tanggal PO
+        if ($request->filled('tanggal_po')) {
+            $query->where('tanggal_po', $request->tanggal_po);
         }
 
-        if ($request->filled('date_to')) {
-            $query->where('tanggal_po', '<=', $request->date_to);
+        // Filter by tanggal dibutuhkan
+        if ($request->filled('tanggal_dibutuhkan')) {
+            $query->where('tanggal_dibutuhkan', $request->tanggal_dibutuhkan);
+        }
+
+        // Filter by date range
+        if ($request->filled('date_range')) {
+            $today = Carbon::today();
+            
+            switch ($request->date_range) {
+                case 'today':
+                    $query->whereDate('tanggal_po', $today);
+                    break;
+                case 'week':
+                    $query->whereBetween('tanggal_po', [$today->startOfWeek(), $today->endOfWeek()]);
+                    break;
+                case 'month':
+                    $query->whereBetween('tanggal_po', [$today->startOfMonth(), $today->endOfMonth()]);
+                    break;
+                case 'quarter':
+                    $query->whereBetween('tanggal_po', [$today->startOfQuarter(), $today->endOfQuarter()]);
+                    break;
+            }
+        }
+
+        // Filter by created_at
+        if ($request->filled('created_at')) {
+            $query->whereDate('created_at', $request->created_at);
         }
 
         // Filter by PO number
         if ($request->filled('nomor_po')) {
             $query->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
-        }
-
-        // Filter by urgent priority
-        if ($request->boolean('urgent_only')) {
-            $query->urgent();
         }
 
         $purchaseOrders = $query->paginate(10);
