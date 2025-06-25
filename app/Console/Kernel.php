@@ -16,6 +16,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
+        
+        // Close expired order lists daily at 00:00
+        $schedule->command('order-list:close-expired')->daily();
     }
 
     /**

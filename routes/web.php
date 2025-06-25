@@ -20,6 +20,7 @@ use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
 use App\Http\Controllers\MasterKaryawanController;
 use App\Http\Controllers\PermohonanBarangController;
+use App\Http\Controllers\OrderListController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -90,6 +91,15 @@ Route::middleware('auth')->group(function () {
     Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
     Route::resource('work-order', PermohonanBarangController::class);
+
+    // Order List Routes
+    Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
+    Route::post('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
+    Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
+    Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
+    Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
+    Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
+    Route::resource('order-list', OrderListController::class);
 
     // Notification Routes
     Route::get('notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');

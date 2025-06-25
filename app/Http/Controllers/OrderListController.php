@@ -1,0 +1,455 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\OrderList;
+use App\Models\OrderListDetail;
+use App\Models\OrderListPo;
+use App\Models\PermohonanBarang;
+use App\Models\Sparepart;
+use App\Models\MasterUnit;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class OrderListController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:view_order_list')->only(['index', 'show']);
+        $this->middleware('permission:create_order_list')->only(['create', 'store']);
+        $this->middleware('permission:edit_order_list')->only(['edit', 'update']);
+        $this->middleware('permission:delete_order_list')->only(['destroy']);
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $query = OrderList::with(['creator', 'details'])
+            ->withCount('details');
+
+        // Apply filters
+        if ($request->filled('nomor_ol')) {
+            $query->where('nomor_ol', 'like', '%' . $request->nomor_ol . '%');
+        }
+
+        if ($request->filled('unit_code')) {
+            $query->where('unit_code', 'like', '%' . $request->unit_code . '%');
+        }
+
+        if ($request->filled('unit_name')) {
+            $query->where('unit_name', 'like', '%' . $request->unit_name . '%');
+        }
+
+        if ($request->filled('serial_number')) {
+            $query->where('serial_number', 'like', '%' . $request->serial_number . '%');
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('tanggal_ol')) {
+            $query->whereDate('tanggal_ol', $request->tanggal_ol);
+        }
+
+        if ($request->filled('created_at')) {
+            $query->whereDate('created_at', $request->created_at);
+        }
+
+        $orderLists = $query->orderBy('created_at', 'desc')->paginate(25);
+            
+        return view('order-list.index', compact('orderLists'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $spareparts = Sparepart::with('merek')->get();
+        $units = MasterUnit::all();
+        $users = User::all();
+        $currentDate = Carbon::now()->format('d F Y');
+        $olNumber = OrderList::generateOLNumber();
+        
+        // Get approved work orders for the same unit
+        $workOrders = collect(); // Will be populated based on selected unit
+        
+        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'unit_code' => 'required|string|max:50',
+            'unit_name' => 'required|string|max:100',
+            'serial_number' => 'required|string|max:100',
+            'category' => 'required|in:urgent,normal',
+            'tanggal_ol' => 'required|date',
+            'masa_aktif' => 'required|date|after:tanggal_ol',
+            'keterangan' => 'nullable|string',
+            'work_order_ids' => 'nullable|array',
+            'work_order_ids.*' => 'exists:permohonan_barang,id',
+            'details' => 'required|array|min:1',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.jumlah_permintaan' => 'required|integer|min:1',
+            'details.*.keterangan' => 'nullable|string'
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Create main order list
+            $orderList = OrderList::create([
+                'nomor_ol' => OrderList::generateOLNumber(),
+                'unit_code' => $request->unit_code,
+                'unit_name' => $request->unit_name,
+                'serial_number' => $request->serial_number,
+                'category' => $request->category,
+                'status' => OrderList::STATUS_DRAFT,
+                'tanggal_ol' => $request->tanggal_ol,
+                'masa_aktif' => $request->masa_aktif,
+                'keterangan' => $request->keterangan,
+                'created_by' => Auth::id()
+            ]);
+
+            // Create details
+            foreach ($request->details as $index => $detail) {
+                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                
+                OrderListDetail::create([
+                    'order_list_id' => $orderList->id,
+                    'sparepart_id' => $detail['sparepart_id'],
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'jumlah_permintaan' => $detail['jumlah_permintaan'],
+                    'qty_po' => 0,
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id()
+                ]);
+            }
+
+            // Attach work orders if provided
+            if ($request->filled('work_order_ids')) {
+                $orderList->workOrders()->attach($request->work_order_ids);
+            }
+
+            DB::commit();
+            return redirect()->route('order-list.index')->with('success', 'Order List berhasil dibuat!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $orderList = OrderList::with([
+            'details.sparepart', 
+            'workOrders.details', 
+            'creator', 
+            'updater'
+        ])->findOrFail($id);
+        
+        // Load PO items separately to avoid relationship issues
+        $poItems = OrderListPo::with('orderListDetail')
+            ->where('order_list_id', $orderList->id)
+            ->get();
+        
+        return view('order-list.show', compact('orderList', 'poItems'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
+        
+        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
+        }
+
+        $spareparts = Sparepart::with('merek')->get();
+        $units = MasterUnit::all();
+        $users = User::all();
+        
+        // Get approved work orders for the same unit
+        $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+            ->where('unit_code', $orderList->unit_code)
+            ->get();
+        
+        return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+            return back()->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
+        }
+
+        $request->validate([
+            'unit_code' => 'required|string|max:50',
+            'unit_name' => 'required|string|max:100',
+            'serial_number' => 'required|string|max:100',
+            'category' => 'required|in:urgent,normal',
+            'tanggal_ol' => 'required|date',
+            'masa_aktif' => 'required|date|after:tanggal_ol',
+            'keterangan' => 'nullable|string',
+            'work_order_ids' => 'nullable|array',
+            'work_order_ids.*' => 'exists:permohonan_barang,id',
+            'details' => 'required|array|min:1',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.jumlah_permintaan' => 'required|integer|min:1',
+            'details.*.keterangan' => 'nullable|string'
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Update main order list
+            $orderList->update([
+                'unit_code' => $request->unit_code,
+                'unit_name' => $request->unit_name,
+                'serial_number' => $request->serial_number,
+                'category' => $request->category,
+                'tanggal_ol' => $request->tanggal_ol,
+                'masa_aktif' => $request->masa_aktif,
+                'keterangan' => $request->keterangan,
+                'updated_by' => Auth::id()
+            ]);
+
+            // Delete existing details
+            $orderList->details()->delete();
+
+            // Create new details
+            foreach ($request->details as $index => $detail) {
+                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                
+                OrderListDetail::create([
+                    'order_list_id' => $orderList->id,
+                    'sparepart_id' => $detail['sparepart_id'],
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'jumlah_permintaan' => $detail['jumlah_permintaan'],
+                    'qty_po' => 0,
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id()
+                ]);
+            }
+
+            // Sync work orders
+            $orderList->workOrders()->sync($request->work_order_ids ?? []);
+
+            DB::commit();
+            return redirect()->route('order-list.index')->with('success', 'Order List berhasil diupdate!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+            return back()->with('error', 'Order List yang sudah disubmit tidak dapat dihapus!');
+        }
+
+        DB::beginTransaction();
+        try {
+            $orderList->deleted_by = Auth::id();
+            $orderList->save();
+            $orderList->delete();
+
+            DB::commit();
+            return redirect()->route('order-list.index')->with('success', 'Order List berhasil dihapus!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Submit Order List
+     */
+    public function submit(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if (!$orderList->canBeSubmitted()) {
+            return back()->with('error', 'Order List tidak dapat disubmit!');
+        }
+
+        $orderList->update([
+            'status' => OrderList::STATUS_SUBMITTED,
+            'updated_by' => Auth::id()
+        ]);
+
+        return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil disubmit!');
+    }
+
+    /**
+     * Cancel Order List
+     */
+    public function cancel(Request $request, string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if (!$orderList->canBeCancelled()) {
+            return back()->with('error', 'Order List tidak dapat dibatalkan!');
+        }
+
+        $request->validate([
+            'cancelled_reason' => 'required|string|max:500'
+        ]);
+
+        $orderList->update([
+            'status' => OrderList::STATUS_CANCELLED,
+            'cancelled_reason' => $request->cancelled_reason,
+            'updated_by' => Auth::id()
+        ]);
+
+        return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil dibatalkan!');
+    }
+
+    /**
+     * Close Order List
+     */
+    public function close(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if (!$orderList->canBeClosed()) {
+            return back()->with('error', 'Order List tidak dapat ditutup!');
+        }
+
+        $orderList->update([
+            'status' => OrderList::STATUS_CLOSED,
+            'updated_by' => Auth::id()
+        ]);
+
+        return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil ditutup!');
+    }
+
+    /**
+     * Get work orders by unit code
+     */
+    public function getWorkOrdersByUnit(Request $request)
+    {
+        $unitCode = $request->unit_code;
+        
+        $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+            ->where('unit_code', $unitCode)
+            ->get();
+        
+        return response()->json($workOrders);
+    }
+
+    /**
+     * Get sparepart data for AJAX
+     */
+    public function getSparepartData(Request $request)
+    {
+        $spareparts = Sparepart::with('merek')
+            ->where('nomor_part', 'like', '%' . $request->search . '%')
+            ->orWhere('nama_part', 'like', '%' . $request->search . '%')
+            ->limit(10)
+            ->get();
+        
+        return response()->json($spareparts);
+    }
+
+    /**
+     * Add PO information to OL item
+     */
+    public function addPoInfo(Request $request, string $id)
+    {
+        $request->validate([
+            'order_list_detail_id' => 'required|exists:order_list_detail,id',
+            'nomor_po' => 'required|string|max:50',
+            'supplier_name' => 'required|string|max:100',
+            'qty_po' => 'required|integer|min:1'
+        ]);
+
+        $orderList = OrderList::findOrFail($id);
+        $detail = OrderListDetail::findOrFail($request->order_list_detail_id);
+
+        // Check if qty_po doesn't exceed remaining quantity
+        $remainingQty = $detail->jumlah_permintaan - $detail->qty_po;
+        if ($request->qty_po > $remainingQty) {
+            return back()->with('error', 'Quantity PO melebihi sisa permintaan!');
+        }
+
+        DB::beginTransaction();
+        try {
+            // Add PO information
+            OrderListPo::create([
+                'order_list_id' => $orderList->id,
+                'order_list_detail_id' => $detail->id,
+                'nomor_po' => $request->nomor_po,
+                'supplier_name' => $request->supplier_name,
+                'qty_po' => $request->qty_po
+            ]);
+
+            // Update qty_po in detail
+            $detail->update([
+                'qty_po' => $detail->qty_po + $request->qty_po
+            ]);
+
+            // Update OL status based on all items
+            $this->updateOLStatus($orderList);
+
+            DB::commit();
+            return back()->with('success', 'Informasi PO berhasil ditambahkan!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update OL status based on all items
+     */
+    private function updateOLStatus($orderList)
+    {
+        $allItems = $orderList->details;
+        $totalItems = $allItems->count();
+        $fullyProcessedItems = $allItems->where('qty_po', '>=', DB::raw('jumlah_permintaan'))->count();
+        $partiallyProcessedItems = $allItems->where('qty_po', '>', 0)->where('qty_po', '<', DB::raw('jumlah_permintaan'))->count();
+
+        if ($fullyProcessedItems == $totalItems) {
+            $orderList->update(['status' => OrderList::STATUS_PROCESSED_TO_PO]);
+        } elseif ($partiallyProcessedItems > 0 || $fullyProcessedItems > 0) {
+            $orderList->update(['status' => OrderList::STATUS_OUTSTANDING_PO]);
+        }
+    }
+} 

@@ -27,6 +27,7 @@ class PermohonanBarang extends Model
         'approved_at',
         'status',
         'cancelled_reason',
+        'unit_code',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -113,7 +114,8 @@ class PermohonanBarang extends Model
                 'acknowledged_by',
                 'acknowledged_at',
                 'approved_by',
-                'approved_at'
+                'approved_at',
+                'unit_code'
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
