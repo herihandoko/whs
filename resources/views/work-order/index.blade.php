@@ -48,8 +48,7 @@
                                 <th>No</th>
                                 <th>Nomor WO</th>
                                 <th>Tanggal Periode</th>
-                                <th>Unit</th>
-                                <th>Keperluan</th>
+                                <th>Unit Info</th>
                                 <th>Requested By</th>
                                 <th>Status</th>
                                 <th>Total Items</th>
@@ -65,15 +64,19 @@
                                 <td>{{ $workOrder->tanggal_periode ? \Carbon\Carbon::parse($workOrder->tanggal_periode)->format('d/m/Y') : '-' }}</td>
                                 <td>
                                     @if($workOrder->unit_code)
-                                        <span class="badge badge-light-info">{{ $workOrder->unit_code }}</span>
-                                        @if($workOrder->unit)
-                                            <br><small>{{ $workOrder->unit->unit_name }}</small>
-                                        @endif
+                                        <div>
+                                            <strong>{{ $workOrder->unit_code }}</strong>
+                                            @if($workOrder->unit)
+                                                <br><small>{{ $workOrder->unit->nama_unit }}</small>
+                                                @if($workOrder->unit->serial_number)
+                                                    <br><small class="text-muted">SN: {{ $workOrder->unit->serial_number }}</small>
+                                                @endif
+                                            @endif
+                                        </div>
                                     @else
                                         -
                                     @endif
                                 </td>
-                                <td>{{ Str::limit($workOrder->keperluan, 50) }}</td>
                                 <td>{{ $workOrder->requested_by }}</td>
                                 <td>
                                     <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
@@ -148,7 +151,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="10" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

@@ -45,11 +45,19 @@ class PermohonanBarangController extends Controller
         }
 
         if ($request->filled('unit_code')) {
-            $query->where('unit_code', $request->unit_code);
+            $query->where('unit_code', 'like', '%' . $request->unit_code . '%');
         }
 
-        if ($request->filled('keperluan')) {
-            $query->where('keperluan', 'like', '%' . $request->keperluan . '%');
+        if ($request->filled('unit_name')) {
+            $query->whereHas('unit', function($q) use ($request) {
+                $q->where('nama_unit', 'like', '%' . $request->unit_name . '%');
+            });
+        }
+
+        if ($request->filled('serial_number')) {
+            $query->whereHas('unit', function($q) use ($request) {
+                $q->where('serial_number', 'like', '%' . $request->serial_number . '%');
+            });
         }
 
         if ($request->filled('status')) {
