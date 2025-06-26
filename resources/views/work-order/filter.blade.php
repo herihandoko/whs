@@ -14,6 +14,17 @@
                     <input type="date" class="form-control" name="tanggal_periode" value="{{ request('tanggal_periode') }}">
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Unit</label>
+                    <select name="unit_code" class="form-control">
+                        <option value="">Semua Unit</option>
+                        @foreach(\App\Models\MasterUnit::all() as $unit)
+                            <option value="{{ $unit->kode_unit }}" {{ request('unit_code') == $unit->kode_unit ? 'selected' : '' }}>
+                                {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Keperluan</label>
                     <input type="text" class="form-control" name="keperluan" value="{{ request('keperluan') }}" placeholder="Cari keperluan...">
                 </div>

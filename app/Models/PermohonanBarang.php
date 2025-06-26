@@ -85,6 +85,11 @@ class PermohonanBarang extends Model
         return $this->hasMany(PermohonanBarangDetail::class, 'permohonan_id');
     }
 
+    public function unit()
+    {
+        return $this->belongsTo(MasterUnit::class, 'unit_code', 'kode_unit');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

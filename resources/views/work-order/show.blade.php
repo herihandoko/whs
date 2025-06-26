@@ -51,6 +51,20 @@
                                 <td>{{ $permohonan->periode_bulan ?: '-' }}</td>
                             </tr>
                             <tr>
+                                <td><strong>Unit</strong></td>
+                                <td>:</td>
+                                <td>
+                                    @if($permohonan->unit_code)
+                                        {{ $permohonan->unit_code }} - {{ $permohonan->unit ? $permohonan->unit->unit_name : 'N/A' }} 
+                                        @if($permohonan->unit)
+                                            ({{ $permohonan->unit->serial_number }})
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
                                 <td><strong>Keperluan</strong></td>
                                 <td>:</td>
                                 <td>{{ $permohonan->keperluan }}</td>

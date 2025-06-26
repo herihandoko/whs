@@ -48,6 +48,7 @@
                                 <th>No</th>
                                 <th>Nomor WO</th>
                                 <th>Tanggal Periode</th>
+                                <th>Unit</th>
                                 <th>Keperluan</th>
                                 <th>Requested By</th>
                                 <th>Status</th>
@@ -62,6 +63,16 @@
                                 <td>{{ $loop->iteration + $workOrders->firstItem() - 1 }}</td>
                                 <td>{{ $workOrder->nomor_permohonan }}</td>
                                 <td>{{ $workOrder->tanggal_periode ? \Carbon\Carbon::parse($workOrder->tanggal_periode)->format('d/m/Y') : '-' }}</td>
+                                <td>
+                                    @if($workOrder->unit_code)
+                                        <span class="badge badge-light-info">{{ $workOrder->unit_code }}</span>
+                                        @if($workOrder->unit)
+                                            <br><small>{{ $workOrder->unit->unit_name }}</small>
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td>{{ Str::limit($workOrder->keperluan, 50) }}</td>
                                 <td>{{ $workOrder->requested_by }}</td>
                                 <td>
@@ -137,7 +148,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="10" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

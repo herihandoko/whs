@@ -54,12 +54,41 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="keperluan" class="form-label">Keperluan <span class="text-danger">*</span></label>
-                                <textarea class="form-control @error('keperluan') is-invalid @enderror" 
-                                          id="keperluan" name="keperluan" rows="3" required>{{ old('keperluan', $permohonan->keperluan) }}</textarea>
-                                @error('keperluan')
+                                <label for="unit_code" class="form-label">Unit <span class="text-danger">*</span></label>
+                                <select class="form-select @error('unit_code') is-invalid @enderror" 
+                                        id="unit_code" name="unit_code" required
+                                        data-placeholder="Pilih Unit (ketik untuk mencari...)"
+                                        data-allow-clear="true">
+                                    <option value="">Pilih Unit</option>
+                                    @foreach($units as $unit)
+                                        <option value="{{ $unit->kode_unit }}" 
+                                                data-unit-name="{{ $unit->nama_unit }}"
+                                                data-serial-number="{{ $unit->serial_number }}"
+                                                {{ old('unit_code', $permohonan->unit_code) == $unit->kode_unit ? 'selected' : '' }}>
+                                            {{ $unit->kode_unit }} - {{ $unit->nama_unit }} ({{ $unit->serial_number }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('unit_code')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="unit_name" class="form-label">Nama Unit</label>
+                                <input type="text" class="form-control" id="unit_name" readonly 
+                                       value="{{ $units->firstWhere('kode_unit', $permohonan->unit_code)->nama_unit ?? '' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="serial_number" class="form-label">Serial Number</label>
+                                <input type="text" class="form-control" id="serial_number" readonly 
+                                       value="{{ $units->firstWhere('kode_unit', $permohonan->unit_code)->serial_number ?? '' }}">
                             </div>
                         </div>
                     </div>
@@ -168,6 +197,8 @@
 @endsection
 
 @push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
 <style>
 #items-table {
     width: 100%;
@@ -190,11 +221,61 @@
     padding: 0.25rem 0.5rem;
     font-size: 0.875rem;
 }
+
+/* Select2 Custom Styling */
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+}
 </style>
 @endpush
 
 @push('js')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+// Function to update unit info
+function updateUnitInfo(selectElement) {
+    console.log('updateUnitInfo called - Edit form');
+    var selectedOption = selectElement.options[selectElement.selectedIndex];
+    var unitNameField = document.getElementById('unit_name');
+    var serialNumberField = document.getElementById('serial_number');
+    
+    console.log('Selected option:', selectedOption);
+    console.log('Unit fields:', { unitNameField, serialNumberField });
+    
+    if (selectedOption && selectedOption.value) {
+        var unitName = selectedOption.getAttribute('data-unit-name');
+        var serialNumber = selectedOption.getAttribute('data-serial-number');
+        
+        console.log('Unit data:', { unitName, serialNumber });
+        
+        if (unitNameField) {
+            unitNameField.value = unitName || '';
+            console.log('Set unit name to:', unitNameField.value);
+        }
+        if (serialNumberField) {
+            serialNumberField.value = serialNumber || '';
+            console.log('Set serial number to:', serialNumberField.value);
+        }
+    } else {
+        if (unitNameField) unitNameField.value = '';
+        if (serialNumberField) serialNumberField.value = '';
+    }
+}
+
 // Initialize variables
 var itemCounter = 0;
 var spareparts = @json($spareparts);
@@ -202,13 +283,87 @@ var existingDetails = @json($permohonan->details);
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded - Edit form');
+    
     // Get elements
     var addButton = document.getElementById('add-item');
     var tableBody = document.querySelector('#items-table tbody');
     var form = document.getElementById('work-order-form');
+    var unitSelect = document.getElementById('unit_code');
+    var unitNameField = document.getElementById('unit_name');
+    var serialNumberField = document.getElementById('serial_number');
     
-    // Check if elements exist
+    console.log('Elements found:', {
+        addButton: !!addButton,
+        tableBody: !!tableBody,
+        form: !!form,
+        unitSelect: !!unitSelect,
+        unitNameField: !!unitNameField,
+        serialNumberField: !!serialNumberField
+    });
+    
+    // Initialize Select2 for unit dropdown
+    if (unitSelect) {
+        $(unitSelect).select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih Unit (ketik untuk mencari...)',
+            allowClear: true,
+            language: {
+                noResults: function() {
+                    return "Tidak ada unit yang ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                if (!data.id) return data.text;
+                
+                return $(`
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${data.text.split(' - ')[0]}</strong> - ${data.text.split(' - ')[1]}
+                        </div>
+                        <small class="text-muted">${data.text.split('(')[1].replace(')', '')}</small>
+                    </div>
+                `);
+            },
+            templateSelection: function(data) {
+                if (!data.id) return data.text;
+                return data.text;
+            }
+        });
+        
+        // Handle unit selection change
+        $(unitSelect).on('select2:select', function(e) {
+            console.log('Unit selected via Select2 - Edit form');
+            var selectedOption = e.params.data;
+            var optionElement = unitSelect.querySelector(`option[value="${selectedOption.id}"]`);
+            
+            if (optionElement) {
+                var unitName = optionElement.getAttribute('data-unit-name');
+                var serialNumber = optionElement.getAttribute('data-serial-number');
+                
+                console.log('Unit data from Select2:', { unitName, serialNumber });
+                
+                if (unitNameField) unitNameField.value = unitName || '';
+                if (serialNumberField) serialNumberField.value = serialNumber || '';
+            }
+        });
+        
+        // Handle unit selection clear
+        $(unitSelect).on('select2:clear', function(e) {
+            console.log('Unit cleared via Select2 - Edit form');
+            if (unitNameField) unitNameField.value = '';
+            if (serialNumberField) serialNumberField.value = '';
+        });
+    }
+    
+    // Check if elements exist for items table
     if (!addButton || !tableBody) {
+        console.log('Items table elements not found');
         return;
     }
     

@@ -32,7 +32,7 @@ class PermohonanBarangController extends Controller
      */
     public function index(Request $request)
     {
-        $query = PermohonanBarang::with(['creator', 'details'])
+        $query = PermohonanBarang::with(['creator', 'details', 'unit'])
             ->withCount('details');
 
         // Apply filters
@@ -42,6 +42,10 @@ class PermohonanBarangController extends Controller
 
         if ($request->filled('tanggal_periode')) {
             $query->whereDate('tanggal_periode', $request->tanggal_periode);
+        }
+
+        if ($request->filled('unit_code')) {
+            $query->where('unit_code', $request->unit_code);
         }
 
         if ($request->filled('keperluan')) {
@@ -146,7 +150,7 @@ class PermohonanBarangController extends Controller
     {
         $request->validate([
             'tanggal_periode' => 'required|date',
-            'keperluan' => 'required|string|max:255',
+            'unit_code' => 'required|exists:master_unit,kode_unit',
             'periode_bulan' => 'nullable|string|max:50',
             'requested_by' => 'required|exists:users,id',
             'acknowledged_by' => 'nullable|exists:users,id',
@@ -164,10 +168,13 @@ class PermohonanBarangController extends Controller
             $acknowledgedByUser = $request->acknowledged_by ? User::find($request->acknowledged_by) : null;
             $approvedByUser = $request->approved_by ? User::find($request->approved_by) : null;
 
+            // Get unit information
+            $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+
             // Create main permohonan
             $permohonan = PermohonanBarang::create([
                 'tanggal_periode' => $request->tanggal_periode,
-                'keperluan' => $request->keperluan,
+                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
                 'periode_bulan' => $request->periode_bulan,
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
                 'requested_by' => $requestedByUser->name,
@@ -177,6 +184,7 @@ class PermohonanBarangController extends Controller
                 'approved_by' => $approvedByUser ? $approvedByUser->name : null,
                 'approved_at' => $approvedByUser ? now() : null,
                 'status' => PermohonanBarang::STATUS_DRAFT,
+                'unit_code' => $request->unit_code,
                 'created_by' => Auth::id()
             ]);
 
@@ -212,7 +220,7 @@ class PermohonanBarangController extends Controller
      */
     public function show(string $id)
     {
-        $permohonan = PermohonanBarang::with(['details.sparepart', 'creator', 'updater'])->findOrFail($id);
+        $permohonan = PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit'])->findOrFail($id);
         return view('work-order.show', compact('permohonan'));
     }
 
@@ -247,7 +255,7 @@ class PermohonanBarangController extends Controller
 
         $request->validate([
             'tanggal_periode' => 'required|date',
-            'keperluan' => 'required|string|max:255',
+            'unit_code' => 'required|exists:master_unit,kode_unit',
             'periode_bulan' => 'nullable|string|max:50',
             'requested_by' => 'required|exists:users,id',
             'acknowledged_by' => 'nullable|exists:users,id',
@@ -265,16 +273,20 @@ class PermohonanBarangController extends Controller
             $acknowledgedByUser = $request->acknowledged_by ? User::find($request->acknowledged_by) : null;
             $approvedByUser = $request->approved_by ? User::find($request->approved_by) : null;
 
+            // Get unit information
+            $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+
             // Update main permohonan
             $permohonan->update([
                 'tanggal_periode' => $request->tanggal_periode,
-                'keperluan' => $request->keperluan,
+                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
                 'periode_bulan' => $request->periode_bulan,
                 'requested_by' => $requestedByUser->name,
                 'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : null,
                 'acknowledged_at' => $acknowledgedByUser ? now() : null,
                 'approved_by' => $approvedByUser ? $approvedByUser->name : null,
                 'approved_at' => $approvedByUser ? now() : null,
+                'unit_code' => $request->unit_code,
                 'updated_by' => Auth::id()
             ]);
 
