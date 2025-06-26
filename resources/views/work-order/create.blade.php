@@ -7,24 +7,24 @@
     #items-table {
         font-size: 0.875rem;
     }
-    
+
     #items-table th,
     #items-table td {
         vertical-align: middle;
         padding: 0.5rem;
     }
-    
+
     #items-table .form-control,
     #items-table .form-select {
         font-size: 0.875rem;
         padding: 0.375rem 0.5rem;
     }
-    
+
     #items-table .btn-sm {
         padding: 0.25rem 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     .table-responsive {
         margin-bottom: 0;
     }
@@ -48,7 +48,7 @@
             <div class="card-body">
                 <form action="{{ route('work-order.store') }}" method="POST" id="work-order-form">
                     @csrf
-                    
+
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -60,7 +60,7 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="tanggal_periode" class="form-label">Tanggal Periode <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_periode') is-invalid @enderror" 
+                                <input type="date" class="form-control @error('tanggal_periode') is-invalid @enderror"
                                        id="tanggal_periode" name="tanggal_periode" value="{{ old('tanggal_periode', date('Y-m-d')) }}" required>
                                 @error('tanggal_periode')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -73,7 +73,7 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="periode_bulan" class="form-label">Periode Bulan</label>
-                                <input type="text" class="form-control @error('periode_bulan') is-invalid @enderror" 
+                                <input type="text" class="form-control @error('periode_bulan') is-invalid @enderror"
                                        id="periode_bulan" name="periode_bulan" value="{{ old('periode_bulan') }}" placeholder="Contoh: Januari 2025">
                                 @error('periode_bulan')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -123,7 +123,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
-                                <select class="form-select @error('requested_by') is-invalid @enderror" 
+                                <select class="form-select @error('requested_by') is-invalid @enderror"
                                         id="requested_by" name="requested_by" required>
                                     <option value="">Pilih User</option>
                                     @foreach($users as $user)
@@ -140,7 +140,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="acknowledged_by" class="form-label">Diketahui Oleh</label>
-                                <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
+                                <select class="form-select @error('acknowledged_by') is-invalid @enderror"
                                         id="acknowledged_by" name="acknowledged_by">
                                     <option value="">Pilih User</option>
                                     @foreach($users as $user)
@@ -157,7 +157,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label for="approved_by" class="form-label">Di Setujui Oleh</label>
-                                <select class="form-select @error('approved_by') is-invalid @enderror" 
+                                <select class="form-select @error('approved_by') is-invalid @enderror"
                                         id="approved_by" name="approved_by">
                                     <option value="">Pilih User</option>
                                     @foreach($users as $user)
@@ -391,15 +391,15 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('Items table elements not found');
         return;
     }
-    
+
     // Add item function
     function addItem() {
         itemCounter++;
-        
+
         // Create row
         var newRow = document.createElement('tr');
         newRow.id = 'item-' + itemCounter;
-        
+
         // Create sparepart options
         var sparepartOptions = '<option value="">Pilih Sparepart</option>';
         if (spareparts && spareparts.length > 0) {
@@ -409,9 +409,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '">' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + '</option>';
             }
         }
-        
+
         // Create row content
-        var rowContent = 
+        var rowContent =
             '<td style="width: 3%;">' + itemCounter + '</td>' +
             '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required>' + sparepartOptions + '</select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" readonly></td>' +
@@ -421,11 +421,11 @@ document.addEventListener('DOMContentLoaded', function() {
             '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="1" min="1" required></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]"></td>' +
             '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
-        
+
         // Add row to table
         newRow.innerHTML = rowContent;
         tableBody.appendChild(newRow);
-        
+
         // Reinitialize feather icons
         if (typeof feather !== 'undefined') {
             try {
@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-    
+
     // Remove item function
     function removeItem(itemId) {
         var row = document.getElementById('item-' + itemId);
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renumberItems();
         }
     }
-    
+
     // Renumber items
     function renumberItems() {
         var rows = tableBody.querySelectorAll('tr');
@@ -455,13 +455,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-    
+
     // Add button click
     addButton.addEventListener('click', function(e) {
         e.preventDefault();
         addItem();
     });
-    
+
     // Remove button click (event delegation)
     tableBody.addEventListener('click', function(e) {
         var target = e.target;
@@ -476,18 +476,18 @@ document.addEventListener('DOMContentLoaded', function() {
             target = target.parentNode;
         }
     });
-    
+
     // Sparepart selection change
     tableBody.addEventListener('change', function(e) {
         if (e.target.classList && e.target.classList.contains('sparepart-select')) {
             var selectedOption = e.target.options[e.target.selectedIndex];
             var row = e.target.closest('tr');
-            
+
             if (row) {
                 var nomorPart = row.querySelector('.nomor-part');
                 var namaPart = row.querySelector('.nama-part');
                 var namaMerek = row.querySelector('.nama-merek');
-                
+
                 if (selectedOption && selectedOption.value) {
                     if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
                     if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
-    
+
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
@@ -512,9 +512,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     // Add initial item
     addItem();
 });
 </script>
-@endpush 
+@endpush
