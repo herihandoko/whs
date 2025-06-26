@@ -11,7 +11,7 @@
  Target Server Version : 80023 (8.0.23)
  File Encoding         : 65001
 
- Date: 25/06/2025 18:59:36
+ Date: 26/06/2025 18:31:49
 */
 
 SET NAMES utf8mb4;
@@ -38,7 +38,7 @@ CREATE TABLE `activity_log` (
   KEY `subject` (`subject_type`,`subject_id`),
   KEY `causer` (`causer_type`,`causer_id`),
   KEY `activity_log_log_name_index` (`log_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=55 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of activity_log
@@ -96,6 +96,8 @@ INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `ev
 INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (50, 'default', 'created', 'App\\Models\\OrderList', 'created', 1, 'App\\Models\\User', 1, '{\"attributes\": {\"status\": \"draft\", \"category\": \"normal\", \"nomor_ol\": \"0001/OL-ADG/25\", \"unit_code\": \"WHO\", \"unit_name\": \"WORKSHOP HO\", \"keterangan\": \"Test Order List\", \"masa_aktif\": \"2025-07-25T00:00:00.000000Z\", \"tanggal_ol\": \"2025-06-25T00:00:00.000000Z\", \"serial_number\": \"213123\", \"cancelled_reason\": null}}', NULL, '2025-06-25 04:29:48', '2025-06-25 04:29:48');
 INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (51, 'default', 'created', 'App\\Models\\OrderListDetail', 'created', 1, 'App\\Models\\User', 1, '{\"attributes\": {\"qty_po\": 0, \"nama_part\": \"Spr1\", \"keterangan\": \"Test Order\", \"nama_merek\": \"Bolde\", \"nomor_part\": \"1234567\", \"sparepart_id\": 1, \"order_list_id\": 1, \"jumlah_permintaan\": 10}}', NULL, '2025-06-25 04:29:48', '2025-06-25 04:29:48');
 INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (52, 'default', 'created', 'App\\Models\\OrderList', 'created', 2, NULL, NULL, '{\"attributes\": {\"status\": \"draft\", \"category\": \"normal\", \"nomor_ol\": \"0001/OL-ADG/24\", \"unit_code\": \"TEST001\", \"unit_name\": \"Test Unit\", \"keterangan\": null, \"masa_aktif\": \"2025-07-25T00:00:00.000000Z\", \"tanggal_ol\": \"2025-06-25T00:00:00.000000Z\", \"serial_number\": \"SN001\", \"cancelled_reason\": null}}', NULL, '2025-06-25 04:31:41', '2025-06-25 04:31:41');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (53, 'default', 'updated', 'App\\Models\\PermohonanBarang', 'updated', 2, 'App\\Models\\User', 1, '{\"old\": {\"keperluan\": \"test\", \"unit_code\": null}, \"attributes\": {\"keperluan\": \"Permintaan barang untuk unit WORKSHOP HO (WHO)\", \"unit_code\": \"WHO\"}}', NULL, '2025-06-26 08:34:44', '2025-06-26 08:34:44');
+INSERT INTO `activity_log` (`id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (54, 'default', 'created', 'App\\Models\\PermohonanBarangDetail', 'created', 6, 'App\\Models\\User', 1, '{\"attributes\": {\"no_item\": 2, \"nama_part\": \"Spr1\", \"keterangan\": \"test\", \"nama_merek\": \"Bolde\", \"nomor_part\": \"1234567\", \"sisa_barang\": 0, \"sparepart_id\": 1, \"permohonan_id\": 2, \"jumlah_permintaan\": 1}}', NULL, '2025-06-26 08:34:44', '2025-06-26 08:34:44');
 COMMIT;
 
 -- ----------------------------
@@ -975,7 +977,7 @@ CREATE TABLE `permohonan_barang` (
 -- ----------------------------
 BEGIN;
 INSERT INTO `permohonan_barang` (`id`, `tanggal_periode`, `keperluan`, `periode_bulan`, `nomor_permohonan`, `requested_by`, `requested_at`, `acknowledged_by`, `acknowledged_at`, `approved_by`, `approved_at`, `status`, `unit_code`, `cancelled_reason`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1, '2025-06-22', 'Testing', 'Jan 2025', '0001/WO-ADG/25', 'Super Admin', '2025-06-22 23:02:36', 'Admin', '2025-06-23 00:31:35', 'Admin', '2025-06-23 00:31:35', 'submitted', NULL, NULL, 1, 1, NULL, '2025-06-22 23:02:36', '2025-06-23 00:54:12', NULL);
-INSERT INTO `permohonan_barang` (`id`, `tanggal_periode`, `keperluan`, `periode_bulan`, `nomor_permohonan`, `requested_by`, `requested_at`, `acknowledged_by`, `acknowledged_at`, `approved_by`, `approved_at`, `status`, `unit_code`, `cancelled_reason`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (2, '2025-06-23', 'test', 'Jan 2025', '0002/WO-ADG/25', 'Super Admin', '2025-06-23 00:53:57', 'Admin', '2025-06-23 00:53:57', 'Admin', '2025-06-23 00:53:57', 'draft', NULL, NULL, 1, NULL, NULL, '2025-06-23 00:53:57', '2025-06-23 00:53:57', NULL);
+INSERT INTO `permohonan_barang` (`id`, `tanggal_periode`, `keperluan`, `periode_bulan`, `nomor_permohonan`, `requested_by`, `requested_at`, `acknowledged_by`, `acknowledged_at`, `approved_by`, `approved_at`, `status`, `unit_code`, `cancelled_reason`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (2, '2025-06-23', 'Permintaan barang untuk unit WORKSHOP HO (WHO)', 'Jan 2025', '0002/WO-ADG/25', 'Super Admin', '2025-06-23 00:53:57', NULL, NULL, NULL, NULL, 'draft', 'WHO', NULL, 1, 1, NULL, '2025-06-23 00:53:57', '2025-06-26 08:34:44', NULL);
 COMMIT;
 
 -- ----------------------------
@@ -1010,7 +1012,7 @@ CREATE TABLE `permohonan_barang_detail` (
   CONSTRAINT `permohonan_barang_detail_permohonan_id_foreign` FOREIGN KEY (`permohonan_id`) REFERENCES `permohonan_barang` (`id`) ON DELETE CASCADE,
   CONSTRAINT `permohonan_barang_detail_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE CASCADE,
   CONSTRAINT `permohonan_barang_detail_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------
 -- Records of permohonan_barang_detail
@@ -1020,7 +1022,8 @@ INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `spare
 INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (2, 1, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-23 00:05:45', '2025-06-23 00:14:55', '2025-06-23 00:14:55');
 INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (3, 1, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-23 00:14:55', '2025-06-23 00:31:35', '2025-06-23 00:31:35');
 INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (4, 1, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-23 00:31:35', '2025-06-23 00:31:35', NULL);
-INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (5, 2, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-23 00:53:57', '2025-06-23 00:53:57', NULL);
+INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (5, 2, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-23 00:53:57', '2025-06-26 08:34:44', '2025-06-26 08:34:44');
+INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (6, 2, 2, 1, '1234567', 'Spr1', 'Bolde', 0, 1, 'test', 1, NULL, NULL, '2025-06-26 08:34:44', '2025-06-26 08:34:44', NULL);
 COMMIT;
 
 -- ----------------------------
