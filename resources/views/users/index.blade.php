@@ -84,6 +84,12 @@
                                                 </button>
                                             </form>
                                             @endif
+                                            @if(auth()->user() && auth()->user()->hasRole('super-admin') && $user->id !== auth()->id())
+                                                <a class="dropdown-item" href="{{ route('users.impersonate', $user->id) }}" onclick="return confirm('Login sebagai {{ $user->name }}?')">
+                                                    <i data-feather="log-in" class="me-50"></i>
+                                                    <span>Login as</span>
+                                                </a>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>

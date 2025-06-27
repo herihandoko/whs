@@ -120,4 +120,34 @@ Route::middleware('auth')->group(function () {
     Route::get('notifications/recent', [App\Http\Controllers\NotificationController::class, 'getRecent'])->name('notifications.recent');
     Route::post('notifications/{id}/mark-as-read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
     Route::post('notifications/mark-all-as-read', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
+
+    // Impersonate Routes
+    Route::middleware(['role:super-admin'])->group(function () {
+        Route::get('/impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate');
+    });
+
+    // Test route for debugging
+    Route::get('/test-impersonate', function() {
+        return response()->json([
+            'session_impersonate' => session('impersonate'),
+            'user_id' => auth()->id(),
+            'user_name' => auth()->user()->name,
+            'user_roles' => auth()->user()->roles->pluck('name'),
+            'has_impersonate_session' => session()->has('impersonate')
+        ]);
+    })->name('test.impersonate');
 });
+
+// Impersonate leave routes - completely outside any middleware groups
+Route::get('/impersonate/leave', [App\Http\Controllers\UserController::class, 'leaveImpersonate'])
+    ->middleware('auth')
+    ->name('users.leaveImpersonate');
+
+// Test route for impersonate leave - completely bypass all middleware
+Route::get('/impersonate/leave-test', [App\Http\Controllers\UserController::class, 'leaveImpersonateTest'])
+    ->name('users.leaveImpersonateTest');
+
+// Alternative route with different path to avoid any conflicts
+Route::get('/switch-back-admin', [App\Http\Controllers\UserController::class, 'leaveImpersonate'])
+    ->middleware('auth')
+    ->name('users.switchBackAdmin');

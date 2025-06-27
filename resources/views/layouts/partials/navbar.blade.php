@@ -48,6 +48,12 @@
                         <i class="me-50" data-feather="user"></i> Profile
                     </a>
                     <div class="dropdown-divider"></div> --}}
+                    @if(session('impersonate'))
+                        <a class="dropdown-item" href="{{ route('users.switchBackAdmin') }}">
+                            <i class="me-50" data-feather="log-out"></i> Kembali ke Admin
+                        </a>
+                        <div class="dropdown-divider"></div>
+                    @endif
                     <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         <i class="me-50" data-feather="power"></i> Logout
                     </a>
