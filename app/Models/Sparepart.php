@@ -25,10 +25,16 @@ class Sparepart extends Model
         'supplier_id',
         'peringatan_stock',
         'satuan_id',
+        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by'
     ];
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
 
     public function merek()
     {
@@ -76,5 +82,10 @@ class Sparepart extends Model
             ->logAll()
             ->logOnlyDirty()
             ->useLogName('master_sparepart');
+    }
+
+    public function scopeByLokasi($query)
+    {
+        return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
 }

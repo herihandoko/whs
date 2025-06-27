@@ -30,6 +30,7 @@ class PurchaseOrder extends Model
         'rejection_reason',
         'total_amount',
         'currency',
+        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by',
@@ -136,6 +137,11 @@ class PurchaseOrder extends Model
     public function details()
     {
         return $this->hasMany(PurchaseOrderDetail::class, 'purchase_order_id');
+    }
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
     public function supplier()
@@ -305,6 +311,11 @@ class PurchaseOrder extends Model
 
     public function scopeUrgent($query)
     {
-        return $query->whereIn('priority', [self::PRIORITY_HIGH, self::PRIORITY_URGENT]);
+        return $query->where('priority', self::PRIORITY_URGENT);
+    }
+
+    public function scopeByLokasi($query)
+    {
+        return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
 } 

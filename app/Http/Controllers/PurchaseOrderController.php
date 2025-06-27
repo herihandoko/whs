@@ -30,7 +30,8 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $query = PurchaseOrder::with(['supplier', 'creator', 'approver'])
+        $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi'])
+            ->byLokasi() // Filter by current user's location
             ->orderBy('created_at', 'desc');
 
         // Filter by status
@@ -158,6 +159,7 @@ class PurchaseOrderController extends Controller
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'currency' => 'IDR',
+                'lokasi_id' => Auth::user()->id_lokasi,
                 'created_by' => Auth::id(),
             ]);
 

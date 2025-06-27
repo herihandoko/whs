@@ -28,6 +28,7 @@ class PermohonanBarang extends Model
         'status',
         'cancelled_reason',
         'unit_code',
+        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -83,6 +84,11 @@ class PermohonanBarang extends Model
     public function details()
     {
         return $this->hasMany(PermohonanBarangDetail::class, 'permohonan_id');
+    }
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
     public function unit()
@@ -153,5 +159,10 @@ class PermohonanBarang extends Model
     public function scopeAcknowledged($query)
     {
         return $query->whereNotNull('acknowledged_by');
+    }
+
+    public function scopeByLokasi($query)
+    {
+        return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
 }

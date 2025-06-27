@@ -29,8 +29,9 @@ class OrderListController extends Controller
      */
     public function index(Request $request)
     {
-        $query = OrderList::with(['creator', 'details'])
-            ->withCount('details');
+        $query = OrderList::with(['creator', 'details', 'lokasi'])
+            ->withCount('details')
+            ->byLokasi(); // Filter by current user's location
 
         // Apply filters
         if ($request->filled('nomor_ol')) {
@@ -121,6 +122,7 @@ class OrderListController extends Controller
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
+                'lokasi_id' => Auth::user()->id_lokasi, // Set current user's location
                 'created_by' => Auth::id()
             ]);
 

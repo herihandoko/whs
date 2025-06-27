@@ -32,8 +32,9 @@ class PermohonanBarangController extends Controller
      */
     public function index(Request $request)
     {
-        $query = PermohonanBarang::with(['creator', 'details', 'unit'])
-            ->withCount('details');
+        $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
+            ->withCount('details')
+            ->byLokasi(); // Filter by current user's location
 
         // Apply filters
         if ($request->filled('nomor_permohonan')) {
@@ -92,7 +93,8 @@ class PermohonanBarangController extends Controller
      */
     public function getData()
     {
-        $permohonan = PermohonanBarang::with(['creator', 'details'])
+        $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi'])
+            ->byLokasi() // Filter by current user's location
             ->orderBy('created_at', 'desc');
 
         return DataTables::of($permohonan)
@@ -193,6 +195,7 @@ class PermohonanBarangController extends Controller
                 'approved_at' => $approvedByUser ? now() : null,
                 'status' => PermohonanBarang::STATUS_DRAFT,
                 'unit_code' => $request->unit_code,
+                'lokasi_id' => Auth::user()->id_lokasi,
                 'created_by' => Auth::id()
             ]);
 

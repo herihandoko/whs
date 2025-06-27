@@ -26,6 +26,7 @@ class OrderList extends Model
         'masa_aktif',
         'keterangan',
         'cancelled_reason',
+        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -112,6 +113,11 @@ class OrderList extends Model
     public function details()
     {
         return $this->hasMany(OrderListDetail::class, 'order_list_id');
+    }
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
     public function workOrders()
@@ -257,5 +263,10 @@ class OrderList extends Model
     public function scopeByUnitCode($query, $unitCode)
     {
         return $query->where('unit_code', $unitCode);
+    }
+
+    public function scopeByLokasi($query)
+    {
+        return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
 } 
