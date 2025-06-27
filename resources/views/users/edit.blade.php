@@ -166,7 +166,7 @@
 <script src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
 <script>
 $(document).ready(function() {
-    $('#role').select2();
+    //$('#role').select2();
     
     // Signature preview
     $('#signature').change(function() {
