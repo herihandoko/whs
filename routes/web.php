@@ -18,6 +18,7 @@ use App\Http\Controllers\MasterJenisUnitController;
 use App\Http\Controllers\MasterBiayaTambahanController;
 use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MasterKaryawanController;
 use App\Http\Controllers\PermohonanBarangController;
 use App\Http\Controllers\OrderListController;
@@ -80,6 +81,14 @@ Route::middleware('auth')->group(function () {
     // Sparepart Routes
     Route::resource('sparepart', SparepartController::class);
 
+    // Inventory Routes
+    Route::resource('inventory', InventoryController::class);
+    Route::post('inventory/{inventory}/add-stock', [InventoryController::class, 'addStock'])->name('inventory.add-stock');
+    Route::post('inventory/{inventory}/reduce-stock', [InventoryController::class, 'reduceStock'])->name('inventory.reduce-stock');
+    Route::post('inventory/{inventory}/set-stock', [InventoryController::class, 'setStock'])->name('inventory.set-stock');
+    Route::get('inventory-dashboard', [InventoryController::class, 'dashboard'])->name('inventory.dashboard');
+    Route::get('inventory-export', [InventoryController::class, 'export'])->name('inventory.export');
+
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 
     Route::resource('karyawan', MasterKaryawanController::class);
@@ -91,6 +100,7 @@ Route::middleware('auth')->group(function () {
     Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
     Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
+    Route::get('work-order/sparepart/{id}/stock', [PermohonanBarangController::class, 'getSparepartStock'])->name('work-order.sparepart.stock');
     Route::resource('work-order', PermohonanBarangController::class);
 
     // Order List Routes

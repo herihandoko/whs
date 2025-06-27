@@ -82,8 +82,8 @@
             </li>
 
             <!-- Inventory Management -->
-            @canany(['view_jenis_barang', 'view_posisi_barang', 'view_sparepart', 'view_satuan'])
-            <li class="nav-item has-sub {{ request()->is('jenis-barang*', 'posisi-barang*', 'sparepart*', 'satuan*') ? 'open' : '' }}">
+            @canany(['view_jenis_barang', 'view_posisi_barang', 'view_sparepart', 'view_satuan', 'view_inventory'])
+            <li class="nav-item has-sub {{ request()->is('jenis-barang*', 'posisi-barang*', 'sparepart*', 'satuan*', 'inventory*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="package"></i>
                     <span class="menu-title text-truncate">Inventory</span>
@@ -118,6 +118,14 @@
                         <a class="d-flex align-items-center" href="{{ route('satuan.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Satuan</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('view_inventory')
+                    <li class="nav-item {{ request()->is('inventory*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('inventory.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Stock Management</span>
                         </a>
                     </li>
                     @endcan

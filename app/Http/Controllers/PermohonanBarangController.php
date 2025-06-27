@@ -12,8 +12,10 @@ use App\Notifications\WorkOrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
+use App\Models\Inventory;
 
 class PermohonanBarangController extends Controller
 {
@@ -144,13 +146,31 @@ class PermohonanBarangController extends Controller
      */
     public function create()
     {
-        $spareparts = Sparepart::with('merek')->get();
+        $currentUser = Auth::user();
+        
         $units = MasterUnit::all();
-        $users = User::all();
+        
+        // Get users by location
+        $users = User::where('id_lokasi', $currentUser->id_lokasi)->get();
+        
+        // Get users with acknowledge permission (supervisor/manager roles)
+        $acknowledgeUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['supervisor', 'manager', 'admin']);
+            })
+            ->get();
+        
+        // Get users with approve permission (manager/admin roles)
+        $approveUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['manager', 'admin']);
+            })
+            ->get();
+        
         $currentDate = Carbon::now()->format('d F Y');
         $woNumber = PermohonanBarang::generateWONumber();
         
-        return view('work-order.create', compact('spareparts', 'units', 'users', 'currentDate', 'woNumber'));
+        return view('work-order.create', compact('units', 'users', 'acknowledgeUsers', 'approveUsers', 'currentDate', 'woNumber'));
     }
 
     /**
@@ -190,9 +210,7 @@ class PermohonanBarangController extends Controller
                 'requested_by' => $requestedByUser->name,
                 'requested_at' => now(),
                 'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : null,
-                'acknowledged_at' => $acknowledgedByUser ? now() : null,
                 'approved_by' => $approvedByUser ? $approvedByUser->name : null,
-                'approved_at' => $approvedByUser ? now() : null,
                 'status' => PermohonanBarang::STATUS_DRAFT,
                 'unit_code' => $request->unit_code,
                 'lokasi_id' => Auth::user()->id_lokasi,
@@ -242,15 +260,37 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::with(['details.sparepart'])->findOrFail($id);
         
-        if ($permohonan->approved_by) {
-            return redirect()->route('work-order.show', $id)->with('error', 'Work Order yang sudah disetujui tidak dapat diedit!');
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return redirect()->route('work-order.show', $id)->with('error', 'Work Order hanya dapat diedit dari status Draft!');
         }
 
         $spareparts = Sparepart::with('merek')->get();
         $units = MasterUnit::all();
-        $users = User::all();
         
-        return view('work-order.edit', compact('permohonan', 'spareparts', 'units', 'users'));
+        // Get users by location
+        $currentUser = Auth::user();
+        $users = User::where('id_lokasi', $currentUser->id_lokasi)->get();
+        
+        // Get users with acknowledge permission (supervisor/manager roles)
+        $acknowledgeUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['supervisor', 'manager', 'admin']);
+            })
+            ->get();
+        
+        // Get users with approve permission (manager/admin roles)
+        $approveUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['manager', 'admin']);
+            })
+            ->get();
+        
+        // Add current stock data to spareparts
+        $spareparts->each(function($sparepart) use ($currentUser) {
+            $sparepart->current_stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+        });
+        
+        return view('work-order.edit', compact('permohonan', 'spareparts', 'units', 'users', 'acknowledgeUsers', 'approveUsers'));
     }
 
     /**
@@ -260,8 +300,8 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::findOrFail($id);
         
-        if ($permohonan->approved_by) {
-            return back()->with('error', 'Work Order yang sudah disetujui tidak dapat diedit!');
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return back()->with('error', 'Work Order hanya dapat diedit dari status Draft!');
         }
 
         $request->validate([
@@ -294,9 +334,7 @@ class PermohonanBarangController extends Controller
                 'periode_bulan' => $request->periode_bulan,
                 'requested_by' => $requestedByUser->name,
                 'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : null,
-                'acknowledged_at' => $acknowledgedByUser ? now() : null,
                 'approved_by' => $approvedByUser ? $approvedByUser->name : null,
-                'approved_at' => $approvedByUser ? now() : null,
                 'unit_code' => $request->unit_code,
                 'updated_by' => Auth::id()
             ]);
@@ -338,8 +376,8 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::findOrFail($id);
         
-        if ($permohonan->approved_by) {
-            return response()->json(['success' => false, 'message' => 'Work Order yang sudah disetujui tidak dapat dihapus!']);
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return response()->json(['success' => false, 'message' => 'Work Order hanya dapat dihapus dari status Draft!']);
         }
 
         try {
@@ -498,11 +536,53 @@ class PermohonanBarangController extends Controller
     }
 
     /**
-     * Get sparepart data for AJAX
+     * Get sparepart data for AJAX search
      */
-    public function getSparepartData()
+    public function getSparepartData(Request $request)
     {
-        $spareparts = Sparepart::with('merek')->get();
-        return response()->json($spareparts);
+        $currentUser = Auth::user();
+        $search = $request->get('search', '');
+        
+        $query = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan']);
+        
+        // Filter by user location
+        if (!$currentUser->hasRole('super-admin')) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        
+        // Apply search
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_part', 'like', "%{$search}%")
+                  ->orWhere('nama_part', 'like', "%{$search}%")
+                  ->orWhereHas('merek', function($merekQ) use ($search) {
+                      $merekQ->where('nama_merek', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        $spareparts = $query->limit(20)->get();
+        
+        // Convert to array and add current stock data
+        $result = [];
+        foreach ($spareparts as $sparepart) {
+            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $sparepartArray = $sparepart->toArray();
+            $sparepartArray['current_stock'] = $stock;
+            $result[] = $sparepartArray;
+        }
+        
+        return response()->json($result);
+    }
+
+    /**
+     * Get sparepart stock data
+     */
+    public function getSparepartStock($id)
+    {
+        $currentUser = Auth::user();
+        $stock = Inventory::getCurrentStock($id, $currentUser->id_lokasi);
+        
+        return response()->json(['stock' => $stock]);
     }
 }

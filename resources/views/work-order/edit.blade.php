@@ -102,7 +102,7 @@
                                     <option value="">Pilih User</option>
                                     @foreach($users as $user)
                                         <option value="{{ $user->id }}" {{ old('requested_by', $users->firstWhere('name', $permohonan->requested_by)->id ?? '') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
+                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -117,9 +117,9 @@
                                 <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
                                         id="acknowledged_by" name="acknowledged_by">
                                     <option value="">Pilih User</option>
-                                    @foreach($users as $user)
+                                    @foreach($acknowledgeUsers as $user)
                                         <option value="{{ $user->id }}" {{ old('acknowledged_by', $users->firstWhere('name', $permohonan->acknowledged_by)->id ?? '') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
+                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -134,9 +134,9 @@
                                 <select class="form-select @error('approved_by') is-invalid @enderror" 
                                         id="approved_by" name="approved_by">
                                     <option value="">Pilih User</option>
-                                    @foreach($users as $user)
+                                    @foreach($approveUsers as $user)
                                         <option value="{{ $user->id }}" {{ old('approved_by', $users->firstWhere('name', $permohonan->approved_by)->id ?? '') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }}
+                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -389,8 +389,9 @@ document.addEventListener('DOMContentLoaded', function() {
             for (var i = 0; i < spareparts.length; i++) {
                 var sp = spareparts[i];
                 var merekName = sp.merek && sp.merek.nama_merek ? sp.merek.nama_merek : '-';
+                var currentStock = sp.current_stock || 0;
                 var selected = selectedSparepart && sp.id == selectedSparepart.id ? 'selected' : '';
-                sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + '</option>';
+                sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" data-stock="' + currentStock + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + ' (Stock: ' + currentStock + ')</option>';
             }
         }
         
@@ -401,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function() {
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" value="' + (detail ? detail.nomor_part || '' : '') + '" readonly></td>' +
             '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" value="' + (detail ? detail.nama_part || '' : '') + '" readonly></td>' +
             '<td style="width: 8%;"><input type="text" class="form-control nama-merek" name="details[' + itemCounter + '][nama_merek]" value="' + (detail ? detail.nama_merek || '' : '') + '" readonly></td>' +
-            '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][sisa_barang]" value="' + (detail ? detail.sisa_barang || 0 : 0) + '" min="0"></td>' +
+            '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="' + (detail ? detail.sisa_barang || 0 : 0) + '" min="0" readonly></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="' + (detail ? detail.jumlah_permintaan || 1 : 1) + '" min="1" required></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]" value="' + (detail ? detail.keterangan || '' : '') + '"></td>' +
             '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
@@ -471,15 +472,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 var nomorPart = row.querySelector('.nomor-part');
                 var namaPart = row.querySelector('.nama-part');
                 var namaMerek = row.querySelector('.nama-merek');
+                var sisaBarang = row.querySelector('.sisa-barang');
                 
                 if (selectedOption && selectedOption.value) {
                     if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
                     if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
                     if (namaMerek) namaMerek.value = selectedOption.getAttribute('data-merek') || '';
+                    if (sisaBarang) sisaBarang.value = selectedOption.getAttribute('data-stock') || 0;
                 } else {
                     if (nomorPart) nomorPart.value = '';
                     if (namaPart) namaPart.value = '';
                     if (namaMerek) namaMerek.value = '';
+                    if (sisaBarang) sisaBarang.value = 0;
                 }
             }
         }

@@ -337,15 +337,15 @@ class MasterDataSampleSeeder extends Seeder
 
         foreach ($lokasi as $location) {
             foreach ($sparepartData as $index => $item) {
-                $partNumber = $item['nomor_part'] . '-' . $location->kode_lokasi;
+                $partNumber = $item['nomor_part'] . '-' . $location->lokasi_initial;
                 
                 Sparepart::firstOrCreate(
                     ['nomor_part' => $partNumber],
                     [
                         'nomor_part' => $partNumber,
-                        'nama_part' => $item['nama_part'] . ' - ' . $location->nama_lokasi,
+                        'nama_part' => $item['nama_part'] . ' - ' . $location->lokasi_nama,
                         'ukuran_sparepart' => $item['ukuran_sparepart'],
-                        'description_sparepart' => $item['description_sparepart'] . ' untuk lokasi ' . $location->nama_lokasi,
+                        'description_sparepart' => $item['description_sparepart'] . ' untuk lokasi ' . $location->lokasi_nama,
                         'merek_id' => $merek->id,
                         'jenis_id' => $jenis->id,
                         'kelompok_id' => $kelompok->id,

@@ -88,4 +88,80 @@ class Sparepart extends Model
     {
         return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
+
+    // Inventory relationship
+    public function inventory()
+    {
+        return $this->hasMany(Inventory::class, 'sparepart_id');
+    }
+
+    public function inventoryByLocation($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        return $this->hasOne(Inventory::class, 'sparepart_id')
+            ->where('lokasi_id', $lokasiId);
+    }
+
+    // Get current stock quantity
+    public function getCurrentStockAttribute($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        return Inventory::getCurrentStock($this->id, $lokasiId);
+    }
+
+    public function getCurrentStockByLocation($lokasiId)
+    {
+        return Inventory::getCurrentStock($this->id, $lokasiId);
+    }
+
+    // Check if sparepart is low stock
+    public function isLowStock($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        $inventory = $this->inventoryByLocation($lokasiId)->first();
+        
+        if (!$inventory) {
+            return true; // No inventory record means low stock
+        }
+        
+        return $inventory->isLowStock();
+    }
+
+    // Check if sparepart is out of stock
+    public function isOutOfStock($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        $inventory = $this->inventoryByLocation($lokasiId)->first();
+        
+        if (!$inventory) {
+            return true; // No inventory record means out of stock
+        }
+        
+        return $inventory->isOutOfStock();
+    }
+
+    // Get stock status
+    public function getStockStatusAttribute($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        $inventory = $this->inventoryByLocation($lokasiId)->first();
+        
+        if (!$inventory) {
+            return 'out_of_stock';
+        }
+        
+        return $inventory->stock_status;
+    }
+
+    public function getStockStatusTextAttribute($lokasiId = null)
+    {
+        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
+        $inventory = $this->inventoryByLocation($lokasiId)->first();
+        
+        if (!$inventory) {
+            return 'Habis';
+        }
+        
+        return $inventory->stock_status_text;
+    }
 }
