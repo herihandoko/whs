@@ -9,6 +9,7 @@ use App\Models\PermohonanBarang;
 use App\Models\Sparepart;
 use App\Models\MasterUnit;
 use App\Models\User;
+use App\Notifications\OrderListNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -208,7 +209,7 @@ class OrderListController extends Controller
         $orderList = OrderList::findOrFail($id);
         
         if ($orderList->status !== OrderList::STATUS_DRAFT) {
-            return back()->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
+            return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
         $request->validate([
@@ -281,7 +282,7 @@ class OrderListController extends Controller
         $orderList = OrderList::findOrFail($id);
         
         if ($orderList->status !== OrderList::STATUS_DRAFT) {
-            return back()->with('error', 'Order List yang sudah disubmit tidak dapat dihapus!');
+            return back()->with('error', 'Order List yang sudah diproses tidak dapat dihapus!');
         }
 
         DB::beginTransaction();
@@ -297,25 +298,6 @@ class OrderListController extends Controller
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
-    }
-
-    /**
-     * Submit Order List
-     */
-    public function submit(string $id)
-    {
-        $orderList = OrderList::findOrFail($id);
-        
-        if (!$orderList->canBeSubmitted()) {
-            return back()->with('error', 'Order List tidak dapat disubmit!');
-        }
-
-        $orderList->update([
-            'status' => OrderList::STATUS_SUBMITTED,
-            'updated_by' => Auth::id()
-        ]);
-
-        return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil disubmit!');
     }
 
     /**

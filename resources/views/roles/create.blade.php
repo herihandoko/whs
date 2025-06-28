@@ -6,21 +6,30 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">Create New Role</h4>
-                <a href="{{ route('roles.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
-                    <i data-feather="arrow-left"></i> Kembali
-                </a>
+            <div class="card-header border-bottom p-1">
+                <div class="head-label">
+                    <h4 class="mb-0">Create New Role</h4>
+                </div>
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('roles.index') }}" class="dt-button btn btn-warning">
+                            <span>
+                                <i data-feather="arrow-left"></i> Kembali
+                            </span>
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
-                <form method="POST" action="{{ route('roles.store') }}" class="form form-horizontal">
+                <form method="POST" action="{{ route('roles.store') }}">
                     @csrf
-                    <div class="row mb-1">
+                    <div class="row mb-1 mt-2">
                         <div class="col-sm-3">
                             <label class="col-form-label" for="name">Role Name</label>
                         </div>
                         <div class="col-sm-9">
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Enter role name" value="{{ old('name') }}" required />
+                            <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                                id="name" name="name" placeholder="Enter role name" value="{{ old('name') }}" required />
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -49,27 +58,44 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                        @foreach($permissions->groupBy(function($item) {
-                                            $parts = explode('_', $item->name);
-                                            return count($parts) > 1 ? $parts[1] : 'other';
-                                        }) as $module => $modulePermissions)
+                                        @foreach($permissionGroups as $group)
                                         <tr>
-                                            <td class="text-nowrap fw-bolder">{{ ucfirst($module) }}</td>
+                                            <td class="text-nowrap fw-bolder">
+                                                <i data-feather="{{ $group->icon }}" class="me-1"></i>
+                                                {{ $group->display_name }}
+                                                @if($group->description)
+                                                <span data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $group->description }}">
+                                                    <i data-feather="info"></i>
+                                                </span>
+                                                @endif
+                                            </td>
                                             <td>
-                                                <div class="d-flex flex-wrap">
-                                                    @foreach($modulePermissions as $permission)
-                                                    <div class="form-check me-3 me-lg-5 mb-2">
-                                                        <input class="form-check-input" type="checkbox" 
-                                                            name="permissions[]" 
-                                                            value="{{ $permission->name }}"
-                                                            id="permission_{{ $permission->id }}"
-                                                            {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
-                                                        <label class="form-check-label" for="permission_{{ $permission->id }}">
-                                                            {{ ucfirst(explode('_', $permission->name)[0]) }}
-                                                        </label>
+                                                @php
+                                                    $menuItems = group_permissions_by_menu($group->permissions);
+                                                @endphp
+                                                
+                                                @foreach($menuItems as $menuItem => $permissions)
+                                                <div class="mb-3">
+                                                    <div class="fw-bold text-primary mb-1">{{ $menuItem }}</div>
+                                                    <div class="d-flex flex-wrap">
+                                                        @foreach($permissions as $permission)
+                                                        @php
+                                                            $parsed = parse_permission_name($permission->name);
+                                                        @endphp
+                                                        <div class="form-check me-3 me-lg-5 mb-2">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                name="permissions[]" 
+                                                                value="{{ $permission->name }}"
+                                                                id="permission_{{ $permission->id }}"
+                                                                {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
+                                                            <label class="form-check-label" for="permission_{{ $permission->id }}">
+                                                                <span class="badge rounded-pill badge-light-primary">{{ $parsed['action'] }}</span>
+                                                            </label>
+                                                        </div>
+                                                        @endforeach
                                                     </div>
-                                                    @endforeach
                                                 </div>
+                                                @endforeach
                                             </td>
                                         </tr>
                                         @endforeach
@@ -85,7 +111,7 @@
                     </div>
 
                     <div class="row mt-2">
-                        <div class="col-sm-9 offset-sm-3">
+                        <div class="col-12">
                             <button type="submit" class="btn btn-primary me-1">
                                 <i data-feather="save" class="me-1"></i> Simpan
                             </button>

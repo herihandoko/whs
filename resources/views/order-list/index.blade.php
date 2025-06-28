@@ -97,21 +97,6 @@
                                                     <span>Edit</span>
                                                 </a>
                                                 @endcan
-                                                @can('submit_order_list')
-                                                <a class="dropdown-item" href="{{ route('order-list.submit', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini?')">
-                                                    <i data-feather="send" class="me-50"></i>
-                                                    <span>Submit</span>
-                                                </a>
-                                                @endcan
-                                                @can('cancel_order_list')
-                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
-                                                    <i data-feather="x-circle" class="me-50"></i>
-                                                    <span>Cancel</span>
-                                                </a>
-                                                @endcan
-                                            @endif
-                                            
-                                            @if($orderList->status == 'submitted')
                                                 @can('cancel_order_list')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
                                                     <i data-feather="x-circle" class="me-50"></i>

@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use App\Models\Permission;
+use App\Models\PermissionGroup;
 
 class RoleController extends Controller
 {
@@ -21,15 +22,25 @@ class RoleController extends Controller
             $roles->where('name', 'like', '%' . $request->name . '%');
         }
 
+        if ($request->has('group') && !empty($request->group)) {
+            $group = PermissionGroup::where('name', $request->group)->first();
+            if ($group) {
+                $permissionIds = Permission::where('group_id', $group->id)->pluck('id');
+                $roles->whereHas('permissions', function($query) use ($permissionIds) {
+                    $query->whereIn('permissions.id', $permissionIds);
+                });
+            }
+        }
+
         $roles = $roles->paginate(10);  
-        $permissions = Permission::all();
-        return view('roles.index', compact('roles', 'permissions'));
+        $permissionGroups = PermissionGroup::with('permissions')->orderBy('sort_order')->get();
+        return view('roles.index', compact('roles', 'permissionGroups'));
     }
 
     public function create()
     {
-        $permissions = Permission::all();
-        return view('roles.create', compact('permissions'));
+        $permissionGroups = PermissionGroup::with('permissions')->orderBy('sort_order')->get();
+        return view('roles.create', compact('permissionGroups'));
     }
 
     public function store(Request $request)
@@ -48,8 +59,8 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
-        $permissions = Permission::all();
-        return view('roles.edit', compact('role', 'permissions'));
+        $permissionGroups = PermissionGroup::with('permissions')->orderBy('sort_order')->get();
+        return view('roles.edit', compact('role', 'permissionGroups'));
     }
 
     public function update(Request $request, Role $role)
@@ -68,12 +79,13 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
-        if($role->name === 'super-admin') {
+        if ($role->name === 'super-admin') {
             return redirect()->route('roles.index')
                 ->with('error', 'Cannot delete super-admin role.');
         }
 
         $role->delete();
+
         return redirect()->route('roles.index')
             ->with('success', 'Role deleted successfully.');
     }

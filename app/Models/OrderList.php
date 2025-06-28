@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Permission\Traits\HasRoles;
 use Carbon\Carbon;
 
 class OrderList extends Model
@@ -39,7 +40,6 @@ class OrderList extends Model
 
     // Status Constants
     const STATUS_DRAFT = 'draft';
-    const STATUS_SUBMITTED = 'submitted';
     const STATUS_PROCESSED_TO_PO = 'processed_to_po';
     const STATUS_OUTSTANDING_PO = 'outstanding_po';
     const STATUS_CLOSED = 'closed';
@@ -54,7 +54,6 @@ class OrderList extends Model
     {
         return [
             self::STATUS_DRAFT => 'Draft',
-            self::STATUS_SUBMITTED => 'Submitted',
             self::STATUS_PROCESSED_TO_PO => 'Processed to PO',
             self::STATUS_OUTSTANDING_PO => 'Outstanding PO',
             self::STATUS_CLOSED => 'Closed',
@@ -88,7 +87,6 @@ class OrderList extends Model
     {
         $classes = [
             self::STATUS_DRAFT => 'badge-light-secondary',
-            self::STATUS_SUBMITTED => 'badge-light-info',
             self::STATUS_PROCESSED_TO_PO => 'badge-light-success',
             self::STATUS_OUTSTANDING_PO => 'badge-light-warning',
             self::STATUS_CLOSED => 'badge-light-primary',
@@ -159,7 +157,9 @@ class OrderList extends Model
                 'tanggal_ol',
                 'masa_aktif',
                 'keterangan',
-                'cancelled_reason'
+                'cancelled_reason',
+                'requested_by',
+                'acknowledged_by'
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
@@ -187,13 +187,7 @@ class OrderList extends Model
     // Check if OL can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_OUTSTANDING_PO]);
-    }
-
-    // Check if OL can be submitted
-    public function canBeSubmitted()
-    {
-        return $this->status === self::STATUS_DRAFT;
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_OUTSTANDING_PO]);
     }
 
     // Check if OL can be closed
@@ -206,67 +200,26 @@ class OrderList extends Model
     public static function closeExpiredOLs()
     {
         $expiredOLs = self::where('masa_aktif', '<', now())
-                          ->whereIn('status', [self::STATUS_DRAFT, self::STATUS_SUBMITTED])
-                          ->get();
+                         ->where('status', self::STATUS_DRAFT)
+                         ->get();
 
         foreach ($expiredOLs as $ol) {
             $ol->update([
-                'status' => self::STATUS_CLOSED,
-                'keterangan' => 'Auto closed due to expiration'
+                'status' => self::STATUS_CANCELLED,
+                'cancelled_reason' => 'Order List expired automatically'
             ]);
         }
 
         return $expiredOLs->count();
     }
 
-    // Scopes
-    public function scopeDraft($query)
-    {
-        return $query->where('status', self::STATUS_DRAFT);
-    }
-
-    public function scopeSubmitted($query)
-    {
-        return $query->where('status', self::STATUS_SUBMITTED);
-    }
-
-    public function scopeProcessedToPo($query)
-    {
-        return $query->where('status', self::STATUS_PROCESSED_TO_PO);
-    }
-
-    public function scopeOutstandingPo($query)
-    {
-        return $query->where('status', self::STATUS_OUTSTANDING_PO);
-    }
-
-    public function scopeClosed($query)
-    {
-        return $query->where('status', self::STATUS_CLOSED);
-    }
-
-    public function scopeCancelled($query)
-    {
-        return $query->where('status', self::STATUS_CANCELLED);
-    }
-
-    public function scopeUrgent($query)
-    {
-        return $query->where('category', self::CATEGORY_URGENT);
-    }
-
-    public function scopeNormal($query)
-    {
-        return $query->where('category', self::CATEGORY_NORMAL);
-    }
-
-    public function scopeByUnitCode($query, $unitCode)
-    {
-        return $query->where('unit_code', $unitCode);
-    }
-
+    // Scope for filtering by location
     public function scopeByLokasi($query)
     {
-        return $query->where('lokasi_id', auth()->user()->id_lokasi);
+        $user = auth()->user();
+        if ($user && $user->id_lokasi) {
+            $query->where('lokasi_id', $user->id_lokasi);
+        }
+        return $query;
     }
 } 

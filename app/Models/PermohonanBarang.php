@@ -15,19 +15,16 @@ class PermohonanBarang extends Model
     protected $table = 'permohonan_barang';
     
     protected $fillable = [
-        'tanggal_periode',
-        'keperluan',
-        'periode_bulan',
         'nomor_permohonan',
-        'requested_by',
-        'requested_at',
-        'acknowledged_by',
-        'acknowledged_at',
-        'approved_by',
-        'approved_at',
-        'status',
-        'cancelled_reason',
+        'tanggal_periode',
         'unit_code',
+        'unit_name',
+        'serial_number',
+        'keperluan',
+        'status',
+        'requested_by',
+        'acknowledged_by',
+        'approved_by',
         'lokasi_id',
         'created_by',
         'updated_by',
@@ -45,7 +42,7 @@ class PermohonanBarang extends Model
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
     const STATUS_APPROVED = 'approved';
-    const STATUS_CLOSED = 'closed';
+    const STATUS_REJECTED = 'rejected';
     const STATUS_CANCELLED = 'cancelled';
 
     // Status Labels
@@ -55,7 +52,7 @@ class PermohonanBarang extends Model
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
             self::STATUS_APPROVED => 'Approved',
-            self::STATUS_CLOSED => 'Closed',
+            self::STATUS_REJECTED => 'Rejected',
             self::STATUS_CANCELLED => 'Cancelled',
         ];
     }
@@ -73,7 +70,7 @@ class PermohonanBarang extends Model
             self::STATUS_DRAFT => 'badge-light-secondary',
             self::STATUS_SUBMITTED => 'badge-light-info',
             self::STATUS_APPROVED => 'badge-light-success',
-            self::STATUS_CLOSED => 'badge-light-primary',
+            self::STATUS_REJECTED => 'badge-light-danger',
             self::STATUS_CANCELLED => 'badge-light-danger',
         ];
 
@@ -164,5 +161,29 @@ class PermohonanBarang extends Model
     public function scopeByLokasi($query)
     {
         return $query->where('lokasi_id', auth()->user()->id_lokasi);
+    }
+
+    // Check if WO can be submitted
+    public function canBeSubmitted()
+    {
+        return $this->status === self::STATUS_DRAFT;
+    }
+
+    // Check if WO can be approved
+    public function canBeApproved()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
+    }
+
+    // Check if WO can be rejected
+    public function canBeRejected()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
+    }
+
+    // Check if WO can be cancelled
+    public function canBeCancelled()
+    {
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
     }
 }

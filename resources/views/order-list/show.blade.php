@@ -235,7 +235,7 @@
                 @endif
 
                 <!-- Add PO Information Form -->
-                @if(in_array($orderList->status, ['submitted', 'outstanding_po']))
+                @if(in_array($orderList->status, ['outstanding_po']))
                 <div class="row mt-3">
                     <div class="col-12">
                         <div class="card">
@@ -304,19 +304,6 @@
                                     <i data-feather="edit"></i> Edit
                                 </a>
                                 @endcan
-                                @can('submit_order_list')
-                                <a href="{{ route('order-list.submit', $orderList->id) }}" class="btn btn-info me-2" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini?')">
-                                    <i data-feather="send"></i> Submit
-                                </a>
-                                @endcan
-                                @can('cancel_order_list')
-                                <button type="button" class="btn btn-danger me-2" onclick="showCancelModal({{ $orderList->id }})">
-                                    <i data-feather="x-circle"></i> Cancel
-                                </button>
-                                @endcan
-                            @endif
-                            
-                            @if($orderList->status == 'submitted')
                                 @can('cancel_order_list')
                                 <button type="button" class="btn btn-danger me-2" onclick="showCancelModal({{ $orderList->id }})">
                                     <i data-feather="x-circle"></i> Cancel

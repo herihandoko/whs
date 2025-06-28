@@ -20,8 +20,10 @@ class WorkOrderPermissionSeeder extends Seeder
             'create_work_order',
             'edit_work_order',
             'delete_work_order',
-            'acknowledge_work_order',
-            'approve_work_order'
+            'submit_work_order',
+            'approve_work_order',
+            'reject_work_order',
+            'cancel_work_order'
         ];
 
         foreach ($permissions as $permission) {

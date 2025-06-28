@@ -122,24 +122,60 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
                 
-                notificationList.innerHTML = data.map(notification => `
-                    <li class="dropdown-item" onclick="markAsRead(${notification.id})">
-                        <div class="d-flex">
-                            <div class="me-1">
-                                <div class="avatar">
-                                    <div class="avatar-content">
-                                        <i data-feather="bell" class="text-primary"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex flex-column">
-                                <span class="fw-bolder">${notification.work_order_number}</span>
-                                <small class="text-muted">${notification.message}</small>
-                                <small class="text-muted">${notification.created_at}</small>
+                // Clear existing content
+                notificationList.innerHTML = '';
+                
+                // Add notifications using createElement for safety
+                data.forEach(notification => {
+                    const li = document.createElement('li');
+                    li.className = 'dropdown-item';
+                    li.style.cursor = 'pointer';
+                    li.setAttribute('data-id', notification.id);
+                    li.setAttribute('data-url', notification.url || '');
+                    
+                    // Create structure using createElement to avoid innerHTML issues
+                    const div = document.createElement('div');
+                    div.className = 'd-flex';
+                    
+                    const avatarDiv = document.createElement('div');
+                    avatarDiv.className = 'me-1';
+                    avatarDiv.innerHTML = `
+                        <div class="avatar">
+                            <div class="avatar-content">
+                                <i data-feather="bell" class="text-primary"></i>
                             </div>
                         </div>
-                    </li>
-                `).join('');
+                    `;
+                    
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'd-flex flex-column';
+                    
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'fw-bolder';
+                    titleSpan.textContent = notification.work_order_number || 'N/A';
+                    
+                    const messageSmall = document.createElement('small');
+                    messageSmall.className = 'text-muted';
+                    messageSmall.textContent = notification.message || 'N/A';
+                    
+                    const timeSmall = document.createElement('small');
+                    timeSmall.className = 'text-muted';
+                    timeSmall.textContent = notification.created_at || 'N/A';
+                    
+                    contentDiv.appendChild(titleSpan);
+                    contentDiv.appendChild(messageSmall);
+                    contentDiv.appendChild(timeSmall);
+                    
+                    div.appendChild(avatarDiv);
+                    div.appendChild(contentDiv);
+                    li.appendChild(div);
+                    
+                    li.addEventListener('click', function() {
+                        handleNotificationClick(this);
+                    });
+                    
+                    notificationList.appendChild(li);
+                });
             });
     }
     
@@ -156,6 +192,39 @@ document.addEventListener('DOMContentLoaded', function() {
             if (data.success) {
                 loadNotifications();
             }
+        });
+    };
+
+    window.handleNotificationClick = function(element) {
+        // Get data from element attributes
+        const notificationId = element.getAttribute('data-id');
+        const url = element.getAttribute('data-url');
+        console.log('Notification clicked:', notificationId, 'URL:', url);
+        
+        // Mark as read first
+        fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Mark as read response:', data);
+            if (data.success) {
+                loadNotifications();
+                // Redirect to Work Order if URL exists
+                if (url && url !== '#' && url !== '' && url !== 'undefined') {
+                    console.log('Redirecting to:', url);
+                    window.location.href = url;
+                } else {
+                    console.log('No valid URL to redirect to');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error marking notification as read:', error);
         });
     };
 });

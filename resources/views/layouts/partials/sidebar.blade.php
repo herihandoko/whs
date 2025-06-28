@@ -267,6 +267,14 @@
             </li>
             @endcan
 
+            <!-- Documentation -->
+            {{-- <li class="nav-item {{ request()->is('documentation*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('documentation.index') }}">
+                    <i data-feather="book-open"></i>
+                    <span class="menu-title text-truncate">Documentation</span>
+                </a>
+            </li> --}}
+
             <!-- User Management -->
             @canany(['manage_configs', 'view_users', 'view_roles', 'view_permissions'])
             <li class="nav-item has-sub {{ request()->is('users*', 'roles*', 'permissions*') ? 'open' : '' }}">

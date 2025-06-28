@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             SparepartPermissionSeeder::class,
             KaryawanPermissionSeeder::class,
             MasterDataLokasiSeeder::class,
+            PermissionGroupSeeder::class,
             SampleUsersSeeder::class,
             RoleForSampleUsersSeeder::class,
         ]);

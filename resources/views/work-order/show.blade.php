@@ -178,6 +178,7 @@
                     </div>
                 </div>
                 <hr>
+                <!-- Workflow Actions -->
                 <div class="row">
                     <div class="col-12">
                         <div class="d-flex justify-content-start">
@@ -191,25 +192,40 @@
                                     <i data-feather="send"></i> Submit
                                 </a>
                                 <button type="button" class="btn btn-danger" onclick="showCancelModal({{ $permohonan->id }})">
-                                    <i data-feather="x-circle"></i> Cancel
+                                    <i data-feather="x"></i> Cancel
                                 </button>
-                            @endif
-                            
-                            @if($permohonan->status == 'submitted')
+                            @elseif($permohonan->status == 'submitted')
                                 @can('approve_work_order')
-                                <a href="{{ route('work-order.approve', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
-                                    <i data-feather="check-square"></i> Approve
-                                </a>
-                                @endcan
-                                <button type="button" class="btn btn-danger" onclick="showCancelModal({{ $permohonan->id }})">
-                                    <i data-feather="x-circle"></i> Cancel
+                                <button type="button" class="btn btn-success me-2" onclick="showApproveModal({{ $permohonan->id }})">
+                                    <i data-feather="check"></i> Approve
                                 </button>
-                            @endif
-                            
-                            @if($permohonan->status == 'approved')
-                                <a href="{{ route('work-order.close', $permohonan->id) }}" class="btn btn-primary" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
-                                    <i data-feather="lock"></i> Close
-                                </a>
+                                <button type="button" class="btn btn-danger me-2" onclick="showRejectModal({{ $permohonan->id }})">
+                                    <i data-feather="x"></i> Reject
+                                </button>
+                                @endcan
+                                @if($permohonan->canBeCancelled())
+                                <button type="button" class="btn btn-secondary" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <i data-feather="x"></i> Cancel
+                                </button>
+                                @endif
+                            @elseif($permohonan->status == 'approved')
+                                <div class="alert alert-success">
+                                    <i data-feather="check-circle"></i> Work Order telah disetujui dan siap untuk diproses ke Order List.
+                                </div>
+                            @elseif($permohonan->status == 'rejected')
+                                <div class="alert alert-danger">
+                                    <i data-feather="x-circle"></i> Work Order telah ditolak.
+                                    @if($permohonan->rejection_reason)
+                                        <br><strong>Alasan:</strong> {{ $permohonan->rejection_reason }}
+                                    @endif
+                                </div>
+                            @elseif($permohonan->status == 'cancelled')
+                                <div class="alert alert-warning">
+                                    <i data-feather="alert-circle"></i> Work Order telah dibatalkan.
+                                    @if($permohonan->cancelled_reason)
+                                        <br><strong>Alasan:</strong> {{ $permohonan->cancelled_reason }}
+                                    @endif
+                                </div>
                             @endif
                         </div>
                     </div>
@@ -244,6 +260,75 @@
     </div>
 </div>
 
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approveModalLabel">Approve Work Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="approveForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="approved_by" class="form-label">Disetujui Oleh <span class="text-danger">*</span></label>
+                        <select class="form-select" id="approved_by" name="approved_by" required>
+                            <option value="">Pilih User</option>
+                            @foreach($approveUsers ?? [] as $user)
+                                <option value="{{ $user->id }}" {{ auth()->id() == $user->id ? 'selected' : '' }}>
+                                    {{ $user->name }} ({{ $user->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="acknowledged_by" class="form-label">Diketahui Oleh (Opsional)</label>
+                        <select class="form-select" id="acknowledged_by" name="acknowledged_by">
+                            <option value="">Pilih User (Opsional)</option>
+                            @foreach($acknowledgeUsers ?? [] as $user)
+                                <option value="{{ $user->id }}">
+                                    {{ $user->name }} ({{ $user->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <small class="form-text text-muted">Field ini bersifat opsional sesuai PRD</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success">Approve Work Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">Reject Work Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="rejectForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rejection_reason" class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" required placeholder="Masukkan alasan penolakan work order..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Reject Work Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('js')
@@ -252,6 +337,19 @@ function showCancelModal(workOrderId) {
     document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function showApproveModal(workOrderId) {
+    document.getElementById('approveForm').action = '{{ url("work-order") }}/' + workOrderId + '/approve';
+    document.getElementById('approved_by').value = '{{ auth()->id() }}';
+    document.getElementById('acknowledged_by').value = '';
+    new bootstrap.Modal(document.getElementById('approveModal')).show();
+}
+
+function showRejectModal(workOrderId) {
+    document.getElementById('rejectForm').action = '{{ url("work-order") }}/' + workOrderId + '/reject';
+    document.getElementById('rejection_reason').value = '';
+    new bootstrap.Modal(document.getElementById('rejectModal')).show();
 }
 </script>
 @endpush 

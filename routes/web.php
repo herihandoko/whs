@@ -23,6 +23,7 @@ use App\Http\Controllers\MasterKaryawanController;
 use App\Http\Controllers\PermohonanBarangController;
 use App\Http\Controllers\OrderListController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\DocumentationController;
 use Illuminate\Support\Facades\Auth;
 
 /*
@@ -94,19 +95,17 @@ Route::middleware('auth')->group(function () {
     Route::resource('karyawan', MasterKaryawanController::class);
 
     // Work Order Routes
-    Route::get('work-order/{id}/acknowledge', [PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
-    Route::get('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
     Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
+    Route::post('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
+    Route::post('work-order/{id}/reject', [PermohonanBarangController::class, 'reject'])->name('work-order.reject');
     Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
-    Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
     Route::get('work-order/sparepart/{id}/stock', [PermohonanBarangController::class, 'getSparepartStock'])->name('work-order.sparepart.stock');
     Route::resource('work-order', PermohonanBarangController::class);
 
     // Order List Routes
-    Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
-    Route::post('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
+    Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
@@ -123,6 +122,11 @@ Route::middleware('auth')->group(function () {
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
     Route::resource('purchase-order', PurchaseOrderController::class);
+
+    // Documentation Routes
+    Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');
+    Route::get('documentation/{filename}', [DocumentationController::class, 'show'])->name('documentation.show');
+    Route::get('documentation/{filename}/download', [DocumentationController::class, 'download'])->name('documentation.download');
 
     // Notification Routes
     Route::get('notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');

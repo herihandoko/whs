@@ -118,57 +118,77 @@
                             </div>
                         </div>
                     </div>
+                    <hr>
 
+                    <!-- Workflow Section -->
                     <div class="row">
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
-                                <select class="form-select @error('requested_by') is-invalid @enderror"
-                                        id="requested_by" name="requested_by" required>
-                                    <option value="">Pilih User</option>
-                                    @foreach($users as $user)
-                                        <option value="{{ $user->id }}" {{ old('requested_by', auth()->id()) == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('requested_by')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="acknowledged_by" class="form-label">Diketahui Oleh</label>
-                                <select class="form-select @error('acknowledged_by') is-invalid @enderror"
-                                        id="acknowledged_by" name="acknowledged_by">
-                                    <option value="">Pilih User</option>
-                                    @foreach($acknowledgeUsers as $user)
-                                        <option value="{{ $user->id }}" {{ old('acknowledged_by') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('acknowledged_by')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="approved_by" class="form-label">Di Setujui Oleh</label>
-                                <select class="form-select @error('approved_by') is-invalid @enderror"
-                                        id="approved_by" name="approved_by">
-                                    <option value="">Pilih User</option>
-                                    @foreach($approveUsers as $user)
-                                        <option value="{{ $user->id }}" {{ old('approved_by') == $user->id ? 'selected' : '' }}>
-                                            {{ $user->name }} ({{ $user->roles->first()->name ?? 'No Role' }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('approved_by')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Workflow Approval</h5>
+                                    <small class="text-muted">Tentukan alur approval untuk Work Order ini</small>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
+                                                <select class="form-select @error('requested_by') is-invalid @enderror" 
+                                                        id="requested_by" name="requested_by" required>
+                                                    <option value="">Pilih User</option>
+                                                    @foreach($users as $user)
+                                                        <option value="{{ $user->id }}" 
+                                                            {{ old('requested_by', isset($currentUser) ? $currentUser->id : null) == $user->id ? 'selected' : '' }}>
+                                                            {{ $user->name }} ({{ $user->email }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('requested_by')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <small class="form-text text-muted">User yang meminta Work Order (mandatory)</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="approved_by" class="form-label">Disetujui Oleh <span class="text-danger">*</span></label>
+                                                <select class="form-select @error('approved_by') is-invalid @enderror" 
+                                                        id="approved_by" name="approved_by" required>
+                                                    <option value="">Pilih User</option>
+                                                    @foreach($approveUsers as $user)
+                                                        <option value="{{ $user->id }}" {{ old('approved_by') == $user->id ? 'selected' : '' }}>
+                                                            {{ $user->name }} ({{ $user->email }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('approved_by')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <small class="form-text text-muted">User yang akan menyetujui Work Order (mandatory)</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="acknowledged_by" class="form-label">Diketahui Oleh (Not Required)</label>
+                                                <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
+                                                        id="acknowledged_by" name="acknowledged_by">
+                                                    <option value="">Pilih User (Opsional)</option>
+                                                    @foreach($acknowledgeUsers as $user)
+                                                        <option value="{{ $user->id }}" {{ old('acknowledged_by') == $user->id ? 'selected' : '' }}>
+                                                            {{ $user->name }} ({{ $user->email }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('acknowledged_by')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                                <small class="form-text text-muted">User yang akan mengetahui/mengakui Work Order (opsional)</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
