@@ -23,12 +23,21 @@ class PermohonanBarang extends Model
         'keperluan',
         'status',
         'requested_by',
+        'requested_by_user_id',
+        'requested_at',
         'acknowledged_by',
+        'acknowledged_by_user_id',
+        'acknowledged_at',
         'approved_by',
+        'approved_by_user_id',
+        'approved_at',
+        'closed_by',
+        'closed_at',
         'lokasi_id',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'periode_bulan'
     ];
 
     protected $casts = [
@@ -36,14 +45,17 @@ class PermohonanBarang extends Model
         'requested_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'approved_at' => 'datetime',
+        'closed_at' => 'datetime',
     ];
 
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
+    const STATUS_ACKNOWLEDGED = 'acknowledged';
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
     const STATUS_CANCELLED = 'cancelled';
+    const STATUS_CLOSED = 'closed';
 
     // Status Labels
     public static function getStatusLabels()
@@ -51,9 +63,11 @@ class PermohonanBarang extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_ACKNOWLEDGED => 'Acknowledged',
             self::STATUS_APPROVED => 'Approved',
             self::STATUS_REJECTED => 'Rejected',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_CLOSED => 'Closed',
         ];
     }
 
@@ -69,9 +83,11 @@ class PermohonanBarang extends Model
         $classes = [
             self::STATUS_DRAFT => 'badge-light-secondary',
             self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_ACKNOWLEDGED => 'badge-light-warning',
             self::STATUS_APPROVED => 'badge-light-success',
             self::STATUS_REJECTED => 'badge-light-danger',
             self::STATUS_CANCELLED => 'badge-light-danger',
+            self::STATUS_CLOSED => 'badge-light-dark',
         ];
 
         return $classes[$this->status] ?? 'badge-light-secondary';
@@ -108,6 +124,11 @@ class PermohonanBarang extends Model
         return $this->belongsTo(User::class, 'deleted_by');
     }
 
+    public function requester()
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
+
     // Activity Log
     public function getActivitylogOptions(): LogOptions
     {
@@ -123,6 +144,8 @@ class PermohonanBarang extends Model
                 'acknowledged_at',
                 'approved_by',
                 'approved_at',
+                'closed_by',
+                'closed_at',
                 'unit_code'
             ])
             ->logOnlyDirty()
@@ -169,10 +192,16 @@ class PermohonanBarang extends Model
         return $this->status === self::STATUS_DRAFT;
     }
 
+    // Check if WO can be acknowledged
+    public function canBeAcknowledged()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
+    }
+
     // Check if WO can be approved
     public function canBeApproved()
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
     }
 
     // Check if WO can be rejected

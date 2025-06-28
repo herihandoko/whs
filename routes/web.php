@@ -20,6 +20,7 @@ use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MasterKaryawanController;
+use App\Http\Controllers\MasterJabatanController;
 use App\Http\Controllers\PermohonanBarangController;
 use App\Http\Controllers\OrderListController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -93,14 +94,21 @@ Route::middleware('auth')->group(function () {
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 
     Route::resource('karyawan', MasterKaryawanController::class);
+    
+    // Jabatan Routes
+    Route::get('jabatan/data', [MasterJabatanController::class, 'getData'])->name('jabatan.data');
+    Route::resource('jabatan', MasterJabatanController::class);
 
     // Work Order Routes
     Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
     Route::post('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
+    Route::get('work-order/{id}/approve-simple', [PermohonanBarangController::class, 'approveSimple'])->name('work-order.approve-simple');
+    Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::post('work-order/{id}/reject', [PermohonanBarangController::class, 'reject'])->name('work-order.reject');
     Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
     Route::get('work-order/sparepart/{id}/stock', [PermohonanBarangController::class, 'getSparepartStock'])->name('work-order.sparepart.stock');
+    Route::get('work-order/{id}/acknowledge', [App\Http\Controllers\PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
     Route::resource('work-order', PermohonanBarangController::class);
 
     // Order List Routes

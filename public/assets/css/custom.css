@@ -223,4 +223,11 @@ select.form-control:focus {
     color: #fff !important;
     background-color: #048001 !important;
     border-color: #048001 !important;
+}
+
+/* Tambahan khusus untuk badge status Habis di inventory */
+.badge-habis {
+    background-color: #ff6f61 !important; /* Merah coral, beda dengan notifikasi */
+    color: #fff !important;
+    font-weight: 600;
 } 

@@ -66,9 +66,16 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="jabatan">Jabatan <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan" name="jabatan" value="{{ old('jabatan', $user->jabatan) }}" required />
-                                @error('jabatan')
+                                <label class="form-label" for="jabatan_id">Jabatan <span class="text-danger">*</span></label>
+                                <select class="form-control @error('jabatan_id') is-invalid @enderror" id="jabatan_id" name="jabatan_id" required>
+                                    <option value="">Pilih Jabatan</option>
+                                    @foreach($jabatan as $j)
+                                    <option value="{{ $j->id }}" {{ old('jabatan_id', $user->jabatan_id) == $j->id ? 'selected' : '' }}>
+                                        {{ $j->nama_jabatan }} (Level {{ $j->level }})
+                                    </option>
+                                    @endforeach
+                                </select>
+                                @error('jabatan_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

@@ -56,10 +56,10 @@ class NotificationController extends Controller
         $formattedNotifications = $notifications->map(function ($notification) {
             return [
                 'id' => $notification->id,
-                'message' => $notification->data['message'],
-                'type' => $notification->data['type'],
-                'work_order_number' => $notification->data['work_order_number'],
-                'url' => $notification->data['url'],
+                'message' => $notification->message ?? ($notification->data['message'] ?? 'N/A'),
+                'type' => $notification->action ?? ($notification->data['type'] ?? 'N/A'),
+                'work_order_number' => $notification->data['work_order_number'] ?? 'N/A',
+                'url' => $notification->data['url'] ?? '#',
                 'created_at' => $notification->created_at->diffForHumans(),
             ];
         });

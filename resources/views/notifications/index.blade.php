@@ -39,18 +39,33 @@
                             <tr class="{{ $notification->read_at ? '' : 'table-active' }}">
                                 <td>{{ $loop->iteration + $notifications->firstItem() - 1 }}</td>
                                 <td>
-                                    <a href="{{ $notification->data['url'] ?? '#' }}" class="fw-bolder">
-                                        {{ $notification->data['work_order_number'] ?? 'N/A' }}
-                                    </a>
+                                    @if($notification->data && isset($notification->data['url']))
+                                        <a href="{{ $notification->data['url'] }}" class="fw-bolder">
+                                            {{ $notification->data['work_order_number'] ?? 'N/A' }}
+                                        </a>
+                                    @else
+                                        <span class="fw-bolder">{{ $notification->data['work_order_number'] ?? 'N/A' }}</span>
+                                    @endif
                                 </td>
-                                <td>{{ $notification->data['message'] ?? 'N/A' }}</td>
                                 <td>
-                                    @switch($notification->data['type'] ?? '')
+                                    @if($notification->message)
+                                        {{ $notification->message }}
+                                    @elseif($notification->data && isset($notification->data['message']))
+                                        {{ $notification->data['message'] }}
+                                    @else
+                                        N/A
+                                    @endif
+                                </td>
+                                <td>
+                                    @switch($notification->action ?? $notification->data['type'] ?? '')
                                         @case('submitted')
                                             <span class="badge rounded-pill badge-light-info">Submitted</span>
                                             @break
                                         @case('approved')
                                             <span class="badge rounded-pill badge-light-success">Approved</span>
+                                            @break
+                                        @case('rejected')
+                                            <span class="badge rounded-pill badge-light-danger">Rejected</span>
                                             @break
                                         @case('cancelled')
                                             <span class="badge rounded-pill badge-light-danger">Cancelled</span>

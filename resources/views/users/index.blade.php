@@ -42,7 +42,7 @@
                             <tr>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
-                                <td>{{ $user->jabatan ?? '-' }}</td>
+                                <td>{{ $user->jabatan_name }}</td>
                                 <td>{{ $user->lokasi->lokasi_nama ?? '-' }}</td>
                                 <td>
                                     @if($user->signature)

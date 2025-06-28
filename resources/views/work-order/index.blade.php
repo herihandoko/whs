@@ -77,7 +77,7 @@
                                         -
                                     @endif
                                 </td>
-                                <td>{{ $workOrder->requested_by }}</td>
+                                <td>{{ $workOrder->requested_by ?? '-' }}</td>
                                 <td>
                                     <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
                                 </td>
@@ -123,7 +123,7 @@
                                                 </a>
                                                 @endif
                                                 @if($workOrder->approved_by_user_id == auth()->id())
-                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                                     <i data-feather="check-square" class="me-50"></i>
                                                     <span>Approve</span>
                                                 </a>
@@ -136,7 +136,7 @@
                                             
                                             @if($workOrder->status == 'acknowledged')
                                                 @if($workOrder->approved_by_user_id == auth()->id())
-                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                                     <i data-feather="check-square" class="me-50"></i>
                                                     <span>Approve</span>
                                                 </a>

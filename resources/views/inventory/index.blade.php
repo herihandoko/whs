@@ -73,7 +73,7 @@
                                 <td>{{ $inventory->unit }}</td>
                                 <td>
                                     @if($inventory->stock_status == 'out_of_stock')
-                                        <span class="badge rounded-pill badge-light-danger me-1">Habis</span>
+                                        <span class="badge rounded-pill badge-habis me-1">Habis</span>
                                     @elseif($inventory->stock_status == 'low_stock')
                                         <span class="badge rounded-pill badge-light-warning me-1">Stok Menipis</span>
                                     @else

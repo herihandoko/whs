@@ -71,6 +71,33 @@ class WorkOrderNotification extends Notification
     }
 
     /**
+     * Get the database representation of the notification.
+     *
+     * @return array<string, mixed>
+     */
+    public function toDatabase(object $notifiable): array
+    {
+        return [
+            'title' => $this->getSubject(),
+            'message' => $this->getMessage(),
+            'type' => 'work_order',
+            'permohonan_barang_id' => $this->workOrder->id,
+            'action' => $this->type,
+            'data' => [
+                'work_order_id' => $this->workOrder->id,
+                'work_order_number' => $this->workOrder->nomor_permohonan,
+                'type' => $this->type,
+                'message' => $this->getMessage(),
+                'requested_by' => $this->workOrder->requested_by,
+                'keperluan' => $this->workOrder->keperluan,
+                'status' => $this->workOrder->status,
+                'url' => route('work-order.show', $this->workOrder->id),
+            ],
+            'lokasi_id' => $this->workOrder->lokasi_id,
+        ];
+    }
+
+    /**
      * Get notification subject
      */
     private function getSubject(): string

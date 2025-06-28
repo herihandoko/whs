@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\MasterJabatan;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +20,7 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::with(['roles', 'lokasi']);
+        $query = User::with(['roles', 'lokasi', 'jabatan']);
 
         if ($request->has('name') && !empty($request->name)) {
             $query->where('name', 'like', '%' . $request->name . '%');
@@ -38,7 +39,8 @@ class UserController extends Controller
     {
         $roles = Role::all();
         $lokasi = \App\Models\MasterDataLokasi::all();
-        return view('users.create', compact('roles', 'lokasi'));
+        $jabatan = MasterJabatan::where('is_active', true)->orderBy('level', 'asc')->orderBy('nama_jabatan', 'asc')->get();
+        return view('users.create', compact('roles', 'lokasi', 'jabatan'));
     }
 
     public function store(Request $request)
@@ -48,7 +50,7 @@ class UserController extends Controller
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6',
             'role' => 'required',
-            'jabatan' => 'required',
+            'jabatan_id' => 'required|exists:master_jabatan,id',
             'id_lokasi' => 'required|exists:master_data_lokasi,id',
             'is_attn' => 'nullable|in:1',
             'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
@@ -58,7 +60,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => bcrypt($request->password),
-            'jabatan' => $request->jabatan,
+            'jabatan_id' => $request->jabatan_id,
             'id_lokasi' => $request->id_lokasi,
             'is_attn' => $request->is_attn ?? false,
             'created_by' => auth()->id()
@@ -83,7 +85,8 @@ class UserController extends Controller
     {
         $roles = Role::all();
         $lokasi = \App\Models\MasterDataLokasi::all();
-        return view('users.edit', compact('user', 'roles', 'lokasi'));
+        $jabatan = MasterJabatan::where('is_active', true)->orderBy('level', 'asc')->orderBy('nama_jabatan', 'asc')->get();
+        return view('users.edit', compact('user', 'roles', 'lokasi', 'jabatan'));
     }
 
     public function update(Request $request, User $user)
@@ -92,7 +95,7 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:users,email,' . $user->id,
             'role' => 'required',
-            'jabatan' => 'required',
+            'jabatan_id' => 'required|exists:master_jabatan,id',
             'id_lokasi' => 'required|exists:master_data_lokasi,id',
             'is_attn' => 'nullable|in:1',
             'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
@@ -101,7 +104,7 @@ class UserController extends Controller
         $data = [
             'name' => $request->name,
             'email' => $request->email,
-            'jabatan' => $request->jabatan,
+            'jabatan_id' => $request->jabatan_id,
             'id_lokasi' => $request->id_lokasi,
             'is_attn' => $request->is_attn ?? false,
             'updated_by' => auth()->id()
@@ -198,8 +201,7 @@ class UserController extends Controller
         
         return response()->json([
             'success' => true,
-            'admin_id' => $adminId,
-            'message' => 'Switched back to admin'
+            'admin_id' => $adminId
         ]);
     }
 }

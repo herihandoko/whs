@@ -83,7 +83,7 @@
                             <tr>
                                 <td><strong>Requested By</strong></td>
                                 <td>:</td>
-                                <td>{{ $permohonan->requested_by }}</td>
+                                <td>{{ $permohonan->requested_by ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Requested At</strong></td>
@@ -195,10 +195,29 @@
                                     <i data-feather="x"></i> Cancel
                                 </button>
                             @elseif($permohonan->status == 'submitted')
+                                @if($permohonan->acknowledged_by_user_id == auth()->id())
+                                <a href="{{ route('work-order.acknowledge', $permohonan->id) }}" class="btn btn-warning me-2" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
+                                    <i data-feather="check"></i> Acknowledge
+                                </a>
+                                @endif
                                 @can('approve_work_order')
-                                <button type="button" class="btn btn-success me-2" onclick="showApproveModal({{ $permohonan->id }})">
+                                <a href="{{ route('work-order.approve-simple', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                     <i data-feather="check"></i> Approve
+                                </a>
+                                <button type="button" class="btn btn-danger me-2" onclick="showRejectModal({{ $permohonan->id }})">
+                                    <i data-feather="x"></i> Reject
                                 </button>
+                                @endcan
+                                @if($permohonan->canBeCancelled())
+                                <button type="button" class="btn btn-secondary" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <i data-feather="x"></i> Cancel
+                                </button>
+                                @endif
+                            @elseif($permohonan->status == 'acknowledged')
+                                @can('approve_work_order')
+                                <a href="{{ route('work-order.approve-simple', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                    <i data-feather="check"></i> Approve
+                                </a>
                                 <button type="button" class="btn btn-danger me-2" onclick="showRejectModal({{ $permohonan->id }})">
                                     <i data-feather="x"></i> Reject
                                 </button>
@@ -260,50 +279,6 @@
     </div>
 </div>
 
-<!-- Approve Modal -->
-<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="approveModalLabel">Approve Work Order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="approveForm" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="approved_by" class="form-label">Disetujui Oleh <span class="text-danger">*</span></label>
-                        <select class="form-select" id="approved_by" name="approved_by" required>
-                            <option value="">Pilih User</option>
-                            @foreach($approveUsers ?? [] as $user)
-                                <option value="{{ $user->id }}" {{ auth()->id() == $user->id ? 'selected' : '' }}>
-                                    {{ $user->name }} ({{ $user->email }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="acknowledged_by" class="form-label">Diketahui Oleh (Opsional)</label>
-                        <select class="form-select" id="acknowledged_by" name="acknowledged_by">
-                            <option value="">Pilih User (Opsional)</option>
-                            @foreach($acknowledgeUsers ?? [] as $user)
-                                <option value="{{ $user->id }}">
-                                    {{ $user->name }} ({{ $user->email }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <small class="form-text text-muted">Field ini bersifat opsional sesuai PRD</small>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Approve Work Order</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <!-- Reject Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -337,13 +312,6 @@ function showCancelModal(workOrderId) {
     document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
-}
-
-function showApproveModal(workOrderId) {
-    document.getElementById('approveForm').action = '{{ url("work-order") }}/' + workOrderId + '/approve';
-    document.getElementById('approved_by').value = '{{ auth()->id() }}';
-    document.getElementById('acknowledged_by').value = '';
-    new bootstrap.Modal(document.getElementById('approveModal')).show();
 }
 
 function showRejectModal(workOrderId) {
