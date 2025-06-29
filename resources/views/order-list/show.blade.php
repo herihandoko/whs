@@ -175,11 +175,11 @@
                                                 <td>{{ $detail->remaining_qty }}</td>
                                                 <td>
                                                     @if($detail->isFullyProcessed())
-                                                        <span class="badge badge-success">Fully Processed</span>
+                                                        <span class="badge rounded-pill bg-light-success me-1">Fully Processed</span>
                                                     @elseif($detail->isPartiallyProcessed())
-                                                        <span class="badge badge-warning">Partially Processed</span>
+                                                        <span class="badge rounded-pill bg-light-warning me-1">Partially Processed</span>
                                                     @else
-                                                        <span class="badge badge-secondary">Not Processed</span>
+                                                        <span class="badge rounded-pill bg-light-secondary me-1">Not Processed</span>
                                                     @endif
                                                 </td>
                                                 <td>{{ $detail->keterangan ?: '-' }}</td>

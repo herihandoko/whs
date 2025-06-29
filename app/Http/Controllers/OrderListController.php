@@ -77,7 +77,8 @@ class OrderListController extends Controller
      */
     public function create()
     {
-        $spareparts = Sparepart::with('merek')->get();
+        $userLocationId = Auth::user()->id_lokasi;
+        $spareparts = Sparepart::with('merek')->where('lokasi_id', $userLocationId)->get();
         $units = MasterUnit::all();
         $users = User::all();
         $currentDate = Carbon::now()->format('d F Y');
@@ -189,7 +190,11 @@ class OrderListController extends Controller
             return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
         }
 
-        $spareparts = Sparepart::with('merek')->get();
+        // Pastikan $spareparts mengandung SEMUA sparepart yang pernah dipakai di order list ini
+        $spareparts = Sparepart::with('merek')
+            ->whereIn('id', $orderList->details->pluck('sparepart_id'))
+            ->orWhere('lokasi_id', Auth::user()->id_lokasi)
+            ->get();
         $units = MasterUnit::all();
         $users = User::all();
         
@@ -198,7 +203,20 @@ class OrderListController extends Controller
             ->where('unit_code', $orderList->unit_code)
             ->get();
         
-        return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders'));
+        // Mapping details agar field lengkap
+        $details = $orderList->details->map(function($d) {
+            return [
+                'sparepart_id' => $d->sparepart_id,
+                'nomor_part' => $d->nomor_part,
+                'nama_part' => $d->nama_part,
+                'nama_merek' => $d->nama_merek,
+                'jumlah_permintaan' => $d->jumlah_permintaan,
+                'keterangan' => $d->keterangan,
+                'work_order_id' => $d->work_order_id ?? null,
+            ];
+        });
+        
+        return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders', 'details'));
     }
 
     /**
@@ -350,6 +368,37 @@ class OrderListController extends Controller
     {
         $unitCode = $request->unit_code;
         
+        // If requesting items from specific work orders
+        if ($request->get_items && $request->wo_ids) {
+            $woIds = explode(',', $request->wo_ids);
+            
+            // Get items from selected work orders
+            $items = [];
+            foreach ($woIds as $woId) {
+                $workOrder = PermohonanBarang::with('details')->find($woId);
+                if ($workOrder && $workOrder->status === PermohonanBarang::STATUS_APPROVED) {
+                    foreach ($workOrder->details as $detail) {
+                        $items[] = [
+                            'sparepart_id' => $detail->sparepart_id,
+                            'nomor_part' => $detail->nomor_part,
+                            'nama_part' => $detail->nama_part,
+                            'nama_merek' => $detail->nama_merek,
+                            'jumlah_permintaan' => $detail->jumlah_permintaan,
+                            'keterangan' => $detail->keterangan,
+                            'work_order_id' => $workOrder->id,
+                            'work_order_number' => $workOrder->nomor_permohonan
+                        ];
+                    }
+                }
+            }
+            
+            return response()->json([
+                'items' => $items,
+                'message' => count($items) . ' items found from selected Work Orders'
+            ]);
+        }
+        
+        // Return work orders list (existing functionality)
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
             ->get();
@@ -358,15 +407,52 @@ class OrderListController extends Controller
     }
 
     /**
+     * Get work order items for AJAX
+     */
+    public function getWorkOrderItems(Request $request)
+    {
+        $workOrderId = $request->work_order_id;
+        
+        $workOrder = PermohonanBarang::with('details')->find($workOrderId);
+        
+        if (!$workOrder || $workOrder->status !== PermohonanBarang::STATUS_APPROVED) {
+            return response()->json([]);
+        }
+        
+        $items = [];
+        foreach ($workOrder->details as $detail) {
+            $items[] = [
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'jumlah_permintaan' => $detail->jumlah_permintaan,
+                'keterangan' => $detail->keterangan,
+                'work_order_id' => $workOrder->id
+            ];
+        }
+        
+        return response()->json($items);
+    }
+
+    /**
      * Get sparepart data for AJAX
      */
     public function getSparepartData(Request $request)
     {
-        $spareparts = Sparepart::with('merek')
-            ->where('nomor_part', 'like', '%' . $request->search . '%')
-            ->orWhere('nama_part', 'like', '%' . $request->search . '%')
-            ->limit(10)
-            ->get();
+        $userLocationId = Auth::user()->id_lokasi;
+        
+        $query = Sparepart::with('merek')->where('lokasi_id', $userLocationId);
+        
+        // If search term is provided, filter by it
+        if ($request->filled('search') && $request->search !== '') {
+            $query->where(function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->search . '%')
+                  ->orWhere('nama_part', 'like', '%' . $request->search . '%');
+            });
+        }
+        
+        $spareparts = $query->limit(20)->get();
         
         return response()->json($spareparts);
     }

@@ -124,16 +124,25 @@
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="mb-3">
-                                                <label for="work_order_ids" class="form-label">Work Orders</label>
-                                                <select class="form-control" id="work_order_ids" name="work_order_ids[]" multiple>
-                                                    @foreach($workOrders as $wo)
-                                                        <option value="{{ $wo->id }}" 
-                                                                {{ in_array($wo->id, $orderList->workOrders->pluck('id')->toArray()) ? 'selected' : '' }}>
-                                                            {{ $wo->nomor_permohonan }} - {{ $wo->keperluan }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
+                                                <label class="form-label">Work Orders</label>
+                                                <div id="work-orders-container" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                                    <div class="text-muted text-center py-3">
+                                                        <i data-feather="info"></i>
+                                                        Pilih unit terlebih dahulu untuk melihat Work Order yang tersedia
+                                                    </div>
+                                                </div>
                                                 <small class="form-text text-muted">Work Order akan otomatis terisi berdasarkan unit yang dipilih</small>
+                                            </div>
+                                            <div class="mb-3">
+                                                <button type="button" class="btn btn-info btn-sm" onclick="clearItemsFromWorkOrders()">
+                                                    <i data-feather="refresh-cw"></i> Clear Items from WO
+                                                </button>
+                                            </div>
+                                            <!-- Hidden inputs for selected work order IDs -->
+                                            <div id="selected-work-orders-inputs">
+                                                @foreach($orderList->workOrders as $wo)
+                                                    <input type="hidden" name="work_order_ids[]" value="{{ $wo->id }}">
+                                                @endforeach
                                             </div>
                                         </div>
                                     </div>
@@ -197,6 +206,8 @@
 @endsection
 
 @push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
 <style>
 #items-table {
     width: 100%;
@@ -219,20 +230,85 @@
     padding: 0.25rem 0.5rem;
     font-size: 0.875rem;
 }
+
+/* Select2 Custom Styling */
+.select2-container--bootstrap-5 .select2-selection {
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    min-height: 38px;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding: 0;
+    line-height: 1.5;
+}
+
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+}
+
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.select2-container--bootstrap-5 .select2-results__option {
+    padding: 0.5rem 0.75rem;
+}
+
+.select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+    background-color: #0d6efd;
+}
+
+/* Work Order Checkbox Styling */
+#work-orders-container .form-check {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    transition: background-color 0.15s ease-in-out;
+}
+
+#work-orders-container .form-check:hover {
+    background-color: #f8f9fa;
+}
+
+#work-orders-container .form-check:last-child {
+    margin-bottom: 0;
+}
 </style>
 @endpush
 
 @push('js')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 // Initialize variables
 var itemCounter = 0;
 var spareparts = @json($spareparts);
-var existingDetails = @json($orderList->details);
+var existingDetails = @json($details);
+var selectedWorkOrders = new Set();
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
     // Load existing items
     loadExistingItems();
+    
+    // Initialize Select2 for existing sparepart selects
+    initializeSelect2();
+    
+    // Load existing work orders if unit is already selected
+    var unitCode = document.getElementById('unit_code').value;
+    if (unitCode) {
+        loadWorkOrders(unitCode);
+        // Mark existing work orders as selected after a delay
+        setTimeout(function() {
+            markExistingWorkOrders();
+        }, 500);
+    }
     
     // Unit change handler
     document.getElementById('unit_code').addEventListener('change', function() {
@@ -246,14 +322,103 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             document.getElementById('unit_name').value = '';
             document.getElementById('serial_number').value = '';
-            document.getElementById('work_order_ids').innerHTML = '';
+            document.getElementById('work-orders-container').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info"></i> Pilih unit terlebih dahulu untuk melihat Work Order yang tersedia</div>';
         }
     });
+    
+    // Initialize feather icons
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
 });
+
+function initializeSelect2() {
+    $('.sparepart-select').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+        allowClear: true,
+        ajax: {
+            url: '{{ route("order-list.sparepart.data") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    search: params.term,
+                    page: params.page || 1
+                };
+            },
+            processResults: function(data, params) {
+                params.page = params.page || 1;
+                
+                var results = [];
+                data.forEach(function(item, index) {
+                    results.push({
+                        id: item.id,
+                        text: item.nomor_part + ' - ' + item.nama_part,
+                        nomor_part: item.nomor_part,
+                        nama_part: item.nama_part,
+                        nama_merek: item.merek ? item.merek.nama_merek : '-'
+                    });
+                });
+                
+                return {
+                    results: results,
+                    pagination: {
+                        more: false
+                    }
+                };
+            },
+            cache: true
+        },
+        language: {
+            noResults: function() {
+                return "Tidak ada sparepart yang ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        },
+        templateResult: function(data) {
+            if (data.loading) return data.text;
+            if (!data.id) return data.text;
+            
+            return $(`
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${data.nomor_part || ''}</strong><br>
+                        <small>${data.nama_part || ''}</small>
+                    </div>
+                    <small class="text-muted">${data.nama_merek || '-'}</small>
+                </div>
+            `);
+        },
+        templateSelection: function(data) {
+            if (!data.id) return data.text;
+            return (data.nomor_part || '') + ' - ' + (data.nama_part || '');
+        }
+    });
+    
+    // Handle sparepart selection
+    $(document).on('select2:select', '.sparepart-select', function(e) {
+        var data = e.params.data;
+        var row = $(this).closest('tr');
+        var counter = row.find('td:first').text();
+        
+        row.find('[name*="[nomor_part]"]').val(data.nomor_part || '');
+        row.find('[name*="[nama_part]"]').val(data.nama_part || '');
+        row.find('[name*="[nama_merek]"]').val(data.nama_merek || '');
+    });
+}
 
 function loadExistingItems() {
     existingDetails.forEach(function(detail) {
-        addItem(detail);
+        // Jika ada work_order_id, render readonly (WO)
+        if (detail.work_order_id) {
+            addItemFromWorkOrder(detail);
+        } else {
+            addItem(detail);
+        }
     });
 }
 
@@ -271,7 +436,7 @@ function addItem(existingDetail = null) {
     var keterangan = '';
     
     if (existingDetail) {
-        selectedSparepart = existingDetail.sparepart_id;
+        selectedSparepart = existingDetail.sparepart_id ? String(existingDetail.sparepart_id) : '';
         nomorPart = existingDetail.nomor_part;
         namaPart = existingDetail.nama_part;
         namaMerek = existingDetail.nama_merek;
@@ -279,15 +444,25 @@ function addItem(existingDetail = null) {
         keterangan = existingDetail.keterangan || '';
     }
     
+    // Render select dengan semua option sparepart jika existingDetail (item manual lama)
+    var selectHtml = '';
+    if (existingDetail) {
+        selectHtml = `<select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
+            <option value="">Pilih Sparepart</option>
+            ${spareparts.map(function(sp) {
+                return `<option value="${String(sp.id)}" data-nomor_part="${sp.nomor_part}" data-nama_part="${sp.nama_part}" data-nama_merek="${sp.merek ? sp.merek.nama_merek : '-'}" ${String(selectedSparepart) == String(sp.id) ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`;
+            }).join('')}
+        </select>`;
+    } else {
+        selectHtml = `<select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
+            <option value="">Pilih Sparepart</option>
+        </select>`;
+    }
+    
     row.innerHTML = `
         <td>${itemCounter}</td>
         <td>
-            <select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required onchange="updateSparepartInfo(this, ${itemCounter})">
-                <option value="">Pilih Sparepart</option>
-                ${spareparts.map(function(sparepart) {
-                    return `<option value="${sparepart.id}" data-nomor-part="${sparepart.nomor_part}" data-nama-part="${sparepart.nama_part}" data-merek="${sparepart.merek ? sparepart.merek.nama_merek : '-'}" ${selectedSparepart == sparepart.id ? 'selected' : ''}>${sparepart.nomor_part} - ${sparepart.nama_part}</option>`;
-                }).join('')}
-            </select>
+            ${selectHtml}
         </td>
         <td>
             <input type="text" class="form-control" name="details[${itemCounter}][nomor_part]" id="nomor-part-${itemCounter}" value="${nomorPart}" readonly>
@@ -312,6 +487,87 @@ function addItem(existingDetail = null) {
     `;
     
     tbody.appendChild(row);
+    
+    var newSparepartSelect = row.querySelector('.sparepart-select');
+    if (existingDetail) {
+        setTimeout(function() {
+            $(newSparepartSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                allowClear: true
+            });
+        }, 0);
+    } else {
+        // Inisialisasi Select2 AJAX untuk item baru
+        $(newSparepartSelect).select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+            allowClear: true,
+            ajax: {
+                url: '{{ route("order-list.sparepart.data") }}',
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        search: params.term,
+                        page: params.page || 1
+                    };
+                },
+                processResults: function(data, params) {
+                    params.page = params.page || 1;
+                    var results = [];
+                    data.forEach(function(item, index) {
+                        results.push({
+                            id: item.id,
+                            text: item.nomor_part + ' - ' + item.nama_part,
+                            nomor_part: item.nomor_part,
+                            nama_part: item.nama_part,
+                            nama_merek: item.merek ? item.merek.nama_merek : '-'
+                        });
+                    });
+                    return {
+                        results: results,
+                        pagination: {
+                            more: false
+                        }
+                    };
+                },
+                cache: true
+            },
+            language: {
+                noResults: function() {
+                    return "Tidak ada sparepart yang ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                if (!data.id) return data.text;
+                var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
+                var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
+                var namaMerek = data.nama_merek || (data.element && data.element.getAttribute('data-nama_merek')) || '-';
+                return $(`
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${nomorPart}</strong><br>
+                            <small>${namaPart}</small>
+                        </div>
+                        <small class="text-muted">${namaMerek}</small>
+                    </div>
+                `);
+            },
+            templateSelection: function(data) {
+                if (!data.id) return data.text;
+                var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
+                var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
+                return (nomorPart ? nomorPart : '') + (namaPart ? ' - ' + namaPart : '');
+            }
+        });
+    }
     
     // Initialize feather icons
     if (typeof feather !== 'undefined') {
@@ -346,36 +602,181 @@ function renumberItems() {
     itemCounter = rows.length;
 }
 
-function updateSparepartInfo(select, counter) {
-    var selectedOption = select.options[select.selectedIndex];
-    if (selectedOption.value) {
-        document.getElementById('nomor-part-' + counter).value = selectedOption.getAttribute('data-nomor-part');
-        document.getElementById('nama-part-' + counter).value = selectedOption.getAttribute('data-nama-part');
-        document.getElementById('nama-merek-' + counter).value = selectedOption.getAttribute('data-merek');
-    } else {
-        document.getElementById('nomor-part-' + counter).value = '';
-        document.getElementById('nama-part-' + counter).value = '';
-        document.getElementById('nama-merek-' + counter).value = '';
-    }
-}
-
 function loadWorkOrders(unitCode) {
     fetch(`{{ route('order-list.work-orders-by-unit') }}?unit_code=${unitCode}`)
         .then(response => response.json())
         .then(data => {
-            var select = document.getElementById('work_order_ids');
-            select.innerHTML = '';
+            var container = document.getElementById('work-orders-container');
+            container.innerHTML = '';
             
-            data.forEach(function(wo) {
-                var option = document.createElement('option');
-                option.value = wo.id;
-                option.textContent = wo.nomor_permohonan + ' - ' + wo.keperluan;
-                select.appendChild(option);
-            });
+            if (data.length === 0) {
+                container.innerHTML = '<div class="text-muted text-center py-3">Tidak ada Work Order yang tersedia</div>';
+            } else {
+                data.forEach(function(wo) {
+                    var div = document.createElement('div');
+                    div.className = 'form-check';
+                    div.innerHTML = `
+                        <input type="checkbox" class="form-check-input work-order-checkbox" id="work-order-${wo.id}" value="${wo.id}" onchange="handleWorkOrderSelection(${wo.id}, this.checked)">
+                        <label class="form-check-label" for="work-order-${wo.id}">
+                            <i data-feather="file-text" class="me-2"></i>
+                            ${wo.nomor_permohonan} - ${wo.keperluan}
+                        </label>
+                    `;
+                    container.appendChild(div);
+                });
+                
+                // Initialize feather icons
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+            }
         })
         .catch(error => {
             console.error('Error loading work orders:', error);
         });
+}
+
+function handleWorkOrderSelection(woId, isChecked) {
+    if (isChecked) {
+        selectedWorkOrders.add(woId);
+        loadWorkOrderItems(woId);
+        addWorkOrderHiddenInput(woId);
+    } else {
+        selectedWorkOrders.delete(woId);
+        removeWorkOrderItems(woId);
+        removeWorkOrderHiddenInput(woId);
+    }
+}
+
+function loadWorkOrderItems(woId) {
+    fetch(`{{ route('order-list.work-order-items') }}?work_order_id=${woId}`)
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(function(item) {
+                addItemFromWorkOrder(item);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading work order items:', error);
+        });
+}
+
+function removeWorkOrderItems(woId) {
+    var woItems = document.querySelectorAll(`[data-wo-id="${woId}"]`);
+    woItems.forEach(function(item) {
+        item.remove();
+    });
+    renumberItems();
+}
+
+function addItemFromWorkOrder(item) {
+    itemCounter++;
+    var tbody = document.getElementById('items-tbody');
+    var row = document.createElement('tr');
+    row.id = 'item-row-' + itemCounter;
+    row.className = 'wo-item'; // Mark as WO item for easy identification
+    row.setAttribute('data-wo-id', item.work_order_id);
+    row.innerHTML = `
+        <td>${itemCounter}</td>
+        <td>
+            <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
+            <input type="hidden" name="details[${itemCounter}][sparepart_id]" value="${item.sparepart_id}" required>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${itemCounter}][nomor_part]" id="nomor-part-${itemCounter}" value="${item.nomor_part}" readonly>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${item.nama_part}" readonly>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${itemCounter}][nama_merek]" id="nama-merek-${itemCounter}" value="${item.nama_merek}" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" value="${item.jumlah_permintaan}" min="1" required>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${item.keterangan || ''}">
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
+                <i data-feather="trash"></i>
+            </button>
+        </td>
+    `;
+    tbody.appendChild(row);
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+}
+
+function clearItemsFromWorkOrders() {
+    // Remove all items that came from Work Orders
+    var woItems = document.querySelectorAll('.wo-item');
+    woItems.forEach(function(item) {
+        item.remove();
+    });
+    
+    // Reset item counter to the last manual item
+    var remainingItems = document.querySelectorAll('#items-tbody tr:not(.wo-item)');
+    itemCounter = remainingItems.length;
+    
+    // Re-number the remaining items
+    remainingItems.forEach(function(item, index) {
+        var numberCell = item.querySelector('td:first-child');
+        if (numberCell) {
+            numberCell.textContent = index + 1;
+        }
+    });
+    
+    // Clear work order checkboxes
+    var checkboxes = document.querySelectorAll('#work-orders-container input[type="checkbox"]');
+    checkboxes.forEach(function(checkbox) {
+        checkbox.checked = false;
+    });
+    
+    // Clear selected work orders
+    selectedWorkOrders.clear();
+    
+    // Clear hidden inputs
+    var container = document.getElementById('selected-work-orders-inputs');
+    container.innerHTML = '';
+}
+
+function addWorkOrderHiddenInput(woId) {
+    var container = document.getElementById('selected-work-orders-inputs');
+    var existingInput = container.querySelector(`input[value="${woId}"]`);
+    if (!existingInput) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'work_order_ids[]';
+        input.value = woId;
+        container.appendChild(input);
+    }
+}
+
+function removeWorkOrderHiddenInput(woId) {
+    var container = document.getElementById('selected-work-orders-inputs');
+    var input = container.querySelector(`input[value="${woId}"]`);
+    if (input) {
+        input.remove();
+    }
+}
+
+function markExistingWorkOrders() {
+    var existingWorkOrderIds = [];
+    var hiddenInputs = document.querySelectorAll('#selected-work-orders-inputs input[value]');
+    hiddenInputs.forEach(function(input) {
+        existingWorkOrderIds.push(input.value);
+    });
+    
+    existingWorkOrderIds.forEach(function(woId) {
+        var checkbox = document.getElementById('work-order-' + woId);
+        if (checkbox) {
+            checkbox.checked = true;
+            selectedWorkOrders.add(parseInt(woId));
+            // Tidak perlu loadWorkOrderItems di sini!
+        }
+    });
 }
 
 // Form validation
