@@ -26,6 +26,7 @@ use App\Http\Controllers\OrderListController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DocumentationController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -159,6 +160,10 @@ Route::middleware('auth')->group(function () {
             'has_impersonate_session' => session()->has('impersonate')
         ]);
     })->name('test.impersonate');
+
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });
 
 // Impersonate leave routes - completely outside any middleware groups
