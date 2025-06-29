@@ -27,6 +27,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DocumentationController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DatabaseBackupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -179,3 +180,105 @@ Route::get('/impersonate/leave-test', [App\Http\Controllers\UserController::clas
 Route::get('/switch-back-admin', [App\Http\Controllers\UserController::class, 'leaveImpersonate'])
     ->middleware('auth')
     ->name('users.switchBackAdmin');
+
+// Database Backup Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('database-backup', [\App\Http\Controllers\DatabaseBackupController::class, 'index'])->name('database-backup.index');
+    Route::post('database-backup/create', [\App\Http\Controllers\DatabaseBackupController::class, 'createBackup'])->name('database-backup.create');
+    Route::delete('database-backup/delete/{filename}', [\App\Http\Controllers\DatabaseBackupController::class, 'deleteBackup'])->name('database-backup.delete');
+    Route::get('database-backup/download/{filename}', [\App\Http\Controllers\DatabaseBackupController::class, 'downloadBackup'])->name('database-backup.download');
+    Route::get('database-backup/export-structure', [\App\Http\Controllers\DatabaseBackupController::class, 'exportStructure'])->name('database-backup.export-structure');
+    Route::post('database-backup/import-structure', [\App\Http\Controllers\DatabaseBackupController::class, 'importStructure'])->name('database-backup.import-structure');
+    Route::post('database-backup/restore', [\App\Http\Controllers\DatabaseBackupController::class, 'restoreBackup'])->name('database-backup.restore');
+});
+
+// Test route tanpa authentication
+Route::get('test-backup', function() {
+    return view('test-backup');
+})->name('test-backup');
+
+// Test backup route tanpa CSRF
+Route::post('test-backup-create', function() {
+    try {
+        $type = request('type', 'structure');
+        $description = request('description', 'Test backup');
+        
+        $timestamp = \Carbon\Carbon::now()->format('Y-m-d_H-i-s');
+        $filename = "wms_backup_{$type}_{$timestamp}.sql";
+        
+        $backupPath = storage_path('app/backups');
+        if (!file_exists($backupPath)) {
+            mkdir($backupPath, 0755, true);
+        }
+        
+        $fullPath = $backupPath . '/' . $filename;
+        
+        // Get database configuration
+        $database = config('database.connections.mysql.database');
+        $username = config('database.connections.mysql.username');
+        $password = config('database.connections.mysql.password');
+        $host = config('database.connections.mysql.host');
+        $port = config('database.connections.mysql.port');
+        
+        // Build mysqldump command
+        $command = "/usr/local/mysql/bin/mysqldump";
+        $command .= " --host={$host}";
+        $command .= " --port={$port}";
+        $command .= " --user={$username}";
+        if ($password) {
+            $command .= " --password={$password}";
+        }
+        
+        // Add type-specific options
+        if ($type === 'structure') {
+            $command .= " --no-data"; // Structure only
+        } elseif ($type === 'data') {
+            $command .= " --no-create-info"; // Data only
+        }
+        // For 'full', no additional options needed
+        
+        $command .= " --single-transaction";
+        $command .= " --routines";
+        $command .= " --triggers";
+        $command .= " --events";
+        $command .= " {$database} > {$fullPath}";
+        
+        // Debug info
+        $debug = [
+            'command' => $command,
+            'backup_path' => $backupPath,
+            'full_path' => $fullPath,
+            'database' => $database,
+            'username' => $username,
+            'host' => $host,
+            'port' => $port,
+            'has_password' => !empty($password)
+        ];
+        
+        // Execute backup command
+        $output = [];
+        $returnCode = 0;
+        exec($command . " 2>&1", $output, $returnCode);
+        
+        if ($returnCode !== 0) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Backup failed: ' . implode("\n", $output),
+                'debug' => $debug,
+                'return_code' => $returnCode,
+                'output' => $output
+            ]);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'message' => "Backup created successfully: {$filename}",
+            'filename' => $filename,
+            'size' => filesize($fullPath),
+            'debug' => $debug
+        ]);
+        
+    } catch (\Exception $e) {
+        return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
+    }
+})->name('test-backup-create');
