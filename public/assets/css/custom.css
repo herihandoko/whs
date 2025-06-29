@@ -230,4 +230,6 @@ select.form-control:focus {
     background-color: #ff6f61 !important; /* Merah coral, beda dengan notifikasi */
     color: #fff !important;
     font-weight: 600;
+}
+
 } 
