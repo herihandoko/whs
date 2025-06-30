@@ -26,6 +26,11 @@ window.colors = {
 // Custom JavaScript for WMS Dashboard
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if we're on the login page - if so, don't run dashboard code
+    if (window.location.pathname === '/login' || window.location.pathname === '/') {
+        return;
+    }
+
     // Initialize tooltips
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
