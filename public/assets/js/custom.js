@@ -37,12 +37,15 @@ document.addEventListener('DOMContentLoaded', function() {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Add loading animation to buttons
-    document.querySelectorAll('.btn').forEach(function(button) {
-        button.addEventListener('click', function() {
-            if (!this.classList.contains('btn-sm')) {
-                this.innerHTML = '<span class="loading-spinner"></span> Loading...';
-                this.disabled = true;
+    // Add loading animation to buttons (exclude submit buttons and form buttons)
+    document.querySelectorAll('.btn:not([type="submit"]):not(.btn-submit):not(.btn-primary[type="submit"])').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            // Only apply to navigation buttons, not form submit buttons
+            if (this.type !== 'submit' && !this.closest('form') && !this.classList.contains('btn-primary')) {
+                if (!this.classList.contains('btn-sm')) {
+                    this.innerHTML = '<span class="loading-spinner"></span> Loading...';
+                    this.disabled = true;
+                }
             }
         });
     });

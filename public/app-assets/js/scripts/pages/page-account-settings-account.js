@@ -53,7 +53,10 @@ $(function () {
         }
       });
       $this.on('submit', function (e) {
-        e.preventDefault();
+        // Only prevent default if validation fails
+        if (!$this.valid()) {
+          e.preventDefault();
+        }
       });
     });
   }
