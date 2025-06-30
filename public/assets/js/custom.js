@@ -259,5 +259,5 @@ document.addEventListener('DOMContentLoaded', function() {
         feather.replace();
     }
 
-    console.log('WMS Dashboard initialized successfully');
+    console.log('WMS Dashboard initialized successfully ya');
 }); 
