@@ -42,7 +42,7 @@
                 @endif
 
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
-                    <table class="table table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -95,7 +95,7 @@
                                                 <span>View</span>
                                             </a>
                                             @endcan
-                                            
+
                                             @if($workOrder->status == 'draft')
                                                 @can('edit_work_order')
                                                 <a class="dropdown-item" href="{{ route('work-order.edit', $workOrder->id) }}">
@@ -114,7 +114,7 @@
                                                     <span>Cancel</span>
                                                 </a>
                                             @endif
-                                            
+
                                             @if($workOrder->status == 'submitted')
                                                 @if($workOrder->acknowledged_by_user_id == auth()->id())
                                                 <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
@@ -133,7 +133,7 @@
                                                     <span>Cancel</span>
                                                 </a>
                                             @endif
-                                            
+
                                             @if($workOrder->status == 'acknowledged')
                                                 @if($workOrder->approved_by_user_id == auth()->id())
                                                 <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
@@ -142,14 +142,14 @@
                                                 </a>
                                                 @endif
                                             @endif
-                                            
+
                                             @if($workOrder->status == 'approved')
                                                 <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
                                                     <i data-feather="lock" class="me-50"></i>
                                                     <span>Close</span>
                                                 </a>
                                             @endif
-                                            
+
                                             @if($workOrder->status == 'draft')
                                                 @can('delete_work_order')
                                                 <form action="{{ route('work-order.destroy', $workOrder->id) }}" method="POST" class="d-inline">
@@ -217,4 +217,4 @@ function showCancelModal(workOrderId) {
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
 </script>
-@endpush 
+@endpush

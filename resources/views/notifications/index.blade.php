@@ -22,7 +22,7 @@
                 @endif
 
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -101,7 +101,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <div class="mt-2">
                     {{ $notifications->links() }}
                 </div>
@@ -147,4 +147,4 @@ function markAllAsRead() {
     }
 }
 </script>
-@endpush 
+@endpush

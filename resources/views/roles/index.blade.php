@@ -40,7 +40,7 @@
                     </div>
                 @endif
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
-                    <table class="table table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th style="width: 50px">No</th>
@@ -61,8 +61,8 @@
                                     <span class="badge rounded-pill badge-light-success">
                                         {{ $role->permissions->count() }} Permissions
                                     </span>
-                                    <button type="button" class="btn btn-sm btn-outline-primary ms-1" 
-                                        data-bs-toggle="modal" 
+                                    <button type="button" class="btn btn-sm btn-outline-primary ms-1"
+                                        data-bs-toggle="modal"
                                         data-bs-target="#permissionsModal{{ $role->id }}">
                                         <i data-feather="eye"></i>
                                     </button>
@@ -147,7 +147,7 @@
                                     @php
                                         $menuItems = group_permissions_by_menu($groupPermissions);
                                     @endphp
-                                    
+
                                     @foreach($menuItems as $menuItem => $permissions)
                                     <div class="mb-2">
                                         <div class="fw-bold text-primary mb-1">{{ $menuItem }}</div>

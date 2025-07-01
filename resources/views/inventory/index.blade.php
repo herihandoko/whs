@@ -43,7 +43,7 @@
                     </div>
                 @endif
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
-                    <table class="table table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -125,4 +125,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
