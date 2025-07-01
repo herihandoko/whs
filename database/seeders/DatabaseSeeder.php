@@ -23,14 +23,17 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             PermissionSeeder::class,
-            RoleSeeder::class,
-            UserSeeder::class,
+            RoleAndPermissionSeeder::class,
             MerekPermissionSeeder::class,
             JenisBarangPermissionSeeder::class,
             PosisiBarangPermissionSeeder::class,
             SupplierPermissionSeeder::class,
             SparepartPermissionSeeder::class,
             KaryawanPermissionSeeder::class,
+            MasterDataLokasiSeeder::class,
+            PermissionGroupSeeder::class,
+            SampleUsersSeeder::class,
+            RoleForSampleUsersSeeder::class,
         ]);
 
         // Create default super admin user

@@ -8,6 +8,7 @@ use App\Models\MasterJenisUnit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class MasterUnitController extends Controller
 {
@@ -65,20 +66,21 @@ class MasterUnitController extends Controller
     {
         $this->middleware(['permission:create_unit']);
         
-        $validator = Validator::make($request->all(), [
-            'kode_unit' => 'required|unique:master_unit,kode_unit|max:20',
-            'nama_unit' => 'required|max:100',
+        $request->validate([
+            'kode_unit' => [
+                'required',
+                'max:20',
+                Rule::unique('master_unit', 'kode_unit')->whereNull('deleted_at')
+            ],
+            'nama_unit' => [
+                'required',
+                'max:100',
+                Rule::unique('master_unit', 'nama_unit')->whereNull('deleted_at')
+            ],
             'kode_merek' => 'required|exists:master_merek,kode_merek',
             'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
             'serial_number' => 'required|max:50',
         ]);
-
-        if ($validator->fails()) {
-            return redirect()
-                ->route('unit.create')
-                ->withErrors($validator)
-                ->withInput();
-        }
 
         $data = $request->all();
         $data['created_by'] = Auth::id();
@@ -107,20 +109,25 @@ class MasterUnitController extends Controller
     {
         $this->middleware(['permission:edit_unit']);
         
-        $validator = Validator::make($request->all(), [
-            'kode_unit' => 'required|max:20|unique:master_unit,kode_unit,' . $unit->id,
-            'nama_unit' => 'required|max:100',
+        $request->validate([
+            'kode_unit' => [
+                'required',
+                'max:20',
+                Rule::unique('master_unit', 'kode_unit')
+                    ->whereNull('deleted_at')
+                    ->ignore($unit->id)
+            ],
+            'nama_unit' => [
+                'required',
+                'max:100',
+                Rule::unique('master_unit', 'nama_unit')
+                    ->whereNull('deleted_at')
+                    ->ignore($unit->id)
+            ],
             'kode_merek' => 'required|exists:master_merek,kode_merek',
             'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
             'serial_number' => 'required|max:50',
         ]);
-
-        if ($validator->fails()) {
-            return redirect()
-                ->route('unit.edit', $unit->id)
-                ->withErrors($validator)
-                ->withInput();
-        }
 
         $data = $request->all();
         $data['updated_by'] = Auth::id();

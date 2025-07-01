@@ -1,0 +1,128 @@
+@extends('layouts.admin')
+
+@section('title', 'Stock Management')
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        @include('inventory.filter')
+        <div class="card">
+            <div class="card-header border-bottom p-1">
+                <div class="head-label">
+                    <h4 class="mb-0">Stock Management</h4>
+                </div>
+                @can('create_inventory')
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('inventory.create') }}" class="dt-button create-new btn btn-primary">
+                            <span>
+                                <i data-feather="plus"></i> Tambah Stock
+                            </span>
+                        </a>
+                        <a href="{{ route('inventory.dashboard') }}" class="dt-button btn btn-info ms-1">
+                            <span>
+                                <i data-feather="bar-chart-2"></i> Dashboard
+                            </span>
+                        </a>
+                        <a href="{{ route('inventory.export') }}" class="dt-button btn btn-success ms-1">
+                            <span>
+                                <i data-feather="download"></i> Export
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                @endcan
+            </div>
+            <div class="card-body">
+                <br/>
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <div class="alert-body">
+                            {{ session('success') }}
+                        </div>
+                    </div>
+                @endif
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nomor Part</th>
+                                <th>Nama Part</th>
+                                <th>Lokasi</th>
+                                <th>Quantity</th>
+                                <th>Min Stock</th>
+                                <th>Max Stock</th>
+                                <th>Unit</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($inventories as $inventory)
+                            <tr>
+                                <td>{{ $loop->iteration + $inventories->firstItem() - 1 }}</td>
+                                <td>{{ $inventory->sparepart->nomor_part }}</td>
+                                <td>{{ $inventory->sparepart->nama_part }}</td>
+                                <td>{{ $inventory->lokasi->lokasi_nama }}</td>
+                                <td>
+                                    <span class="font-weight-bold">{{ $inventory->quantity }}</span>
+                                </td>
+                                <td>{{ $inventory->min_stock }}</td>
+                                <td>{{ $inventory->max_stock ?? '-' }}</td>
+                                <td>{{ $inventory->unit }}</td>
+                                <td>
+                                    @if($inventory->stock_status == 'out_of_stock')
+                                        <span class="badge rounded-pill badge-habis me-1">Habis</span>
+                                    @elseif($inventory->stock_status == 'low_stock')
+                                        <span class="badge rounded-pill badge-light-warning me-1">Stok Menipis</span>
+                                    @else
+                                        <span class="badge rounded-pill badge-light-success me-1">Tersedia</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                            <i data-feather="more-vertical"></i>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            @can('edit_inventory')
+                                            <a class="dropdown-item" href="{{ route('inventory.show', $inventory->id) }}">
+                                                <i data-feather="eye" class="me-50"></i>
+                                                <span>Detail</span>
+                                            </a>
+                                            <a class="dropdown-item" href="{{ route('inventory.edit', $inventory->id) }}">
+                                                <i data-feather="edit-2" class="me-50"></i>
+                                                <span>Edit</span>
+                                            </a>
+                                            @endcan
+                                            @can('delete_inventory')
+                                            <form action="{{ route('inventory.destroy', $inventory->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                                                    <i data-feather="trash" class="me-50"></i>
+                                                    <span>Delete</span>
+                                                </button>
+                                            </form>
+                                            @endcan
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="10" class="text-center">Data tidak ditemukan</td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                    <div class="mt-2">
+                        {{ $inventories->links() }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection 

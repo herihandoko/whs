@@ -6,6 +6,8 @@ use App\Models\MasterSatuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use App\Rules\UniqueSoftDelete;
 
 class MasterSatuanController extends Controller
 {
@@ -20,16 +22,16 @@ class MasterSatuanController extends Controller
         $query = MasterSatuan::query();
 
         // Filter nama satuan
-        if ($request->has('nama_satuan') && !empty($request->nama_satuan)) {
+        if ($request->filled('nama_satuan')) {
             $query->where('nama_satuan', 'like', '%' . $request->nama_satuan . '%');
         }
 
         // Filter kode satuan
-        if ($request->has('kode_satuan') && !empty($request->kode_satuan)) {
+        if ($request->filled('kode_satuan')) {
             $query->where('kode_satuan', 'like', '%' . $request->kode_satuan . '%');
         }
 
-        $satuan = $query->paginate(10);
+        $satuan = $query->latest()->paginate(10);
         return view('master.satuan.index', compact('satuan'));
     }
 
@@ -43,17 +45,14 @@ class MasterSatuanController extends Controller
     {
         $this->middleware(['permission:create_satuan']);
         
-        $validator = Validator::make($request->all(), [
-            'kode_satuan' => 'required|unique:master_satuan,kode_satuan|max:20',
+        $request->validate([
+            'kode_satuan' => [
+                'required',
+                'max:20',
+                Rule::unique('master_satuan', 'kode_satuan')->whereNull('deleted_at')
+            ],
             'nama_satuan' => 'required|max:50',
         ]);
-
-        if ($validator->fails()) {
-            return redirect()
-                ->route('satuan.create')
-                ->withErrors($validator)
-                ->withInput();
-        }
 
         $data = $request->all();
         $data['created_by'] = Auth::id();
@@ -80,17 +79,16 @@ class MasterSatuanController extends Controller
     {
         $this->middleware(['permission:edit_satuan']);
         
-        $validator = Validator::make($request->all(), [
-            'kode_satuan' => 'required|max:20|unique:master_satuan,kode_satuan,' . $satuan->id,
+        $request->validate([
+            'kode_satuan' => [
+                'required',
+                'max:20',
+                Rule::unique('master_satuan', 'kode_satuan')
+                    ->whereNull('deleted_at')
+                    ->ignore($satuan->id)
+            ],
             'nama_satuan' => 'required|max:50',
         ]);
-
-        if ($validator->fails()) {
-            return redirect()
-                ->route('satuan.edit', $satuan->id)
-                ->withErrors($validator)
-                ->withInput();
-        }
 
         $data = $request->all();
         $data['updated_by'] = Auth::id();

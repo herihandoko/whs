@@ -13,6 +13,7 @@
 @section('content')
 <div class="row">
     <div class="col-12">
+        @include('users.filter')
         <div class="card">
             <div class="card-header">
                 <h4 class="card-title">Users</h4>
@@ -21,14 +22,15 @@
                 </a>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover" id="users-table">
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Jabatan</th>
                                 <th>Lokasi</th>
+                                <th>Signature</th>
                                 <th>Attendance</th>
                                 <th>Role</th>
                                 <th>Created At</th>
@@ -40,8 +42,15 @@
                             <tr>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
-                                <td>{{ $user->jabatan ?? '-' }}</td>
+                                <td>{{ $user->jabatan_name }}</td>
                                 <td>{{ $user->lokasi->lokasi_nama ?? '-' }}</td>
+                                <td>
+                                    @if($user->signature)
+                                        <img src="{{ asset('storage/' . $user->signature) }}" class="img-fluid" style="max-height: 40px;" alt="Signature">
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>
                                     @if($user->is_attn)
                                     <span class="badge bg-success">Aktif</span>
@@ -75,6 +84,12 @@
                                                 </button>
                                             </form>
                                             @endif
+                                            @if(auth()->user() && auth()->user()->hasRole('super-admin') && $user->id !== auth()->id())
+                                                <a class="dropdown-item" href="{{ route('users.impersonate', $user->id) }}" onclick="return confirm('Login sebagai {{ $user->name }}?')">
+                                                    <i data-feather="log-in" class="me-50"></i>
+                                                    <span>Login as</span>
+                                                </a>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -82,6 +97,9 @@
                             @endforeach
                         </tbody>
                     </table>
+                    <div class="mt-2">
+                        {{ $users->links() }}
+                    </div>
                 </div>
             </div>
         </div>

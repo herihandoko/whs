@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterKelompok;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class MasterKelompokController extends Controller
 {
@@ -18,95 +19,105 @@ class MasterKelompokController extends Controller
         $this->middleware('permission:delete_kelompok')->only('destroy');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $kelompok = MasterKelompok::all();
+        $this->middleware(['permission:view_kelompok']);
+
+        $query = MasterKelompok::query();
+
+        if ($request->filled('nama')) {
+            $query->where('nama', 'like', '%' . $request->nama . '%');
+        }
+        if ($request->filled('kode_kelompok')) {
+            $query->where('kode_kelompok', 'like', '%' . $request->kode_kelompok . '%');
+        }
+        $kelompok = $query->latest()->paginate(10);
         return view('master.kelompok.index', compact('kelompok'));
     }
 
     public function create()
     {
+        $this->middleware(['permission:create_kelompok']);
         return view('master.kelompok.create');
     }
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'nama_kelompok' => 'required|string|max:100',
-            'kode_kelompok' => 'required|string|max:50|unique:master_kelompok,kode_kelompok',
-            'deskripsi' => 'nullable|string'
+        $this->middleware(['permission:create_kelompok']);
+        
+        $request->validate([
+            'kode_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'kode_kelompok')->whereNull('deleted_at')
+            ],
+            'nama_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'nama_kelompok')->whereNull('deleted_at')
+            ],
+            'keterangan' => 'nullable',
         ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        $data = $request->all();
+        $data['created_by'] = Auth::id();
+        MasterKelompok::create($data);
 
-        try {
-            DB::beginTransaction();
-            $data = $request->all();
-            $data['created_by'] = auth()->id();
-            MasterKelompok::create($data);
-            DB::commit();
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil disimpan');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
-                ->withInput();
-        }
+        return redirect()->route('kelompok.index')
+            ->with('success', 'Kelompok berhasil ditambahkan.');
     }
 
-    public function edit($id)
+    public function show(MasterKelompok $kelompok)
     {
-        $kelompok = MasterKelompok::findOrFail($id);
+        $this->middleware(['permission:view_kelompok']);
+        return view('master.kelompok.show', compact('kelompok'));
+    }
+
+    public function edit(MasterKelompok $kelompok)
+    {
+        $this->middleware(['permission:edit_kelompok']);
         return view('master.kelompok.edit', compact('kelompok'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, MasterKelompok $kelompok)
     {
-        $validator = Validator::make($request->all(), [
-            'nama_kelompok' => 'required|string|max:100',
-            'kode_kelompok' => 'required|string|max:50|unique:master_kelompok,kode_kelompok,' . $id,
-            'deskripsi' => 'nullable|string'
+        $this->middleware(['permission:edit_kelompok']);
+        
+        $request->validate([
+            'kode_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'kode_kelompok')
+                    ->whereNull('deleted_at')
+                    ->ignore($kelompok->id)
+            ],
+            'keterangan' => 'nullable',
+            'nama_kelompok' => [
+                'required',
+                'max:100',
+                Rule::unique('master_kelompok', 'nama_kelompok')
+                    ->whereNull('deleted_at')
+                    ->ignore($kelompok->id)
+            ],
         ]);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        $data = $request->all();
+        $data['updated_by'] = Auth::id();
+        $kelompok->update($data);
 
-        try {
-            DB::beginTransaction();
-            $kelompok = MasterKelompok::findOrFail($id);
-            $data = $request->all();
-            $data['updated_by'] = auth()->id();
-            $kelompok->update($data);
-            DB::commit();
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil diperbarui');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
-                ->withInput();
-        }
+        return redirect()->route('kelompok.index')
+            ->with('success', 'Kelompok berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(MasterKelompok $kelompok)
     {
-        try {
-            DB::beginTransaction();
-            $kelompok = MasterKelompok::findOrFail($id);
-            $kelompok->deleted_by = auth()->id();
-            $kelompok->save();
-            $kelompok->delete();
-            DB::commit();
-            return redirect()->route('kelompok.index')->with('success', 'Data berhasil dihapus');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
+        $this->middleware(['permission:delete_kelompok']);
+
+        $kelompok->deleted_by = Auth::id();
+        $kelompok->save();
+        $kelompok->delete();
+
+        return redirect()->route('kelompok.index')
+            ->with('success', 'Kelompok berhasil dihapus.');
     }
 }

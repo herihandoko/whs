@@ -19,8 +19,9 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
+                    <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
                         <div class="alert-body">
                             <ul class="mb-0">
@@ -38,7 +39,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="nomor_part">Nomor Part <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nomor_part') is-invalid @enderror" 
+                                <input type="text" class="form-control @error('nomor_part') is-invalid @enderror"
                                        id="nomor_part" name="nomor_part" value="{{ old('nomor_part') }}" required>
                                 @error('nomor_part')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -48,7 +49,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_part">Nama Part <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_part') is-invalid @enderror" 
+                                <input type="text" class="form-control @error('nama_part') is-invalid @enderror"
                                        id="nama_part" name="nama_part" value="{{ old('nama_part') }}" required>
                                 @error('nama_part')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -58,7 +59,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="ukuran_sparepart">Ukuran Sparepart</label>
-                                <input type="text" class="form-control @error('ukuran_sparepart') is-invalid @enderror" 
+                                <input type="text" class="form-control @error('ukuran_sparepart') is-invalid @enderror"
                                        id="ukuran_sparepart" name="ukuran_sparepart" value="{{ old('ukuran_sparepart') }}">
                                 @error('ukuran_sparepart')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -68,7 +69,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="merek_id">Merek <span class="text-danger">*</span></label>
-                                <select class="form-select @error('merek_id') is-invalid @enderror" 
+                                <select class="form-select @error('merek_id') is-invalid @enderror"
                                         id="merek_id" name="merek_id" required>
                                     <option value="">Pilih Merek</option>
                                     @foreach($mereks as $merek)
@@ -85,7 +86,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="jenis_id">Jenis <span class="text-danger">*</span></label>
-                                <select class="form-select @error('jenis_id') is-invalid @enderror" 
+                                <select class="form-select @error('jenis_id') is-invalid @enderror"
                                         id="jenis_id" name="jenis_id" required>
                                     <option value="">Pilih Jenis</option>
                                     @foreach($jenisBarangs as $jenis)
@@ -102,7 +103,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="kelompok_id">Kelompok <span class="text-danger">*</span></label>
-                                <select class="form-select @error('kelompok_id') is-invalid @enderror" 
+                                <select class="form-select @error('kelompok_id') is-invalid @enderror"
                                         id="kelompok_id" name="kelompok_id" required>
                                     <option value="">Pilih Kelompok</option>
                                     @foreach($kelompoks as $kelompok)
@@ -119,7 +120,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                <select class="form-select @error('supplier_id') is-invalid @enderror" 
+                                <select class="form-select @error('supplier_id') is-invalid @enderror"
                                         id="supplier_id" name="supplier_id" required>
                                     <option value="">Pilih Supplier</option>
                                     @foreach($suppliers as $supplier)
@@ -136,7 +137,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="satuan_id">Satuan <span class="text-danger">*</span></label>
-                                <select class="form-select @error('satuan_id') is-invalid @enderror" 
+                                <select class="form-select @error('satuan_id') is-invalid @enderror"
                                         id="satuan_id" name="satuan_id" required>
                                     <option value="">Pilih Satuan</option>
                                     @foreach($satuans as $satuan)
@@ -153,7 +154,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="peringatan_stock">Peringatan Stock <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control @error('peringatan_stock') is-invalid @enderror" 
+                                <input type="number" class="form-control @error('peringatan_stock') is-invalid @enderror"
                                        id="peringatan_stock" name="peringatan_stock" value="{{ old('peringatan_stock') }}" required min="0">
                                 @error('peringatan_stock')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -163,7 +164,7 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="description_sparepart">Deskripsi</label>
-                                <textarea class="form-control @error('description_sparepart') is-invalid @enderror" 
+                                <textarea class="form-control @error('description_sparepart') is-invalid @enderror"
                                           id="description_sparepart" name="description_sparepart" rows="3">{{ old('description_sparepart') }}</textarea>
                                 @error('description_sparepart')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -184,4 +185,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

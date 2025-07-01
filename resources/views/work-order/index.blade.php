@@ -1,0 +1,220 @@
+@extends('layouts.admin')
+
+@section('title', 'Work Order')
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        @include('work-order.filter')
+        <div class="card">
+            <div class="card-header border-bottom p-1">
+                <div class="head-label">
+                    <h4 class="mb-0">List Permohonan Permintaan Barang</h4>
+                </div>
+                @can('create_work_order')
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('work-order.create') }}" class="dt-button create-new btn btn-primary">
+                            <span>
+                                <i data-feather="plus"></i> Buat Permohonan Permintaan Barang
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                @endcan
+            </div>
+            <div class="card-body">
+                <br/>
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <div class="alert-body">
+                            {{ session('success') }}
+                        </div>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">
+                        <div class="alert-body">
+                            {{ session('error') }}
+                        </div>
+                    </div>
+                @endif
+
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nomor WO</th>
+                                <th>Tanggal Periode</th>
+                                <th>Unit Info</th>
+                                <th>Requested By</th>
+                                <th>Status</th>
+                                <th>Total Items</th>
+                                <th>Created At</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($workOrders as $workOrder)
+                            <tr>
+                                <td>{{ $loop->iteration + $workOrders->firstItem() - 1 }}</td>
+                                <td>{{ $workOrder->nomor_permohonan }}</td>
+                                <td>{{ $workOrder->tanggal_periode ? \Carbon\Carbon::parse($workOrder->tanggal_periode)->format('d/m/Y') : '-' }}</td>
+                                <td>
+                                    @if($workOrder->unit_code)
+                                        <div>
+                                            <strong>{{ $workOrder->unit_code }}</strong>
+                                            @if($workOrder->unit)
+                                                <br><small>{{ $workOrder->unit->nama_unit }}</small>
+                                                @if($workOrder->unit->serial_number)
+                                                    <br><small class="text-muted">SN: {{ $workOrder->unit->serial_number }}</small>
+                                                @endif
+                                            @endif
+                                        </div>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td>{{ $workOrder->requested_by ?? '-' }}</td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
+                                </td>
+                                <td>{{ $workOrder->details_count ?? 0 }}</td>
+                                <td>{{ $workOrder->created_at ? \Carbon\Carbon::parse($workOrder->created_at)->format('d/m/Y H:i') : '-' }}</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                            <i data-feather="more-vertical"></i>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            @can('view_work_order')
+                                            <a class="dropdown-item" href="{{ route('work-order.show', $workOrder->id) }}">
+                                                <i data-feather="eye" class="me-50"></i>
+                                                <span>View</span>
+                                            </a>
+                                            @endcan
+                                            
+                                            @if($workOrder->status == 'draft')
+                                                @can('edit_work_order')
+                                                <a class="dropdown-item" href="{{ route('work-order.edit', $workOrder->id) }}">
+                                                    <i data-feather="edit-2" class="me-50"></i>
+                                                    <span>Edit</span>
+                                                </a>
+                                                @endcan
+                                                @if($workOrder->requested_by_user_id == auth()->id() || $workOrder->created_by == auth()->id())
+                                                <a class="dropdown-item" href="{{ route('work-order.submit', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Work Order ini?')">
+                                                    <i data-feather="send" class="me-50"></i>
+                                                    <span>Submit</span>
+                                                </a>
+                                                @endif
+                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $workOrder->id }})">
+                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <span>Cancel</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'submitted')
+                                                @if($workOrder->acknowledged_by_user_id == auth()->id())
+                                                <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
+                                                    <i data-feather="check" class="me-50"></i>
+                                                    <span>Acknowledge</span>
+                                                </a>
+                                                @endif
+                                                @if($workOrder->approved_by_user_id == auth()->id())
+                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                    <i data-feather="check-square" class="me-50"></i>
+                                                    <span>Approve</span>
+                                                </a>
+                                                @endif
+                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $workOrder->id }})">
+                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <span>Cancel</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'acknowledged')
+                                                @if($workOrder->approved_by_user_id == auth()->id())
+                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                    <i data-feather="check-square" class="me-50"></i>
+                                                    <span>Approve</span>
+                                                </a>
+                                                @endif
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'approved')
+                                                <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
+                                                    <i data-feather="lock" class="me-50"></i>
+                                                    <span>Close</span>
+                                                </a>
+                                            @endif
+                                            
+                                            @if($workOrder->status == 'draft')
+                                                @can('delete_work_order')
+                                                <form action="{{ route('work-order.destroy', $workOrder->id) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus Work Order ini?')">
+                                                        <i data-feather="trash" class="me-50"></i>
+                                                        <span>Delete</span>
+                                                    </button>
+                                                </form>
+                                                @endcan
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                    <div class="mt-2">
+                        {{ $workOrders->appends(request()->query())->links() }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Work Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancelForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancelled_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="cancelled_reason" name="cancelled_reason" rows="3" required placeholder="Masukkan alasan pembatalan work order..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Cancel Work Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@push('js')
+<script>
+function showCancelModal(workOrderId) {
+    document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
+    document.getElementById('cancelled_reason').value = '';
+    new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+</script>
+@endpush 

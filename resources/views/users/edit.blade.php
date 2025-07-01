@@ -19,7 +19,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <form action="{{ route('users.update', $user->id) }}" method="POST">
+                <br/>
+                <form action="{{ route('users.update', $user->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
                     <div class="row">
@@ -65,9 +66,16 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="jabatan">Jabatan <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan" name="jabatan" value="{{ old('jabatan', $user->jabatan) }}" required />
-                                @error('jabatan')
+                                <label class="form-label" for="jabatan_id">Jabatan <span class="text-danger">*</span></label>
+                                <select class="form-control @error('jabatan_id') is-invalid @enderror" id="jabatan_id" name="jabatan_id" required>
+                                    <option value="">Pilih Jabatan</option>
+                                    @foreach($jabatan as $j)
+                                    <option value="{{ $j->id }}" {{ old('jabatan_id', $user->jabatan_id) == $j->id ? 'selected' : '' }}>
+                                        {{ $j->nama_jabatan }} (Level {{ $j->level }})
+                                    </option>
+                                    @endforeach
+                                </select>
+                                @error('jabatan_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -118,6 +126,31 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="form-label" for="signature">Signature</label>
+                                <input type="file" class="form-control @error('signature') is-invalid @enderror" id="signature" name="signature" accept="image/*" />
+                                <small class="form-text text-muted">Upload signature dalam format JPG, PNG, atau GIF. Maksimal 2MB.</small>
+                                @error('signature')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="form-label">Preview Signature</label>
+                                <div id="signature-preview" class="border rounded p-2 text-center" style="min-height: 100px; background-color: #f8f9fa;">
+                                    @if($user->signature)
+                                        <img src="{{ asset('storage/' . $user->signature) }}" class="img-fluid" style="max-height: 80px;" alt="Current Signature">
+                                    @else
+                                        <small class="text-muted">Belum ada signature</small>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row mt-2">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
@@ -140,7 +173,35 @@
 <script src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
 <script>
 $(document).ready(function() {
-    $('#role').select2();
+    //$('#role').select2();
+    
+    // Signature preview
+    $('#signature').change(function() {
+        const file = this.files[0];
+        const preview = $('#signature-preview');
+        
+        if (file) {
+            // Check file size (2MB = 2 * 1024 * 1024 bytes)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File terlalu besar. Maksimal 2MB.');
+                this.value = '';
+                return;
+            }
+            
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar.');
+                this.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.html('<img src="' + e.target.result + '" class="img-fluid" style="max-height: 80px;" alt="Signature Preview">');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
 });
 </script>
 @endpush

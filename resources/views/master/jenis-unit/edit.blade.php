@@ -20,7 +20,7 @@
             </div>
             <div class="card-body">
                 @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
+                    <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
                         <div class="alert-body">
                             <ul class="mb-0">
@@ -36,7 +36,7 @@
                     @csrf
                     @method('PUT')
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="nama" class="form-label">Nama Jenis Unit</label>
                                 <input type="text" 
@@ -53,7 +53,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-12">
                             <div class="mb-3">
                                 <label for="keterangan" class="form-label">Keterangan</label>
                                 <textarea 

@@ -19,8 +19,9 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
+                    <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
                         <div class="alert-body">
                             <ul class="mb-0">
@@ -35,14 +36,14 @@
                 <form action="{{ route('jenis-unit.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-lg-6">
-                            <div class="mb-3">
+                        <div class="col-lg-12">
+                            <div class="mb-1">
                                 <label for="nama" class="form-label">Nama Jenis Unit</label>
-                                <input type="text" 
-                                    class="form-control @error('nama') is-invalid @enderror" 
-                                    id="nama" 
-                                    name="nama" 
-                                    value="{{ old('nama') }}" 
+                                <input type="text"
+                                    class="form-control @error('nama') is-invalid @enderror"
+                                    id="nama"
+                                    name="nama"
+                                    value="{{ old('nama') }}"
                                     placeholder="Masukkan nama jenis unit"
                                     required>
                                 @error('nama')
@@ -52,14 +53,14 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-lg-6">
-                            <div class="mb-3">
+                        <div class="col-lg-12">
+                            <div class="mb-1">
                                 <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea 
-                                    class="form-control @error('keterangan') is-invalid @enderror" 
-                                    id="keterangan" 
-                                    name="keterangan" 
-                                    rows="3" 
+                                <textarea
+                                    class="form-control @error('keterangan') is-invalid @enderror"
+                                    id="keterangan"
+                                    name="keterangan"
+                                    rows="3"
                                     placeholder="Masukkan keterangan">{{ old('keterangan') }}</textarea>
                                 @error('keterangan')
                                     <div class="invalid-feedback">
@@ -82,4 +83,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

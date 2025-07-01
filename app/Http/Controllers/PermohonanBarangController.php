@@ -1,0 +1,790 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PermohonanBarang;
+use App\Models\PermohonanBarangDetail;
+use App\Models\Sparepart;
+use App\Models\MasterMerek;
+use App\Models\MasterUnit;
+use App\Models\User;
+use App\Notifications\WorkOrderNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Yajra\DataTables\Facades\DataTables;
+use Carbon\Carbon;
+use App\Models\Inventory;
+
+class PermohonanBarangController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:view_work_order')->only(['index', 'show', 'getData']);
+        $this->middleware('permission:create_work_order')->only(['create', 'store']);
+        $this->middleware('permission:edit_work_order')->only(['edit', 'update']);
+        $this->middleware('permission:delete_work_order')->only(['destroy']);
+        $this->middleware('permission:acknowledge_work_order')->only(['acknowledge']);
+        $this->middleware('permission:approve_work_order')->only(['approve']);
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $currentUser = Auth::user();
+        
+        $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
+            ->withCount('details')
+            ->byLokasi(); // Filter by current user's location
+
+        // Filter based on user role in workflow
+        $query->where(function($q) use ($currentUser) {
+            // Show all work orders where user is involved in workflow
+            $q->where('requested_by_user_id', $currentUser->id)
+              ->orWhere('acknowledged_by_user_id', $currentUser->id)
+              ->orWhere('approved_by_user_id', $currentUser->id)
+              ->orWhere('created_by', $currentUser->id);
+        });
+
+        // Apply filters
+        if ($request->filled('nomor_permohonan')) {
+            $query->where('nomor_permohonan', 'like', '%' . $request->nomor_permohonan . '%');
+        }
+
+        if ($request->filled('tanggal_periode')) {
+            $query->whereDate('tanggal_periode', $request->tanggal_periode);
+        }
+
+        if ($request->filled('unit_code')) {
+            $query->where('unit_code', 'like', '%' . $request->unit_code . '%');
+        }
+
+        if ($request->filled('unit_name')) {
+            $query->whereHas('unit', function($q) use ($request) {
+                $q->where('nama_unit', 'like', '%' . $request->unit_name . '%');
+            });
+        }
+
+        if ($request->filled('serial_number')) {
+            $query->whereHas('unit', function($q) use ($request) {
+                $q->where('serial_number', 'like', '%' . $request->serial_number . '%');
+            });
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status == 'draft') {
+                $query->where('status', PermohonanBarang::STATUS_DRAFT);
+            } elseif ($request->status == 'submitted') {
+                $query->where('status', PermohonanBarang::STATUS_SUBMITTED);
+            } elseif ($request->status == 'approved') {
+                $query->where('status', PermohonanBarang::STATUS_APPROVED);
+            } elseif ($request->status == 'rejected') {
+                $query->where('status', PermohonanBarang::STATUS_REJECTED);
+            } elseif ($request->status == 'cancelled') {
+                $query->where('status', PermohonanBarang::STATUS_CANCELLED);
+            }
+        }
+
+        if ($request->filled('requested_by')) {
+            $query->where('requested_by', 'like', '%' . $request->requested_by . '%');
+        }
+
+        if ($request->filled('created_at')) {
+            $query->whereDate('created_at', $request->created_at);
+        }
+
+        $workOrders = $query->orderBy('created_at', 'desc')->paginate(25);
+            
+        return view('work-order.index', compact('workOrders'));
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $currentUser = Auth::user();
+        
+        $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi'])
+            ->byLokasi() // Filter by current user's location
+            ->where(function($q) use ($currentUser) {
+                $q->where('status', '!=', PermohonanBarang::STATUS_DRAFT)
+                  ->orWhere(function($subQ) use ($currentUser) {
+                      $subQ->where('status', PermohonanBarang::STATUS_DRAFT)
+                           ->where('requested_by', $currentUser->name);
+                  });
+            })
+            ->orderBy('created_at', 'desc');
+
+        return DataTables::of($permohonan)
+            ->addColumn('action', function ($row) {
+                $actions = '<div class="btn-group" role="group">';
+                
+                if (auth()->user()->can('view_work_order')) {
+                    $actions .= '<a href="' . route('work-order.show', $row->id) . '" class="btn btn-sm btn-info"><i class="feather icon-eye"></i></a>';
+                }
+                
+                if (!$row->approved_by) {
+                    if (auth()->user()->can('edit_work_order')) {
+                        $actions .= '<a href="' . route('work-order.edit', $row->id) . '" class="btn btn-sm btn-warning"><i class="feather icon-edit"></i></a>';
+                    }
+                    if (auth()->user()->can('delete_work_order')) {
+                        $actions .= '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $row->id . '"><i class="feather icon-trash"></i></button>';
+                    }
+                }
+                
+                $actions .= '</div>';
+                return $actions;
+            })
+            ->addColumn('status', function ($row) {
+                if ($row->approved_by) {
+                    return '<span class="badge badge-success">Approved</span>';
+                } elseif ($row->acknowledged_by) {
+                    return '<span class="badge badge-warning">Acknowledged</span>';
+                } else {
+                    return '<span class="badge badge-info">Pending</span>';
+                }
+            })
+            ->addColumn('total_items', function ($row) {
+                return $row->details->count();
+            })
+            ->editColumn('tanggal_periode', function ($row) {
+                return $row->tanggal_periode ? $row->tanggal_periode->format('d/m/Y') : '-';
+            })
+            ->editColumn('created_at', function ($row) {
+                return $row->created_at->format('d/m/Y H:i');
+            })
+            ->rawColumns(['action', 'status'])
+            ->make(true);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $currentUser = Auth::user();
+        
+        $units = MasterUnit::all();
+        
+        // Get users by location
+        $users = User::where('id_lokasi', $currentUser->id_lokasi)->get();
+        
+        // Get users with acknowledge permission (supervisor/manager roles)
+        $acknowledgeUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['supervisor', 'manager', 'admin']);
+            })
+            ->get();
+        
+        // Get users with approve permission (manager/admin roles)
+        $approveUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['manager', 'admin']);
+            })
+            ->get();
+        
+        $currentDate = Carbon::now()->format('d F Y');
+        $woNumber = PermohonanBarang::generateWONumber();
+        
+        return view('work-order.create', compact('units', 'users', 'acknowledgeUsers', 'approveUsers', 'currentDate', 'woNumber', 'currentUser'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'tanggal_periode' => 'required|date',
+            'unit_code' => 'required|exists:master_unit,kode_unit',
+            'periode_bulan' => 'nullable|string|max:50',
+            'requested_by' => 'required|exists:users,id',
+            'acknowledged_by' => 'nullable|exists:users,id',
+            'approved_by' => 'required|exists:users,id',
+            'details' => 'required|array|min:1',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.jumlah_permintaan' => 'required|integer|min:1',
+            'details.*.keterangan' => 'nullable|string'
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Get user names
+            $requestedByUser = User::find($request->requested_by);
+            $acknowledgedByUser = User::find($request->acknowledged_by);
+            $approvedByUser = User::find($request->approved_by);
+
+            // Get unit information
+            $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+
+            // Create main permohonan
+            $permohonan = PermohonanBarang::create([
+                'tanggal_periode' => $request->tanggal_periode,
+                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'periode_bulan' => $request->periode_bulan,
+                'nomor_permohonan' => PermohonanBarang::generateWONumber(),
+                'requested_by' => $requestedByUser->name,
+                'requested_at' => now(),
+                'status' => PermohonanBarang::STATUS_DRAFT,
+                'unit_code' => $request->unit_code,
+                'lokasi_id' => Auth::user()->id_lokasi,
+                'created_by' => Auth::id()
+            ]);
+
+            // Store user IDs for workflow (you might need to add these fields to the model)
+            $permohonan->update([
+                'requested_by_user_id' => $request->requested_by,
+                'acknowledged_by_user_id' => $request->acknowledged_by,
+                'approved_by_user_id' => $request->approved_by,
+            ]);
+
+            // Create details
+            foreach ($request->details as $index => $detail) {
+                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                
+                PermohonanBarangDetail::create([
+                    'permohonan_id' => $permohonan->id,
+                    'no_item' => $index + 1,
+                    'sparepart_id' => $detail['sparepart_id'],
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'sisa_barang' => $detail['sisa_barang'] ?? 0,
+                    'jumlah_permintaan' => $detail['jumlah_permintaan'],
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id()
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('work-order.index')->with('success', 'Work Order berhasil dibuat!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $permohonan = PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit'])->findOrFail($id);
+        
+        return view('work-order.show', compact('permohonan'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $permohonan = PermohonanBarang::with(['details.sparepart'])->findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return redirect()->route('work-order.show', $id)->with('error', 'Work Order hanya dapat diedit dari status Draft!');
+        }
+
+        $spareparts = Sparepart::with('merek')->get();
+        $units = MasterUnit::all();
+        
+        // Get users by location
+        $currentUser = Auth::user();
+        $users = User::where('id_lokasi', $currentUser->id_lokasi)->get();
+        
+        // Get users with acknowledge permission (supervisor/manager roles)
+        $acknowledgeUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['supervisor', 'manager', 'admin']);
+            })
+            ->get();
+        
+        // Get users with approve permission (manager/admin roles)
+        $approveUsers = User::where('id_lokasi', $currentUser->id_lokasi)
+            ->whereHas('roles', function($query) {
+                $query->whereIn('name', ['manager', 'admin']);
+            })
+            ->get();
+        
+        // Add current stock data to spareparts
+        $spareparts->each(function($sparepart) use ($currentUser) {
+            $sparepart->current_stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+        });
+        
+        return view('work-order.edit', compact('permohonan', 'spareparts', 'units', 'users', 'acknowledgeUsers', 'approveUsers'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return back()->with('error', 'Work Order hanya dapat diedit dari status Draft!');
+        }
+
+        $request->validate([
+            'tanggal_periode' => 'required|date',
+            'unit_code' => 'required|exists:master_unit,kode_unit',
+            'periode_bulan' => 'nullable|string|max:50',
+            'details' => 'required|array|min:1',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.jumlah_permintaan' => 'required|integer|min:1',
+            'details.*.keterangan' => 'nullable|string'
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Get user names
+            $requestedByUser = Auth::user();
+
+            // Get unit information
+            $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+
+            // Update main permohonan
+            $permohonan->update([
+                'tanggal_periode' => $request->tanggal_periode,
+                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'periode_bulan' => $request->periode_bulan,
+                'requested_by' => $requestedByUser->name,
+                'updated_by' => Auth::id()
+            ]);
+
+            // Delete existing details
+            $permohonan->details()->delete();
+
+            // Create new details
+            foreach ($request->details as $index => $detail) {
+                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                
+                PermohonanBarangDetail::create([
+                    'permohonan_id' => $permohonan->id,
+                    'no_item' => $index + 1,
+                    'sparepart_id' => $detail['sparepart_id'],
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'sisa_barang' => $detail['sisa_barang'] ?? 0,
+                    'jumlah_permintaan' => $detail['jumlah_permintaan'],
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id()
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('work-order.index')->with('success', 'Work Order berhasil diperbarui!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_DRAFT) {
+            return response()->json(['success' => false, 'message' => 'Work Order hanya dapat dihapus dari status Draft!']);
+        }
+
+        try {
+            $permohonan->update(['deleted_by' => Auth::id()]);
+            $permohonan->delete();
+            return response()->json(['success' => true, 'message' => 'Work Order berhasil dihapus!']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Terjadi kesalahan: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Submit Work Order
+     */
+    public function submit(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if (!$permohonan->canBeSubmitted()) {
+            return back()->with('error', 'Work Order tidak dapat disubmit!');
+        }
+
+        $requestedByUser = Auth::user();
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_SUBMITTED,
+            'requested_by' => $requestedByUser->name,
+            'requested_by_user_id' => $requestedByUser->id,
+            'updated_by' => $requestedByUser->id
+        ]);
+
+        // Send notification to approvers
+        $this->sendNotification($permohonan, 'submitted');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil disubmit!');
+    }
+
+    /**
+     * Acknowledge Work Order
+     */
+    public function acknowledge(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        // Check if current user is the acknowledged_by_user_id
+        if ($permohonan->acknowledged_by_user_id !== Auth::id()) {
+            return back()->with('error', 'Anda tidak memiliki hak untuk mengakui Work Order ini!');
+        }
+
+        // Check if WO is in submitted status
+        if ($permohonan->status !== PermohonanBarang::STATUS_SUBMITTED) {
+            return back()->with('error', 'Work Order hanya dapat diakui dalam status Submitted!');
+        }
+
+        $acknowledgedByUser = Auth::user();
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_ACKNOWLEDGED,
+            'acknowledged_by' => $acknowledgedByUser->name,
+            'acknowledged_at' => now(),
+            'updated_by' => $acknowledgedByUser->id
+        ]);
+
+        // Send notification to approvers
+        $this->sendNotification($permohonan, 'acknowledged');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil diakui!');
+    }
+
+    /**
+     * Approve Work Order
+     */
+    public function approve(Request $request, string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if (!$permohonan->canBeApproved()) {
+            return back()->with('error', 'Work Order tidak dapat diapprove!');
+        }
+
+        $request->validate([
+            'approved_by' => 'required|exists:users,id',
+            'acknowledged_by' => 'nullable|exists:users,id'
+        ]);
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_APPROVED,
+            'approved_by' => $request->approved_by,
+            'acknowledged_by' => $request->acknowledged_by,
+            'updated_by' => Auth::id()
+        ]);
+
+        // Send notification to procurement team
+        $this->sendNotification($permohonan, 'approved');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil diapprove!');
+    }
+
+    /**
+     * Approve Work Order Simple (for dropdown menu)
+     */
+    public function approveSimple(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if (!$permohonan->canBeApproved()) {
+            return back()->with('error', 'Work Order tidak dapat diapprove!');
+        }
+
+        // Check if current user is the approved_by_user_id
+        if ($permohonan->approved_by_user_id !== Auth::id()) {
+            return back()->with('error', 'Anda tidak memiliki hak untuk approve Work Order ini!');
+        }
+
+        $approvedByUser = Auth::user();
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_APPROVED,
+            'approved_by' => $approvedByUser->name,
+            'approved_at' => now(),
+            'updated_by' => $approvedByUser->id
+        ]);
+
+        // Send notification to procurement team
+        $this->sendNotification($permohonan, 'approved');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil diapprove!');
+    }
+
+    /**
+     * Reject Work Order
+     */
+    public function reject(Request $request, string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if (!$permohonan->canBeRejected()) {
+            return back()->with('error', 'Work Order tidak dapat direject!');
+        }
+
+        $request->validate([
+            'rejection_reason' => 'required|string|max:500'
+        ]);
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_REJECTED,
+            'rejection_reason' => $request->rejection_reason,
+            'updated_by' => Auth::id()
+        ]);
+
+        // Send notification to requester
+        $this->sendNotification($permohonan, 'rejected');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil direject!');
+    }
+
+    /**
+     * Send notification for Work Order workflow
+     */
+    private function sendNotification($permohonan, $action)
+    {
+        // Determine recipients based on action
+        $recipients = [];
+        
+        switch ($action) {
+            case 'submitted':
+                // Notify approvers (managers and admins)
+                $recipients = User::whereHas('roles', function($query) {
+                    $query->whereIn('name', ['manager', 'admin']);
+                })->where('id_lokasi', $permohonan->lokasi_id)->get();
+
+                // Tambahkan acknowledged_by_user_id jika ada dan belum masuk recipients
+                if ($permohonan->acknowledged_by_user_id) {
+                    $ackUser = User::find($permohonan->acknowledged_by_user_id);
+                    if ($ackUser && !$recipients->contains('id', $ackUser->id)) {
+                        $recipients->push($ackUser);
+                    }
+                }
+                break;
+                
+            case 'acknowledged':
+                // Notify approvers (managers and admins)
+                $recipients = User::whereHas('roles', function($query) {
+                    $query->whereIn('name', ['manager', 'admin']);
+                })->where('id_lokasi', $permohonan->lokasi_id)->get();
+                break;
+                
+            case 'approved':
+                // Notify procurement team (admin)
+                $recipients = User::whereHas('roles', function($query) {
+                    $query->whereIn('name', ['admin']);
+                })->where('id_lokasi', $permohonan->lokasi_id)->get();
+                break;
+
+            case 'rejected':
+                // Notify the requester
+                if ($permohonan->requested_by_user_id) {
+                    $recipients = User::where('id', $permohonan->requested_by_user_id)->get();
+                }
+                break;
+
+            case 'cancelled':
+                // Notify the requester
+                if ($permohonan->requested_by_user_id) {
+                    $recipients = User::where('id', $permohonan->requested_by_user_id)->get();
+                }
+                break;
+
+            case 'closed':
+                // Notify the requester
+                if ($permohonan->requested_by_user_id) {
+                    $recipients = User::where('id', $permohonan->requested_by_user_id)->get();
+                }
+                break;
+        }
+
+        // Send notifications using manual insert with complete data
+        foreach ($recipients as $recipient) {
+            if ($recipient->id !== Auth::id()) {
+                $notificationData = [
+                    'title' => $this->getNotificationTitle($action),
+                    'message' => $this->getNotificationMessage($permohonan, $action),
+                    'type' => 'work_order',
+                    'permohonan_barang_id' => $permohonan->id,
+                    'action' => $action,
+                    'data' => json_encode([
+                        'work_order_id' => $permohonan->id,
+                        'work_order_number' => $permohonan->nomor_permohonan,
+                        'type' => $action,
+                        'message' => $this->getNotificationMessage($permohonan, $action),
+                        'requested_by' => $permohonan->requested_by,
+                        'keperluan' => $permohonan->keperluan,
+                        'status' => $permohonan->status,
+                        'url' => route('work-order.show', $permohonan->id),
+                    ]),
+                    'lokasi_id' => $permohonan->lokasi_id,
+                    'notifiable_id' => $recipient->id,
+                    'notifiable_type' => 'App\Models\User',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                DB::table('notifications')->insert($notificationData);
+            }
+        }
+    }
+
+    /**
+     * Get notification title
+     */
+    private function getNotificationTitle($action)
+    {
+        switch ($action) {
+            case 'submitted':
+                return 'Work Order Baru Menunggu Approval';
+            case 'acknowledged':
+                return 'Work Order Telah Diakui';
+            case 'approved':
+                return 'Work Order Telah Disetujui';
+            case 'rejected':
+                return 'Work Order Telah Ditolak';
+            case 'cancelled':
+                return 'Work Order Telah Dibatalkan';
+            case 'closed':
+                return 'Work Order Telah Ditutup';
+            default:
+                return 'Notifikasi Work Order';
+        }
+    }
+
+    /**
+     * Get notification message
+     */
+    private function getNotificationMessage($permohonan, $action)
+    {
+        switch ($action) {
+            case 'submitted':
+                return "Work Order {$permohonan->nomor_permohonan} telah di-submit oleh {$permohonan->requested_by} dan menunggu approval Anda.";
+            case 'acknowledged':
+                return "Work Order {$permohonan->nomor_permohonan} telah diakui oleh {$permohonan->acknowledged_by} dan siap untuk approval.";
+            case 'approved':
+                return "Work Order {$permohonan->nomor_permohonan} telah disetujui.";
+            case 'rejected':
+                return "Work Order {$permohonan->nomor_permohonan} telah ditolak.";
+            case 'cancelled':
+                return "Work Order {$permohonan->nomor_permohonan} telah dibatalkan.";
+            case 'closed':
+                return "Work Order {$permohonan->nomor_permohonan} telah ditutup.";
+            default:
+                return "Ada update untuk Work Order {$permohonan->nomor_permohonan}.";
+        }
+    }
+
+    /**
+     * Get sparepart data for AJAX search
+     */
+    public function getSparepartData(Request $request)
+    {
+        $currentUser = Auth::user();
+        $search = $request->get('search', '');
+        
+        $query = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan']);
+        
+        // Filter by user location
+        if (!$currentUser->hasRole('super-admin')) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        
+        // Apply search
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_part', 'like', "%{$search}%")
+                  ->orWhere('nama_part', 'like', "%{$search}%")
+                  ->orWhereHas('merek', function($merekQ) use ($search) {
+                      $merekQ->where('nama_merek', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        $spareparts = $query->limit(20)->get();
+        
+        // Convert to array and add current stock data
+        $result = [];
+        foreach ($spareparts as $sparepart) {
+            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $sparepartArray = $sparepart->toArray();
+            $sparepartArray['current_stock'] = $stock;
+            $result[] = $sparepartArray;
+        }
+        
+        return response()->json($result);
+    }
+
+    /**
+     * Get sparepart stock data
+     */
+    public function getSparepartStock($id)
+    {
+        $currentUser = Auth::user();
+        $stock = Inventory::getCurrentStock($id, $currentUser->id_lokasi);
+        
+        return response()->json(['stock' => $stock]);
+    }
+
+    /**
+     * Cancel the work order
+     */
+    public function cancel(Request $request, string $id)
+    {
+        $request->validate([
+            'cancelled_reason' => 'required|string|max:500'
+        ]);
+
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if (!$permohonan->canBeCancelled()) {
+            return back()->with('error', 'Work Order tidak dapat di-cancel!');
+        }
+
+        $permohonan->update([
+            'status' => PermohonanBarang::STATUS_CANCELLED,
+            'cancelled_reason' => $request->cancelled_reason,
+            'updated_by' => Auth::id()
+        ]);
+
+        // Send notification to requester
+        $this->sendNotification($permohonan, 'cancelled');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil di-cancel!');
+    }
+
+    /**
+     * Close the work order
+     */
+    public function close(string $id)
+    {
+        $permohonan = PermohonanBarang::findOrFail($id);
+        
+        if ($permohonan->status !== PermohonanBarang::STATUS_APPROVED) {
+            return back()->with('error', 'Work Order hanya dapat di-close jika status approved!');
+        }
+
+        $permohonan->update([
+            'status' => 'closed',
+            'closed_by' => Auth::user()->name,
+            'closed_at' => now(),
+            'updated_by' => Auth::id()
+        ]);
+
+        // Send notification to requester
+        $this->sendNotification($permohonan, 'closed');
+
+        return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil di-close!');
+    }
+}

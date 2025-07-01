@@ -15,7 +15,7 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-bordered">
                         <tr>
                             <th class="bg-light" style="width: 200px">Nama Lokasi</th>
@@ -36,6 +36,22 @@
                         <tr>
                             <th class="bg-light">Alamat</th>
                             <td>{{ $lokasi->lokasi_alamat }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Provinsi</th>
+                            <td>{{ $lokasi->lokasi_provinsi }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Negara</th>
+                            <td>{{ $lokasi->lokasi_negara }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Telepon</th>
+                            <td>{{ $lokasi->lokasi_telepon }}</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Email</th>
+                            <td>{{ $lokasi->lokasi_email }}</td>
                         </tr>
                     </table>
                 </div>

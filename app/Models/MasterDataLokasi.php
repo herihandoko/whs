@@ -19,8 +19,17 @@ class MasterDataLokasi extends Model
         'lokasi_initial',
         'lokasi_kota',
         'kode_pos',
-        'lokasi_alamat'
+        'lokasi_alamat',
+        'lokasi_provinsi',
+        'lokasi_negara',
+        'lokasi_telepon',
+        'lokasi_email',
+        'created_by',
+        'updated_by',
+        'deleted_by'
     ];
+
+    protected $dates = ['deleted_at'];
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -28,5 +37,55 @@ class MasterDataLokasi extends Model
             ->logAll()
             ->logOnlyDirty()
             ->useLogName('master_data_lokasi');
+    }
+
+    // Relasi dengan user yang membuat data
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    // Relasi dengan user yang mengupdate data
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    // Relasi dengan user yang menghapus data
+    public function deleter()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
+
+    // Scope untuk filter
+    public function scopeFilter($query, array $filters)
+    {
+        $query->when($filters['lokasi_nama'] ?? false, function ($query, $lokasi_nama) {
+            return $query->where('lokasi_nama', 'like', '%' . $lokasi_nama . '%');
+        });
+
+        $query->when($filters['lokasi_kota'] ?? false, function ($query, $lokasi_kota) {
+            return $query->where('lokasi_kota', 'like', '%' . $lokasi_kota . '%');
+        });
+
+        $query->when($filters['lokasi_provinsi'] ?? false, function ($query, $lokasi_provinsi) {
+            return $query->where('lokasi_provinsi', 'like', '%' . $lokasi_provinsi . '%');
+        });
+
+        $query->when($filters['lokasi_negara'] ?? false, function ($query, $lokasi_negara) {
+            return $query->where('lokasi_negara', 'like', '%' . $lokasi_negara . '%');
+        });
+
+        $query->when($filters['lokasi_kode_pos'] ?? false, function ($query, $lokasi_kode_pos) {
+            return $query->where('lokasi_kode_pos', 'like', '%' . $lokasi_kode_pos . '%');
+        });
+
+        $query->when($filters['lokasi_telepon'] ?? false, function ($query, $lokasi_telepon) {
+            return $query->where('lokasi_telepon', 'like', '%' . $lokasi_telepon . '%');
+        });
+
+        $query->when($filters['lokasi_email'] ?? false, function ($query, $lokasi_email) {
+            return $query->where('lokasi_email', 'like', '%' . $lokasi_email . '%');
+        });
     }
 }

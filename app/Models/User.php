@@ -23,8 +23,10 @@ class User extends Authenticatable
         'email',
         'password',
         'jabatan',
+        'jabatan_id',
         'id_lokasi',
-        'is_attn'
+        'is_attn',
+        'signature'
     ];
 
     /**
@@ -51,5 +53,42 @@ class User extends Authenticatable
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'id_lokasi');
+    }
+
+    public function jabatan()
+    {
+        return $this->belongsTo(MasterJabatan::class, 'jabatan_id');
+    }
+
+    /**
+     * Get jabatan name (from relationship or old field)
+     */
+    public function getJabatanNameAttribute()
+    {
+        // Jika jabatan_id ada dan relasi sudah dimuat serta object
+        if ($this->jabatan_id && $this->relationLoaded('jabatan') && is_object($this->jabatan) && isset($this->jabatan->nama_jabatan)) {
+            return $this->jabatan->nama_jabatan;
+        }
+        // Jika jabatan_id ada, coba ambil dari master
+        if ($this->jabatan_id) {
+            $jabatan = MasterJabatan::find($this->jabatan_id);
+            if ($jabatan && isset($jabatan->nama_jabatan)) {
+                return $jabatan->nama_jabatan;
+            }
+        }
+        // Jika field jabatan lama berupa string
+        if (isset($this->attributes['jabatan']) && is_string($this->attributes['jabatan']) && !empty($this->attributes['jabatan'])) {
+            return $this->attributes['jabatan'];
+        }
+        // Fallback
+        return '-';
+    }
+
+    /**
+     * Get the entity's notifications.
+     */
+    public function notifications()
+    {
+        return $this->morphMany(\App\Models\Notification::class, 'notifiable')->orderBy('created_at', 'desc');
     }
 }

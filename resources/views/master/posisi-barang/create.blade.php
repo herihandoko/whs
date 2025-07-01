@@ -19,8 +19,9 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
+                    <div class="alert alert-danger mt-1" role="alert">
                         <h4 class="alert-heading">Error!</h4>
                         <div class="alert-body">
                             <ul class="mb-0">
@@ -35,11 +36,11 @@
                 <form action="{{ route('posisi-barang.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="nama">Nama Posisi</label>
-                                <input type="text" class="form-control @error('nama') is-invalid @enderror" 
-                                    id="nama" name="nama" value="{{ old('nama') }}" 
+                                <input type="text" class="form-control @error('nama') is-invalid @enderror"
+                                    id="nama" name="nama" value="{{ old('nama') }}"
                                     placeholder="Masukkan nama posisi"
                                     required>
                                 @error('nama')
@@ -47,11 +48,11 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="description">Deskripsi</label>
-                                <textarea class="form-control @error('description') is-invalid @enderror" 
-                                    id="description" name="description" rows="3" 
+                                <textarea class="form-control @error('description') is-invalid @enderror"
+                                    id="description" name="description" rows="3"
                                     placeholder="Masukkan deskripsi">{{ old('description') }}</textarea>
                                 @error('description')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -71,4 +72,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

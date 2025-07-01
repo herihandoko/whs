@@ -19,14 +19,15 @@
                 </div>
             </div>
             <div class="card-body">
+                <br/>
                 <form action="{{ route('satuan.store') }}" method="POST">
                     @csrf
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="kode_satuan">Kode Satuan <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('kode_satuan') is-invalid @enderror" 
-                                    id="kode_satuan" name="kode_satuan" value="{{ old('kode_satuan') }}" 
+                                <input type="text" class="form-control @error('kode_satuan') is-invalid @enderror"
+                                    id="kode_satuan" name="kode_satuan" value="{{ old('kode_satuan') }}"
                                     placeholder="Masukkan kode satuan" required>
                                 @error('kode_satuan')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -36,8 +37,8 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_satuan">Nama Satuan <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror" 
-                                    id="nama_satuan" name="nama_satuan" value="{{ old('nama_satuan') }}" 
+                                <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror"
+                                    id="nama_satuan" name="nama_satuan" value="{{ old('nama_satuan') }}"
                                     placeholder="Masukkan nama satuan" required>
                                 @error('nama_satuan')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -57,4 +58,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

@@ -8,6 +8,7 @@
     <meta name="description" content="{{ config_app('app_description', 'WMS Application') }}" />
     <meta name="keywords" content="{{ config_app('app_keywords', 'WMS, Warehouse Management System') }}" />
     <meta name="author" content="{{ config_app('app_author', 'WMS') }}" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config_app('app_name', 'WMS') }} - @yield('title','Home')</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600" rel="stylesheet">
 
@@ -40,9 +41,11 @@
     <!-- END: Page CSS-->
 
     <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/custom.css') }}">
     <!-- END: Custom CSS-->
+
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
     <style>
         :root {
@@ -90,6 +93,9 @@
     <script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
     <script src="{{ asset('app-assets/js/core/app.js') }}"></script>
     <!-- END: Theme JS-->
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- BEGIN: Custom JS-->
     <script src="{{ asset('assets/js/custom.js') }}"></script>

@@ -18,8 +18,16 @@ use App\Http\Controllers\MasterJenisUnitController;
 use App\Http\Controllers\MasterBiayaTambahanController;
 use App\Http\Controllers\MasterKelompokController;
 use App\Http\Controllers\SparepartController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MasterKaryawanController;
+use App\Http\Controllers\MasterJabatanController;
+use App\Http\Controllers\PermohonanBarangController;
+use App\Http\Controllers\OrderListController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\DocumentationController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DatabaseBackupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -77,7 +85,200 @@ Route::middleware('auth')->group(function () {
     // Sparepart Routes
     Route::resource('sparepart', SparepartController::class);
 
+    // Inventory Routes
+    Route::resource('inventory', InventoryController::class);
+    Route::post('inventory/{inventory}/add-stock', [InventoryController::class, 'addStock'])->name('inventory.add-stock');
+    Route::post('inventory/{inventory}/reduce-stock', [InventoryController::class, 'reduceStock'])->name('inventory.reduce-stock');
+    Route::post('inventory/{inventory}/set-stock', [InventoryController::class, 'setStock'])->name('inventory.set-stock');
+    Route::get('inventory-dashboard', [InventoryController::class, 'dashboard'])->name('inventory.dashboard');
+    Route::get('inventory-export', [InventoryController::class, 'export'])->name('inventory.export');
+
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 
     Route::resource('karyawan', MasterKaryawanController::class);
+    
+    // Jabatan Routes
+    Route::get('jabatan/data', [MasterJabatanController::class, 'getData'])->name('jabatan.data');
+    Route::resource('jabatan', MasterJabatanController::class);
+
+    // Work Order Routes
+    Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
+    Route::post('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
+    Route::get('work-order/{id}/approve-simple', [PermohonanBarangController::class, 'approveSimple'])->name('work-order.approve-simple');
+    Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
+    Route::post('work-order/{id}/reject', [PermohonanBarangController::class, 'reject'])->name('work-order.reject');
+    Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
+    Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
+    Route::get('work-order/sparepart/{id}/stock', [PermohonanBarangController::class, 'getSparepartStock'])->name('work-order.sparepart.stock');
+    Route::get('work-order/{id}/acknowledge', [App\Http\Controllers\PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
+    Route::resource('work-order', PermohonanBarangController::class);
+
+    // Order List Routes
+    Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
+    Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
+    Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
+    Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
+    Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');
+    Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
+    Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
+    Route::resource('order-list', OrderListController::class);
+
+    // Purchase Order Routes
+    Route::get('purchase-order/{id}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-order.submit');
+    Route::post('purchase-order/{id}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-order.approve');
+    Route::post('purchase-order/{id}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-order.reject');
+    Route::get('purchase-order/{id}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
+    Route::get('purchase-order/{id}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
+    Route::get('purchase-order/{id}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+    Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
+    Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
+    Route::resource('purchase-order', PurchaseOrderController::class);
+
+    // Documentation Routes
+    Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');
+    Route::get('documentation/{filename}', [DocumentationController::class, 'show'])->name('documentation.show');
+    Route::get('documentation/{filename}/download', [DocumentationController::class, 'download'])->name('documentation.download');
+
+    // Notification Routes
+    Route::get('notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/unread-count', [App\Http\Controllers\NotificationController::class, 'getUnreadCount'])->name('notifications.unread-count');
+    Route::get('notifications/recent', [App\Http\Controllers\NotificationController::class, 'getRecent'])->name('notifications.recent');
+    Route::post('notifications/{id}/mark-as-read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
+    Route::post('notifications/mark-all-as-read', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
+
+    // Impersonate Routes
+    Route::middleware(['role:super-admin'])->group(function () {
+        Route::get('/impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate');
+    });
+
+    // Test route for debugging
+    Route::get('/test-impersonate', function() {
+        return response()->json([
+            'session_impersonate' => session('impersonate'),
+            'user_id' => auth()->id(),
+            'user_name' => auth()->user()->name,
+            'user_roles' => auth()->user()->roles->pluck('name'),
+            'has_impersonate_session' => session()->has('impersonate')
+        ]);
+    })->name('test.impersonate');
+
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });
+
+// Impersonate leave routes - completely outside any middleware groups
+Route::get('/impersonate/leave', [App\Http\Controllers\UserController::class, 'leaveImpersonate'])
+    ->middleware('auth')
+    ->name('users.leaveImpersonate');
+
+// Test route for impersonate leave - completely bypass all middleware
+Route::get('/impersonate/leave-test', [App\Http\Controllers\UserController::class, 'leaveImpersonateTest'])
+    ->name('users.leaveImpersonateTest');
+
+// Alternative route with different path to avoid any conflicts
+Route::get('/switch-back-admin', [App\Http\Controllers\UserController::class, 'leaveImpersonate'])
+    ->middleware('auth')
+    ->name('users.switchBackAdmin');
+
+// Database Backup Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('database-backup', [\App\Http\Controllers\DatabaseBackupController::class, 'index'])->name('database-backup.index');
+    Route::post('database-backup/create', [\App\Http\Controllers\DatabaseBackupController::class, 'createBackup'])->name('database-backup.create');
+    Route::delete('database-backup/delete/{filename}', [\App\Http\Controllers\DatabaseBackupController::class, 'deleteBackup'])->name('database-backup.delete');
+    Route::get('database-backup/download/{filename}', [\App\Http\Controllers\DatabaseBackupController::class, 'downloadBackup'])->name('database-backup.download');
+    Route::get('database-backup/export-structure', [\App\Http\Controllers\DatabaseBackupController::class, 'exportStructure'])->name('database-backup.export-structure');
+    Route::post('database-backup/import-structure', [\App\Http\Controllers\DatabaseBackupController::class, 'importStructure'])->name('database-backup.import-structure');
+    Route::post('database-backup/restore', [\App\Http\Controllers\DatabaseBackupController::class, 'restoreBackup'])->name('database-backup.restore');
+});
+
+// Test route tanpa authentication
+Route::get('test-backup', function() {
+    return view('test-backup');
+})->name('test-backup');
+
+// Test backup route tanpa CSRF
+Route::post('test-backup-create', function() {
+    try {
+        $type = request('type', 'structure');
+        $description = request('description', 'Test backup');
+        
+        $timestamp = \Carbon\Carbon::now()->format('Y-m-d_H-i-s');
+        $filename = "wms_backup_{$type}_{$timestamp}.sql";
+        
+        $backupPath = storage_path('app/backups');
+        if (!file_exists($backupPath)) {
+            mkdir($backupPath, 0755, true);
+        }
+        
+        $fullPath = $backupPath . '/' . $filename;
+        
+        // Get database configuration
+        $database = config('database.connections.mysql.database');
+        $username = config('database.connections.mysql.username');
+        $password = config('database.connections.mysql.password');
+        $host = config('database.connections.mysql.host');
+        $port = config('database.connections.mysql.port');
+        
+        // Build mysqldump command
+        $command = "/usr/local/mysql/bin/mysqldump";
+        $command .= " --host={$host}";
+        $command .= " --port={$port}";
+        $command .= " --user={$username}";
+        if ($password) {
+            $command .= " --password={$password}";
+        }
+        
+        // Add type-specific options
+        if ($type === 'structure') {
+            $command .= " --no-data"; // Structure only
+        } elseif ($type === 'data') {
+            $command .= " --no-create-info"; // Data only
+        }
+        // For 'full', no additional options needed
+        
+        $command .= " --single-transaction";
+        $command .= " --routines";
+        $command .= " --triggers";
+        $command .= " --events";
+        $command .= " {$database} > {$fullPath}";
+        
+        // Debug info
+        $debug = [
+            'command' => $command,
+            'backup_path' => $backupPath,
+            'full_path' => $fullPath,
+            'database' => $database,
+            'username' => $username,
+            'host' => $host,
+            'port' => $port,
+            'has_password' => !empty($password)
+        ];
+        
+        // Execute backup command
+        $output = [];
+        $returnCode = 0;
+        exec($command . " 2>&1", $output, $returnCode);
+        
+        if ($returnCode !== 0) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Backup failed: ' . implode("\n", $output),
+                'debug' => $debug,
+                'return_code' => $returnCode,
+                'output' => $output
+            ]);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'message' => "Backup created successfully: {$filename}",
+            'filename' => $filename,
+            'size' => filesize($fullPath),
+            'debug' => $debug
+        ]);
+        
+    } catch (\Exception $e) {
+        return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
+    }
+})->name('test-backup-create');

@@ -133,6 +133,79 @@ select.form-control:focus {
 
 /* Custom styles */
 
+/* Notification Badge Styles */
+.badge-light-danger {
+    background-color: #ea5455 !important;
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    padding: 0;
+    border-radius: 50% !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    z-index: 10;
+    position: relative;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.2px;
+}
+
+/* Navbar notification badge */
+#notification-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    padding: 0;
+    border-radius: 50% !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    z-index: 10;
+    background-color: #ea5455 !important;
+    color: #fff !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.2px;
+}
+
+/* Sidebar notification badge */
+#sidebar-notification-count {
+    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    padding: 0;
+    border-radius: 50% !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    background-color: #ea5455 !important;
+    color: #fff !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.2px;
+}
+
 /* Pagination styles */
 .page-link {
     color: #048001 !important;
@@ -150,4 +223,13 @@ select.form-control:focus {
     color: #fff !important;
     background-color: #048001 !important;
     border-color: #048001 !important;
+}
+
+/* Tambahan khusus untuk badge status Habis di inventory */
+.badge-habis {
+    background-color: #ff6f61 !important; /* Merah coral, beda dengan notifikasi */
+    color: #fff !important;
+    font-weight: 600;
+}
+
 } 

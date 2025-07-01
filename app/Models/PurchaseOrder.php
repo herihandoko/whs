@@ -1,0 +1,321 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Carbon\Carbon;
+
+class PurchaseOrder extends Model
+{
+    use HasFactory, SoftDeletes, LogsActivity;
+
+    protected $table = 'purchase_orders';
+    
+    protected $fillable = [
+        'nomor_po',
+        'supplier_id',
+        'supplier_name',
+        'supplier_address',
+        'supplier_phone',
+        'supplier_email',
+        'tanggal_po',
+        'tanggal_dibutuhkan',
+        'status',
+        'priority',
+        'keterangan',
+        'rejection_reason',
+        'total_amount',
+        'currency',
+        'lokasi_id',
+        'created_by',
+        'updated_by',
+        'deleted_by',
+        'approved_by',
+        'approved_at',
+        'rejected_by',
+        'rejected_at'
+    ];
+
+    protected $casts = [
+        'tanggal_po' => 'date',
+        'tanggal_dibutuhkan' => 'date',
+        'total_amount' => 'decimal:2',
+        'unit_price' => 'decimal:2',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+    ];
+
+    // Status Constants
+    const STATUS_DRAFT = 'draft';
+    const STATUS_SUBMITTED = 'submitted';
+    const STATUS_PENDING_APPROVAL = 'pending_approval';
+    const STATUS_APPROVED = 'approved';
+    const STATUS_REJECTED = 'rejected';
+    const STATUS_PROCESSED = 'processed';
+    const STATUS_CLOSED = 'closed';
+    const STATUS_CANCELLED = 'cancelled';
+
+    // Priority Constants
+    const PRIORITY_LOW = 'low';
+    const PRIORITY_NORMAL = 'normal';
+    const PRIORITY_HIGH = 'high';
+    const PRIORITY_URGENT = 'urgent';
+
+    // Status Labels
+    public static function getStatusLabels()
+    {
+        return [
+            self::STATUS_DRAFT => 'Draft',
+            self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_PENDING_APPROVAL => 'Pending Approval',
+            self::STATUS_APPROVED => 'Approved',
+            self::STATUS_REJECTED => 'Rejected',
+            self::STATUS_PROCESSED => 'Processed',
+            self::STATUS_CLOSED => 'Closed',
+            self::STATUS_CANCELLED => 'Cancelled',
+        ];
+    }
+
+    // Priority Labels
+    public static function getPriorityLabels()
+    {
+        return [
+            self::PRIORITY_LOW => 'Low',
+            self::PRIORITY_NORMAL => 'Normal',
+            self::PRIORITY_HIGH => 'High',
+            self::PRIORITY_URGENT => 'Urgent',
+        ];
+    }
+
+    // Get Status Label
+    public function getStatusLabelAttribute()
+    {
+        return self::getStatusLabels()[$this->status] ?? $this->status;
+    }
+
+    // Get Priority Label
+    public function getPriorityLabelAttribute()
+    {
+        return self::getPriorityLabels()[$this->priority] ?? $this->priority;
+    }
+
+    // Status Badge Classes
+    public function getStatusBadgeClassAttribute()
+    {
+        $classes = [
+            self::STATUS_DRAFT => 'badge-light-secondary',
+            self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_PENDING_APPROVAL => 'badge-light-warning',
+            self::STATUS_APPROVED => 'badge-light-success',
+            self::STATUS_REJECTED => 'badge-light-danger',
+            self::STATUS_PROCESSED => 'badge-light-primary',
+            self::STATUS_CLOSED => 'badge-light-dark',
+            self::STATUS_CANCELLED => 'badge-light-danger',
+        ];
+
+        return $classes[$this->status] ?? 'badge-light-secondary';
+    }
+
+    // Priority Badge Classes
+    public function getPriorityBadgeClassAttribute()
+    {
+        $classes = [
+            self::PRIORITY_LOW => 'badge-light-info',
+            self::PRIORITY_NORMAL => 'badge-light-secondary',
+            self::PRIORITY_HIGH => 'badge-light-warning',
+            self::PRIORITY_URGENT => 'badge-light-danger',
+        ];
+
+        return $classes[$this->priority] ?? 'badge-light-secondary';
+    }
+
+    // Relationships
+    public function details()
+    {
+        return $this->hasMany(PurchaseOrderDetail::class, 'purchase_order_id');
+    }
+
+    public function lokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(MasterSupplier::class, 'supplier_id');
+    }
+
+    public function orderLists()
+    {
+        return $this->belongsToMany(OrderList::class, 'purchase_order_order_list', 'purchase_order_id', 'order_list_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function deleter()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
+
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function rejector()
+    {
+        return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    // Activity Log
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'nomor_po',
+                'supplier_id',
+                'supplier_name',
+                'tanggal_po',
+                'tanggal_dibutuhkan',
+                'status',
+                'priority',
+                'keterangan',
+                'total_amount',
+                'currency'
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+
+    // Generate PO Number
+    public static function generatePONumber()
+    {
+        $year = date('y');
+        $month = date('m');
+        $lastPO = self::whereYear('created_at', date('Y'))
+                      ->whereMonth('created_at', date('m'))
+                      ->orderBy('id', 'desc')
+                      ->first();
+        
+        $sequence = $lastPO ? intval(substr($lastPO->nomor_po, 0, 4)) + 1 : 1;
+        
+        return sprintf('%04d/PO-ADG/%s/%s', $sequence, $month, $year);
+    }
+
+    // Check if PO can be submitted
+    public function canBeSubmitted()
+    {
+        return $this->status === self::STATUS_DRAFT;
+    }
+
+    // Check if PO can be approved
+    public function canBeApproved()
+    {
+        return $this->status === self::STATUS_PENDING_APPROVAL;
+    }
+
+    // Check if PO can be rejected
+    public function canBeRejected()
+    {
+        return $this->status === self::STATUS_PENDING_APPROVAL;
+    }
+
+    // Check if PO can be processed
+    public function canBeProcessed()
+    {
+        return $this->status === self::STATUS_APPROVED;
+    }
+
+    // Check if PO can be closed
+    public function canBeClosed()
+    {
+        return in_array($this->status, [self::STATUS_PROCESSED, self::STATUS_APPROVED]);
+    }
+
+    // Check if PO can be cancelled
+    public function canBeCancelled()
+    {
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PENDING_APPROVAL]);
+    }
+
+    // Calculate total amount
+    public function calculateTotalAmount()
+    {
+        $total = $this->details()->sum('total_price');
+        $this->update(['total_amount' => $total]);
+        return $total;
+    }
+
+    // Scopes
+    public function scopeDraft($query)
+    {
+        return $query->where('status', self::STATUS_DRAFT);
+    }
+
+    public function scopeSubmitted($query)
+    {
+        return $query->where('status', self::STATUS_SUBMITTED);
+    }
+
+    public function scopePendingApproval($query)
+    {
+        return $query->where('status', self::STATUS_PENDING_APPROVAL);
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status', self::STATUS_APPROVED);
+    }
+
+    public function scopeRejected($query)
+    {
+        return $query->where('status', self::STATUS_REJECTED);
+    }
+
+    public function scopeProcessed($query)
+    {
+        return $query->where('status', self::STATUS_PROCESSED);
+    }
+
+    public function scopeClosed($query)
+    {
+        return $query->where('status', self::STATUS_CLOSED);
+    }
+
+    public function scopeCancelled($query)
+    {
+        return $query->where('status', self::STATUS_CANCELLED);
+    }
+
+    public function scopeBySupplier($query, $supplierId)
+    {
+        return $query->where('supplier_id', $supplierId);
+    }
+
+    public function scopeByPriority($query, $priority)
+    {
+        return $query->where('priority', $priority);
+    }
+
+    public function scopeUrgent($query)
+    {
+        return $query->where('priority', self::PRIORITY_URGENT);
+    }
+
+    public function scopeByLokasi($query)
+    {
+        return $query->where('lokasi_id', auth()->user()->id_lokasi);
+    }
+} 

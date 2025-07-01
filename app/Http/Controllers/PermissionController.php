@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Permission;
+use App\Models\Permission;
+use App\Models\PermissionGroup;
 use Yajra\DataTables\Facades\DataTables;
 
 class PermissionController extends Controller
@@ -13,10 +14,25 @@ class PermissionController extends Controller
         $this->middleware(['auth', 'permission:view_permissions|create_permissions|edit_permissions|delete_permissions']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $permissions = Permission::all();
-        return view('permissions.index', compact('permissions'));
+        $query = Permission::with('group');
+
+        if ($request->has('name') && !empty($request->name)) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        if ($request->has('group') && !empty($request->group)) {
+            $group = PermissionGroup::where('name', $request->group)->first();
+            if ($group) {
+                $query->where('group_id', $group->id);
+            }
+        }
+
+        $permissions = $query->paginate(10);
+        $permissionGroups = PermissionGroup::orderBy('sort_order')->get();
+        
+        return view('permissions.index', compact('permissions', 'permissionGroups'));
     }
 
     public function data()

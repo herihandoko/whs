@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+
+class OrderListPo extends Model
+{
+    use HasFactory, LogsActivity;
+
+    protected $table = 'order_list_po';
+    
+    protected $fillable = [
+        'order_list_id',
+        'order_list_detail_id',
+        'nomor_po',
+        'supplier_name',
+        'qty_po'
+    ];
+
+    protected $casts = [
+        'qty_po' => 'integer',
+    ];
+
+    // Relationships
+    public function orderList()
+    {
+        return $this->belongsTo(OrderList::class, 'order_list_id');
+    }
+
+    public function orderListDetail()
+    {
+        return $this->belongsTo(OrderListDetail::class, 'order_list_detail_id');
+    }
+
+    // Activity Log
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'order_list_id',
+                'order_list_detail_id',
+                'nomor_po',
+                'supplier_name',
+                'qty_po'
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+} 

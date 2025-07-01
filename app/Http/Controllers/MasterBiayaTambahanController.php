@@ -23,9 +23,16 @@ class MasterBiayaTambahanController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $biayaTambahan = MasterBiayaTambahan::all();
+        $this->middleware(['permission:view_biaya_tambahan']);
+
+        $query = MasterBiayaTambahan::query();
+
+        if ($request->filled('nama_biaya')) {
+            $query->where('nama_biaya', 'like', '%' . $request->nama_biaya . '%');
+        }
+        $biayaTambahan = $query->latest()->paginate(10);
         return view('master.biaya-tambahan.index', compact('biayaTambahan'));
     }
 
