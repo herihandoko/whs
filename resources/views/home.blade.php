@@ -388,7 +388,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var orderListTrendMonths = {!! json_encode($chartData['orderListTrend']->pluck('month')->map(function($month) {
         return date('M', mktime(0, 0, 0, $month, 1));
     })) !!};
-    
+
     var orderListTrendOptions = {
         series: [{
             name: 'Order Lists',
@@ -435,13 +435,13 @@ document.addEventListener('DOMContentLoaded', function() {
     var statusData = {!! json_encode($chartData['statusDistribution']['orderList']) !!};
     var statusLabels = [];
     var statusCounts = [];
-    
+
     if (statusData && statusData.length > 0) {
-        statusLabels = statusData.map(function(item) { 
-            return item.status; 
+        statusLabels = statusData.map(function(item) {
+            return item.status;
         });
-        statusCounts = statusData.map(function(item) { 
-            return parseInt(item.count); 
+        statusCounts = statusData.map(function(item) {
+            return parseInt(item.count);
         });
     }
 

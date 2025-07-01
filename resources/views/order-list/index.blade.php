@@ -89,7 +89,7 @@
                                                 <span>View</span>
                                             </a>
                                             @endcan
-                                            
+
                                             @if($orderList->status == 'draft')
                                                 @can('edit_order_list')
                                                 <a class="dropdown-item" href="{{ route('order-list.edit', $orderList->id) }}">
@@ -104,7 +104,7 @@
                                                 </a>
                                                 @endcan
                                             @endif
-                                            
+
                                             @if(in_array($orderList->status, ['processed_to_po', 'outstanding_po']))
                                                 @can('close_order_list')
                                                 <a class="dropdown-item" href="{{ route('order-list.close', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Order List ini?')">
@@ -113,7 +113,7 @@
                                                 </a>
                                                 @endcan
                                             @endif
-                                            
+
                                             @if($orderList->status == 'draft')
                                                 @can('delete_order_list')
                                                 <form action="{{ route('order-list.destroy', $orderList->id) }}" method="POST" class="d-inline">
@@ -180,4 +180,4 @@ function showCancelModal(orderListId) {
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
 </script>
-@endpush 
+@endpush
