@@ -262,31 +262,24 @@
 @endpush
 
 @push('js')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 // Function to update unit info
 function updateUnitInfo(selectElement) {
-    console.log('updateUnitInfo called - Edit form');
     var selectedOption = selectElement.options[selectElement.selectedIndex];
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
-    console.log('Selected option:', selectedOption);
-    console.log('Unit fields:', { unitNameField, serialNumberField });
     
     if (selectedOption && selectedOption.value) {
         var unitName = selectedOption.getAttribute('data-unit-name');
         var serialNumber = selectedOption.getAttribute('data-serial-number');
         
-        console.log('Unit data:', { unitName, serialNumber });
-        
         if (unitNameField) {
             unitNameField.value = unitName || '';
-            console.log('Set unit name to:', unitNameField.value);
         }
         if (serialNumberField) {
             serialNumberField.value = serialNumber || '';
-            console.log('Set serial number to:', serialNumberField.value);
         }
     } else {
         if (unitNameField) unitNameField.value = '';
@@ -301,7 +294,6 @@ var existingDetails = @json($permohonan->details);
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM loaded - Edit form');
     
     // Get elements
     var addButton = document.getElementById('add-item');
@@ -310,15 +302,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var unitSelect = document.getElementById('unit_code');
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
-    console.log('Elements found:', {
-        addButton: !!addButton,
-        tableBody: !!tableBody,
-        form: !!form,
-        unitSelect: !!unitSelect,
-        unitNameField: !!unitNameField,
-        serialNumberField: !!serialNumberField
-    });
     
     // Initialize Select2 for unit dropdown
     if (unitSelect) {
@@ -356,15 +339,12 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Handle unit selection change
         $(unitSelect).on('select2:select', function(e) {
-            console.log('Unit selected via Select2 - Edit form');
             var selectedOption = e.params.data;
             var optionElement = unitSelect.querySelector(`option[value="${selectedOption.id}"]`);
             
             if (optionElement) {
                 var unitName = optionElement.getAttribute('data-unit-name');
                 var serialNumber = optionElement.getAttribute('data-serial-number');
-                
-                console.log('Unit data from Select2:', { unitName, serialNumber });
                 
                 if (unitNameField) unitNameField.value = unitName || '';
                 if (serialNumberField) serialNumberField.value = serialNumber || '';
@@ -373,7 +353,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Handle unit selection clear
         $(unitSelect).on('select2:clear', function(e) {
-            console.log('Unit cleared via Select2 - Edit form');
             if (unitNameField) unitNameField.value = '';
             if (serialNumberField) serialNumberField.value = '';
         });
@@ -381,27 +360,35 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Check if elements exist for items table
     if (!addButton || !tableBody) {
-        console.log('Items table elements not found');
         return;
     }
     
     // Add item function
     function addItem(detail = null) {
         itemCounter++;
-        
-        // Create row
+        var tableBody = document.querySelector('#items-table tbody');
         var newRow = document.createElement('tr');
         newRow.id = 'item-' + itemCounter;
-        
+
         // Find selected sparepart if editing
         var selectedSparepart = null;
         if (detail && detail.sparepart_id) {
             selectedSparepart = spareparts.find(function(sp) {
                 return sp.id == detail.sparepart_id;
             });
+            if (!selectedSparepart) {
+                selectedSparepart = {
+                    id: detail.sparepart_id,
+                    nomor_part: detail.nomor_part,
+                    nama_part: detail.nama_part,
+                    nama_merek: detail.nama_merek,
+                    current_stock: detail.sisa_barang || 0,
+                    merek: { nama_merek: detail.nama_merek }
+                };
+            }
         }
-        
-        // Create sparepart options
+
+        // Create sparepart options for existing detail
         var sparepartOptions = '<option value="">Pilih Sparepart</option>';
         if (spareparts && spareparts.length > 0) {
             for (var i = 0; i < spareparts.length; i++) {
@@ -412,11 +399,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" data-stock="' + currentStock + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + ' (Stock: ' + currentStock + ')</option>';
             }
         }
-        
-        // Create row content
-        var rowContent = 
+
+        // Build row content
+        var rowContent =
             '<td style="width: 3%;">' + itemCounter + '</td>' +
-            '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required>' + sparepartOptions + '</select></td>' +
+            '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required>' +
+            (detail ? sparepartOptions : '<option value="">Pilih Sparepart</option>') +
+            '</select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" value="' + (detail ? detail.nomor_part || '' : '') + '" readonly></td>' +
             '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" value="' + (detail ? detail.nama_part || '' : '') + '" readonly></td>' +
             '<td style="width: 8%;"><input type="text" class="form-control nama-merek" name="details[' + itemCounter + '][nama_merek]" value="' + (detail ? detail.nama_merek || '' : '') + '" readonly></td>' +
@@ -424,11 +413,79 @@ document.addEventListener('DOMContentLoaded', function() {
             '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="' + (detail ? detail.jumlah_permintaan || 1 : 1) + '" min="1" required></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]" value="' + (detail ? detail.keterangan || '' : '') + '"></td>' +
             '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
-        
-        // Add row to table
+
         newRow.innerHTML = rowContent;
         tableBody.appendChild(newRow);
-        
+
+        // Initialize Select2
+        var sparepartSelect = newRow.querySelector('.sparepart-select');
+        if (detail) {
+            $(sparepartSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                allowClear: true
+            });
+        } else {
+            $(sparepartSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                allowClear: true,
+                ajax: {
+                    url: '{{ route("work-order.sparepart.data") }}',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            search: params.term,
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(data, params) {
+                        params.page = params.page || 1;
+                        var results = [];
+                        data.forEach(function(item, index) {
+                            results.push({
+                                id: item.id,
+                                text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
+                                nomor_part: item.nomor_part,
+                                nama_part: item.nama_part,
+                                nama_merek: item.merek ? item.merek.nama_merek : '-',
+                                current_stock: item.current_stock || 0
+                            });
+                        });
+                        return {
+                            results: results,
+                            pagination: { more: false }
+                        };
+                    },
+                    cache: true
+                },
+                language: {
+                    noResults: function() {
+                        return "Tidak ada sparepart yang ditemukan";
+                    },
+                    searching: function() {
+                        return "Mencari...";
+                    }
+                },
+                templateResult: function(data) {
+                    if (data.loading) return data.text;
+                    if (!data.id) return data.text;
+                    return $(
+                        '<div class="d-flex justify-content-between align-items-center">' +
+                        '<div><strong>' + (data.nomor_part || '') + '</strong><br><small>' + (data.nama_part || '') + '</small></div>' +
+                        '<span class="badge rounded-pill badge-light-info">Stock: ' + (data.current_stock || 0) + '</span>' +
+                        '</div>'
+                    );
+                },
+                templateSelection: function(data) {
+                    if (!data.id) return data.text;
+                    return (data.nomor_part || '') + ' - ' + (data.nama_part || '');
+                }
+            });
+        }
         // Reinitialize feather icons
         if (typeof feather !== 'undefined') {
             try {

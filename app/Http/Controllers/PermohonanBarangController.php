@@ -292,7 +292,10 @@ class PermohonanBarangController extends Controller
         }
 
         $currentUser = Auth::user();
-        $spareparts = Sparepart::with('merek')->where('lokasi_id', $currentUser->id_lokasi)->get();
+        $spareparts = Sparepart::with('merek')
+            ->where('lokasi_id', $currentUser->id_lokasi)
+            ->orWhereIn('id', $permohonan->details->pluck('sparepart_id'))
+            ->get();
         $units = MasterUnit::all();
 
         // Get users by location

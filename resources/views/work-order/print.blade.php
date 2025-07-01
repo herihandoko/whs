@@ -123,7 +123,7 @@
             <td class="info">
                 <div class="info-row"><strong>FORM-WO-RP</strong></div>
                 <div class="info-row">NO. REVISI FORM: {{ $permohonan->revisi_form ?? '1' }}</div>
-                <div class="info-row">TANGGAL: {{ $permohonan->created_at ? $permohonan->created_at->format('d-m-Y') : '-' }}</div>
+                <div class="info-row">TANGGAL: {{ $permohonan->created_at ? $permohonan->created_at->format('d M Y') : '-' }}</div>
             </td>
             <td class="icon">
                 <img src="{{ base_path('public/app-assets/images/logo/logo-safety.png') }}" alt="Icon"
@@ -145,7 +145,7 @@
         <tr>
             <td>DATE</td>
             <td>:</td>
-            <td>{{ $permohonan->created_at ? $permohonan->created_at->format('d-m-Y') : '-' }}</td>
+            <td>{{ $permohonan->created_at ? $permohonan->created_at->format('d M Y') : '-' }}</td>
             <td>MODEL</td>
             <td>:</td>
             <td>{{ $permohonan->unit ? $permohonan->unit->nama_unit : '-' }}</td>
