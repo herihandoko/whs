@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
     Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
+    Route::get('order-list/{id}/print', [OrderListController::class, 'print'])->name('order-list.print');
     Route::resource('order-list', OrderListController::class);
 
     // Purchase Order Routes

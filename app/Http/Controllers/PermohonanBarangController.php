@@ -806,11 +806,25 @@ class PermohonanBarangController extends Controller
      */
     public function print($id)
     {
-        $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit'])->findOrFail($id);
+        $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($permohonan->requested_by_user_id) {
+            $requestedByUser = \App\Models\User::find($permohonan->requested_by_user_id);
+        }
+        if ($permohonan->acknowledged_by_user_id) {
+            $acknowledgedByUser = \App\Models\User::find($permohonan->acknowledged_by_user_id);
+        }
+        if ($permohonan->approved_by_user_id) {
+            $approvedByUser = \App\Models\User::find($permohonan->approved_by_user_id);
+        }
         $nomor = preg_replace('/[\/\\\\]/', '-', $permohonan->nomor_permohonan ?? $permohonan->id);
         $filename = 'work-order-' . $nomor . '.pdf';
-        // return view('work-order.print', compact('permohonan'));
-        $pdf = Pdf::loadView('work-order.print', compact('permohonan'));
+        $pdf = Pdf::loadView('work-order.print', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         return $pdf->download($filename);
     }
 }

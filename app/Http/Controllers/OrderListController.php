@@ -546,4 +546,32 @@ class OrderListController extends Controller
         
         return response()->json($items);
     }
+
+    /**
+     * Print the specified Order List as PDF
+     */
+    public function print($id)
+    {
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($orderList->requested_by_user_id) {
+            $requestedByUser = \App\Models\User::find($orderList->requested_by_user_id);
+        }
+        if ($orderList->acknowledged_by_user_id) {
+            $acknowledgedByUser = \App\Models\User::find($orderList->acknowledged_by_user_id);
+        }
+        if ($orderList->approved_by_user_id) {
+            $approvedByUser = \App\Models\User::find($orderList->approved_by_user_id);
+        }
+        
+        $nomor = preg_replace('/[\/\\\\]/', '-', $orderList->nomor_ol ?? $orderList->id);
+        $filename = 'order-list-' . $nomor . '.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('order-list.print', compact('orderList', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        return $pdf->download($filename);
+    }
 } 

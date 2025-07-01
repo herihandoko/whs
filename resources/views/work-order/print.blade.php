@@ -108,6 +108,16 @@
             width: 60px;
             text-align: center;
         }
+
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9px;
+            color: #666;
+        }
     </style>
 </head>
 
@@ -123,7 +133,8 @@
             <td class="info">
                 <div class="info-row"><strong>FORM-WO-RP</strong></div>
                 <div class="info-row">NO. REVISI FORM: {{ $permohonan->revisi_form ?? '1' }}</div>
-                <div class="info-row">TANGGAL: {{ $permohonan->created_at ? $permohonan->created_at->format('d M Y') : '-' }}</div>
+                <div class="info-row">TANGGAL:
+                    {{ $permohonan->created_at ? $permohonan->created_at->format('d M Y') : '-' }}</div>
             </td>
             <td class="icon">
                 <img src="{{ base_path('public/app-assets/images/logo/logo-safety.png') }}" alt="Icon"
@@ -137,7 +148,7 @@
             <td width="15%">JOB SITE</td>
             <td width="2%">:</td>
             <td width="33%">
-                {{ $permohonan->unit && $permohonan->unit->lokasi ? $permohonan->unit->lokasi->nama_lokasi : '-' }}</td>
+                {{ $permohonan->lokasi ? $permohonan->lokasi->lokasi_nama : '-' }}</td>
             <td width="15%">UNIT CODE</td>
             <td width="2%">:</td>
             <td width="33%">{{ $permohonan->unit_code ?? '-' }}</td>
@@ -199,12 +210,50 @@
             <td>APPROVED BY</td>
         </tr>
         <tr>
-            <td style="height:60px;">{{ $permohonan->requested_by ?? '' }}<br><span
-                    style="font-size:10px;">{{ $permohonan->requested_at ? $permohonan->requested_at->format('d-m-Y H:i') : '' }}</span></td>
-            <td>{{ $permohonan->acknowledged_by ?? '' }}<br><span style="font-size:10px;">{{ $permohonan->acknowledged_at ? $permohonan->acknowledged_at->format('d-m-Y H:i') : '' }}</span></td>
-            <td>{{ $permohonan->approved_by ?? '' }}<br><span style="font-size:10px;">{{ $permohonan->approved_at ? $permohonan->approved_at->format('d-m-Y H:i') : '' }}</span></td>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                @if ($permohonan->requested_by)
+                    @if (isset($requestedByUser) && $requestedByUser && $requestedByUser->signature)
+                        <img src="{{ base_path('storage/app/public/' . $requestedByUser->signature) }}"
+                            style="max-height: 40px; max-width: 120px;" alt="Signature">
+                    @else
+                        <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                    @endif
+                    <div style="font-size: 10px; margin-top: 5px;">
+                        {{ $permohonan->requested_by ?? '' }}<br><span
+                            style="font-size:10px;">{{ $permohonan->requested_at ? $permohonan->requested_at->format('d M Y H:i') : '' }}</span>
+                    </div>
+                @endif
+            </td>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                @if ($permohonan->acknowledged_by)
+                    @if (isset($acknowledgedByUser) && $acknowledgedByUser && $acknowledgedByUser->signature)
+                        <img src="{{ base_path('storage/app/public/' . $acknowledgedByUser->signature) }}"
+                            style="max-height: 40px; max-width: 120px;" alt="Signature">
+                    @else
+                        <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                    @endif
+                    <div style="font-size: 10px; margin-top: 5px;">{{ $permohonan->acknowledged_by ?? '' }}<br><span
+                        style="font-size:10px;">{{ $permohonan->acknowledged_at ? $permohonan->acknowledged_at->format('d M Y H:i') : '' }}</div>
+                @endif
+            </td>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                @if ($permohonan->approved_by)
+                    @if (isset($approvedByUser) && $approvedByUser && $approvedByUser->signature)
+                        <img src="{{ base_path('storage/app/public/' . $approvedByUser->signature) }}"
+                            style="max-height: 40px; max-width: 120px;" alt="Signature">
+                    @else
+                        <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                    @endif
+                    <div style="font-size: 10px; margin-top: 5px;">{{ $permohonan->approved_by ?? '' }}<br><span
+                        style="font-size:10px;">{{ $permohonan->approved_at ? $permohonan->approved_at->format('d M Y H:i') : '' }}</div>
+                @endif
+            </td>
         </tr>
     </table>
+    
+    <div class="footer">
+        Dicetak pada: {{ now()->format('d M Y H:i:s') }}
+    </div>
 </body>
 
 </html>

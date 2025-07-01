@@ -90,6 +90,11 @@
                                             </a>
                                             @endcan
 
+                                            <a class="dropdown-item" href="{{ route('order-list.print', $orderList->id) }}" target="_blank">
+                                                <i data-feather="printer" class="me-50"></i>
+                                                <span>Cetak PDF</span>
+                                            </a>
+
                                             @if($orderList->status == 'draft')
                                                 @can('edit_order_list')
                                                 <a class="dropdown-item" href="{{ route('order-list.edit', $orderList->id) }}">

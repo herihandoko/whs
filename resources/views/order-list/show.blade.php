@@ -12,6 +12,9 @@
                     <a href="{{ route('order-list.index') }}" class="btn btn-warning">
                         <i data-feather="arrow-left"></i> Kembali
                     </a>
+                    <a href="{{ route('order-list.print', $orderList->id) }}" class="btn btn-info me-2" target="_blank">
+                        <i data-feather="printer"></i> Cetak PDF
+                    </a>
                 </div>
             </div>
             <div class="card-body">
