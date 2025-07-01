@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 use App\Models\Inventory;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PermohonanBarangController extends Controller
 {
@@ -290,11 +291,11 @@ class PermohonanBarangController extends Controller
             return redirect()->route('work-order.show', $id)->with('error', 'Work Order hanya dapat diedit dari status Draft!');
         }
 
-        $spareparts = Sparepart::with('merek')->get();
+        $currentUser = Auth::user();
+        $spareparts = Sparepart::with('merek')->where('lokasi_id', $currentUser->id_lokasi)->get();
         $units = MasterUnit::all();
         
         // Get users by location
-        $currentUser = Auth::user();
         $users = User::where('id_lokasi', $currentUser->id_lokasi)->get();
         
         // Get users with acknowledge permission (supervisor/manager roles)
@@ -786,5 +787,18 @@ class PermohonanBarangController extends Controller
         $this->sendNotification($permohonan, 'closed');
 
         return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil di-close!');
+    }
+
+    /**
+     * Print the specified Work Order as PDF
+     */
+    public function print($id)
+    {
+        $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit'])->findOrFail($id);
+        $nomor = preg_replace('/[\/\\\\]/', '-', $permohonan->nomor_permohonan ?? $permohonan->id);
+        $filename = 'work-order-' . $nomor . '.pdf';
+        // return view('work-order.print', compact('permohonan'));
+        $pdf = Pdf::loadView('work-order.print', compact('permohonan'));
+        return $pdf->download($filename);
     }
 }
