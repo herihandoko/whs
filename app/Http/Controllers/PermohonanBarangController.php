@@ -827,4 +827,29 @@ class PermohonanBarangController extends Controller
         $pdf = Pdf::loadView('work-order.print', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         return $pdf->download($filename);
     }
+
+    /**
+     * Print the specified Work Order for browser
+     */
+    public function printBrowser($id)
+    {
+        $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($permohonan->requested_by_user_id) {
+            $requestedByUser = \App\Models\User::find($permohonan->requested_by_user_id);
+        }
+        if ($permohonan->acknowledged_by_user_id) {
+            $acknowledgedByUser = \App\Models\User::find($permohonan->acknowledged_by_user_id);
+        }
+        if ($permohonan->approved_by_user_id) {
+            $approvedByUser = \App\Models\User::find($permohonan->approved_by_user_id);
+        }
+        
+        return view('work-order.print-browser', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+    }
 }

@@ -80,7 +80,6 @@ document.addEventListener('DOMContentLoaded', function() {
         fetch('{{ route("notifications.unread-count") }}')
             .then(response => response.json())
             .then(data => {
-                console.log('Unread count:', data);
                 const countElement = document.getElementById('notification-count');
                 const totalCountElement = document.getElementById('notification-total-count');
                 const sidebarCountElement = document.getElementById('sidebar-notification-count');
@@ -89,7 +88,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     countElement.textContent = data.count;
                     countElement.style.display = 'inline';
                     totalCountElement.textContent = data.count;
-                    console.log('Showing badge with count:', data.count);
                     
                     // Update sidebar badge
                     if (sidebarCountElement) {
@@ -99,7 +97,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     countElement.style.display = 'none';
                     totalCountElement.textContent = '0';
-                    console.log('Hiding badge');
                     
                     // Hide sidebar badge
                     if (sidebarCountElement) {
@@ -199,7 +196,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Get data from element attributes
         const notificationId = element.getAttribute('data-id');
         const url = element.getAttribute('data-url');
-        console.log('Notification clicked:', notificationId, 'URL:', url);
         
         // Mark as read first
         fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
@@ -211,15 +207,11 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(response => response.json())
         .then(data => {
-            console.log('Mark as read response:', data);
             if (data.success) {
                 loadNotifications();
                 // Redirect to Work Order if URL exists
                 if (url && url !== '#' && url !== '' && url !== 'undefined') {
-                    console.log('Redirecting to:', url);
                     window.location.href = url;
-                } else {
-                    console.log('No valid URL to redirect to');
                 }
             }
         })

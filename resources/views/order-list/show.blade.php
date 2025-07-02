@@ -3,6 +3,8 @@
 @section('title', 'Detail Order List')
 
 @section('content')
+
+
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -13,7 +15,10 @@
                         <i data-feather="arrow-left"></i> Kembali
                     </a>
                     <a href="{{ route('order-list.print', $orderList->id) }}" class="btn btn-info me-2" target="_blank">
-                        <i data-feather="printer"></i> Cetak PDF
+                        <i data-feather="file-text"></i> Cetak PDF
+                    </a>
+                    <a href="{{ route('order-list.print-browser', $orderList->id) }}" class="btn btn-secondary me-2" target="_blank">
+                        <i data-feather="printer"></i> Print
                     </a>
                 </div>
             </div>
@@ -362,5 +367,7 @@ function showCancelModal(orderListId) {
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
+
+
 </script>
 @endpush 

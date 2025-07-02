@@ -97,8 +97,13 @@
                                             @endcan
 
                                             <a class="dropdown-item" href="{{ route('work-order.print', $workOrder->id) }}" target="_blank">
-                                                <i data-feather="printer" class="me-50"></i>
+                                                <i data-feather="file-text" class="me-50"></i>
                                                 <span>Cetak PDF</span>
+                                            </a>
+                                            
+                                            <a class="dropdown-item" href="{{ route('work-order.print-browser', $workOrder->id) }}" target="_blank">
+                                                <i data-feather="printer" class="me-50"></i>
+                                                <span>Print</span>
                                             </a>
 
                                             @if($workOrder->status == 'draft')
@@ -221,5 +226,7 @@ function showCancelModal(workOrderId) {
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
+
+
 </script>
 @endpush

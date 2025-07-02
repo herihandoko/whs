@@ -574,4 +574,14 @@ class OrderListController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('order-list.print', compact('orderList', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         return $pdf->download($filename);
     }
+
+    /**
+     * Print the specified Order List for browser
+     */
+    public function printBrowser($id)
+    {
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        
+        return view('order-list.print-browser', compact('orderList'));
+    }
 } 

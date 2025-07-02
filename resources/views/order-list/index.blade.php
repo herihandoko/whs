@@ -91,9 +91,14 @@
                                             @endcan
 
                                             <a class="dropdown-item" href="{{ route('order-list.print', $orderList->id) }}" target="_blank">
-                                                <i data-feather="printer" class="me-50"></i>
+                                                <i data-feather="file-text" class="me-50"></i>
                                                 <span>Cetak PDF</span>
                                             </a>
+                                            
+                                                                    <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
+                            <i data-feather="printer" class="me-50"></i>
+                            <span>Print</span>
+                        </a>
 
                                             @if($orderList->status == 'draft')
                                                 @can('edit_order_list')
@@ -184,5 +189,7 @@ function showCancelModal(orderListId) {
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
+
+
 </script>
 @endpush
