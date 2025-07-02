@@ -160,7 +160,7 @@
                                 <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
                                 <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
                                     <option value="">Pilih Category</option>
-                                    <option value="normal" {{ old('category') == 'normal' ? 'selected' : '' }}>Normal</option>
+                                    <option value="normal" {{ old('category', 'normal') == 'normal' ? 'selected' : '' }}>Normal</option>
                                     <option value="urgent" {{ old('category') == 'urgent' ? 'selected' : '' }}>Urgent</option>
                                 </select>
                                 @error('category')
