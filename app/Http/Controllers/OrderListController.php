@@ -67,6 +67,12 @@ class OrderListController extends Controller
             $query->whereDate('created_at', $request->created_at);
         }
 
+        if ($request->filled('nomor_sparepart')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_sparepart . '%');
+            });
+        }
+
         $orderLists = $query->orderBy('created_at', 'desc')->paginate(25);
             
         return view('order-list.index', compact('orderLists'));

@@ -97,6 +97,12 @@ class PermohonanBarangController extends Controller
             $query->whereDate('created_at', $request->created_at);
         }
 
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
         $workOrders = $query->orderBy('created_at', 'desc')->paginate(25);
 
         return view('work-order.index', compact('workOrders'));
