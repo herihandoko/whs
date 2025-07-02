@@ -25,7 +25,7 @@
             <div class="card-body">
                 <!-- Data Table -->
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th width="5%">No</th>

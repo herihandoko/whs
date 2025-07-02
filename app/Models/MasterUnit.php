@@ -54,6 +54,11 @@ class MasterUnit extends Model
         return $this->belongsTo(User::class, 'deleted_by');
     }
 
+    public function lokasi()
+    {
+        return $this->belongsTo(\App\Models\MasterDataLokasi::class, 'lokasi_id');
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

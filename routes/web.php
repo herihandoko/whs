@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     Route::get('work-order/sparepart/data', [PermohonanBarangController::class, 'getSparepartData'])->name('work-order.sparepart.data');
     Route::get('work-order/sparepart/{id}/stock', [PermohonanBarangController::class, 'getSparepartStock'])->name('work-order.sparepart.stock');
     Route::get('work-order/{id}/acknowledge', [App\Http\Controllers\PermohonanBarangController::class, 'acknowledge'])->name('work-order.acknowledge');
+    Route::get('work-order/{id}/print', [App\Http\Controllers\PermohonanBarangController::class, 'print'])->name('work-order.print');
     Route::resource('work-order', PermohonanBarangController::class);
 
     // Order List Routes
@@ -121,6 +122,7 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
     Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
+    Route::get('order-list/{id}/print', [OrderListController::class, 'print'])->name('order-list.print');
     Route::resource('order-list', OrderListController::class);
 
     // Purchase Order Routes

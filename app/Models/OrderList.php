@@ -118,6 +118,11 @@ class OrderList extends Model
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
+    public function unit()
+    {
+        return $this->belongsTo(MasterUnit::class, 'unit_code', 'kode_unit');
+    }
+
     public function workOrders()
     {
         return $this->belongsToMany(PermohonanBarang::class, 'order_list_work_order', 'order_list_id', 'permohonan_barang_id');

@@ -12,6 +12,9 @@
                     <a href="{{ route('work-order.index') }}" class="btn btn-warning">
                         <i data-feather="arrow-left"></i> Kembali
                     </a>
+                    <a href="{{ route('work-order.print', $permohonan->id) }}" class="btn btn-success ms-2" target="_blank">
+                        <i data-feather="printer"></i> Cetak PDF
+                    </a>
                 </div>
             </div>
             <div class="card-body">
