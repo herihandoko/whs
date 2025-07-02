@@ -41,15 +41,6 @@ class PermohonanBarangController extends Controller
             ->withCount('details')
             ->byLokasi(); // Filter by current user's location
 
-        // Filter based on user role in workflow
-        $query->where(function($q) use ($currentUser) {
-            // Show all work orders where user is involved in workflow
-            $q->where('requested_by_user_id', $currentUser->id)
-              ->orWhere('acknowledged_by_user_id', $currentUser->id)
-              ->orWhere('approved_by_user_id', $currentUser->id)
-              ->orWhere('created_by', $currentUser->id);
-        });
-
         // Apply filters
         if ($request->filled('nomor_permohonan')) {
             $query->where('nomor_permohonan', 'like', '%' . $request->nomor_permohonan . '%');
@@ -117,13 +108,6 @@ class PermohonanBarangController extends Controller
 
         $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi'])
             ->byLokasi() // Filter by current user's location
-            ->where(function($q) use ($currentUser) {
-                $q->where('status', '!=', PermohonanBarang::STATUS_DRAFT)
-                  ->orWhere(function($subQ) use ($currentUser) {
-                      $subQ->where('status', PermohonanBarang::STATUS_DRAFT)
-                           ->where('requested_by', $currentUser->name);
-                  });
-            })
             ->orderBy('created_at', 'desc');
 
         return DataTables::of($permohonan)
