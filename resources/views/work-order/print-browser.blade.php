@@ -181,7 +181,7 @@
 <body>
     <div class="print-container">
         <div class="print-buttons no-print">
-            <button class="btn-back" onclick="window.history.back()">Kembali</button>
+            <button class="btn-back" onclick="window.location.href='{{ route('work-order.index') }}'">Kembali</button>
             <button class="btn-print" onclick="window.print()">Print</button>
             <button class="btn-pdf" onclick="window.open('{{ route('work-order.print', $permohonan->id) }}', '_blank')">Cetak PDF</button>
         </div>
@@ -319,6 +319,8 @@
             Dicetak pada: {{ now()->format('d M Y H:i:s') }}
         </div>
     </div>
+    
+
 </body>
 
 </html> 
