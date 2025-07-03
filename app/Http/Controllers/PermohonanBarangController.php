@@ -192,7 +192,6 @@ class PermohonanBarangController extends Controller
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
-            'periode_bulan' => 'nullable|string|max:50',
             'requested_by' => 'required|exists:users,id',
             'acknowledged_by' => 'nullable|exists:users,id',
             'approved_by' => 'required|exists:users,id',
@@ -216,7 +215,6 @@ class PermohonanBarangController extends Controller
             $permohonan = PermohonanBarang::create([
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
-                'periode_bulan' => $request->periode_bulan,
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
                 'requested_by' => $requestedByUser->name,
                 'requested_at' => now(),
@@ -327,7 +325,6 @@ class PermohonanBarangController extends Controller
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
-            'periode_bulan' => 'nullable|string|max:50',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
@@ -346,7 +343,6 @@ class PermohonanBarangController extends Controller
             $permohonan->update([
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
-                'periode_bulan' => $request->periode_bulan,
                 'requested_by' => $requestedByUser->name,
                 'updated_by' => Auth::id()
             ]);

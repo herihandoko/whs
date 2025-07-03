@@ -53,11 +53,7 @@
                                 <td>:</td>
                                 <td>{{ $permohonan->tanggal_periode ? $permohonan->tanggal_periode->format('d/m/Y') : '-' }}</td>
                             </tr>
-                            <tr>
-                                <td><strong>Periode Bulan</strong></td>
-                                <td>:</td>
-                                <td>{{ $permohonan->periode_bulan ?: '-' }}</td>
-                            </tr>
+
                             <tr>
                                 <td><strong>Unit</strong></td>
                                 <td>:</td>

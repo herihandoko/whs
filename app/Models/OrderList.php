@@ -9,6 +9,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Carbon\Carbon;
+use App\Models\MasterDataLokasi;
 
 class OrderList extends Model
 {
@@ -174,13 +175,33 @@ class OrderList extends Model
     public static function generateOLNumber()
     {
         $year = date('y');
+        $currentUser = auth()->user();
+        
+        // Get user's location initial
+        $lokasiInitial = 'ADG'; // Default fallback
+        if ($currentUser && $currentUser->id_lokasi) {
+            $lokasi = MasterDataLokasi::find($currentUser->id_lokasi);
+            if ($lokasi && $lokasi->lokasi_initial) {
+                $lokasiInitial = $lokasi->lokasi_initial;
+            }
+        }
+        
+        // Get last OL for current year and location
         $lastOL = self::whereYear('created_at', date('Y'))
+                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
         
-        $sequence = $lastOL ? intval(substr($lastOL->nomor_ol, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastOL) {
+            // Extract sequence number from existing OL number
+            $parts = explode('/', $lastOL->nomor_ol);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/OL-ADG/%s', $sequence, $year);
+        return sprintf('%04d/OL-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Check if OL is expired

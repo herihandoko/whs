@@ -72,16 +72,6 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="periode_bulan" class="form-label">Periode Bulan</label>
-                                <input type="text" class="form-control @error('periode_bulan') is-invalid @enderror"
-                                       id="periode_bulan" name="periode_bulan" value="{{ old('periode_bulan') }}" placeholder="Contoh: Januari 2025">
-                                @error('periode_bulan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
                                 <label for="unit_code" class="form-label">Unit <span class="text-danger">*</span></label>
                                 <select class="form-select @error('unit_code') is-invalid @enderror" 
                                         id="unit_code" name="unit_code" required
@@ -102,9 +92,6 @@
                                 @enderror
                             </div>
                         </div>
-                    </div>
-
-                    <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="unit_name" class="form-label">Nama Unit</label>
@@ -118,6 +105,8 @@
                             </div>
                         </div>
                     </div>
+
+
                     <hr>
 
                     <!-- Workflow Section -->
