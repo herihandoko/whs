@@ -587,11 +587,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
+            console.log('Form submit triggered');
+            
             var itemCount = tableBody.querySelectorAll('tr').length;
+            console.log('Item count:', itemCount);
+            
             if (itemCount === 0) {
                 e.preventDefault();
                 alert('Minimal harus ada satu item!');
                 return false;
+            }
+            
+            console.log('Form validation passed, submitting...');
+            console.log('Form action:', form.action);
+            console.log('Form method:', form.method);
+            
+            // Log form data
+            var formData = new FormData(form);
+            for (var pair of formData.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
             }
         });
     }

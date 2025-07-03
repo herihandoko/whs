@@ -189,6 +189,7 @@ class PermohonanBarangController extends Controller
      */
     public function store(Request $request)
     {
+        // Debug: Log all request data
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
@@ -203,16 +204,25 @@ class PermohonanBarangController extends Controller
 
         DB::beginTransaction();
         try {
+            Log::info('Starting transaction...');
+            
             // Get user names
             $requestedByUser = User::find($request->requested_by);
             $acknowledgedByUser = User::find($request->acknowledged_by);
             $approvedByUser = User::find($request->approved_by);
+            
+            Log::info('Users found:', [
+                'requested_by' => $requestedByUser ? $requestedByUser->name : 'not found',
+                'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : 'not found',
+                'approved_by' => $approvedByUser ? $approvedByUser->name : 'not found'
+            ]);
 
             // Get unit information
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+            Log::info('Unit found:', $unit ? $unit->toArray() : 'not found');
 
             // Create main permohonan
-            $permohonan = PermohonanBarang::create([
+            $permohonanData = [
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
@@ -222,20 +232,29 @@ class PermohonanBarangController extends Controller
                 'unit_code' => $request->unit_code,
                 'lokasi_id' => Auth::user()->id_lokasi,
                 'created_by' => Auth::id()
-            ]);
+            ];
+            
+            Log::info('Creating permohonan with data:', $permohonanData);
+            
+            $permohonan = PermohonanBarang::create($permohonanData);
+            Log::info('Permohonan created with ID: ' . $permohonan->id);
 
-            // Store user IDs for workflow (you might need to add these fields to the model)
+            // Store user IDs for workflow
             $permohonan->update([
                 'requested_by_user_id' => $request->requested_by,
                 'acknowledged_by_user_id' => $request->acknowledged_by,
                 'approved_by_user_id' => $request->approved_by,
             ]);
+            Log::info('Workflow user IDs updated');
 
             // Create details
             foreach ($request->details as $index => $detail) {
+                Log::info('Creating detail for index: ' . $index);
+                
                 $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                Log::info('Sparepart found:', $sparepart ? $sparepart->toArray() : 'not found');
 
-                PermohonanBarangDetail::create([
+                $detailData = [
                     'permohonan_id' => $permohonan->id,
                     'no_item' => $index + 1,
                     'sparepart_id' => $detail['sparepart_id'],
@@ -246,14 +265,27 @@ class PermohonanBarangController extends Controller
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'keterangan' => $detail['keterangan'] ?? null,
                     'created_by' => Auth::id()
-                ]);
+                ];
+                
+                Log::info('Creating detail with data:', $detailData);
+                
+                PermohonanBarangDetail::create($detailData);
+                Log::info('Detail created successfully');
             }
 
             DB::commit();
+            Log::info('Transaction committed successfully');
+            
             return redirect()->route('work-order.index')->with('success', 'Work Order berhasil dibuat!');
 
         } catch (\Exception $e) {
             DB::rollback();
+            Log::error('Error in store method:', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }

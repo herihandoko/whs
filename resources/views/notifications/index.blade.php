@@ -40,7 +40,7 @@
                                 <td>{{ $loop->iteration + $notifications->firstItem() - 1 }}</td>
                                 <td>
                                     @if($notification->data && isset($notification->data['url']))
-                                        <a href="{{ $notification->data['url'] }}" class="fw-bolder">
+                                        <a href="{{ $notification->data['url'] }}" class="fw-bolder" onclick="markAsReadAndRedirect('{{ $notification->id }}', '{{ $notification->data['url'] }}')">
                                             {{ $notification->data['work_order_number'] ?? 'N/A' }}
                                         </a>
                                     @else
@@ -145,6 +145,33 @@ function markAllAsRead() {
             }
         });
     }
+}
+
+function markAsReadAndRedirect(notificationId, url) {
+    // Mark as read first
+    fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to the URL
+            if (url && url !== '#' && url !== '' && url !== 'undefined') {
+                window.location.href = url;
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error marking notification as read:', error);
+        // Still redirect even if marking as read fails
+        if (url && url !== '#' && url !== '' && url !== 'undefined') {
+            window.location.href = url;
+        }
+    });
 }
 </script>
 @endpush
