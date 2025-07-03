@@ -3,6 +3,8 @@
 @section('title', 'Detail Work Order')
 
 @section('content')
+
+
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -13,7 +15,10 @@
                         <i data-feather="arrow-left"></i> Kembali
                     </a>
                     <a href="{{ route('work-order.print', $permohonan->id) }}" class="btn btn-success ms-2" target="_blank">
-                        <i data-feather="printer"></i> Cetak PDF
+                        <i data-feather="file-text"></i> Cetak PDF
+                    </a>
+                    <a href="{{ route('work-order.print-browser', $permohonan->id) }}" class="btn btn-secondary ms-2" target="_blank">
+                        <i data-feather="printer"></i> Print
                     </a>
                 </div>
             </div>
@@ -48,11 +53,7 @@
                                 <td>:</td>
                                 <td>{{ $permohonan->tanggal_periode ? $permohonan->tanggal_periode->format('d/m/Y') : '-' }}</td>
                             </tr>
-                            <tr>
-                                <td><strong>Periode Bulan</strong></td>
-                                <td>:</td>
-                                <td>{{ $permohonan->periode_bulan ?: '-' }}</td>
-                            </tr>
+
                             <tr>
                                 <td><strong>Unit</strong></td>
                                 <td>:</td>
@@ -322,5 +323,7 @@ function showRejectModal(workOrderId) {
     document.getElementById('rejection_reason').value = '';
     new bootstrap.Modal(document.getElementById('rejectModal')).show();
 }
+
+
 </script>
 @endpush 

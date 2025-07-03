@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
         audio.volume = 0.3;
         audio.play().catch(function(error) {
-            console.log('Audio play failed:', error);
+            // Audio play failed silently
         });
     }
 
@@ -259,5 +259,113 @@ document.addEventListener('DOMContentLoaded', function() {
         feather.replace();
     }
 
-    console.log('WMS Dashboard initialized successfully ya');
+
 }); 
+
+// Fix mobile menu toggle - force menu-open class
+$(document).ready(function() {
+    // Load saved menu state from localStorage
+    function loadMenuState() {
+        const savedState = localStorage.getItem('menuCollapsed');
+        
+        // Get current classes and remove both menu classes first
+        let currentClasses = document.body.className;
+        currentClasses = currentClasses.replace('menu-collapsed', '').replace('menu-expanded', '').trim();
+        
+        // Set default state if localStorage is empty
+        let shouldBeCollapsed = false;
+        if (savedState === 'true') {
+            shouldBeCollapsed = true;
+        } else if (savedState === 'false') {
+            shouldBeCollapsed = false;
+        } else {
+            // No saved state, use default (expanded)
+            shouldBeCollapsed = false;
+            localStorage.setItem('menuCollapsed', 'false');
+        }
+        
+        if (shouldBeCollapsed) {
+            currentClasses = currentClasses + ' menu-collapsed';
+        } else {
+            currentClasses = currentClasses + ' menu-expanded';
+        }
+        
+        document.body.className = currentClasses;
+        updateToggleIcon();
+    }
+    
+    // Update toggle icon based on menu state
+    function updateToggleIcon() {
+        // Find the desktop icon (the one with d-none d-xl-block)
+        const toggleIcon = $('.modern-nav-toggle svg.d-none.d-xl-block');
+        
+        if (toggleIcon.length === 0) {
+            return;
+        }
+        
+        // Get current classes
+        const currentClasses = toggleIcon.attr('class');
+        
+        if ($('body').hasClass('menu-collapsed')) {
+            // Menu collapsed - show disc icon
+            toggleIcon.removeClass('feather-circle').addClass('feather-disc');
+            toggleIcon.html('<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle>');
+        } else {
+            // Menu expanded - show circle icon
+            toggleIcon.removeClass('feather-disc').addClass('feather-circle');
+            toggleIcon.html('<circle cx="12" cy="12" r="10"></circle>');
+        }
+    }
+    
+    // Load menu state on page load
+    loadMenuState();
+    
+    // Override menu toggle untuk mobile
+    $(document).on('click', '.menu-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Toggle menu-open class
+        $('body').toggleClass('menu-open');
+        
+        // Toggle sidenav overlay
+        if ($('body').hasClass('menu-open')) {
+            $('.sidenav-overlay').addClass('show');
+        } else {
+            $('.sidenav-overlay').removeClass('show');
+        }
+        
+        return false;
+    });
+    
+    // Close menu when clicking overlay
+    $(document).on('click', '.sidenav-overlay', function() {
+        $('body').removeClass('menu-open');
+        $('.sidenav-overlay').removeClass('show');
+    });
+    
+    // Let the original app.js handle modern-nav-toggle clicks
+    // Our loadMenuState function will handle loading the saved state
+    
+    // Override modern-nav-toggle click handler with our own implementation
+    $(document).off('click', '.modern-nav-toggle').on('click', '.modern-nav-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Toggle menu using Vuexy's built-in function
+        $.app.menu.toggle();
+        
+        // Wait a bit then save state
+        setTimeout(function() {
+            const isCollapsed = $('body').hasClass('menu-collapsed');
+            localStorage.setItem('menuCollapsed', isCollapsed.toString());
+            
+            // Update icon
+            updateToggleIcon();
+        }, 100);
+        
+        return false;
+    });
+}); 
+
+ 

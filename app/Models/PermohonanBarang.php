@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\MasterDataLokasi;
 
 class PermohonanBarang extends Model
 {
@@ -36,8 +37,7 @@ class PermohonanBarang extends Model
         'lokasi_id',
         'created_by',
         'updated_by',
-        'deleted_by',
-        'periode_bulan'
+        'deleted_by'
     ];
 
     protected $casts = [
@@ -136,7 +136,6 @@ class PermohonanBarang extends Model
             ->logOnly([
                 'tanggal_periode',
                 'keperluan',
-                'periode_bulan',
                 'nomor_permohonan',
                 'requested_by',
                 'requested_at',
@@ -156,13 +155,33 @@ class PermohonanBarang extends Model
     public static function generateWONumber()
     {
         $year = date('y');
+        $currentUser = auth()->user();
+        
+        // Get user's location initial
+        $lokasiInitial = 'ADG'; // Default fallback
+        if ($currentUser && $currentUser->id_lokasi) {
+            $lokasi = MasterDataLokasi::find($currentUser->id_lokasi);
+            if ($lokasi && $lokasi->lokasi_initial) {
+                $lokasiInitial = $lokasi->lokasi_initial;
+            }
+        }
+        
+        // Get last WO for current year and location
         $lastWO = self::whereYear('created_at', date('Y'))
+                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
         
-        $sequence = $lastWO ? intval(substr($lastWO->nomor_permohonan, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastWO) {
+            // Extract sequence number from existing WO number
+            $parts = explode('/', $lastWO->nomor_permohonan);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/WO-ADG/%s', $sequence, $year);
+        return sprintf('%04d/WO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Scopes

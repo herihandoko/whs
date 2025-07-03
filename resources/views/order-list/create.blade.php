@@ -160,7 +160,7 @@
                                 <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
                                 <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
                                     <option value="">Pilih Category</option>
-                                    <option value="normal" {{ old('category') == 'normal' ? 'selected' : '' }}>Normal</option>
+                                    <option value="normal" {{ old('category', 'normal') == 'normal' ? 'selected' : '' }}>Normal</option>
                                     <option value="urgent" {{ old('category') == 'urgent' ? 'selected' : '' }}>Urgent</option>
                                 </select>
                                 @error('category')
@@ -435,6 +435,7 @@
 <script>
 // Initialize variables
 var itemCounter = 0;
+var workOrderItemCounter = 0;
 var workOrderItems = {}; // Track items from each work order
 
 // Wait for page to load
@@ -460,6 +461,67 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('work-order-checkboxes').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info" class="me-1"></i>Pilih unit terlebih dahulu untuk melihat Work Order</div>';
             clearAllWorkOrderItems();
         }
+    });
+    
+    // Initialize Select2 for unit_code
+    $('#unit_code').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih Unit (ketik untuk mencari...)',
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return "Tidak ada unit yang ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        },
+        templateResult: function(data) {
+            if (data.loading) return data.text;
+            if (!data.id) return data.text;
+            
+            return $(`
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${data.text.split(' - ')[0]}</strong> - ${data.text.split(' - ')[1]}
+                    </div>
+                    <small class="text-muted">${data.text.split('(')[1] ? data.text.split('(')[1].replace(')', '') : ''}</small>
+                </div>
+            `);
+        },
+        templateSelection: function(data) {
+            if (!data.id) return data.text;
+            return data.text;
+        }
+    });
+    
+    // Handle unit selection change
+    $('#unit_code').on('select2:select', function(e) {
+        var selectedOption = e.params.data;
+        var optionElement = this.querySelector(`option[value="${selectedOption.id}"]`);
+        
+        if (optionElement) {
+            var unitName = optionElement.getAttribute('data-unit-name');
+            var serialNumber = optionElement.getAttribute('data-serial-number');
+            
+            document.getElementById('unit_name').value = unitName || '';
+            document.getElementById('serial_number').value = serialNumber || '';
+            
+            // Load work orders for this unit
+            loadWorkOrders(selectedOption.id);
+            
+            // Clear work order items when unit changes
+            clearAllWorkOrderItems();
+        }
+    });
+    
+    // Handle unit selection clear
+    $('#unit_code').on('select2:clear', function(e) {
+        document.getElementById('unit_name').value = '';
+        document.getElementById('serial_number').value = '';
+        document.getElementById('work-order-checkboxes').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info" class="me-1"></i>Pilih unit terlebih dahulu untuk melihat Work Order</div>';
+        clearAllWorkOrderItems();
     });
     
     // Initialize feather icons
@@ -821,6 +883,9 @@ function clearAllWorkOrderItems() {
     });
     renumberItems();
     updateHiddenInputs();
+    
+    // Reset work order item counter
+    workOrderItemCounter = 0;
 }
 
 function clearItemsFromWorkOrders() {

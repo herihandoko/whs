@@ -232,4 +232,236 @@ select.form-control:focus {
     font-weight: 600;
 }
 
+/* --- Fix mobile sidebar menu (CSS dari template Vuexy asli) --- */
+@media (max-width: 767.98px) {
+  .menu-hide .main-menu,
+  .menu-open .main-menu {
+    transition: transform 0.25s, top 0.35s, height 0.35s;
+  }
+  .main-menu {
+    transform: translate3d(-240px, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000;
+  }
+  .menu-open .main-menu {
+    transform: translate3d(0, 0, 0);
+  }
 }
+
+/* Print styles untuk meniru layout PDF */
+@media print {
+    /* Hide elements yang tidak perlu di print */
+    .navbar,
+    .main-menu,
+    .footer,
+    .card-tools,
+    .dropdown,
+    .btn,
+    .modal,
+    .sidenav-overlay,
+    .app-content .content-wrapper .content-header,
+    .breadcrumb,
+    .dt-action-buttons,
+    .card-header .head-label + div,
+    .alert {
+        display: none !important;
+    }
+    
+    /* Show print header and footer */
+    .print-header,
+    .print-footer {
+        display: block !important;
+    }
+    
+    /* Reset layout untuk print */
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        color: black !important;
+        font-size: 12pt !important;
+        line-height: 1.4 !important;
+    }
+    
+    /* Container untuk print */
+    .app-content {
+        margin: 0 !important;
+        padding: 20px !important;
+        padding-bottom: 50px !important;
+        width: 100% !important;
+    }
+    
+    /* Card styling untuk print */
+    .card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        margin-bottom: 20px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .card-header {
+        background: #f8f9fa !important;
+        border-bottom: 2px solid #ddd !important;
+        padding: 15px !important;
+        margin: 0 !important;
+    }
+    
+    .card-title {
+        color: #333 !important;
+        font-size: 18pt !important;
+        font-weight: bold !important;
+        margin: 0 !important;
+    }
+    
+    .card-body {
+        padding: 20px !important;
+        margin: 0 !important;
+    }
+    
+    /* Table styling untuk print */
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 15px !important;
+        font-size: 10pt !important;
+    }
+    
+    .table th,
+    .table td {
+        border: 1px solid #ddd !important;
+        padding: 8px !important;
+        text-align: left !important;
+        vertical-align: top !important;
+    }
+    
+    .table th {
+        background: #f8f9fa !important;
+        font-weight: bold !important;
+        color: #333 !important;
+    }
+    
+    .table-striped tbody tr:nth-of-type(odd) {
+        background: #f9f9f9 !important;
+    }
+    
+    /* Badge styling untuk print */
+    .badge {
+        border: 1px solid #333 !important;
+        background: white !important;
+        color: #333 !important;
+        font-weight: bold !important;
+        padding: 2px 6px !important;
+        font-size: 9pt !important;
+    }
+    
+    /* Header information styling */
+    .table-borderless th,
+    .table-borderless td {
+        border: none !important;
+        padding: 4px 0 !important;
+    }
+    
+    .table-borderless strong {
+        color: #333 !important;
+        font-weight: bold !important;
+    }
+    
+    /* Page breaks */
+    .page-break {
+        page-break-before: always !important;
+    }
+    
+    .no-break {
+        page-break-inside: avoid !important;
+    }
+    
+    /* Summary section */
+    .bg-light {
+        background: #f8f9fa !important;
+        border: 1px solid #ddd !important;
+        padding: 15px !important;
+        margin: 15px 0 !important;
+    }
+    
+    /* Hide icons in print */
+    [data-feather] {
+        display: none !important;
+    }
+    
+    /* Text colors for print */
+    .text-muted {
+        color: #666 !important;
+    }
+    
+    .text-primary {
+        color: #333 !important;
+    }
+    
+    /* Responsive adjustments for print */
+    .row {
+        display: block !important;
+    }
+    
+    .col-md-6,
+    .col-12 {
+        width: 100% !important;
+        float: none !important;
+        margin-bottom: 15px !important;
+    }
+    
+    /* Print header */
+    .print-header {
+        text-align: center !important;
+        margin-bottom: 20px !important;
+        border-bottom: 2px solid #333 !important;
+        padding-bottom: 10px !important;
+        display: block !important;
+    }
+    
+    .print-header h1 {
+        font-size: 24pt !important;
+        margin: 0 !important;
+        color: #333 !important;
+    }
+    
+    .print-header p {
+        margin: 5px 0 !important;
+        font-size: 10pt !important;
+        color: #666 !important;
+    }
+    
+    /* Footer for print */
+    .print-footer {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        text-align: center !important;
+        font-size: 8pt !important;
+        color: #666 !important;
+        border-top: 1px solid #ddd !important;
+        padding: 5px !important;
+        background: white !important;
+        display: block !important;
+    }
+    
+    /* Page numbers */
+    @page {
+        margin: 1in !important;
+        size: A4 !important;
+    }
+    
+    /* Avoid breaking important elements */
+    .card,
+    .table,
+    .bg-light {
+        page-break-inside: avoid !important;
+    }
+    
+    /* Force page break before certain elements */
+    .page-break-before {
+        page-break-before: always !important;
+    }
+}
+
+

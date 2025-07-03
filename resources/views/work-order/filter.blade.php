@@ -44,6 +44,10 @@
                     <label class="form-label">Tanggal Dibuat</label>
                     <input type="date" class="form-control" name="created_at" value="{{ request('created_at') }}">
                 </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Nomor Sparepart</label>
+                    <input type="text" class="form-control" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Cari nomor sparepart...">
+                </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari

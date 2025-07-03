@@ -41,15 +41,6 @@ class PermohonanBarangController extends Controller
             ->withCount('details')
             ->byLokasi(); // Filter by current user's location
 
-        // Filter based on user role in workflow
-        $query->where(function($q) use ($currentUser) {
-            // Show all work orders where user is involved in workflow
-            $q->where('requested_by_user_id', $currentUser->id)
-              ->orWhere('acknowledged_by_user_id', $currentUser->id)
-              ->orWhere('approved_by_user_id', $currentUser->id)
-              ->orWhere('created_by', $currentUser->id);
-        });
-
         // Apply filters
         if ($request->filled('nomor_permohonan')) {
             $query->where('nomor_permohonan', 'like', '%' . $request->nomor_permohonan . '%');
@@ -97,6 +88,12 @@ class PermohonanBarangController extends Controller
             $query->whereDate('created_at', $request->created_at);
         }
 
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
         $workOrders = $query->orderBy('created_at', 'desc')->paginate(25);
 
         return view('work-order.index', compact('workOrders'));
@@ -111,13 +108,6 @@ class PermohonanBarangController extends Controller
 
         $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi'])
             ->byLokasi() // Filter by current user's location
-            ->where(function($q) use ($currentUser) {
-                $q->where('status', '!=', PermohonanBarang::STATUS_DRAFT)
-                  ->orWhere(function($subQ) use ($currentUser) {
-                      $subQ->where('status', PermohonanBarang::STATUS_DRAFT)
-                           ->where('requested_by', $currentUser->name);
-                  });
-            })
             ->orderBy('created_at', 'desc');
 
         return DataTables::of($permohonan)
@@ -199,10 +189,10 @@ class PermohonanBarangController extends Controller
      */
     public function store(Request $request)
     {
+        // Debug: Log all request data
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
-            'periode_bulan' => 'nullable|string|max:50',
             'requested_by' => 'required|exists:users,id',
             'acknowledged_by' => 'nullable|exists:users,id',
             'approved_by' => 'required|exists:users,id',
@@ -214,19 +204,27 @@ class PermohonanBarangController extends Controller
 
         DB::beginTransaction();
         try {
+            Log::info('Starting transaction...');
+            
             // Get user names
             $requestedByUser = User::find($request->requested_by);
             $acknowledgedByUser = User::find($request->acknowledged_by);
             $approvedByUser = User::find($request->approved_by);
+            
+            Log::info('Users found:', [
+                'requested_by' => $requestedByUser ? $requestedByUser->name : 'not found',
+                'acknowledged_by' => $acknowledgedByUser ? $acknowledgedByUser->name : 'not found',
+                'approved_by' => $approvedByUser ? $approvedByUser->name : 'not found'
+            ]);
 
             // Get unit information
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+            Log::info('Unit found:', $unit ? $unit->toArray() : 'not found');
 
             // Create main permohonan
-            $permohonan = PermohonanBarang::create([
+            $permohonanData = [
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
-                'periode_bulan' => $request->periode_bulan,
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
                 'requested_by' => $requestedByUser->name,
                 'requested_at' => now(),
@@ -234,20 +232,29 @@ class PermohonanBarangController extends Controller
                 'unit_code' => $request->unit_code,
                 'lokasi_id' => Auth::user()->id_lokasi,
                 'created_by' => Auth::id()
-            ]);
+            ];
+            
+            Log::info('Creating permohonan with data:', $permohonanData);
+            
+            $permohonan = PermohonanBarang::create($permohonanData);
+            Log::info('Permohonan created with ID: ' . $permohonan->id);
 
-            // Store user IDs for workflow (you might need to add these fields to the model)
+            // Store user IDs for workflow
             $permohonan->update([
                 'requested_by_user_id' => $request->requested_by,
                 'acknowledged_by_user_id' => $request->acknowledged_by,
                 'approved_by_user_id' => $request->approved_by,
             ]);
+            Log::info('Workflow user IDs updated');
 
             // Create details
             foreach ($request->details as $index => $detail) {
+                Log::info('Creating detail for index: ' . $index);
+                
                 $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                Log::info('Sparepart found:', $sparepart ? $sparepart->toArray() : 'not found');
 
-                PermohonanBarangDetail::create([
+                $detailData = [
                     'permohonan_id' => $permohonan->id,
                     'no_item' => $index + 1,
                     'sparepart_id' => $detail['sparepart_id'],
@@ -258,14 +265,27 @@ class PermohonanBarangController extends Controller
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'keterangan' => $detail['keterangan'] ?? null,
                     'created_by' => Auth::id()
-                ]);
+                ];
+                
+                Log::info('Creating detail with data:', $detailData);
+                
+                PermohonanBarangDetail::create($detailData);
+                Log::info('Detail created successfully');
             }
 
             DB::commit();
+            Log::info('Transaction committed successfully');
+            
             return redirect()->route('work-order.index')->with('success', 'Work Order berhasil dibuat!');
 
         } catch (\Exception $e) {
             DB::rollback();
+            Log::error('Error in store method:', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
@@ -337,7 +357,6 @@ class PermohonanBarangController extends Controller
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
-            'periode_bulan' => 'nullable|string|max:50',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
@@ -356,7 +375,6 @@ class PermohonanBarangController extends Controller
             $permohonan->update([
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
-                'periode_bulan' => $request->periode_bulan,
                 'requested_by' => $requestedByUser->name,
                 'updated_by' => Auth::id()
             ]);
@@ -826,5 +844,30 @@ class PermohonanBarangController extends Controller
         $filename = 'work-order-' . $nomor . '.pdf';
         $pdf = Pdf::loadView('work-order.print', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         return $pdf->download($filename);
+    }
+
+    /**
+     * Print the specified Work Order for browser
+     */
+    public function printBrowser($id)
+    {
+        $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($permohonan->requested_by_user_id) {
+            $requestedByUser = \App\Models\User::find($permohonan->requested_by_user_id);
+        }
+        if ($permohonan->acknowledged_by_user_id) {
+            $acknowledgedByUser = \App\Models\User::find($permohonan->acknowledged_by_user_id);
+        }
+        if ($permohonan->approved_by_user_id) {
+            $approvedByUser = \App\Models\User::find($permohonan->approved_by_user_id);
+        }
+        
+        return view('work-order.print-browser', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
     }
 }
