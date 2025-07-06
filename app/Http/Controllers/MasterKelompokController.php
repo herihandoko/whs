@@ -60,6 +60,8 @@ class MasterKelompokController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_kelompok'] = strtoupper($data['kode_kelompok']);
+        $data['nama_kelompok'] = strtoupper($data['nama_kelompok']);
         $data['created_by'] = Auth::id();
         MasterKelompok::create($data);
 
@@ -102,6 +104,8 @@ class MasterKelompokController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_kelompok'] = strtoupper($data['kode_kelompok']);
+        $data['nama_kelompok'] = strtoupper($data['nama_kelompok']);
         $data['updated_by'] = Auth::id();
         $kelompok->update($data);
 

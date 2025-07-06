@@ -84,6 +84,8 @@ class MasterMerekController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_merek'] = strtoupper($data['kode_merek']);
+        $data['nama_merek'] = strtoupper($data['nama_merek']);
         $data['created_by'] = Auth::id();
         MasterMerek::create($data);
 
@@ -125,6 +127,8 @@ class MasterMerekController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_merek'] = strtoupper($data['kode_merek']);
+        $data['nama_merek'] = strtoupper($data['nama_merek']);
         $data['updated_by'] = Auth::id();
         $merek->update($data);
 

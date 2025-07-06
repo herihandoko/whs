@@ -48,4 +48,12 @@ class MasterPosisiBarang extends Model
             ->logOnlyDirty()
             ->useLogName('master_posisi_barang');
     }
+
+    /**
+     * Set the nama attribute to uppercase.
+     */
+    public function setNamaAttribute($value)
+    {
+        $this->attributes['nama'] = strtoupper($value);
+    }
 }

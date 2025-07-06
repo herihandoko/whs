@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (spareparts && spareparts.length > 0) {
             for (var i = 0; i < spareparts.length; i++) {
                 var sp = spareparts[i];
-                var merekName = sp.merek && sp.merek.nama_merek ? sp.merek.nama_merek : '-';
+                var merekName = '-';
                 var currentStock = sp.current_stock || 0;
                 var selected = selectedSparepart && sp.id == selectedSparepart.id ? 'selected' : '';
                 sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" data-stock="' + currentStock + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + ' (Stock: ' + currentStock + ')</option>';
@@ -447,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
                                 nomor_part: item.nomor_part,
                                 nama_part: item.nama_part,
-                                nama_merek: item.merek ? item.merek.nama_merek : '-',
+                                nama_merek: '-',
                                 current_stock: item.current_stock || 0
                             });
                         });

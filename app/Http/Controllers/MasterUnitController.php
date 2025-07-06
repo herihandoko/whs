@@ -33,13 +33,13 @@ class MasterUnitController extends Controller
         }
 
         // Filter merek
-        if ($request->has('kode_merek') && !empty($request->kode_merek)) {
-            $query->where('kode_merek', 'like', '%' . $request->kode_merek . '%');
+        if ($request->has('merek_id_hidden') && !empty($request->merek_id_hidden)) {
+            $query->where('kode_merek', $request->merek_id_hidden);
         }
 
         // Filter jenis unit
-        if ($request->has('id_jenis_unit') && !empty($request->id_jenis_unit)) {
-            $query->where('id_jenis_unit', $request->id_jenis_unit);
+        if ($request->has('jenis_unit_id_hidden') && !empty($request->jenis_unit_id_hidden)) {
+            $query->where('id_jenis_unit', $request->jenis_unit_id_hidden);
         }
 
         // Filter serial number
@@ -48,10 +48,10 @@ class MasterUnitController extends Controller
         }
 
         $unit = $query->paginate(10);
-        $merek = MasterMerek::orderBy('nama_merek', 'asc')->get();
-        $jenisUnit = MasterJenisUnit::orderBy('nama', 'asc')->get();
+        $mereks = MasterMerek::orderBy('nama_merek', 'asc')->get();
+        $jenisUnits = MasterJenisUnit::orderBy('nama', 'asc')->get();
         
-        return view('master.unit.index', compact('unit', 'merek', 'jenisUnit'));
+        return view('master.unit.index', compact('unit', 'mereks', 'jenisUnits'));
     }
 
     public function create()
@@ -83,6 +83,9 @@ class MasterUnitController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_unit'] = strtoupper($data['kode_unit']);
+        $data['nama_unit'] = strtoupper($data['nama_unit']);
+        $data['serial_number'] = strtoupper($data['serial_number']);
         $data['created_by'] = Auth::id();
         
         MasterUnit::create($data);
@@ -130,6 +133,9 @@ class MasterUnitController extends Controller
         ]);
 
         $data = $request->all();
+        $data['kode_unit'] = strtoupper($data['kode_unit']);
+        $data['nama_unit'] = strtoupper($data['nama_unit']);
+        $data['serial_number'] = strtoupper($data['serial_number']);
         $data['updated_by'] = Auth::id();
         
         $unit->update($data);

@@ -1,4 +1,3 @@
-
 <div class="card">
     <div class="card-header">
         <h4 class="card-title">Filter</h4>
@@ -15,59 +14,12 @@
                     <input type="text" class="form-control" name="nama_part" value="{{ request('nama_part') }}" placeholder="Cari nama part...">
                 </div>
                 <div class="col-md-3 mb-1">
-                    <label class="form-label">Merek</label>
-                    <select name="merek_id" class="form-control">
-                        <option value="">Semua Merek</option>
-                        @foreach($mereks as $merek)
-                        <option value="{{ $merek->id }}" {{ request('merek_id') == $merek->id ? 'selected' : '' }}>
-                            {{ $merek->nama_merek }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 mb-1">
-                    <label class="form-label">Jenis</label>
-                    <select name="jenis_id" class="form-control">
-                        <option value="">Semua Jenis</option>
-                        @foreach($jenisBarangs as $jenis)
-                        <option value="{{ $jenis->id }}" {{ request('jenis_id') == $jenis->id ? 'selected' : '' }}>
-                            {{ $jenis->nama_jenis }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 mb-1">
                     <label class="form-label">Kelompok</label>
-                    <select name="kelompok_id" class="form-control">
-                        <option value="">Semua Kelompok</option>
-                        @foreach($kelompoks as $kelompok)
-                        <option value="{{ $kelompok->id }}" {{ request('kelompok_id') == $kelompok->id ? 'selected' : '' }}>
-                            {{ $kelompok->nama_kelompok }}
-                        </option>
-                        @endforeach
-                    </select>
+                    <input type="text" class="form-control autocomplete-input" name="kelompok_id" value="{{ request('kelompok_id') }}" placeholder="Ketik minimal 3 karakter..." data-source="kelompoks" data-field="id" data-display="nama_kelompok">
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Supplier</label>
-                    <select name="supplier_id" class="form-control">
-                        <option value="">Semua Supplier</option>
-                        @foreach($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}" {{ request('supplier_id') == $supplier->id ? 'selected' : '' }}>
-                            {{ $supplier->nama_supplier }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3 mb-1">
-                    <label class="form-label">Satuan</label>
-                    <select name="satuan_id" class="form-control">
-                        <option value="">Semua Satuan</option>
-                        @foreach($satuans as $satuan)
-                        <option value="{{ $satuan->id }}" {{ request('satuan_id') == $satuan->id ? 'selected' : '' }}>
-                            {{ $satuan->nama_satuan }}
-                        </option>
-                        @endforeach
-                    </select>
+                    <input type="text" class="form-control autocomplete-input" name="supplier_id" value="{{ request('supplier_id') }}" placeholder="Ketik minimal 3 karakter..." data-source="suppliers" data-field="id" data-display="nama_supplier">
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -81,3 +33,96 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    console.log('Sparepart filter script loaded');
+    
+    // Data for autocomplete
+    const kelompoks = @json($kelompoks);
+    const suppliers = @json($suppliers);
+    
+    // Initialize autocomplete for Kelompok
+    $('input[name="kelompok_id"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = kelompoks.filter(kelompok => 
+                kelompok.nama_kelompok.toLowerCase().includes(term)
+            ).map(kelompok => ({
+                label: kelompok.nama_kelompok,
+                value: kelompok.id
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+    
+    // Initialize autocomplete for Supplier
+    $('input[name="supplier_id"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = suppliers.filter(supplier => 
+                supplier.nama_supplier.toLowerCase().includes(term)
+            ).map(supplier => ({
+                label: supplier.nama_supplier,
+                value: supplier.id
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+});
+</script>
+
+<style>
+.autocomplete-dropdown {
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 9999;
+}
+
+.autocomplete-dropdown .ui-menu-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.autocomplete-dropdown .ui-menu-item:hover,
+.autocomplete-dropdown .ui-menu-item.ui-state-focus {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+.autocomplete-dropdown .ui-menu-item:last-child {
+    border-bottom: none;
+}
+</style>
+@endpush

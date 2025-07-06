@@ -15,11 +15,11 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Unit Code</label>
-                    <input type="text" class="form-control" name="unit_code" value="{{ request('unit_code') }}" placeholder="Cari unit code...">
+                    <input type="text" class="form-control autocomplete-input" name="unit_code" value="{{ request('unit_code') }}" placeholder="Ketik minimal 3 karakter..." data-source="units" data-field="kode_unit" data-display="kode_unit">
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Unit Name</label>
-                    <input type="text" class="form-control" name="unit_name" value="{{ request('unit_name') }}" placeholder="Cari unit name...">
+                    <input type="text" class="form-control autocomplete-input" name="unit_name" value="{{ request('unit_name') }}" placeholder="Ketik minimal 3 karakter..." data-source="units" data-field="nama_unit" data-display="nama_unit">
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Serial Number</label>
@@ -46,7 +46,7 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Sparepart</label>
-                    <input type="text" class="form-control" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Cari nomor sparepart...">
+                    <input type="text" class="form-control autocomplete-input" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -59,4 +59,126 @@
             </div>
         </form>
     </div>
-</div> 
+</div>
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    console.log('Work Order filter script loaded');
+    
+    // Data for autocomplete
+    const units = @json($units);
+    const spareparts = @json($spareparts);
+    
+    // Initialize autocomplete for Unit Code
+    $('input[name="unit_code"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = units.filter(unit => 
+                unit.kode_unit.toLowerCase().includes(term) ||
+                unit.nama_unit.toLowerCase().includes(term)
+            ).map(unit => ({
+                label: `${unit.kode_unit} - ${unit.nama_unit}`,
+                value: unit.kode_unit
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+    
+    // Initialize autocomplete for Unit Name
+    $('input[name="unit_name"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = units.filter(unit => 
+                unit.nama_unit.toLowerCase().includes(term) ||
+                unit.kode_unit.toLowerCase().includes(term)
+            ).map(unit => ({
+                label: `${unit.nama_unit} (${unit.kode_unit})`,
+                value: unit.nama_unit
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+    
+    // Initialize autocomplete for Nomor Sparepart
+    $('input[name="nomor_part"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = spareparts.filter(sparepart => 
+                sparepart.nomor_part.toLowerCase().includes(term) ||
+                sparepart.nama_part.toLowerCase().includes(term)
+            ).map(sparepart => ({
+                label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
+                value: sparepart.nomor_part
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+});
+</script>
+
+<style>
+.autocomplete-dropdown {
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 9999;
+}
+
+.autocomplete-dropdown .ui-menu-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.autocomplete-dropdown .ui-menu-item:hover,
+.autocomplete-dropdown .ui-menu-item.ui-state-focus {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+.autocomplete-dropdown .ui-menu-item:last-child {
+    border-bottom: none;
+}
+</style>
+@endpush 

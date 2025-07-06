@@ -48,4 +48,20 @@ class MasterSatuan extends Model
             ->logOnlyDirty()
             ->useLogName('master_satuan');
     }
+
+    /**
+     * Set the kode_satuan attribute to uppercase.
+     */
+    public function setKodeSatuanAttribute($value)
+    {
+        $this->attributes['kode_satuan'] = strtoupper($value);
+    }
+
+    /**
+     * Set the nama_satuan attribute to uppercase.
+     */
+    public function setNamaSatuanAttribute($value)
+    {
+        $this->attributes['nama_satuan'] = strtoupper($value);
+    }
 } 

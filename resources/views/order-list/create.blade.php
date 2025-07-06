@@ -595,7 +595,7 @@ function addItem() {
                             text: item.nomor_part + ' - ' + item.nama_part,
                             nomor_part: item.nomor_part,
                             nama_part: item.nama_part,
-                            nama_merek: item.merek ? item.merek.nama_merek : '-'
+                            nama_merek: '-'
                         });
                     });
                     
@@ -1018,11 +1018,10 @@ function populateDropdownItems(counter, data) {
             var item = document.createElement('div');
             item.className = 'sparepart-item p-2 border-bottom';
             item.style.cursor = 'pointer';
-            item.setAttribute('data-search-text', (sparepart.nomor_part + ' ' + sparepart.nama_part + ' ' + (sparepart.merek ? sparepart.merek.nama_merek : '')).toLowerCase());
+            item.setAttribute('data-search-text', (sparepart.nomor_part + ' ' + sparepart.nama_part).toLowerCase());
             item.innerHTML = `
                 <div class="fw-bold">${sparepart.nomor_part}</div>
                 <div class="small text-muted">${sparepart.nama_part}</div>
-                <div class="small text-muted">Merek: ${sparepart.merek ? sparepart.merek.nama_merek : '-'}</div>
             `;
             
             item.addEventListener('click', function() {
@@ -1086,7 +1085,7 @@ function selectSparepart(counter, sparepart) {
     // Update other fields
     document.getElementById('nomor-part-' + counter).value = sparepart.nomor_part;
     document.getElementById('nama-part-' + counter).value = sparepart.nama_part;
-    document.getElementById('nama-merek-' + counter).value = sparepart.merek ? sparepart.merek.nama_merek : '-';
+    document.getElementById('nama-merek-' + counter).value = '-';
     
     // Hide dropdown
     dropdown.style.display = 'none';

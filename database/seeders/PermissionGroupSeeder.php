@@ -106,7 +106,8 @@ class PermissionGroupSeeder extends Seeder
             // Inventory
             'inventory' => [
                 'view_inventory', 'create_inventory', 'edit_inventory', 'delete_inventory',
-                'view_sparepart', 'create_sparepart', 'edit_sparepart', 'delete_sparepart'
+                'view_sparepart', 'create_sparepart', 'edit_sparepart', 'delete_sparepart',
+                'view_stock_outs', 'create_stock_outs', 'edit_stock_outs', 'delete_stock_outs'
             ],
 
             // Master Data

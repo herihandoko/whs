@@ -55,4 +55,12 @@ class MasterSupplier extends Model
             ->logOnlyDirty()
             ->useLogName('master_supplier');
     }
+
+    /**
+     * Set the nama_supplier attribute to uppercase.
+     */
+    public function setNamaSupplierAttribute($value)
+    {
+        $this->attributes['nama_supplier'] = strtoupper($value);
+    }
 }

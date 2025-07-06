@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PermohonanBarang;
 use App\Models\PermohonanBarangDetail;
 use App\Models\Sparepart;
-use App\Models\MasterMerek;
+
 use App\Models\MasterUnit;
 use App\Models\User;
 use App\Notifications\WorkOrderNotification;
@@ -96,7 +96,13 @@ class PermohonanBarangController extends Controller
 
         $workOrders = $query->orderBy('created_at', 'desc')->paginate(25);
 
-        return view('work-order.index', compact('workOrders'));
+        // Get units for filter autocomplete
+        $units = MasterUnit::all();
+
+        // Get spareparts for filter autocomplete
+        $spareparts = Sparepart::all();
+
+        return view('work-order.index', compact('workOrders', 'units', 'spareparts'));
     }
 
     /**
@@ -725,7 +731,7 @@ class PermohonanBarangController extends Controller
         $currentUser = Auth::user();
         $search = $request->get('search', '');
 
-        $query = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan']);
+        $query = Sparepart::with(['kelompok', 'supplier']);
 
         // Filter by user location
         if (!$currentUser->hasRole('super-admin')) {
@@ -736,10 +742,7 @@ class PermohonanBarangController extends Controller
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('nomor_part', 'like', "%{$search}%")
-                  ->orWhere('nama_part', 'like', "%{$search}%")
-                  ->orWhereHas('merek', function($merekQ) use ($search) {
-                      $merekQ->where('nama_merek', 'like', "%{$search}%");
-                  });
+                  ->orWhere('nama_part', 'like', "%{$search}%");
             });
         }
 

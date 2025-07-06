@@ -8,6 +8,7 @@ use App\Models\MasterDataLokasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Models\Activity;
 
 class InventoryController extends Controller
@@ -56,8 +57,8 @@ class InventoryController extends Controller
         }
 
         // Apply location filter (only for super admin)
-        if ($request->filled('lokasi_id') && $user->hasRole('super-admin')) {
-            $query->where('lokasi_id', $request->lokasi_id);
+        if ($request->filled('lokasi_id_hidden') && $user->hasRole('super-admin')) {
+            $query->where('lokasi_id', $request->lokasi_id_hidden);
         }
 
         $inventories = $query->orderBy('updated_at', 'desc')->paginate(15);
@@ -76,7 +77,7 @@ class InventoryController extends Controller
         $user = Auth::user();
         
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan']);
+        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
@@ -168,7 +169,7 @@ class InventoryController extends Controller
         }
 
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan']);
+        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }

@@ -80,6 +80,7 @@ class MasterJenisUnitController extends Controller
         DB::beginTransaction();
         try {
             $data = $request->all();
+            $data['nama'] = strtoupper($data['nama']);
             $data['created_by'] = Auth::id();
             MasterJenisUnit::create($data);
             DB::commit();
@@ -118,6 +119,7 @@ class MasterJenisUnitController extends Controller
         try {
             $jenis_unit = MasterJenisUnit::findOrFail($id);
             $data = $request->all();
+            $data['nama'] = strtoupper($data['nama']);
             $data['updated_by'] = Auth::id();
             $jenis_unit->update($data);
             DB::commit();

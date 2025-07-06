@@ -48,4 +48,12 @@ class MasterStatusOrderList extends Model
             ->logOnlyDirty()
             ->useLogName('master_status_order_list');
     }
+
+    /**
+     * Set the status_name attribute to uppercase.
+     */
+    public function setStatusNameAttribute($value)
+    {
+        $this->attributes['status_name'] = strtoupper($value);
+    }
 } 

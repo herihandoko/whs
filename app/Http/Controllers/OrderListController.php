@@ -74,8 +74,14 @@ class OrderListController extends Controller
         }
 
         $orderLists = $query->orderBy('created_at', 'desc')->paginate(25);
+
+        // Get units for filter autocomplete
+        $units = MasterUnit::all();
+
+        // Get spareparts for filter autocomplete
+        $spareparts = Sparepart::all();
             
-        return view('order-list.index', compact('orderLists'));
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts'));
     }
 
     /**
@@ -448,7 +454,7 @@ class OrderListController extends Controller
     {
         $userLocationId = Auth::user()->id_lokasi;
         
-        $query = Sparepart::with('merek')->where('lokasi_id', $userLocationId);
+        $query = Sparepart::where('lokasi_id', $userLocationId);
         
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {
@@ -534,7 +540,7 @@ class OrderListController extends Controller
      */
     public function getItems(string $id)
     {
-        $orderList = OrderList::with(['details.sparepart.merek', 'details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
         $items = [];
         foreach ($orderList->details as $detail) {

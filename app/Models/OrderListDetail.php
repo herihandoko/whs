@@ -94,13 +94,8 @@ class OrderListDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Get brand name from MasterMerek
-                    if ($sparepart->merek_id) {
-                        $merek = MasterMerek::find($sparepart->merek_id);
-                        if ($merek) {
-                            $detail->nama_merek = $merek->nama_merek;
-                        }
-                    }
+                    // Set default brand name
+                    $detail->nama_merek = '-';
                 }
             }
         });
@@ -112,13 +107,8 @@ class OrderListDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Get brand name from MasterMerek
-                    if ($sparepart->merek_id) {
-                        $merek = MasterMerek::find($sparepart->merek_id);
-                        if ($merek) {
-                            $detail->nama_merek = $merek->nama_merek;
-                        }
-                    }
+                    // Set default brand name
+                    $detail->nama_merek = '-';
                 }
             }
         });

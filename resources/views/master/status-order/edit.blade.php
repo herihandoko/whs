@@ -29,7 +29,9 @@
                                 <label class="form-label" for="status_name">Nama Status <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('status_name') is-invalid @enderror"
                                     id="status_name" name="status_name" value="{{ old('status_name', $statusOrder->status_name) }}"
-                                    placeholder="Masukkan nama status">
+                                    placeholder="Masukkan nama status"
+                                    style="text-transform: uppercase;"
+                                    oninput="this.value = this.value.toUpperCase()">
                                 @error('status_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

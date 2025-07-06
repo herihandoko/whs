@@ -27,7 +27,7 @@
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_biaya">Nama Biaya</label>
-                                <input type="text" class="form-control @error('nama_biaya') is-invalid @enderror" id="nama_biaya" name="nama_biaya" value="{{ old('nama_biaya', $biayaTambahan->nama_biaya) }}" placeholder="Masukkan nama biaya" required maxlength="150">
+                                <input type="text" class="form-control @error('nama_biaya') is-invalid @enderror" id="nama_biaya" name="nama_biaya" value="{{ old('nama_biaya', $biayaTambahan->nama_biaya) }}" placeholder="Masukkan nama biaya" required maxlength="150" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_biaya')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

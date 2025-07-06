@@ -19,12 +19,9 @@ class Sparepart extends Model
         'nama_part',
         'ukuran_sparepart',
         'description_sparepart',
-        'merek_id',
-        'jenis_id',
         'kelompok_id',
         'supplier_id',
         'peringatan_stock',
-        'satuan_id',
         'lokasi_id',
         'created_by',
         'updated_by',
@@ -36,16 +33,6 @@ class Sparepart extends Model
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
-    public function merek()
-    {
-        return $this->belongsTo(MasterMerek::class, 'merek_id');
-    }
-
-    public function jenis()
-    {
-        return $this->belongsTo(MasterJenisBarang::class, 'jenis_id');
-    }
-
     public function kelompok()
     {
         return $this->belongsTo(MasterKelompok::class, 'kelompok_id');
@@ -54,11 +41,6 @@ class Sparepart extends Model
     public function supplier()
     {
         return $this->belongsTo(MasterSupplier::class, 'supplier_id');
-    }
-
-    public function satuan()
-    {
-        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
     }
 
     public function creator()
@@ -163,5 +145,47 @@ class Sparepart extends Model
         }
         
         return $inventory->stock_status_text;
+    }
+
+    /**
+     * Set the nomor_part attribute to uppercase.
+     */
+    public function setNomorPartAttribute($value)
+    {
+        $this->attributes['nomor_part'] = strtoupper($value);
+    }
+
+    /**
+     * Set the nama_part attribute to uppercase.
+     */
+    public function setNamaPartAttribute($value)
+    {
+        $this->attributes['nama_part'] = strtoupper($value);
+    }
+
+    /**
+     * Sparepart pengganti (interchange/substitute) untuk sparepart ini
+     */
+    public function interchanges()
+    {
+        return $this->belongsToMany(
+            Sparepart::class,
+            'sparepart_interchanges',
+            'sparepart_id', // sparepart utama
+            'interchange_id' // sparepart pengganti
+        );
+    }
+
+    /**
+     * Sparepart ini adalah pengganti untuk sparepart lain
+     */
+    public function isInterchangeOf()
+    {
+        return $this->belongsToMany(
+            Sparepart::class,
+            'sparepart_interchanges',
+            'interchange_id', // sparepart pengganti
+            'sparepart_id' // sparepart utama
+        );
     }
 }

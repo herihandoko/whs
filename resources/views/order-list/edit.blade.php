@@ -358,7 +358,7 @@ function initializeSelect2() {
                         text: item.nomor_part + ' - ' + item.nama_part,
                         nomor_part: item.nomor_part,
                         nama_part: item.nama_part,
-                        nama_merek: item.merek ? item.merek.nama_merek : '-'
+                        nama_merek: '-'
                     });
                 });
                 
@@ -450,7 +450,7 @@ function addItem(existingDetail = null) {
         selectHtml = `<select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
             <option value="">Pilih Sparepart</option>
             ${spareparts.map(function(sp) {
-                return `<option value="${String(sp.id)}" data-nomor_part="${sp.nomor_part}" data-nama_part="${sp.nama_part}" data-nama_merek="${sp.merek ? sp.merek.nama_merek : '-'}" ${String(selectedSparepart) == String(sp.id) ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`;
+                return `<option value="${String(sp.id)}" data-nomor_part="${sp.nomor_part}" data-nama_part="${sp.nama_part}" data-nama_merek="-" ${String(selectedSparepart) == String(sp.id) ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`;
             }).join('')}
         </select>`;
     } else {
@@ -524,7 +524,7 @@ function addItem(existingDetail = null) {
                             text: item.nomor_part + ' - ' + item.nama_part,
                             nomor_part: item.nomor_part,
                             nama_part: item.nama_part,
-                            nama_merek: item.merek ? item.merek.nama_merek : '-'
+                            nama_merek: '-'
                         });
                     });
                     return {

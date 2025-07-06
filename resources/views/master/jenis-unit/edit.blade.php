@@ -45,7 +45,9 @@
                                     name="nama" 
                                     value="{{ old('nama', $jenis_unit->nama) }}"
                                     placeholder="Masukkan nama jenis unit"
-                                    required>
+                                    required
+                                    style="text-transform: uppercase;"
+                                    oninput="this.value = this.value.toUpperCase()">
                                 @error('nama')
                                     <div class="invalid-feedback">
                                         {{ $message }}

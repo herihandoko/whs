@@ -31,4 +31,12 @@ class MasterJenisBarang extends Model
             ->logOnlyDirty()
             ->useLogName('master_jenis_barang');
     }
+
+    /**
+     * Set the nama_jenis attribute to uppercase.
+     */
+    public function setNamaJenisAttribute($value)
+    {
+        $this->attributes['nama_jenis'] = strtoupper($value);
+    }
 }

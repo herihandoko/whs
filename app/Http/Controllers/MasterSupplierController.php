@@ -40,14 +40,14 @@ class MasterSupplierController extends Controller
         
         $validator = Validator::make($request->all(), [
             'nama_supplier' => 'required|max:255',
-            'alamat' => 'required',
+            'alamat' => 'nullable|max:500',
             'kota' => 'nullable|max:100',
             'propinsi' => 'nullable|max:100',
             'negara' => 'nullable|max:100',
             'kode_pos' => 'nullable|max:10',
-            'telepon' => 'required|max:20',
-            'email' => 'required|email|max:100',
-            'kontak_person' => 'required|max:100',
+            'telepon' => 'nullable|max:20',
+            'email' => 'nullable|email|max:100',
+            'kontak_person' => 'nullable|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -58,6 +58,7 @@ class MasterSupplierController extends Controller
         }
 
         $data = $request->all();
+        $data['nama_supplier'] = strtoupper($data['nama_supplier']);
         $data['created_by'] = Auth::id();
         
         MasterSupplier::create($data);
@@ -84,14 +85,14 @@ class MasterSupplierController extends Controller
         
         $validator = Validator::make($request->all(), [
             'nama_supplier' => 'required|max:255',
-            'alamat' => 'required',
+            'alamat' => 'nullable|max:500',
             'kota' => 'nullable|max:100',
             'propinsi' => 'nullable|max:100',
             'negara' => 'nullable|max:100',
             'kode_pos' => 'nullable|max:10',
-            'telepon' => 'required|max:20',
-            'email' => 'required|email|max:100',
-            'kontak_person' => 'required|max:100',
+            'telepon' => 'nullable|max:20',
+            'email' => 'nullable|email|max:100',
+            'kontak_person' => 'nullable|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -102,6 +103,7 @@ class MasterSupplierController extends Controller
         }
 
         $data = $request->all();
+        $data['nama_supplier'] = strtoupper($data['nama_supplier']);
         $data['updated_by'] = Auth::id();
         
         $supplier->update($data);

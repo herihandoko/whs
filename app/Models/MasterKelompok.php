@@ -36,4 +36,20 @@ class MasterKelompok extends Model
             ->logOnlyDirty()
             ->useLogName('master_kelompok');
     }
+
+    /**
+     * Set the kode_kelompok attribute to uppercase.
+     */
+    public function setKodeKelompokAttribute($value)
+    {
+        $this->attributes['kode_kelompok'] = strtoupper($value);
+    }
+
+    /**
+     * Set the nama_kelompok attribute to uppercase.
+     */
+    public function setNamaKelompokAttribute($value)
+    {
+        $this->attributes['nama_kelompok'] = strtoupper($value);
+    }
 }

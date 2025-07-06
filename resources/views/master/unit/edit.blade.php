@@ -27,7 +27,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="kode_unit">Kode Unit</label>
-                                <input type="text" class="form-control @error('kode_unit') is-invalid @enderror" id="kode_unit" name="kode_unit" value="{{ old('kode_unit', $unit->kode_unit) }}" placeholder="Masukkan kode unit" required maxlength="20">
+                                <input type="text" class="form-control @error('kode_unit') is-invalid @enderror" id="kode_unit" name="kode_unit" value="{{ old('kode_unit', $unit->kode_unit) }}" placeholder="Masukkan kode unit" required maxlength="20" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('kode_unit')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -36,7 +36,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_unit">Nama Unit</label>
-                                <input type="text" class="form-control @error('nama_unit') is-invalid @enderror" id="nama_unit" name="nama_unit" value="{{ old('nama_unit', $unit->nama_unit) }}" placeholder="Masukkan nama unit" required maxlength="100">
+                                <input type="text" class="form-control @error('nama_unit') is-invalid @enderror" id="nama_unit" name="nama_unit" value="{{ old('nama_unit', $unit->nama_unit) }}" placeholder="Masukkan nama unit" required maxlength="100" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_unit')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -77,7 +77,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="serial_number">Serial Number</label>
-                                <input type="text" class="form-control @error('serial_number') is-invalid @enderror" id="serial_number" name="serial_number" value="{{ old('serial_number', $unit->serial_number) }}" placeholder="Masukkan serial number" required maxlength="50">
+                                <input type="text" class="form-control @error('serial_number') is-invalid @enderror" id="serial_number" name="serial_number" value="{{ old('serial_number', $unit->serial_number) }}" placeholder="Masukkan serial number" required maxlength="50" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('serial_number')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

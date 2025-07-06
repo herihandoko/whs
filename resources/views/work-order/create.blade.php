@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
                                 nomor_part: item.nomor_part,
                                 nama_part: item.nama_part,
-                                nama_merek: item.merek ? item.merek.nama_merek : '-',
+                                nama_merek: '-',
                                 current_stock: item.current_stock || 0
                             });
                         });

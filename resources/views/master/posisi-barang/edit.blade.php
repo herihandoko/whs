@@ -42,7 +42,7 @@
                                 <label class="form-label" for="nama">Nama Posisi</label>
                                 <input type="text" class="form-control @error('nama') is-invalid @enderror"
                                     id="nama" name="nama" value="{{ old('nama', $posisiBarang->nama) }}"
-                                    placeholder="Masukkan nama posisi">
+                                    placeholder="Masukkan nama posisi" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

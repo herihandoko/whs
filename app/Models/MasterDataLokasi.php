@@ -88,4 +88,20 @@ class MasterDataLokasi extends Model
             return $query->where('lokasi_email', 'like', '%' . $lokasi_email . '%');
         });
     }
+
+    /**
+     * Set the lokasi_nama attribute to uppercase.
+     */
+    public function setLokasiNamaAttribute($value)
+    {
+        $this->attributes['lokasi_nama'] = strtoupper($value);
+    }
+
+    /**
+     * Set the lokasi_initial attribute to uppercase.
+     */
+    public function setLokasiInitialAttribute($value)
+    {
+        $this->attributes['lokasi_initial'] = strtoupper($value);
+    }
 }
