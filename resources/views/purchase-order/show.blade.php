@@ -160,7 +160,7 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $detail->nomor_part }}</td>
                                         <td>{{ $detail->nama_part }}</td>
-                                        <td>{{ $detail->nama_merek }}</td>
+                                        <td>{{ $detail->nama_merek ?? '-' }}</td>
                                         <td class="text-center">{{ $detail->qty_requested }}</td>
                                         <td class="text-center">{{ $detail->qty_ordered }}</td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>

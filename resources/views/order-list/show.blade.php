@@ -177,7 +177,7 @@
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $detail->nomor_part }}</td>
                                                 <td>{{ $detail->nama_part }}</td>
-                                                <td>{{ $detail->nama_merek }}</td>
+                                                <td>{{ $detail->nama_merek ?? '-' }}</td>
                                                 <td>{{ $detail->jumlah_permintaan }}</td>
                                                 <td>{{ $detail->qty_po }}</td>
                                                 <td>{{ $detail->remaining_qty }}</td>

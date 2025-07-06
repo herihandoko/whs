@@ -226,7 +226,7 @@ class PermohonanBarang extends Model
     // Check if WO can be rejected
     public function canBeRejected()
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
     }
 
     // Check if WO can be cancelled

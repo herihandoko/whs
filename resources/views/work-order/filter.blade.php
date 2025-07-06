@@ -64,8 +64,6 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    console.log('Work Order filter script loaded');
-    
     // Data for autocomplete
     const units = @json($units);
     const spareparts = @json($spareparts);

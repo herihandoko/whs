@@ -28,6 +28,8 @@ class Sparepart extends Model
         'deleted_by'
     ];
 
+    protected $appends = ['current_stock'];
+
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
@@ -42,6 +44,8 @@ class Sparepart extends Model
     {
         return $this->belongsTo(MasterSupplier::class, 'supplier_id');
     }
+
+
 
     public function creator()
     {
@@ -85,10 +89,9 @@ class Sparepart extends Model
     }
 
     // Get current stock quantity
-    public function getCurrentStockAttribute($lokasiId = null)
+    public function getCurrentStockAttribute()
     {
-        $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
-        return Inventory::getCurrentStock($this->id, $lokasiId);
+        return \App\Models\Inventory::getCurrentStock($this->id, $this->lokasi_id);
     }
 
     public function getCurrentStockByLocation($lokasiId)

@@ -113,8 +113,7 @@ Route::middleware('auth')->group(function () {
 
     // Work Order Routes
     Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
-    Route::post('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
-    Route::get('work-order/{id}/approve-simple', [PermohonanBarangController::class, 'approveSimple'])->name('work-order.approve-simple');
+    Route::get('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
     Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::post('work-order/{id}/reject', [PermohonanBarangController::class, 'reject'])->name('work-order.reject');
     Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');

@@ -20,6 +20,7 @@ class PermohonanBarangDetail extends Model
         'sparepart_id',
         'nomor_part',
         'nama_part',
+        'satuan_id',
         'nama_merek',
         'sisa_barang',
         'jumlah_permintaan',
@@ -43,6 +44,11 @@ class PermohonanBarangDetail extends Model
     public function sparepart()
     {
         return $this->belongsTo(Sparepart::class, 'sparepart_id');
+    }
+
+    public function satuan()
+    {
+        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
     }
 
     public function creator()
