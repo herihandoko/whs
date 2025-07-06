@@ -245,7 +245,10 @@
                 @foreach ($orderList->details as $i => $detail)
                     <tr>
                         <td class="text-center">{{ $i + 1 }}</td>
-                        <td class="text-center">{{ $detail->jumlah_permintaan }} PCS</td>
+                        <td class="text-center">
+                            {{ $detail->jumlah_permintaan }}
+                            {{ $detail->satuan ? $detail->satuan->nama_satuan : ($detail->satuan_id ? '' : 'PCS') }}
+                        </td>
                         <td>{{ $detail->nomor_part }}</td>
                         <td>{{ $detail->nama_part }}</td>
                         <td class="remarks">{{ $detail->keterangan ?? '' }}</td>

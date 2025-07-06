@@ -167,7 +167,7 @@
                                                     <th width="20%">Sparepart</th>
                                                     <th width="15%">Nomor Part</th>
                                                     <th width="20%">Nama Part</th>
-                                                    <th width="10%">Merek</th>
+                                                    <th width="10%">Satuan</th>
                                                     <th width="10%">Jumlah</th>
                                                     <th width="15%">Keterangan</th>
                                                     <th width="5%">Aksi</th>
@@ -431,7 +431,7 @@ function addItem(existingDetail = null) {
     var selectedSparepart = '';
     var nomorPart = '';
     var namaPart = '';
-    var namaMerek = '';
+    var satuanId = '';
     var jumlahPermintaan = '';
     var keterangan = '';
     
@@ -439,7 +439,7 @@ function addItem(existingDetail = null) {
         selectedSparepart = existingDetail.sparepart_id ? String(existingDetail.sparepart_id) : '';
         nomorPart = existingDetail.nomor_part;
         namaPart = existingDetail.nama_part;
-        namaMerek = existingDetail.nama_merek;
+        satuanId = existingDetail.satuan_id ? String(existingDetail.satuan_id) : '';
         jumlahPermintaan = existingDetail.jumlah_permintaan;
         keterangan = existingDetail.keterangan || '';
     }
@@ -471,7 +471,12 @@ function addItem(existingDetail = null) {
             <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${namaPart}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_merek]" id="nama-merek-${itemCounter}" value="${namaMerek}" readonly>
+            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+                <option value="">Pilih Satuan</option>
+                @foreach($satuan as $s)
+                    <option value="{{ $s->id }}" ${satuanId == '{{ $s->id }}' ? 'selected' : ''}>{{ $s->nama_satuan }}</option>
+                @endforeach
+            </select>
         </td>
         <td>
             <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" min="1" value="${jumlahPermintaan}" required>

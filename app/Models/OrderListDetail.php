@@ -20,6 +20,7 @@ class OrderListDetail extends Model
         'nomor_part',
         'nama_part',
         'nama_merek',
+        'satuan_id',
         'jumlah_permintaan',
         'qty_po',
         'keterangan',
@@ -42,6 +43,11 @@ class OrderListDetail extends Model
     public function sparepart()
     {
         return $this->belongsTo(Sparepart::class, 'sparepart_id');
+    }
+
+    public function satuan()
+    {
+        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
     }
 
     public function poItems()
@@ -74,6 +80,7 @@ class OrderListDetail extends Model
                 'nomor_part',
                 'nama_part',
                 'nama_merek',
+                'satuan_id',
                 'jumlah_permintaan',
                 'qty_po',
                 'keterangan'
@@ -94,7 +101,7 @@ class OrderListDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Set default brand name
+                    // Set default brand name to '-'
                     $detail->nama_merek = '-';
                 }
             }
@@ -107,7 +114,7 @@ class OrderListDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Set default brand name
+                    // Set default brand name to '-'
                     $detail->nama_merek = '-';
                 }
             }

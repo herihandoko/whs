@@ -45,8 +45,6 @@ class Sparepart extends Model
         return $this->belongsTo(MasterSupplier::class, 'supplier_id');
     }
 
-
-
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -190,5 +188,10 @@ class Sparepart extends Model
             'interchange_id', // sparepart pengganti
             'sparepart_id' // sparepart utama
         );
+    }
+
+    public function satuan()
+    {
+        return $this->belongsTo(\App\Models\MasterSatuan::class, 'satuan_id');
     }
 }
