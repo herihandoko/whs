@@ -135,7 +135,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
-                'status' => OrderList::STATUS_DRAFT,
+                'status' => OrderList::STATUS_PROCESSED_TO_PO,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
@@ -243,7 +243,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
             return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
@@ -318,7 +318,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
             return back()->with('error', 'Order List yang sudah diproses tidak dapat dihapus!');
         }
 

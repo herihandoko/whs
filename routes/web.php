@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\StatusOrderController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\ItemGroupController;
 use App\Http\Controllers\StockOutController;
+use App\Http\Controllers\InquiryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -188,6 +189,12 @@ Route::middleware('auth')->group(function () {
     // Stock Out Routes
     Route::resource('stock-outs', StockOutController::class);
     Route::get('stock-outs/sparepart-list/{kelompokId}', [StockOutController::class, 'sparepartList']);
+
+    // Inquiry Routes
+Route::resource('inquiry', InquiryController::class);
+Route::post('inquiry/order-lists-by-supplier', [InquiryController::class, 'getOrderListsBySupplier'])->name('inquiry.order-lists-by-supplier');
+Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
+Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 });
 
 // Impersonate leave routes - completely outside any middleware groups

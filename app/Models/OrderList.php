@@ -213,7 +213,7 @@ class OrderList extends Model
     // Check if OL can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
     }
 
     // Check if OL can be closed

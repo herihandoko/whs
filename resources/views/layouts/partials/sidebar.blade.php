@@ -82,6 +82,16 @@
             </li>
             @endcanany
 
+            <!-- Inquiry -->
+            @can('view_inquiry')
+            <li class="nav-item {{ request()->is('inquiry*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('inquiry.index') }}">
+                    <i data-feather="help-circle"></i>
+                    <span class="menu-title text-truncate">Inquiry</span>
+                </a>
+            </li>
+            @endcan
+
             <!-- Navigation Header: Master Data -->
             @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order', 'view_sparepart'])
             <li class="navigation-header">
