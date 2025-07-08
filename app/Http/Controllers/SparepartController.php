@@ -20,7 +20,7 @@ class SparepartController extends Controller
 
     public function index(Request $request)
     {
-        $this->middleware(['permission:view_spare_part']);
+        $this->middleware(['permission:view_sparepart']);
 
         $query = Sparepart::with(['kelompok', 'supplier', 'lokasi'])
             ->byLokasi(); // Filter by current user's location
@@ -54,7 +54,7 @@ class SparepartController extends Controller
 
     public function create()
     {
-        $this->middleware(['permission:create_spare_part']);
+        $this->middleware(['permission:create_sparepart']);
         $kelompoks = MasterKelompok::all();
         $suppliers = MasterSupplier::all();
 
@@ -63,7 +63,7 @@ class SparepartController extends Controller
 
     public function store(Request $request)
     {
-        $this->middleware(['permission:create_spare_part']);
+        $this->middleware(['permission:create_sparepart']);
         
         $request->validate([
             'nomor_part' => [
@@ -86,6 +86,7 @@ class SparepartController extends Controller
             $sparepart = new Sparepart($request->all());
             $sparepart->lokasi_id = Auth::user()->id_lokasi; // Set current user's location
             $sparepart->created_by = Auth::id();
+            $sparepart->peringatan_stock = $request->peringatan_stock ?? 0; // Set default value if null
             $sparepart->save();
 
             DB::commit();
@@ -98,7 +99,7 @@ class SparepartController extends Controller
 
     public function edit(Sparepart $sparepart)
     {
-        $this->middleware(['permission:edit_spare_part']);
+        $this->middleware(['permission:edit_sparepart']);
         $kelompoks = MasterKelompok::all();
         $suppliers = MasterSupplier::all();
 
@@ -107,7 +108,7 @@ class SparepartController extends Controller
 
     public function update(Request $request, Sparepart $sparepart)
     {
-        $this->middleware(['permission:edit_spare_part']);
+        $this->middleware(['permission:edit_sparepart']);
         
         $request->validate([
             'nomor_part' => [
@@ -145,7 +146,7 @@ class SparepartController extends Controller
 
     public function destroy(Sparepart $sparepart)
     {
-        $this->middleware(['permission:delete_spare_part']);
+        $this->middleware(['permission:delete_sparepart']);
 
         DB::beginTransaction();
         try {
