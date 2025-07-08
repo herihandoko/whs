@@ -19,8 +19,7 @@ class Sparepart extends Model
         'nama_part',
         'ukuran_sparepart',
         'description_sparepart',
-        'kelompok_id',
-        'supplier_id',
+        'jenis_barang_id',
         'peringatan_stock',
         'lokasi_id',
         'created_by',
@@ -35,14 +34,9 @@ class Sparepart extends Model
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
-    public function kelompok()
+    public function jenisBarang()
     {
-        return $this->belongsTo(MasterKelompok::class, 'kelompok_id');
-    }
-
-    public function supplier()
-    {
-        return $this->belongsTo(MasterSupplier::class, 'supplier_id');
+        return $this->belongsTo(MasterJenisBarang::class, 'jenis_barang_id');
     }
 
     public function creator()
@@ -102,11 +96,11 @@ class Sparepart extends Model
     {
         $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
         $inventory = $this->inventoryByLocation($lokasiId)->first();
-        
+
         if (!$inventory) {
             return true; // No inventory record means low stock
         }
-        
+
         return $inventory->isLowStock();
     }
 
@@ -115,11 +109,11 @@ class Sparepart extends Model
     {
         $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
         $inventory = $this->inventoryByLocation($lokasiId)->first();
-        
+
         if (!$inventory) {
             return true; // No inventory record means out of stock
         }
-        
+
         return $inventory->isOutOfStock();
     }
 
@@ -128,11 +122,11 @@ class Sparepart extends Model
     {
         $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
         $inventory = $this->inventoryByLocation($lokasiId)->first();
-        
+
         if (!$inventory) {
             return 'out_of_stock';
         }
-        
+
         return $inventory->stock_status;
     }
 
@@ -140,11 +134,11 @@ class Sparepart extends Model
     {
         $lokasiId = $lokasiId ?? auth()->user()->id_lokasi;
         $inventory = $this->inventoryByLocation($lokasiId)->first();
-        
+
         if (!$inventory) {
             return 'Habis';
         }
-        
+
         return $inventory->stock_status_text;
     }
 

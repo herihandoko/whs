@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sparepart;
-use App\Models\MasterKelompok;
-use App\Models\MasterSupplier;
+use App\Models\MasterJenisBarang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +21,7 @@ class SparepartController extends Controller
     {
         $this->middleware(['permission:view_sparepart']);
 
-        $query = Sparepart::with(['kelompok', 'supplier', 'lokasi'])
+        $query = Sparepart::with(['jenisBarang', 'lokasi'])
             ->byLokasi(); // Filter by current user's location
 
         // Filter by nomor_part
@@ -35,36 +34,29 @@ class SparepartController extends Controller
             $query->where('nama_part', 'like', '%' . $request->nama_part . '%');
         }
 
-        // Filter by kelompok
-        if ($request->has('kelompok_id') && $request->kelompok_id !== null) {
-            $query->where('kelompok_id', $request->kelompok_id);
-        }
-
-        // Filter by supplier
-        if ($request->has('supplier_id') && $request->supplier_id !== null) {
-            $query->where('supplier_id', $request->supplier_id);
+        // Filter by jenis_barang
+        if ($request->has('jenis_barang_id') && $request->jenis_barang_id !== null) {
+            $query->where('jenis_barang_id', $request->jenis_barang_id);
         }
 
         $spareparts = $query->latest()->paginate(10);
-        $kelompoks = MasterKelompok::all();
-        $suppliers = MasterSupplier::all();
+        $jenisBarangs = MasterJenisBarang::all();
 
-        return view('sparepart.index', compact('spareparts', 'kelompoks', 'suppliers'));
+        return view('sparepart.index', compact('spareparts', 'jenisBarangs'));
     }
 
     public function create()
     {
         $this->middleware(['permission:create_sparepart']);
-        $kelompoks = MasterKelompok::all();
-        $suppliers = MasterSupplier::all();
+        $jenisBarangs = MasterJenisBarang::all();
 
-        return view('sparepart.create', compact('kelompoks', 'suppliers'));
+        return view('sparepart.create', compact('jenisBarangs'));
     }
 
     public function store(Request $request)
     {
         $this->middleware(['permission:create_sparepart']);
-        
+
         $request->validate([
             'nomor_part' => [
                 'required',
@@ -76,8 +68,7 @@ class SparepartController extends Controller
                 'max:100',
                 Rule::unique('master_sparepart', 'nama_part')->whereNull('deleted_at')
             ],
-            'kelompok_id' => 'required|exists:master_kelompok,id',
-            'supplier_id' => 'required|exists:master_supplier,id',
+            'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'peringatan_stock' => 'nullable|numeric|min:0',
         ]);
 
@@ -100,16 +91,15 @@ class SparepartController extends Controller
     public function edit(Sparepart $sparepart)
     {
         $this->middleware(['permission:edit_sparepart']);
-        $kelompoks = MasterKelompok::all();
-        $suppliers = MasterSupplier::all();
+        $jenisBarangs = MasterJenisBarang::all();
 
-        return view('sparepart.edit', compact('sparepart', 'kelompoks', 'suppliers'));
+        return view('sparepart.edit', compact('sparepart', 'jenisBarangs'));
     }
 
     public function update(Request $request, Sparepart $sparepart)
     {
         $this->middleware(['permission:edit_sparepart']);
-        
+
         $request->validate([
             'nomor_part' => [
                 'required',
@@ -125,8 +115,7 @@ class SparepartController extends Controller
                     ->whereNull('deleted_at')
                     ->ignore($sparepart->id)
             ],
-            'kelompok_id' => 'required|exists:master_kelompok,id',
-            'supplier_id' => 'required|exists:master_supplier,id',
+            'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'peringatan_stock' => 'nullable|numeric|min:0',
         ]);
 
@@ -161,4 +150,4 @@ class SparepartController extends Controller
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
-} 
+}

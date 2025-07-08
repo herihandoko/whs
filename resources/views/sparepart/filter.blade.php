@@ -5,21 +5,17 @@
     <div class="card-body">
         <form method="GET" action="{{ route('sparepart.index') }}">
             <div class="row">
-                <div class="col-md-3 mb-1">
+                <div class="col-md-4 mb-1">
                     <label class="form-label">Nomor Part</label>
                     <input type="text" class="form-control" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Cari nomor part...">
                 </div>
-                <div class="col-md-3 mb-1">
+                <div class="col-md-4 mb-1">
                     <label class="form-label">Nama Part</label>
                     <input type="text" class="form-control" name="nama_part" value="{{ request('nama_part') }}" placeholder="Cari nama part...">
                 </div>
-                <div class="col-md-3 mb-1">
-                    <label class="form-label">Kelompok</label>
-                    <input type="text" class="form-control autocomplete-input" name="kelompok_id" id="kelompok-autocomplete" value="{{ request('kelompok_id') ? ($kelompoks->firstWhere('id', request('kelompok_id'))?->nama_kelompok ?? request('kelompok_id')) : '' }}" placeholder="Ketik minimal 3 karakter...">
-                </div>
-                <div class="col-md-3 mb-1">
-                    <label class="form-label">Supplier</label>
-                    <input type="text" class="form-control autocomplete-input" name="supplier_id" id="supplier-autocomplete" value="{{ request('supplier_id') ? ($suppliers->firstWhere('id', request('supplier_id'))?->nama_supplier ?? request('supplier_id')) : '' }}" placeholder="Ketik minimal 3 karakter...">
+                <div class="col-md-4 mb-1">
+                    <label class="form-label">Jenis Barang</label>
+                    <input type="text" class="form-control autocomplete-input" name="jenis_barang_id" id="jenis-barang-autocomplete" value="{{ request('jenis_barang_id') ? ($jenisBarangs->firstWhere('id', request('jenis_barang_id'))?->nama_jenis ?? request('jenis_barang_id')) : '' }}" placeholder="Ketik minimal 3 karakter...">
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -38,94 +34,51 @@
 <script>
 $(document).ready(function() {
     console.log('Sparepart filter script loaded');
-    
+
     // Data for autocomplete
-    const kelompoks = @json($kelompoks);
-    const suppliers = @json($suppliers);
-    
-    // Initialize autocomplete for Kelompok
-    $('#kelompok-autocomplete').autocomplete({
+    const jenisBarangs = @json($jenisBarangs);
+
+    // Initialize autocomplete for Jenis Barang
+    $('#jenis-barang-autocomplete').autocomplete({
         source: function(request, response) {
             const term = request.term.toLowerCase();
             if (term.length < 3) {
                 response([]);
                 return;
             }
-            
-            const matches = kelompoks.filter(kelompok => 
-                kelompok.nama_kelompok.toLowerCase().includes(term)
-            ).map(kelompok => ({
-                label: kelompok.nama_kelompok,
-                value: kelompok.id
+
+            const matches = jenisBarangs.filter(jenisBarang =>
+                jenisBarang.nama_jenis.toLowerCase().includes(term)
+            ).map(jenisBarang => ({
+                label: jenisBarang.nama_jenis,
+                value: jenisBarang.id
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
         delay: 300,
         autoFocus: true,
         select: function(event, ui) {
-            $('#kelompok-autocomplete').val(ui.item.label);
-            if ($('#kelompok_id_hidden').length === 0) {
-                $('<input>').attr({type: 'hidden', name: 'kelompok_id', id: 'kelompok_id_hidden', value: ui.item.value}).appendTo($(this).closest('form'));
+            $('#jenis-barang-autocomplete').val(ui.item.label);
+            if ($('#jenis_barang_id_hidden').length === 0) {
+                $('<input>').attr({type: 'hidden', name: 'jenis_barang_id', id: 'jenis_barang_id_hidden', value: ui.item.value}).appendTo($(this).closest('form'));
             } else {
-                $('#kelompok_id_hidden').val(ui.item.value);
+                $('#jenis_barang_id_hidden').val(ui.item.value);
             }
             return false;
         }
     });
-    
-    // Initialize autocomplete for Supplier
-    $('#supplier-autocomplete').autocomplete({
-        source: function(request, response) {
-            const term = request.term.toLowerCase();
-            if (term.length < 3) {
-                response([]);
-                return;
-            }
-            
-            const matches = suppliers.filter(supplier => 
-                supplier.nama_supplier.toLowerCase().includes(term)
-            ).map(supplier => ({
-                label: supplier.nama_supplier,
-                value: supplier.id
-            }));
-            
-            response(matches.slice(0, 10)); // Limit to 10 results
-        },
-        minLength: 3,
-        delay: 300,
-        autoFocus: true,
-        select: function(event, ui) {
-            $('#supplier-autocomplete').val(ui.item.label);
-            if ($('#supplier_id_hidden').length === 0) {
-                $('<input>').attr({type: 'hidden', name: 'supplier_id', id: 'supplier_id_hidden', value: ui.item.value}).appendTo($(this).closest('form'));
-            } else {
-                $('#supplier_id_hidden').val(ui.item.value);
-            }
-            return false;
-        }
-    });
-    
+
     // If form submitted, ensure IDs are set
-    $('#kelompok-autocomplete').closest('form').on('submit', function() {
-        const kelompokVal = $('#kelompok-autocomplete').val();
-        const kelompokMatch = kelompoks.find(k => k.nama_kelompok === kelompokVal);
-        if (kelompokMatch) {
-            if ($('#kelompok_id_hidden').length === 0) {
-                $('<input>').attr({type: 'hidden', name: 'kelompok_id', id: 'kelompok_id_hidden', value: kelompokMatch.id}).appendTo($(this));
+    $('#jenis-barang-autocomplete').closest('form').on('submit', function() {
+        const jenisBarangVal = $('#jenis-barang-autocomplete').val();
+        const jenisBarangMatch = jenisBarangs.find(j => j.nama_jenis === jenisBarangVal);
+        if (jenisBarangMatch) {
+            if ($('#jenis_barang_id_hidden').length === 0) {
+                $('<input>').attr({type: 'hidden', name: 'jenis_barang_id', id: 'jenis_barang_id_hidden', value: jenisBarangMatch.id}).appendTo($(this));
             } else {
-                $('#kelompok_id_hidden').val(kelompokMatch.id);
-            }
-        }
-        
-        const supplierVal = $('#supplier-autocomplete').val();
-        const supplierMatch = suppliers.find(s => s.nama_supplier === supplierVal);
-        if (supplierMatch) {
-            if ($('#supplier_id_hidden').length === 0) {
-                $('<input>').attr({type: 'hidden', name: 'supplier_id', id: 'supplier_id_hidden', value: supplierMatch.id}).appendTo($(this));
-            } else {
-                $('#supplier_id_hidden').val(supplierMatch.id);
+                $('#jenis_barang_id_hidden').val(jenisBarangMatch.id);
             }
         }
     });

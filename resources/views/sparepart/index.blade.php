@@ -40,8 +40,7 @@
                                 <th>Nomor Part</th>
                                 <th>Nama Part</th>
                                 <th>Ukuran</th>
-                                <th>Kelompok</th>
-                                <th>Supplier</th>
+                                <th>Jenis Barang</th>
                                 <th>Peringatan Stock</th>
                                 <th>Aksi</th>
                             </tr>
@@ -53,8 +52,7 @@
                                 <td>{{ $sparepart->nomor_part }}</td>
                                 <td>{{ $sparepart->nama_part }}</td>
                                 <td>{{ $sparepart->ukuran_sparepart }}</td>
-                                <td>{{ $sparepart->kelompok ? $sparepart->kelompok->nama_kelompok : '-' }}</td>
-                                <td>{{ $sparepart->supplier ? $sparepart->supplier->nama_supplier : '-' }}</td>
+                                <td>{{ $sparepart->jenisBarang ? $sparepart->jenisBarang->nama_jenis : '-' }}</td>
                                 <td>{{ $sparepart->peringatan_stock ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -84,7 +82,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="7" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
