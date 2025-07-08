@@ -13,11 +13,11 @@ class MasterUnit extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'master_unit';
-    
+
     protected $fillable = [
         'kode_unit',
         'nama_unit',
-        'kode_merek',
+        'brand_id',
         'id_jenis_unit',
         'serial_number',
         'created_by',
@@ -29,9 +29,9 @@ class MasterUnit extends Model
     protected static $logName = 'master_unit';
     protected static $logOnlyDirty = true;
 
-    public function merek()
+    public function brand()
     {
-        return $this->belongsTo(MasterMerek::class, 'kode_merek', 'kode_merek');
+        return $this->belongsTo(Brand::class, 'brand_id');
     }
 
     public function jenisUnit()
@@ -90,4 +90,4 @@ class MasterUnit extends Model
     {
         $this->attributes['serial_number'] = strtoupper($value);
     }
-} 
+}

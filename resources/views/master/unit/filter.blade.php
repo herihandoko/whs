@@ -14,8 +14,8 @@
                     <input type="text" class="form-control" name="nama_unit" value="{{ request('nama_unit') }}" placeholder="Cari nama unit...">
                 </div>
                 <div class="col-md-3 mb-1">
-                    <label class="form-label">Merek</label>
-                    <input type="text" class="form-control autocomplete-input" name="merek_id" value="{{ request('merek_id') }}" placeholder="Ketik minimal 3 karakter..." data-source="mereks" data-field="id" data-display="nama_merek">
+                    <label class="form-label">Brand</label>
+                    <input type="text" class="form-control autocomplete-input" name="brand_id" value="{{ request('brand_id') }}" placeholder="Ketik minimal 3 karakter..." data-source="brands" data-field="id" data-display="nama_brand">
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Jenis Unit</label>
@@ -38,33 +38,33 @@
 <script>
 $(document).ready(function() {
     // Data for autocomplete
-    const mereks = @json($mereks);
+    const brands = @json($brands);
     const jenisUnits = @json($jenisUnits);
-    
-    console.log('Mereks data:', mereks);
+
+    console.log('Brands data:', brands);
     console.log('Jenis Units data:', jenisUnits);
-    
-    // Function to get merek name by kode
-    function getMerekNameByKode(kode) {
-        const merekItem = mereks.find(merek => merek.kode_merek == kode);
-        return merekItem ? merekItem.nama_merek : '';
+
+    // Function to get brand name by ID
+    function getBrandNameById(id) {
+        const brandItem = brands.find(brand => brand.id == id);
+        return brandItem ? brandItem.nama_brand : '';
     }
-    
+
     // Function to get jenis unit name by ID
     function getJenisUnitNameById(id) {
         const jenisItem = jenisUnits.find(jenis => jenis.id == id);
         return jenisItem ? jenisItem.nama : '';
     }
-    
+
     // Set display values if IDs are present
-    const currentMerekId = $('input[name="merek_id"]').val();
-    if (currentMerekId) {
-        const merekName = getMerekNameByKode(currentMerekId);
-        if (merekName) {
-            $('input[name="merek_id"]').val(merekName);
+    const currentBrandId = $('input[name="brand_id"]').val();
+    if (currentBrandId) {
+        const brandName = getBrandNameById(currentBrandId);
+        if (brandName) {
+            $('input[name="brand_id"]').val(brandName);
         }
     }
-    
+
     const currentJenisUnitId = $('input[name="jenis_unit_id"]').val();
     if (currentJenisUnitId) {
         const jenisUnitName = getJenisUnitNameById(currentJenisUnitId);
@@ -72,23 +72,23 @@ $(document).ready(function() {
             $('input[name="jenis_unit_id"]').val(jenisUnitName);
         }
     }
-    
-    // Initialize autocomplete for Merek
-    $('input[name="merek_id"]').autocomplete({
+
+    // Initialize autocomplete for Brand
+    $('input[name="brand_id"]').autocomplete({
         source: function(request, response) {
             const term = request.term.toLowerCase();
             if (term.length < 3) {
                 response([]);
                 return;
             }
-            
-            const matches = mereks.filter(merek => 
-                merek.nama_merek.toLowerCase().includes(term)
-            ).map(merek => ({
-                label: merek.nama_merek,
-                value: merek.kode_merek
+
+            const matches = brands.filter(brand =>
+                brand.nama_brand.toLowerCase().includes(term)
+            ).map(brand => ({
+                label: brand.nama_brand,
+                value: brand.id
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -98,22 +98,22 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     }).on('autocompleteselect', function(event, ui) {
-        // Set the display value to the label (nama merek)
+        // Set the display value to the label (nama brand)
         $(this).val(ui.item.label);
-        
-        // Create a hidden input to store the actual kode_merek
-        let hiddenInput = $('input[name="merek_id_hidden"]');
+
+        // Create a hidden input to store the actual brand_id
+        let hiddenInput = $('input[name="brand_id_hidden"]');
         if (hiddenInput.length === 0) {
-            hiddenInput = $('<input type="hidden" name="merek_id_hidden" value="' + ui.item.value + '">');
+            hiddenInput = $('<input type="hidden" name="brand_id_hidden" value="' + ui.item.value + '">');
             $(this).after(hiddenInput);
         } else {
             hiddenInput.val(ui.item.value);
         }
-        
+
         // Prevent the default behavior
         event.preventDefault();
     });
-    
+
     // Initialize autocomplete for Jenis Unit
     $('input[name="jenis_unit_id"]').autocomplete({
         source: function(request, response) {
@@ -122,14 +122,14 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = jenisUnits.filter(jenis => 
+
+            const matches = jenisUnits.filter(jenis =>
                 jenis.nama.toLowerCase().includes(term)
             ).map(jenis => ({
                 label: jenis.nama,
                 value: jenis.id
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -141,7 +141,7 @@ $(document).ready(function() {
     }).on('autocompleteselect', function(event, ui) {
         // Set the display value to the label (nama jenis unit)
         $(this).val(ui.item.label);
-        
+
         // Create a hidden input to store the actual ID
         let hiddenInput = $('input[name="jenis_unit_id_hidden"]');
         if (hiddenInput.length === 0) {
@@ -150,7 +150,7 @@ $(document).ready(function() {
         } else {
             hiddenInput.val(ui.item.value);
         }
-        
+
         // Prevent the default behavior
         event.preventDefault();
     });
