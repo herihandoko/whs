@@ -66,4 +66,28 @@ class MasterUnit extends Model
             ->logOnlyDirty()
             ->useLogName('master_unit');
     }
+
+    /**
+     * Set the kode_unit attribute to uppercase.
+     */
+    public function setKodeUnitAttribute($value)
+    {
+        $this->attributes['kode_unit'] = strtoupper($value);
+    }
+
+    /**
+     * Set the nama_unit attribute to uppercase.
+     */
+    public function setNamaUnitAttribute($value)
+    {
+        $this->attributes['nama_unit'] = strtoupper($value);
+    }
+
+    /**
+     * Set the serial_number attribute to uppercase.
+     */
+    public function setSerialNumberAttribute($value)
+    {
+        $this->attributes['serial_number'] = strtoupper($value);
+    }
 } 

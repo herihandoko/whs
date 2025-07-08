@@ -40,11 +40,8 @@
                                 <th>Nomor Part</th>
                                 <th>Nama Part</th>
                                 <th>Ukuran</th>
-                                <th>Merek</th>
-                                <th>Jenis</th>
                                 <th>Kelompok</th>
                                 <th>Supplier</th>
-                                <th>Satuan</th>
                                 <th>Peringatan Stock</th>
                                 <th>Aksi</th>
                             </tr>
@@ -56,12 +53,9 @@
                                 <td>{{ $sparepart->nomor_part }}</td>
                                 <td>{{ $sparepart->nama_part }}</td>
                                 <td>{{ $sparepart->ukuran_sparepart }}</td>
-                                <td>{{ $sparepart->merek ? $sparepart->merek->nama_merek : '-' }}</td>
-                                <td>{{ $sparepart->jenis ? $sparepart->jenis->nama_jenis : '-' }}</td>
                                 <td>{{ $sparepart->kelompok ? $sparepart->kelompok->nama_kelompok : '-' }}</td>
                                 <td>{{ $sparepart->supplier ? $sparepart->supplier->nama_supplier : '-' }}</td>
-                                <td>{{ $sparepart->satuan ? $sparepart->satuan->nama_satuan : '-' }}</td>
-                                <td>{{ $sparepart->peringatan_stock }}</td>
+                                <td>{{ $sparepart->peringatan_stock ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
@@ -90,7 +84,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="11" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="8" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

@@ -102,6 +102,7 @@ class MasterDataLokasiController extends Controller
         }
 
         $validated = $request->all();
+        $validated['lokasi_nama'] = strtoupper($validated['lokasi_nama']);
         $validated['created_by'] = auth()->id();
         MasterDataLokasi::create($validated);
         return redirect()->route('lokasi.index')
@@ -161,6 +162,7 @@ class MasterDataLokasiController extends Controller
         }
 
         $validated = $request->all();
+        $validated['lokasi_nama'] = strtoupper($validated['lokasi_nama']);
         $validated['updated_by'] = auth()->id();
         $lokasi->update($validated);
         return redirect()->route('lokasi.index')

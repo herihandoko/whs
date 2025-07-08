@@ -3,11 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sparepart;
-use App\Models\MasterMerek;
-use App\Models\MasterJenisBarang;
 use App\Models\MasterKelompok;
 use App\Models\MasterSupplier;
-use App\Models\MasterSatuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +20,9 @@ class SparepartController extends Controller
 
     public function index(Request $request)
     {
-        $this->middleware(['permission:view_spare_part']);
+        $this->middleware(['permission:view_sparepart']);
 
-        $query = Sparepart::with(['merek', 'jenis', 'kelompok', 'supplier', 'satuan', 'lokasi'])
+        $query = Sparepart::with(['kelompok', 'supplier', 'lokasi'])
             ->byLokasi(); // Filter by current user's location
 
         // Filter by nomor_part
@@ -38,16 +35,6 @@ class SparepartController extends Controller
             $query->where('nama_part', 'like', '%' . $request->nama_part . '%');
         }
 
-        // Filter by merek
-        if ($request->has('merek_id') && $request->merek_id !== null) {
-            $query->where('merek_id', $request->merek_id);
-        }
-
-        // Filter by jenis
-        if ($request->has('jenis_id') && $request->jenis_id !== null) {
-            $query->where('jenis_id', $request->jenis_id);
-        }
-
         // Filter by kelompok
         if ($request->has('kelompok_id') && $request->kelompok_id !== null) {
             $query->where('kelompok_id', $request->kelompok_id);
@@ -58,36 +45,25 @@ class SparepartController extends Controller
             $query->where('supplier_id', $request->supplier_id);
         }
 
-        // Filter by satuan
-        if ($request->has('satuan_id') && $request->satuan_id !== null) {
-            $query->where('satuan_id', $request->satuan_id);
-        }
-
         $spareparts = $query->latest()->paginate(10);
-        $mereks = MasterMerek::all();
-        $jenisBarangs = MasterJenisBarang::all();
         $kelompoks = MasterKelompok::all();
         $suppliers = MasterSupplier::all();
-        $satuans = MasterSatuan::all();
 
-        return view('sparepart.index', compact('spareparts', 'mereks', 'jenisBarangs', 'kelompoks', 'suppliers', 'satuans'));
+        return view('sparepart.index', compact('spareparts', 'kelompoks', 'suppliers'));
     }
 
     public function create()
     {
-        $this->middleware(['permission:create_spare_part']);
-        $mereks = MasterMerek::all();
-        $jenisBarangs = MasterJenisBarang::all();
+        $this->middleware(['permission:create_sparepart']);
         $kelompoks = MasterKelompok::all();
         $suppliers = MasterSupplier::all();
-        $satuans = MasterSatuan::all();
 
-        return view('sparepart.create', compact('mereks', 'jenisBarangs', 'kelompoks', 'suppliers', 'satuans'));
+        return view('sparepart.create', compact('kelompoks', 'suppliers'));
     }
 
     public function store(Request $request)
     {
-        $this->middleware(['permission:create_spare_part']);
+        $this->middleware(['permission:create_sparepart']);
         
         $request->validate([
             'nomor_part' => [
@@ -100,12 +76,9 @@ class SparepartController extends Controller
                 'max:100',
                 Rule::unique('master_sparepart', 'nama_part')->whereNull('deleted_at')
             ],
-            'merek_id' => 'required|exists:master_merek,id',
-            'jenis_id' => 'required|exists:master_jenis_barang,id',
             'kelompok_id' => 'required|exists:master_kelompok,id',
             'supplier_id' => 'required|exists:master_supplier,id',
-            'satuan_id' => 'required|exists:master_satuan,id',
-            'peringatan_stock' => 'required|numeric|min:0',
+            'peringatan_stock' => 'nullable|numeric|min:0',
         ]);
 
         DB::beginTransaction();
@@ -113,6 +86,7 @@ class SparepartController extends Controller
             $sparepart = new Sparepart($request->all());
             $sparepart->lokasi_id = Auth::user()->id_lokasi; // Set current user's location
             $sparepart->created_by = Auth::id();
+            $sparepart->peringatan_stock = $request->peringatan_stock ?? 0; // Set default value if null
             $sparepart->save();
 
             DB::commit();
@@ -125,19 +99,16 @@ class SparepartController extends Controller
 
     public function edit(Sparepart $sparepart)
     {
-        $this->middleware(['permission:edit_spare_part']);
-        $mereks = MasterMerek::all();
-        $jenisBarangs = MasterJenisBarang::all();
+        $this->middleware(['permission:edit_sparepart']);
         $kelompoks = MasterKelompok::all();
         $suppliers = MasterSupplier::all();
-        $satuans = MasterSatuan::all();
 
-        return view('sparepart.edit', compact('sparepart', 'mereks', 'jenisBarangs', 'kelompoks', 'suppliers', 'satuans'));
+        return view('sparepart.edit', compact('sparepart', 'kelompoks', 'suppliers'));
     }
 
     public function update(Request $request, Sparepart $sparepart)
     {
-        $this->middleware(['permission:edit_spare_part']);
+        $this->middleware(['permission:edit_sparepart']);
         
         $request->validate([
             'nomor_part' => [
@@ -154,12 +125,9 @@ class SparepartController extends Controller
                     ->whereNull('deleted_at')
                     ->ignore($sparepart->id)
             ],
-            'merek_id' => 'required|exists:master_merek,id',
-            'jenis_id' => 'required|exists:master_jenis_barang,id',
             'kelompok_id' => 'required|exists:master_kelompok,id',
             'supplier_id' => 'required|exists:master_supplier,id',
-            'satuan_id' => 'required|exists:master_satuan,id',
-            'peringatan_stock' => 'required|numeric|min:0',
+            'peringatan_stock' => 'nullable|numeric|min:0',
         ]);
 
         DB::beginTransaction();
@@ -178,7 +146,7 @@ class SparepartController extends Controller
 
     public function destroy(Sparepart $sparepart)
     {
-        $this->middleware(['permission:delete_spare_part']);
+        $this->middleware(['permission:delete_sparepart']);
 
         DB::beginTransaction();
         try {

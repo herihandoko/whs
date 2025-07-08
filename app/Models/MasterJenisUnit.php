@@ -30,4 +30,12 @@ class MasterJenisUnit extends Model
             ->logOnlyDirty()
             ->useLogName('master_jenis_unit');
     }
+
+    /**
+     * Set the nama attribute to uppercase.
+     */
+    public function setNamaAttribute($value)
+    {
+        $this->attributes['nama'] = strtoupper($value);
+    }
 }

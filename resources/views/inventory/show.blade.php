@@ -39,15 +39,15 @@
                             </tr>
                             <tr>
                                 <td><strong>Merek:</strong></td>
-                                <td>{{ $inventory->sparepart->merek->nama_merek }}</td>
+                                <td>{{ $inventory->sparepart->merek->nama_merek ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Jenis:</strong></td>
-                                <td>{{ $inventory->sparepart->jenis->nama_jenis }}</td>
+                                <td>{{ $inventory->sparepart->jenis->nama_jenis ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Kelompok:</strong></td>
-                                <td>{{ $inventory->sparepart->kelompok->nama_kelompok }}</td>
+                                <td>{{ $inventory->sparepart->kelompok->nama_kelompok ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -55,7 +55,7 @@
                         <table class="table table-borderless">
                             <tr>
                                 <td><strong>Lokasi:</strong></td>
-                                <td>{{ $inventory->lokasi->lokasi_nama }}</td>
+                                <td>{{ $inventory->lokasi->lokasi_nama ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Quantity:</strong></td>

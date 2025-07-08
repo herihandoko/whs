@@ -36,7 +36,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="lokasi_nama">Nama Lokasi</label>
-                                <input type="text" class="form-control @error('lokasi_nama') is-invalid @enderror" id="lokasi_nama" name="lokasi_nama" value="{{ old('lokasi_nama', $lokasi->lokasi_nama) }}" required>
+                                <input type="text" class="form-control @error('lokasi_nama') is-invalid @enderror" id="lokasi_nama" name="lokasi_nama" value="{{ old('lokasi_nama', $lokasi->lokasi_nama) }}" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                             </div>
                         </div>
                         <div class="col-md-6">

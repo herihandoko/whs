@@ -20,6 +20,7 @@ class PermohonanBarangDetail extends Model
         'sparepart_id',
         'nomor_part',
         'nama_part',
+        'satuan_id',
         'nama_merek',
         'sisa_barang',
         'jumlah_permintaan',
@@ -43,6 +44,11 @@ class PermohonanBarangDetail extends Model
     public function sparepart()
     {
         return $this->belongsTo(Sparepart::class, 'sparepart_id');
+    }
+
+    public function satuan()
+    {
+        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
     }
 
     public function creator()
@@ -91,13 +97,8 @@ class PermohonanBarangDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Get brand name from MasterMerek
-                    if ($sparepart->merek_id) {
-                        $merek = MasterMerek::find($sparepart->merek_id);
-                        if ($merek) {
-                            $detail->nama_merek = $merek->nama_merek;
-                        }
-                    }
+                    // Set default brand name
+                    $detail->nama_merek = '-';
                 }
             }
         });
@@ -109,13 +110,8 @@ class PermohonanBarangDetail extends Model
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
                     
-                    // Get brand name from MasterMerek
-                    if ($sparepart->merek_id) {
-                        $merek = MasterMerek::find($sparepart->merek_id);
-                        if ($merek) {
-                            $detail->nama_merek = $merek->nama_merek;
-                        }
-                    }
+                    // Set default brand name
+                    $detail->nama_merek = '-';
                 }
             }
         });

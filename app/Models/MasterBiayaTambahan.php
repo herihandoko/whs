@@ -37,4 +37,12 @@ class MasterBiayaTambahan extends Model
             ->logOnlyDirty()
             ->useLogName('master_biaya_tambahan');
     }
+
+    /**
+     * Set the nama_biaya attribute to uppercase.
+     */
+    public function setNamaBiayaAttribute($value)
+    {
+        $this->attributes['nama_biaya'] = strtoupper($value);
+    }
 }

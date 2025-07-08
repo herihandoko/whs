@@ -42,7 +42,7 @@
                                 <label class="form-label" for="nama_supplier">Nama Supplier <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nama_supplier') is-invalid @enderror"
                                     id="nama_supplier" name="nama_supplier" value="{{ old('nama_supplier', $supplier->nama_supplier) }}"
-                                    placeholder="Masukkan nama supplier">
+                                    placeholder="Masukkan nama supplier" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_supplier')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-md-12">
                             <div class="mb-1">
-                                <label class="form-label" for="alamat">Alamat <span class="text-danger">*</span></label>
+                                <label class="form-label" for="alamat">Alamat</label>
                                 <textarea class="form-control @error('alamat') is-invalid @enderror"
                                     id="alamat" name="alamat" rows="3"
                                     placeholder="Masukkan alamat">{{ old('alamat', $supplier->alamat) }}</textarea>
@@ -105,7 +105,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-1">
-                                <label class="form-label" for="telepon">Telepon <span class="text-danger">*</span></label>
+                                <label class="form-label" for="telepon">Telepon</label>
                                 <input type="text" class="form-control @error('telepon') is-invalid @enderror"
                                     id="telepon" name="telepon" value="{{ old('telepon', $supplier->telepon) }}"
                                     placeholder="Masukkan telepon">
@@ -116,7 +116,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-1">
-                                <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+                                <label class="form-label" for="email">Email</label>
                                 <input type="email" class="form-control @error('email') is-invalid @enderror"
                                     id="email" name="email" value="{{ old('email', $supplier->email) }}"
                                     placeholder="Masukkan email">
@@ -127,7 +127,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-1">
-                                <label class="form-label" for="kontak_person">Kontak Person <span class="text-danger">*</span></label>
+                                <label class="form-label" for="kontak_person">Kontak Person</label>
                                 <input type="text" class="form-control @error('kontak_person') is-invalid @enderror"
                                     id="kontak_person" name="kontak_person" value="{{ old('kontak_person', $supplier->kontak_person) }}"
                                     placeholder="Masukkan kontak person">

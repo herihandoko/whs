@@ -8,6 +8,7 @@ use App\Models\OrderListPo;
 use App\Models\PermohonanBarang;
 use App\Models\Sparepart;
 use App\Models\MasterUnit;
+use App\Models\MasterSatuan;
 use App\Models\User;
 use App\Notifications\OrderListNotification;
 use Illuminate\Http\Request;
@@ -74,8 +75,14 @@ class OrderListController extends Controller
         }
 
         $orderLists = $query->orderBy('created_at', 'desc')->paginate(25);
+
+        // Get units for filter autocomplete
+        $units = MasterUnit::all();
+
+        // Get spareparts for filter autocomplete
+        $spareparts = Sparepart::all();
             
-        return view('order-list.index', compact('orderLists'));
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts'));
     }
 
     /**
@@ -84,16 +91,17 @@ class OrderListController extends Controller
     public function create()
     {
         $userLocationId = Auth::user()->id_lokasi;
-        $spareparts = Sparepart::with('merek')->where('lokasi_id', $userLocationId)->get();
+        $spareparts = Sparepart::where('lokasi_id', $userLocationId)->get();
         $units = MasterUnit::all();
         $users = User::all();
         $currentDate = Carbon::now()->format('d F Y');
         $olNumber = OrderList::generateOLNumber();
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
         // Get approved work orders for the same unit
         $workOrders = collect(); // Will be populated based on selected unit
         
-        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders'));
+        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan'));
     }
 
     /**
@@ -113,6 +121,7 @@ class OrderListController extends Controller
             'work_order_ids.*' => 'exists:permohonan_barang,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
             'details.*.keterangan' => 'nullable|string'
         ]);
@@ -126,7 +135,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
-                'status' => OrderList::STATUS_DRAFT,
+                'status' => OrderList::STATUS_PROCESSED_TO_PO,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
@@ -136,14 +145,15 @@ class OrderListController extends Controller
 
             // Create details
             foreach ($request->details as $index => $detail) {
-                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                $sparepart = Sparepart::find($detail['sparepart_id']);
                 
                 OrderListDetail::create([
                     'order_list_id' => $orderList->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'nama_merek' => '-',
+                    'satuan_id' => $detail['satuan_id'] ?? null,
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'qty_po' => 0,
                     'keterangan' => $detail['keterangan'] ?? null,
@@ -197,12 +207,12 @@ class OrderListController extends Controller
         }
 
         // Pastikan $spareparts mengandung SEMUA sparepart yang pernah dipakai di order list ini
-        $spareparts = Sparepart::with('merek')
-            ->whereIn('id', $orderList->details->pluck('sparepart_id'))
+        $spareparts = Sparepart::whereIn('id', $orderList->details->pluck('sparepart_id'))
             ->orWhere('lokasi_id', Auth::user()->id_lokasi)
             ->get();
         $units = MasterUnit::all();
         $users = User::all();
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
         // Get approved work orders for the same unit
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
@@ -216,13 +226,14 @@ class OrderListController extends Controller
                 'nomor_part' => $d->nomor_part,
                 'nama_part' => $d->nama_part,
                 'nama_merek' => $d->nama_merek,
+                'satuan_id' => $d->satuan_id,
                 'jumlah_permintaan' => $d->jumlah_permintaan,
                 'keterangan' => $d->keterangan,
                 'work_order_id' => $d->work_order_id ?? null,
             ];
         });
         
-        return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders', 'details'));
+        return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders', 'details', 'satuan'));
     }
 
     /**
@@ -232,7 +243,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
             return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
@@ -248,6 +259,7 @@ class OrderListController extends Controller
             'work_order_ids.*' => 'exists:permohonan_barang,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
             'details.*.keterangan' => 'nullable|string'
         ]);
@@ -271,14 +283,15 @@ class OrderListController extends Controller
 
             // Create new details
             foreach ($request->details as $index => $detail) {
-                $sparepart = Sparepart::with('merek')->find($detail['sparepart_id']);
+                $sparepart = Sparepart::find($detail['sparepart_id']);
                 
                 OrderListDetail::create([
                     'order_list_id' => $orderList->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $sparepart->merek ? $sparepart->merek->nama_merek : '-',
+                    'nama_merek' => '-',
+                    'satuan_id' => $detail['satuan_id'] ?? null,
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'qty_po' => 0,
                     'keterangan' => $detail['keterangan'] ?? null,
@@ -305,7 +318,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
             return back()->with('error', 'Order List yang sudah diproses tidak dapat dihapus!');
         }
 
@@ -381,14 +394,15 @@ class OrderListController extends Controller
             // Get items from selected work orders
             $items = [];
             foreach ($woIds as $woId) {
-                $workOrder = PermohonanBarang::with('details')->find($woId);
+                $workOrder = PermohonanBarang::with(['details.satuan'])->find($woId);
                 if ($workOrder && $workOrder->status === PermohonanBarang::STATUS_APPROVED) {
                     foreach ($workOrder->details as $detail) {
                         $items[] = [
                             'sparepart_id' => $detail->sparepart_id,
                             'nomor_part' => $detail->nomor_part,
                             'nama_part' => $detail->nama_part,
-                            'nama_merek' => $detail->nama_merek,
+                            'satuan_id' => $detail->satuan_id,
+                            'nama_satuan' => $detail->satuan ? $detail->satuan->nama_satuan : null,
                             'jumlah_permintaan' => $detail->jumlah_permintaan,
                             'keterangan' => $detail->keterangan,
                             'work_order_id' => $workOrder->id,
@@ -419,7 +433,7 @@ class OrderListController extends Controller
     {
         $workOrderId = $request->work_order_id;
         
-        $workOrder = PermohonanBarang::with('details')->find($workOrderId);
+        $workOrder = PermohonanBarang::with(['details.satuan'])->find($workOrderId);
         
         if (!$workOrder || $workOrder->status !== PermohonanBarang::STATUS_APPROVED) {
             return response()->json([]);
@@ -431,7 +445,8 @@ class OrderListController extends Controller
                 'sparepart_id' => $detail->sparepart_id,
                 'nomor_part' => $detail->nomor_part,
                 'nama_part' => $detail->nama_part,
-                'nama_merek' => $detail->nama_merek,
+                'satuan_id' => $detail->satuan_id,
+                'nama_satuan' => $detail->satuan ? $detail->satuan->nama_satuan : null,
                 'jumlah_permintaan' => $detail->jumlah_permintaan,
                 'keterangan' => $detail->keterangan,
                 'work_order_id' => $workOrder->id
@@ -448,7 +463,7 @@ class OrderListController extends Controller
     {
         $userLocationId = Auth::user()->id_lokasi;
         
-        $query = Sparepart::with('merek')->where('lokasi_id', $userLocationId);
+        $query = Sparepart::where('lokasi_id', $userLocationId);
         
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {
@@ -534,7 +549,7 @@ class OrderListController extends Controller
      */
     public function getItems(string $id)
     {
-        $orderList = OrderList::with(['details.sparepart.merek', 'details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
         $items = [];
         foreach ($orderList->details as $detail) {

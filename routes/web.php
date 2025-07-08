@@ -28,6 +28,17 @@ use App\Http\Controllers\DocumentationController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DatabaseBackupController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\Api\MerekController;
+use App\Http\Controllers\Api\JenisUnitController;
+use App\Http\Controllers\Api\LokasiController;
+use App\Http\Controllers\Api\KelompokController;
+use App\Http\Controllers\Api\BiayaTambahanController;
+use App\Http\Controllers\Api\StatusOrderController;
+use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\ItemGroupController;
+use App\Http\Controllers\StockOutController;
+use App\Http\Controllers\InquiryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -103,8 +114,7 @@ Route::middleware('auth')->group(function () {
 
     // Work Order Routes
     Route::get('work-order/{id}/submit', [PermohonanBarangController::class, 'submit'])->name('work-order.submit');
-    Route::post('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
-    Route::get('work-order/{id}/approve-simple', [PermohonanBarangController::class, 'approveSimple'])->name('work-order.approve-simple');
+    Route::get('work-order/{id}/approve', [PermohonanBarangController::class, 'approve'])->name('work-order.approve');
     Route::get('work-order/{id}/close', [PermohonanBarangController::class, 'close'])->name('work-order.close');
     Route::post('work-order/{id}/reject', [PermohonanBarangController::class, 'reject'])->name('work-order.reject');
     Route::post('work-order/{id}/cancel', [PermohonanBarangController::class, 'cancel'])->name('work-order.cancel');
@@ -169,6 +179,22 @@ Route::middleware('auth')->group(function () {
     Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    // Brand Routes
+    Route::resource('brand', BrandController::class);
+
+    // Item Groups Routes
+    Route::resource('item-groups', ItemGroupController::class);
+
+    // Stock Out Routes
+    Route::resource('stock-outs', StockOutController::class);
+    Route::get('stock-outs/sparepart-list/{kelompokId}', [StockOutController::class, 'sparepartList']);
+
+    // Inquiry Routes
+Route::resource('inquiry', InquiryController::class);
+Route::post('inquiry/order-lists-by-supplier', [InquiryController::class, 'getOrderListsBySupplier'])->name('inquiry.order-lists-by-supplier');
+Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
+Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 });
 
 // Impersonate leave routes - completely outside any middleware groups
@@ -286,3 +312,14 @@ Route::post('test-backup-create', function() {
         return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
     }
 })->name('test-backup-create');
+
+// Autocomplete API Routes
+Route::prefix('api/autocomplete')->group(function () {
+    Route::get('/merek/search', [MerekController::class, 'search'])->name('api.merek.search');
+    Route::get('/jenis-unit/search', [JenisUnitController::class, 'search'])->name('api.jenis-unit.search');
+    Route::get('/lokasi/search', [LokasiController::class, 'search'])->name('api.lokasi.search');
+    Route::get('/kelompok/search', [KelompokController::class, 'search'])->name('api.kelompok.search');
+    Route::get('/biaya-tambahan/search', [BiayaTambahanController::class, 'search'])->name('api.biaya-tambahan.search');
+    Route::get('/status-order/search', [StatusOrderController::class, 'search'])->name('api.status-order.search');
+    Route::get('/supplier/search', [SupplierController::class, 'search'])->name('api.supplier.search');
+});

@@ -27,7 +27,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="kode_kelompok">Kode Kelompok <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('kode_kelompok') is-invalid @enderror" id="kode_kelompok" name="kode_kelompok" value="{{ old('kode_kelompok', $kelompok->kode_kelompok) }}" required />
+                                <input type="text" class="form-control @error('kode_kelompok') is-invalid @enderror" id="kode_kelompok" name="kode_kelompok" value="{{ old('kode_kelompok', $kelompok->kode_kelompok) }}" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" />
                                 @error('kode_kelompok')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -36,7 +36,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="nama_kelompok">Nama Kelompok <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_kelompok') is-invalid @enderror" id="nama_kelompok" name="nama_kelompok" value="{{ old('nama_kelompok', $kelompok->nama_kelompok) }}" required />
+                                <input type="text" class="form-control @error('nama_kelompok') is-invalid @enderror" id="nama_kelompok" name="nama_kelompok" value="{{ old('nama_kelompok', $kelompok->nama_kelompok) }}" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()" />
                                 @error('nama_kelompok')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

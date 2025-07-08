@@ -126,18 +126,18 @@
                                             @endif
 
                                             @if($workOrder->status == 'submitted')
-                                                @if($workOrder->acknowledged_by_user_id == auth()->id())
+                                                @can('acknowledge_work_order')
                                                 <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
                                                     <i data-feather="check" class="me-50"></i>
                                                     <span>Acknowledge</span>
                                                 </a>
-                                                @endif
-                                                @if($workOrder->approved_by_user_id == auth()->id())
-                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                @endcan
+                                                @can('approve_work_order')
+                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                                     <i data-feather="check-square" class="me-50"></i>
                                                     <span>Approve</span>
                                                 </a>
-                                                @endif
+                                                @endcan
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $workOrder->id }})">
                                                     <i data-feather="x-circle" class="me-50"></i>
                                                     <span>Cancel</span>
@@ -145,12 +145,12 @@
                                             @endif
 
                                             @if($workOrder->status == 'acknowledged')
-                                                @if($workOrder->approved_by_user_id == auth()->id())
-                                                <a class="dropdown-item" href="{{ route('work-order.approve-simple', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                @can('approve_work_order')
+                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                                     <i data-feather="check-square" class="me-50"></i>
                                                     <span>Approve</span>
                                                 </a>
-                                                @endif
+                                                @endcan
                                             @endif
 
                                             @if($workOrder->status == 'approved')

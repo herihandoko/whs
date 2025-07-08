@@ -254,7 +254,7 @@
                                                     <th width="20%">Sparepart</th>
                                                     <th width="15%">Nomor Part</th>
                                                     <th width="20%">Nama Part</th>
-                                                    <th width="10%">Merek</th>
+                                                    <th width="10%">Satuan</th>
                                                     <th width="10%">Jumlah</th>
                                                     <th width="15%">Keterangan</th>
                                                     <th width="5%">Aksi</th>
@@ -433,6 +433,8 @@
 @push('js')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+var satuanList = @json($satuan);
+
 // Initialize variables
 var itemCounter = 0;
 var workOrderItemCounter = 0;
@@ -550,7 +552,12 @@ function addItem() {
             <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_merek]" id="nama-merek-${itemCounter}" readonly>
+            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+                <option value="">Pilih Satuan</option>
+                @foreach($satuan as $s)
+                    <option value="{{ $s->id }}">{{ $s->nama_satuan }}</option>
+                @endforeach
+            </select>
         </td>
         <td>
             <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" min="1" required>
@@ -595,7 +602,7 @@ function addItem() {
                             text: item.nomor_part + ' - ' + item.nama_part,
                             nomor_part: item.nomor_part,
                             nama_part: item.nama_part,
-                            nama_merek: item.merek ? item.merek.nama_merek : '-'
+                            nama_merek: '-'
                         });
                     });
                     
@@ -839,7 +846,13 @@ function addItemFromWorkOrder(item) {
     row.id = 'item-row-' + itemCounter;
     row.className = 'wo-item'; // Mark as WO item for easy identification
     row.setAttribute('data-wo-id', item.work_order_id); // Track which WO this item came from
-    
+
+    // Satuan dropdown options
+    var satuanOptions = '<option value="">Pilih Satuan</option>';
+    satuanList.forEach(function(s) {
+        satuanOptions += `<option value="${s.id}" ${(parseInt(item.satuan_id) === parseInt(s.id)) ? 'selected' : ''}>${s.nama_satuan}</option>`;
+    });
+
     row.innerHTML = `
         <td>${itemCounter}</td>
         <td>
@@ -853,7 +866,9 @@ function addItemFromWorkOrder(item) {
             <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${item.nama_part}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_merek]" id="nama-merek-${itemCounter}" value="${item.nama_merek}" readonly>
+            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+                ${satuanOptions}
+            </select>
         </td>
         <td>
             <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" value="${item.jumlah_permintaan}" min="1" required>
@@ -867,10 +882,7 @@ function addItemFromWorkOrder(item) {
             </button>
         </td>
     `;
-    
     tbody.appendChild(row);
-    
-    // Initialize feather icons
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
@@ -1018,11 +1030,10 @@ function populateDropdownItems(counter, data) {
             var item = document.createElement('div');
             item.className = 'sparepart-item p-2 border-bottom';
             item.style.cursor = 'pointer';
-            item.setAttribute('data-search-text', (sparepart.nomor_part + ' ' + sparepart.nama_part + ' ' + (sparepart.merek ? sparepart.merek.nama_merek : '')).toLowerCase());
+            item.setAttribute('data-search-text', (sparepart.nomor_part + ' ' + sparepart.nama_part).toLowerCase());
             item.innerHTML = `
                 <div class="fw-bold">${sparepart.nomor_part}</div>
                 <div class="small text-muted">${sparepart.nama_part}</div>
-                <div class="small text-muted">Merek: ${sparepart.merek ? sparepart.merek.nama_merek : '-'}</div>
             `;
             
             item.addEventListener('click', function() {
@@ -1086,7 +1097,7 @@ function selectSparepart(counter, sparepart) {
     // Update other fields
     document.getElementById('nomor-part-' + counter).value = sparepart.nomor_part;
     document.getElementById('nama-part-' + counter).value = sparepart.nama_part;
-    document.getElementById('nama-merek-' + counter).value = sparepart.merek ? sparepart.merek.nama_merek : '-';
+    document.getElementById('nama-merek-' + counter).value = '-';
     
     // Hide dropdown
     dropdown.style.display = 'none';

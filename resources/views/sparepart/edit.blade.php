@@ -41,7 +41,7 @@
                             <div class="mb-1">
                                 <label class="form-label" for="nomor_part">Nomor Part <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nomor_part') is-invalid @enderror"
-                                       id="nomor_part" name="nomor_part" value="{{ old('nomor_part', $sparepart->nomor_part) }}" required>
+                                       id="nomor_part" name="nomor_part" value="{{ old('nomor_part', $sparepart->nomor_part) }}" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nomor_part')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -51,7 +51,7 @@
                             <div class="mb-1">
                                 <label class="form-label" for="nama_part">Nama Part <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nama_part') is-invalid @enderror"
-                                       id="nama_part" name="nama_part" value="{{ old('nama_part', $sparepart->nama_part) }}" required>
+                                       id="nama_part" name="nama_part" value="{{ old('nama_part', $sparepart->nama_part) }}" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_part')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -63,40 +63,6 @@
                                 <input type="text" class="form-control @error('ukuran_sparepart') is-invalid @enderror"
                                        id="ukuran_sparepart" name="ukuran_sparepart" value="{{ old('ukuran_sparepart', $sparepart->ukuran_sparepart) }}">
                                 @error('ukuran_sparepart')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="merek_id">Merek <span class="text-danger">*</span></label>
-                                <select class="form-select @error('merek_id') is-invalid @enderror"
-                                        id="merek_id" name="merek_id" required>
-                                    <option value="">Pilih Merek</option>
-                                    @foreach($mereks as $merek)
-                                        <option value="{{ $merek->id }}" {{ old('merek_id', $sparepart->merek_id) == $merek->id ? 'selected' : '' }}>
-                                            {{ $merek->nama_merek }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('merek_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="jenis_id">Jenis <span class="text-danger">*</span></label>
-                                <select class="form-select @error('jenis_id') is-invalid @enderror"
-                                        id="jenis_id" name="jenis_id" required>
-                                    <option value="">Pilih Jenis</option>
-                                    @foreach($jenisBarangs as $jenis)
-                                        <option value="{{ $jenis->id }}" {{ old('jenis_id', $sparepart->jenis_id) == $jenis->id ? 'selected' : '' }}>
-                                            {{ $jenis->nama_jenis }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('jenis_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -137,26 +103,9 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="satuan_id">Satuan <span class="text-danger">*</span></label>
-                                <select class="form-select @error('satuan_id') is-invalid @enderror"
-                                        id="satuan_id" name="satuan_id" required>
-                                    <option value="">Pilih Satuan</option>
-                                    @foreach($satuans as $satuan)
-                                        <option value="{{ $satuan->id }}" {{ old('satuan_id', $sparepart->satuan_id) == $satuan->id ? 'selected' : '' }}>
-                                            {{ $satuan->nama_satuan }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('satuan_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="peringatan_stock">Peringatan Stock <span class="text-danger">*</span></label>
+                                <label class="form-label" for="peringatan_stock">Peringatan Stock</label>
                                 <input type="number" class="form-control @error('peringatan_stock') is-invalid @enderror"
-                                       id="peringatan_stock" name="peringatan_stock" value="{{ old('peringatan_stock', $sparepart->peringatan_stock) }}" required min="0">
+                                       id="peringatan_stock" name="peringatan_stock" value="{{ old('peringatan_stock', $sparepart->peringatan_stock) }}" min="0">
                                 @error('peringatan_stock')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

@@ -163,7 +163,7 @@
                                                 <th>No</th>
                                                 <th>Nomor Part</th>
                                                 <th>Nama Part</th>
-                                                <th>Merek</th>
+                                                <th>Satuan</th>
                                                 <th>Jumlah Permintaan</th>
                                                 <th>Qty PO</th>
                                                 <th>Sisa</th>
@@ -177,7 +177,7 @@
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $detail->nomor_part }}</td>
                                                 <td>{{ $detail->nama_part }}</td>
-                                                <td>{{ $detail->nama_merek }}</td>
+                                                <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
                                                 <td>{{ $detail->jumlah_permintaan }}</td>
                                                 <td>{{ $detail->qty_po }}</td>
                                                 <td>{{ $detail->remaining_qty }}</td>

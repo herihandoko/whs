@@ -30,7 +30,7 @@
                                 <input type="text" class="form-control @error('kode_satuan') is-invalid @enderror"
                                     id="kode_satuan" name="kode_satuan"
                                     value="{{ old('kode_satuan', $satuan->kode_satuan) }}"
-                                    placeholder="Masukkan kode satuan">
+                                    placeholder="Masukkan kode satuan" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('kode_satuan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -42,7 +42,7 @@
                                 <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror"
                                     id="nama_satuan" name="nama_satuan"
                                     value="{{ old('nama_satuan', $satuan->nama_satuan) }}"
-                                    placeholder="Masukkan nama satuan">
+                                    placeholder="Masukkan nama satuan" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_satuan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

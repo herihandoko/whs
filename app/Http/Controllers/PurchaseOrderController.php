@@ -104,7 +104,7 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $spareparts = Sparepart::with(['merek', 'satuan'])->orderBy('nama_part')->get();
+        $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
         $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
@@ -165,14 +165,14 @@ class PurchaseOrderController extends Controller
 
             // Create PO details
             foreach ($request->details as $detail) {
-                $sparepart = Sparepart::with(['merek', 'satuan'])->findOrFail($detail['sparepart_id']);
+                $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
                 
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $sparepart->merek->nama_merek ?? '',
+                    'nama_merek' => '-',
                     'qty_requested' => $detail['qty_requested'],
                     'qty_ordered' => $detail['qty_ordered'],
                     'unit_price' => $detail['unit_price'],
@@ -212,8 +212,7 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchaseOrder)
     {
         $purchaseOrder->load([
-            'details.sparepart.merek',
-            'details.sparepart.satuan',
+            'details.sparepart',
             'supplier',
             'creator',
             'updater',
@@ -237,7 +236,7 @@ class PurchaseOrderController extends Controller
         }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $spareparts = Sparepart::with(['merek', 'satuan'])->orderBy('nama_part')->get();
+        $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
         $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
 
@@ -310,14 +309,14 @@ class PurchaseOrderController extends Controller
 
             // Create new PO details
             foreach ($request->details as $detail) {
-                $sparepart = Sparepart::with(['merek', 'satuan'])->findOrFail($detail['sparepart_id']);
+                $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
                 
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $sparepart->merek->nama_merek ?? '',
+                    'nama_merek' => '-',
                     'qty_requested' => $detail['qty_requested'],
                     'qty_ordered' => $detail['qty_ordered'],
                     'unit_price' => $detail['unit_price'],
@@ -581,12 +580,12 @@ class PurchaseOrderController extends Controller
      */
     public function getSparepartInfo($id)
     {
-        $sparepart = Sparepart::with(['merek', 'satuan'])->findOrFail($id);
+        $sparepart = Sparepart::with(['satuan'])->findOrFail($id);
         
         return response()->json([
             'nomor_part' => $sparepart->nomor_part,
             'nama_part' => $sparepart->nama_part,
-            'nama_merek' => $sparepart->merek->nama_merek ?? '',
+            'nama_merek' => '-',
             'satuan' => $sparepart->satuan->nama_satuan ?? '',
         ]);
     }

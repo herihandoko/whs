@@ -48,7 +48,7 @@
             <div class="card-body">
                 <form action="{{ route('work-order.store') }}" method="POST" id="work-order-form">
                     @csrf
-
+                    
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -109,81 +109,6 @@
 
                     <hr>
 
-                    <!-- Workflow Section -->
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Workflow Approval</h5>
-                                    <small class="text-muted">Tentukan alur approval untuk Work Order ini</small>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
-                                                <select class="form-select @error('requested_by') is-invalid @enderror" 
-                                                        id="requested_by" name="requested_by" required>
-                                                    <option value="">Pilih User</option>
-                                                    @foreach($users as $user)
-                                                        <option value="{{ $user->id }}" 
-                                                            {{ old('requested_by', isset($currentUser) ? $currentUser->id : null) == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('requested_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang meminta Work Order (mandatory)</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="approved_by" class="form-label">Disetujui Oleh <span class="text-danger">*</span></label>
-                                                <select class="form-select @error('approved_by') is-invalid @enderror" 
-                                                        id="approved_by" name="approved_by" required>
-                                                    <option value="">Pilih User</option>
-                                                    @foreach($approveUsers as $user)
-                                                        <option value="{{ $user->id }}" {{ old('approved_by') == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('approved_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang akan menyetujui Work Order (mandatory)</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="acknowledged_by" class="form-label">Diketahui Oleh (Not Required)</label>
-                                                <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
-                                                        id="acknowledged_by" name="acknowledged_by">
-                                                    <option value="">Pilih User (Opsional)</option>
-                                                    @foreach($acknowledgeUsers as $user)
-                                                        <option value="{{ $user->id }}" {{ old('acknowledged_by') == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('acknowledged_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang akan mengetahui/mengakui Work Order (opsional)</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr>
-
                     <!-- Items Section -->
                     <div class="row">
                         <div class="col-12">
@@ -196,7 +121,7 @@
                                             <th width="20%">Sparepart</th>
                                             <th width="12%">Nomor Part</th>
                                             <th width="18%">Nama Part</th>
-                                            <th width="8%">Merek</th>
+                                            <th width="8%">Satuan</th>
                                             <th width="8%">Sisa</th>
                                             <th width="8%">Jumlah</th>
                                             <th width="15%">Keterangan</th>
@@ -305,6 +230,7 @@ function updateUnitInfo(selectElement) {
 
 // Initialize variables
 var itemCounter = 0;
+var satuanList = @json($satuan);
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
@@ -390,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
             '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required><option value="">Pilih Sparepart</option></select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" readonly></td>' +
             '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" readonly></td>' +
-            '<td style="width: 8%;"><input type="text" class="form-control nama-merek" name="details[' + itemCounter + '][nama_merek]" readonly></td>' +
+            '<td style="width: 8%;"><select class="form-select satuan-select" name="details[' + itemCounter + '][satuan_id]" required>' + getSatuanOptions((typeof detail !== 'undefined' && detail && detail.satuan_id) ? detail.satuan_id : null) + '</select></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="0" min="0" readonly></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="1" min="1" required></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]"></td>' +
@@ -428,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
                                 nomor_part: item.nomor_part,
                                 nama_part: item.nama_part,
-                                nama_merek: item.merek ? item.merek.nama_merek : '-',
+                                nama_merek: '-',
                                 current_stock: item.current_stock || 0
                             });
                         });
@@ -587,10 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
-            console.log('Form submit triggered');
-            
             var itemCount = tableBody.querySelectorAll('tr').length;
-            console.log('Item count:', itemCount);
             
             if (itemCount === 0) {
                 e.preventDefault();
@@ -598,14 +521,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 return false;
             }
             
-            console.log('Form validation passed, submitting...');
-            console.log('Form action:', form.action);
-            console.log('Form method:', form.method);
-            
-            // Log form data
-            var formData = new FormData(form);
-            for (var pair of formData.entries()) {
-                console.log(pair[0] + ': ' + pair[1]);
+            // Show alert before submit
+            if (!confirm('Apakah Anda yakin ingin menyimpan Work Order ini?')) {
+                e.preventDefault();
+                return false;
             }
         });
     }
@@ -613,5 +532,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add initial item
     addItem();
 });
+
+function getSatuanOptions(selectedId) {
+    var html = '<option value="">Pilih Satuan</option>';
+    satuanList.forEach(function(s) {
+        html += '<option value="' + s.id + '"' + (selectedId && selectedId == s.id ? ' selected' : '') + '>' + s.nama_satuan + '</option>';
+    });
+    return html;
+}
 </script>
 @endpush

@@ -286,13 +286,10 @@ class MasterDataSampleSeeder extends Seeder
     private function seedMasterSparepart($lokasi)
     {
         // Get master data for foreign keys
-        $merek = MasterMerek::first();
-        $jenis = MasterJenisBarang::first();
         $kelompok = MasterKelompok::first();
         $supplier = MasterSupplier::first();
-        $satuan = MasterSatuan::first();
 
-        if (!$merek || !$jenis || !$kelompok || !$supplier || !$satuan) {
+        if (!$kelompok || !$supplier) {
             $this->command->error('Required master data not found! Please run other seeders first.');
             return;
         }
@@ -346,11 +343,8 @@ class MasterDataSampleSeeder extends Seeder
                         'nama_part' => $item['nama_part'] . ' - ' . $location->lokasi_nama,
                         'ukuran_sparepart' => $item['ukuran_sparepart'],
                         'description_sparepart' => $item['description_sparepart'] . ' untuk lokasi ' . $location->lokasi_nama,
-                        'merek_id' => $merek->id,
-                        'jenis_id' => $jenis->id,
                         'kelompok_id' => $kelompok->id,
                         'supplier_id' => $supplier->id,
-                        'satuan_id' => $satuan->id,
                         'peringatan_stock' => $item['peringatan_stock'],
                         'lokasi_id' => $location->id,
                         'created_by' => 1 // Assuming user ID 1 exists

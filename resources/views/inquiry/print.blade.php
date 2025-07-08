@@ -1,0 +1,250 @@
+@php
+    // Helper for date formatting
+    function formatDate($date)
+    {
+        return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
+    }
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inquiry Print</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+
+        .header-table,
+        .info-table,
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            vertical-align: middle;
+        }
+
+        .info-table td {
+            padding: 2px 4px;
+            font-size: 10px;
+        }
+
+        .items-table th,
+        .items-table td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: left;
+            font-size: 10px;
+        }
+
+        .items-table th {
+            background: #f0f0f0;
+            font-size: 10px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .signature-table {
+            width: 100%;
+            margin-top: 40px;
+            font-size: 10px;
+        }
+
+        .signature-table td {
+            height: 60px;
+            vertical-align: bottom;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .remarks {
+            font-size: 11px;
+        }
+
+        table.header {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid black;
+        }
+
+        table.header td {
+            border: 1px solid black;
+            vertical-align: middle;
+            padding: 8px;
+        }
+
+        .logo {
+            width: 120px;
+            text-align: center;
+        }
+
+        .title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .info {
+            width: 200px;
+            font-size: 10px;
+        }
+
+        .info-row {
+            border-bottom: 1px solid black;
+            padding: 4px 0;
+        }
+
+        .icon {
+            width: 60px;
+            text-align: center;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <table class="header">
+        <tr>
+            <td class="logo">
+                <img src="{{ base_path('public/app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
+            </td>
+            <td class="title">
+                INQUIRY
+            </td>
+            <td class="info">
+                <div class="info-row"><strong>FORM-INQ-RP</strong></div>
+                <div class="info-row">NO. REVISI FORM: 1</div>
+                <div class="info-row">TANGGAL:
+                    {{ $inquiry->created_at ? $inquiry->created_at->format('d M Y') : '-' }}</div>
+            </td>
+            <td class="icon">
+                <img src="{{ base_path('public/app-assets/images/logo/logo-safety.png') }}" alt="Icon"
+                    height="72">
+            </td>
+        </tr>
+    </table>
+    <br>
+    <table class="info-table">
+        <tr>
+            <td width="15%">JOB SITE</td>
+            <td width="2%">:</td>
+            <td width="33%">
+                {{ $inquiry->lokasi ? $inquiry->lokasi->lokasi_nama : '-' }}</td>
+            <td width="15%">INQUIRY NO</td>
+            <td width="2%">:</td>
+            <td width="33%">{{ $inquiry->nomor_inquiry ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>DATE</td>
+            <td>:</td>
+            <td>{{ $inquiry->tanggal_inquiry ? \Carbon\Carbon::parse($inquiry->tanggal_inquiry)->format('d M Y') : '-' }}</td>
+            <td>CATEGORY</td>
+            <td>:</td>
+            <td>{{ strtoupper($inquiry->category ?? 'NORMAL') }}</td>
+        </tr>
+        <tr>
+            <td>CREATED BY</td>
+            <td>:</td>
+            <td>{{ $inquiry->creator ? $inquiry->creator->name : '-' }}</td>
+            <td>SUPPLIERS</td>
+            <td>:</td>
+            <td>
+                @if($inquiry->suppliers->count() > 0)
+                    @foreach($inquiry->suppliers as $supplier)
+                        {{ $supplier->nama_supplier }}{{ !$loop->last ? ', ' : '' }}
+                    @endforeach
+                @else
+                    -
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>REMARKS</td>
+            <td>:</td>
+            <td>{{ $inquiry->keterangan ?: '-' }}</td>
+        </tr>
+    </table>
+    <br>
+    <strong style="font-size: 10px;">INQUIRY: {{ $inquiry->nomor_inquiry }}</strong>
+    <table class="items-table" style="margin-top:8px;">
+        <thead>
+            <tr>
+                <th>NO</th>
+                <th>QTY</th>
+                <th>PART NUMBER</th>
+                <th>PART NAME</th>
+                <th>REMARKS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($inquiry->details as $i => $detail)
+                <tr>
+                    <td class="text-center">{{ $i + 1 }}</td>
+                    <td class="text-center">{{ $detail->qty }} {{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                    <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '-' }}</td>
+                    <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '-' }}</td>
+                    <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    <br>
+    <table class="signature-table">
+        <tr>
+            <td>CREATED BY</td>
+            <td>REVIEWED BY</td>
+            <td>APPROVED BY</td>
+        </tr>
+        <tr>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                @if ($inquiry->creator)
+                    <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                    <div style="font-size: 10px; margin-top: 5px;">
+                        {{ $inquiry->creator->name ?? '' }}<br><span
+                            style="font-size:10px;">{{ $inquiry->created_at ? $inquiry->created_at->format('d M Y H:i') : '' }}</span>
+                    </div>
+                @endif
+            </td>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                <div style="font-size: 10px; margin-top: 5px;">
+                    <br><span style="font-size:10px;"></span>
+                </div>
+            </td>
+            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+                <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                <div style="font-size: 10px; margin-top: 5px;">
+                    <br><span style="font-size:10px;"></span>
+                </div>
+            </td>
+        </tr>
+    </table>
+    
+    <div class="footer">
+        Dicetak pada: {{ now()->format('d M Y H:i:s') }}
+    </div>
+</body>
+
+</html> 

@@ -89,78 +89,6 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Workflow Approval</h5>
-                                    <small class="text-muted">Tentukan alur approval untuk Work Order ini</small>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="requested_by" class="form-label">Requested By <span class="text-danger">*</span></label>
-                                                <select class="form-select @error('requested_by') is-invalid @enderror" 
-                                                        id="requested_by" name="requested_by" required>
-                                                    <option value="">Pilih User</option>
-                                                    @foreach($users as $user)
-                                                        <option value="{{ $user->id }}" 
-                                                            {{ old('requested_by', $permohonan->requested_by_user_id ?? null) == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('requested_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang meminta Work Order (mandatory)</small>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="approved_by" class="form-label">Disetujui Oleh <span class="text-danger">*</span></label>
-                                                <select class="form-select @error('approved_by') is-invalid @enderror" 
-                                                        id="approved_by" name="approved_by" required>
-                                                    <option value="">Pilih User</option>
-                                                    @foreach($approveUsers as $user)
-                                                        <option value="{{ $user->id }}" {{ old('approved_by', $permohonan->approved_by_user_id ?? null) == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('approved_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang akan menyetujui Work Order (mandatory)</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="acknowledged_by" class="form-label">Diketahui Oleh (Not Required)</label>
-                                                <select class="form-select @error('acknowledged_by') is-invalid @enderror" 
-                                                        id="acknowledged_by" name="acknowledged_by">
-                                                    <option value="">Pilih User (Opsional)</option>
-                                                    @foreach($acknowledgeUsers as $user)
-                                                        <option value="{{ $user->id }}" {{ old('acknowledged_by', $permohonan->acknowledged_by_user_id ?? null) == $user->id ? 'selected' : '' }}>
-                                                            {{ $user->name }} ({{ $user->email }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @error('acknowledged_by')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                                <small class="form-text text-muted">User yang akan mengetahui/mengakui Work Order (opsional)</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <hr>
 
                     <!-- Items Section -->
@@ -175,7 +103,7 @@
                                             <th width="20%">Sparepart</th>
                                             <th width="12%">Nomor Part</th>
                                             <th width="18%">Nama Part</th>
-                                            <th width="8%">Merek</th>
+                                            <th width="8%">Satuan</th>
                                             <th width="8%">Sisa</th>
                                             <th width="8%">Jumlah</th>
                                             <th width="15%">Keterangan</th>
@@ -287,6 +215,7 @@ function updateUnitInfo(selectElement) {
 var itemCounter = 0;
 var spareparts = @json($spareparts);
 var existingDetails = @json($permohonan->details);
+var satuanOptions = @json($satuan);
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
@@ -389,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (spareparts && spareparts.length > 0) {
             for (var i = 0; i < spareparts.length; i++) {
                 var sp = spareparts[i];
-                var merekName = sp.merek && sp.merek.nama_merek ? sp.merek.nama_merek : '-';
+                var merekName = '-';
                 var currentStock = sp.current_stock || 0;
                 var selected = selectedSparepart && sp.id == selectedSparepart.id ? 'selected' : '';
                 sparepartOptions += '<option value="' + sp.id + '" data-nomor="' + (sp.nomor_part || '') + '" data-nama="' + (sp.nama_part || '') + '" data-merek="' + merekName + '" data-stock="' + currentStock + '" ' + selected + '>' + (sp.nomor_part || '') + ' - ' + (sp.nama_part || '') + ' (Stock: ' + currentStock + ')</option>';
@@ -404,8 +333,8 @@ document.addEventListener('DOMContentLoaded', function() {
             '</select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" value="' + (detail ? detail.nomor_part || '' : '') + '" readonly></td>' +
             '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" value="' + (detail ? detail.nama_part || '' : '') + '" readonly></td>' +
-            '<td style="width: 8%;"><input type="text" class="form-control nama-merek" name="details[' + itemCounter + '][nama_merek]" value="' + (detail ? detail.nama_merek || '' : '') + '" readonly></td>' +
-            '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="' + (detail ? detail.sisa_barang || 0 : 0) + '" min="0" readonly></td>' +
+            '<td style="width: 8%;"><select class="form-select satuan-select" name="details[' + itemCounter + '][satuan_id]" required>' + getSatuanOptions(detail ? detail.satuan_id : null) + '</select></td>' +
+            '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="' + (selectedSparepart ? selectedSparepart.current_stock : 0) + '" min="0" readonly></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="' + (detail ? detail.jumlah_permintaan || 1 : 1) + '" min="1" required></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]" value="' + (detail ? detail.keterangan || '' : '') + '"></td>' +
             '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
@@ -420,7 +349,65 @@ document.addEventListener('DOMContentLoaded', function() {
                 theme: 'bootstrap-5',
                 width: '100%',
                 placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
-                allowClear: true
+                allowClear: true,
+                templateResult: function(data) {
+                    if (data.loading) return data.text;
+                    if (!data.id) return data.text;
+                    
+                    // Extract stock from the option text
+                    var stockMatch = data.text.match(/\(Stock: (\d+)\)/);
+                    var stock = stockMatch ? stockMatch[1] : 0;
+                    
+                    return $(
+                        '<div class="d-flex justify-content-between align-items-center">' +
+                        '<div><strong>' + (data.text.split(' - ')[0] || '') + '</strong><br><small>' + (data.text.split(' - ')[1] || '') + '</small></div>' +
+                        '<span class="badge rounded-pill badge-light-info">Stock: ' + stock + '</span>' +
+                        '</div>'
+                    );
+                },
+                templateSelection: function(data) {
+                    if (!data.id) return data.text;
+                    return data.text.split(' (Stock:')[0]; // Remove stock info from selection
+                }
+            });
+            
+            // Add event handler for existing dropdown
+            $(sparepartSelect).on('select2:select', function(e) {
+                var selectedOption = this.options[this.selectedIndex];
+                var row = this.closest('tr');
+                if (row) {
+                    var nomorPart = row.querySelector('.nomor-part');
+                    var namaPart = row.querySelector('.nama-part');
+                    var sisaBarang = row.querySelector('.sisa-barang');
+                    var satuanSelect = row.querySelector('.satuan-select');
+                    
+                    if (selectedOption && selectedOption.value) {
+                        if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
+                        if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
+                        if (sisaBarang) sisaBarang.value = selectedOption.getAttribute('data-stock') || 0;
+                        if (satuanSelect) satuanSelect.value = selectedOption.getAttribute('data-satuan') || '';
+                    } else {
+                        if (nomorPart) nomorPart.value = '';
+                        if (namaPart) namaPart.value = '';
+                        if (sisaBarang) sisaBarang.value = 0;
+                        if (satuanSelect) satuanSelect.value = '';
+                    }
+                }
+            });
+            
+            $(sparepartSelect).on('select2:clear', function(e) {
+                var row = this.closest('tr');
+                if (row) {
+                    var nomorPart = row.querySelector('.nomor-part');
+                    var namaPart = row.querySelector('.nama-part');
+                    var sisaBarang = row.querySelector('.sisa-barang');
+                    var satuanSelect = row.querySelector('.satuan-select');
+                    
+                    if (nomorPart) nomorPart.value = '';
+                    if (namaPart) namaPart.value = '';
+                    if (sisaBarang) sisaBarang.value = 0;
+                    if (satuanSelect) satuanSelect.value = '';
+                }
             });
         } else {
             $(sparepartSelect).select2({
@@ -447,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
                                 nomor_part: item.nomor_part,
                                 nama_part: item.nama_part,
-                                nama_merek: item.merek ? item.merek.nama_merek : '-',
+                                nama_merek: '-',
                                 current_stock: item.current_stock || 0
                             });
                         });
@@ -479,6 +466,37 @@ document.addEventListener('DOMContentLoaded', function() {
                 templateSelection: function(data) {
                     if (!data.id) return data.text;
                     return (data.nomor_part || '') + ' - ' + (data.nama_part || '');
+                }
+            });
+            
+            // Add event handler for new dropdown
+            $(sparepartSelect).on('select2:select', function(e) {
+                var data = e.params.data;
+                var row = this.closest('tr');
+                if (row) {
+                    var nomorPart = row.querySelector('.nomor-part');
+                    var namaPart = row.querySelector('.nama-part');
+                    var sisaBarang = row.querySelector('.sisa-barang');
+                    var satuanSelect = row.querySelector('.satuan-select');
+                    if (nomorPart) nomorPart.value = data.nomor_part || '';
+                    if (namaPart) namaPart.value = data.nama_part || '';
+                    if (sisaBarang) sisaBarang.value = data.current_stock || 0;
+                    if (satuanSelect) satuanSelect.value = data.satuan_id || '';
+                }
+            });
+            
+            $(sparepartSelect).on('select2:clear', function(e) {
+                var row = this.closest('tr');
+                if (row) {
+                    var nomorPart = row.querySelector('.nomor-part');
+                    var namaPart = row.querySelector('.nama-part');
+                    var sisaBarang = row.querySelector('.sisa-barang');
+                    var satuanSelect = row.querySelector('.satuan-select');
+                    
+                    if (nomorPart) nomorPart.value = '';
+                    if (namaPart) namaPart.value = '';
+                    if (sisaBarang) sisaBarang.value = 0;
+                    if (satuanSelect) satuanSelect.value = '';
                 }
             });
         }
@@ -533,33 +551,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Sparepart selection change
-    tableBody.addEventListener('change', function(e) {
-        if (e.target.classList && e.target.classList.contains('sparepart-select')) {
-            var selectedOption = e.target.options[e.target.selectedIndex];
-            var row = e.target.closest('tr');
-            
-            if (row) {
-                var nomorPart = row.querySelector('.nomor-part');
-                var namaPart = row.querySelector('.nama-part');
-                var namaMerek = row.querySelector('.nama-merek');
-                var sisaBarang = row.querySelector('.sisa-barang');
-                
-                if (selectedOption && selectedOption.value) {
-                    if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
-                    if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
-                    if (namaMerek) namaMerek.value = selectedOption.getAttribute('data-merek') || '';
-                    if (sisaBarang) sisaBarang.value = selectedOption.getAttribute('data-stock') || 0;
-                } else {
-                    if (nomorPart) nomorPart.value = '';
-                    if (namaPart) namaPart.value = '';
-                    if (namaMerek) namaMerek.value = '';
-                    if (sisaBarang) sisaBarang.value = 0;
-                }
-            }
-        }
-    });
-    
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
@@ -582,5 +573,15 @@ document.addEventListener('DOMContentLoaded', function() {
         addItem();
     }
 });
+
+// Buat HTML option untuk dropdown satuan
+function getSatuanOptions(selectedId) {
+    var satuanList = @json($satuan);
+    var html = '<option value="">Pilih Satuan</option>';
+    satuanList.forEach(function(s) {
+        html += '<option value="' + s.id + '"' + (selectedId && selectedId == s.id ? ' selected' : '') + '>' + s.nama_satuan + '</option>';
+    });
+    return html;
+}
 </script>
 @endpush 

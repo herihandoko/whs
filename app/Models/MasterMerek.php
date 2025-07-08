@@ -32,4 +32,20 @@ class MasterMerek extends Model
             ->logOnlyDirty()
             ->useLogName('master_merek');
     }
+
+    /**
+     * Set the kode_merek attribute to uppercase.
+     */
+    public function setKodeMerekAttribute($value)
+    {
+        $this->attributes['kode_merek'] = strtoupper($value);
+    }
+
+    /**
+     * Set the nama_merek attribute to uppercase.
+     */
+    public function setNamaMerekAttribute($value)
+    {
+        $this->attributes['nama_merek'] = strtoupper($value);
+    }
 }

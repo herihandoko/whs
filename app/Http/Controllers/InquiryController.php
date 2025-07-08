@@ -1,0 +1,343 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Inquiry;
+use App\Models\InquiryDetail;
+use App\Models\InquirySupplier;
+use App\Models\OrderList;
+use App\Models\OrderListDetail;
+use App\Models\MasterSupplier;
+use App\Models\Sparepart;
+use App\Models\MasterSatuan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+
+class InquiryController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:view_inquiry')->only(['index', 'show']);
+        $this->middleware('permission:create_inquiry')->only(['create', 'store']);
+        $this->middleware('permission:edit_inquiry')->only(['edit', 'update']);
+        $this->middleware('permission:delete_inquiry')->only(['destroy']);
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $query = Inquiry::with(['creator', 'lokasi', 'suppliers']);
+
+        // Apply filters
+        if ($request->filled('nomor_inquiry')) {
+            $query->where('nomor_inquiry', 'like', '%' . $request->nomor_inquiry . '%');
+        }
+
+        if ($request->filled('tanggal_inquiry')) {
+            $query->where('tanggal_inquiry', $request->tanggal_inquiry);
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        if ($request->filled('supplier')) {
+            $query->whereHas('suppliers', function($q) use ($request) {
+                $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
+            });
+        }
+
+        if ($request->filled('lokasi_id')) {
+            $query->where('lokasi_id', $request->lokasi_id);
+        }
+
+        if ($request->filled('created_by')) {
+            $query->whereHas('creator', function($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->created_by . '%');
+            });
+        }
+
+        if ($request->filled('created_at')) {
+            $query->whereDate('created_at', $request->created_at);
+        }
+
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details.sparepart', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
+        $inquiries = $query->orderByDesc('created_at')->paginate(20);
+
+        // Data for filter
+        $lokasi = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
+        $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
+        $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
+
+        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        return view('inquiry.create', compact('suppliers', 'satuan'));
+    }
+
+    /**
+     * Get Order Lists by Supplier
+     */
+    public function getOrderListsBySupplier(Request $request)
+    {
+        $supplierIds = explode(',', $request->supplier_ids);
+        
+        // Get Order Lists that have items related to the selected suppliers
+        $orderLists = OrderList::whereIn('status', ['processed_to_po', 'outstanding_po'])
+                              ->whereHas('details.sparepart', function($query) use ($supplierIds) {
+                                  $query->whereIn('supplier_id', $supplierIds);
+                              })
+                              ->with(['details.sparepart.supplier', 'details.satuan', 'lokasi'])
+                              ->orderByDesc('created_at')
+                              ->get();
+
+        // Transform data to include all details
+        $transformedData = [];
+        foreach ($orderLists as $ol) {
+            foreach ($ol->details as $detail) {
+                // Only include details from selected suppliers
+                if (in_array($detail->sparepart->supplier_id, $supplierIds)) {
+                    $transformedData[] = [
+                        'order_list_id' => $ol->id,
+                        'order_list_detail_id' => $detail->id,
+                        'nomor_ol' => $ol->nomor_ol,
+                        'unit_name' => $ol->unit_name,
+                        'category' => $ol->category,
+                        'tanggal_ol' => $ol->tanggal_ol,
+                        'lokasi_nama' => $ol->lokasi ? $ol->lokasi->lokasi_nama : 'N/A',
+                        'sparepart_id' => $detail->sparepart_id,
+                        'nomor_part' => $detail->nomor_part,
+                        'nama_part' => $detail->nama_part,
+                        'qty' => $detail->jumlah_permintaan,
+                        'satuan_id' => $detail->satuan_id,
+                        'satuan_nama' => $detail->satuan ? $detail->satuan->nama_satuan : 'N/A',
+                        'keterangan' => $detail->keterangan,
+                        'supplier_nama' => $detail->sparepart->supplier ? $detail->sparepart->supplier->nama_supplier : 'N/A'
+                    ];
+                }
+            }
+        }
+
+        return response()->json($transformedData);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'tanggal_inquiry' => 'required|date',
+            'category' => 'required|in:urgent,normal',
+            'keterangan' => 'nullable|string',
+            'supplier_ids' => 'required|string',
+            'order_list_ids' => 'required|string',
+            'details' => 'required|array|min:1',
+            'details.*.order_list_id' => 'required|exists:order_list,id',
+            'details.*.order_list_detail_id' => 'required|exists:order_list_detail,id',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.qty' => 'required|integer|min:1',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
+            'details.*.keterangan' => 'nullable|string',
+        ]);
+        
+        $user = Auth::user();
+        $inquiry = Inquiry::create([
+            'nomor_inquiry' => Inquiry::generateNomorInquiry(),
+            'tanggal_inquiry' => $request->tanggal_inquiry,
+            'category' => $request->category,
+            'keterangan' => $request->keterangan,
+            'lokasi_id' => $user->id_lokasi,
+            'created_by' => $user->id,
+        ]);
+        
+        // Simpan detail
+        foreach ($request->details as $detail) {
+            InquiryDetail::create([
+                'inquiry_id' => $inquiry->id,
+                'order_list_id' => $detail['order_list_id'],
+                'order_list_detail_id' => $detail['order_list_detail_id'],
+                'sparepart_id' => $detail['sparepart_id'],
+                'qty' => $detail['qty'],
+                'satuan_id' => $detail['satuan_id'],
+                'keterangan' => $detail['keterangan'] ?? null,
+                'lokasi_id' => $user->id_lokasi,
+            ]);
+        }
+        
+        // Simpan supplier (convert comma-separated string to array)
+        $supplierIds = explode(',', $request->supplier_ids);
+        foreach ($supplierIds as $supplierId) {
+            if (!empty($supplierId)) {
+                InquirySupplier::create([
+                    'inquiry_id' => $inquiry->id,
+                    'supplier_id' => $supplierId,
+                    'lokasi_id' => $user->id_lokasi,
+                ]);
+            }
+        }
+        
+        return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil dibuat!');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
+        return view('inquiry.show', compact('inquiry'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers'])->findOrFail($id);
+        $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        
+        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        $inquiry = Inquiry::findOrFail($id);
+        
+        $request->validate([
+            'tanggal_inquiry' => 'required|date',
+            'category' => 'required|in:urgent,normal',
+            'keterangan' => 'nullable|string',
+            'supplier_ids' => 'required|string',
+            'order_list_ids' => 'nullable|string',
+            'details' => 'required|array|min:1',
+            'details.*.order_list_id' => 'nullable|exists:order_list,id',
+            'details.*.order_list_detail_id' => 'nullable|exists:order_list_detail,id',
+            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.qty' => 'required|integer|min:1',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
+            'details.*.keterangan' => 'nullable|string',
+        ]);
+        
+        DB::beginTransaction();
+        try {
+            // Update inquiry header
+            $inquiry->update([
+                'tanggal_inquiry' => $request->tanggal_inquiry,
+                'category' => $request->category,
+                'keterangan' => $request->keterangan,
+            ]);
+            
+            // Delete existing details and suppliers
+            $inquiry->details()->delete();
+            $inquiry->suppliers()->detach();
+            
+            // Create new details
+            foreach ($request->details as $detail) {
+                InquiryDetail::create([
+                    'inquiry_id' => $inquiry->id,
+                    'order_list_id' => $detail['order_list_id'] ?? null,
+                    'order_list_detail_id' => $detail['order_list_detail_id'] ?? null,
+                    'sparepart_id' => $detail['sparepart_id'],
+                    'qty' => $detail['qty'],
+                    'satuan_id' => $detail['satuan_id'],
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'lokasi_id' => Auth::user()->id_lokasi,
+                ]);
+            }
+            
+            // Create new supplier relationships
+            $supplierIds = explode(',', $request->supplier_ids);
+            foreach ($supplierIds as $supplierId) {
+                if (!empty($supplierId)) {
+                    InquirySupplier::create([
+                        'inquiry_id' => $inquiry->id,
+                        'supplier_id' => $supplierId,
+                        'lokasi_id' => Auth::user()->id_lokasi,
+                    ]);
+                }
+            }
+            
+            DB::commit();
+            return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil diperbarui!');
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $inquiry = Inquiry::findOrFail($id);
+        
+        DB::beginTransaction();
+        try {
+            // Delete related records
+            $inquiry->details()->delete();
+            $inquiry->suppliers()->detach();
+            $inquiry->delete();
+            
+            DB::commit();
+            return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil dihapus!');
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Print the specified Inquiry as PDF
+     */
+    public function print($id)
+    {
+        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
+        
+        $nomor = preg_replace('/[\/\\\\]/', '-', $inquiry->nomor_inquiry ?? $inquiry->id);
+        $filename = 'inquiry-' . $nomor . '.pdf';
+        
+        // Jika ada supplier, buat halaman terpisah untuk setiap supplier
+        if ($inquiry->suppliers->count() > 0) {
+            $pdf = Pdf::loadView('inquiry.print-multi-supplier', compact('inquiry'));
+        } else {
+            $pdf = Pdf::loadView('inquiry.print', compact('inquiry'));
+        }
+        
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Print the specified Inquiry for browser
+     */
+    public function printBrowser($id)
+    {
+        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
+        
+        return view('inquiry.print-browser', compact('inquiry'));
+    }
+}

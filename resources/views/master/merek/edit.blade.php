@@ -46,7 +46,9 @@
                                     name="kode_merek"
                                     value="{{ old('kode_merek', $merek->kode_merek) }}"
                                     placeholder="Masukkan kode merek"
-                                    required>
+                                    required
+                                    style="text-transform: uppercase;"
+                                    oninput="this.value = this.value.toUpperCase()">
                                 @error('kode_merek')
                                     <div class="invalid-feedback">
                                         {{ $message }}
@@ -63,7 +65,9 @@
                                     name="nama_merek"
                                     value="{{ old('nama_merek', $merek->nama_merek) }}"
                                     placeholder="Masukkan nama merek"
-                                    required>
+                                    required
+                                    style="text-transform: uppercase;"
+                                    oninput="this.value = this.value.toUpperCase()">
                                 @error('nama_merek')
                                     <div class="invalid-feedback">
                                         {{ $message }}

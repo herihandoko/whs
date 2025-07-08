@@ -68,6 +68,7 @@ class MasterBiayaTambahanController extends Controller
         try {
             DB::beginTransaction();
             $data = $request->only(['nama_biaya', 'deskripsi']);
+            $data['nama_biaya'] = strtoupper($data['nama_biaya']);
             $data['created_by'] = auth()->id();
             MasterBiayaTambahan::create($data);
             DB::commit();
@@ -127,6 +128,7 @@ class MasterBiayaTambahanController extends Controller
             DB::beginTransaction();
             $biayaTambahan = MasterBiayaTambahan::findOrFail($id);
             $data = $request->only(['nama_biaya', 'deskripsi']);
+            $data['nama_biaya'] = strtoupper($data['nama_biaya']);
             $data['updated_by'] = auth()->id();
             $biayaTambahan->update($data);
             DB::commit();

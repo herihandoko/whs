@@ -55,6 +55,7 @@ class MasterStatusOrderListController extends Controller
         }
 
         $data = $request->all();
+        $data['status_name'] = strtoupper($data['status_name']);
         $data['created_by'] = Auth::id();
         
         MasterStatusOrderList::create($data);
@@ -92,6 +93,7 @@ class MasterStatusOrderListController extends Controller
         }
 
         $data = $request->all();
+        $data['status_name'] = strtoupper($data['status_name']);
         $data['updated_by'] = Auth::id();
         
         $statusOrder->update($data);

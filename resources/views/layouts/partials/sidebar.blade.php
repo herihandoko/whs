@@ -82,6 +82,16 @@
             </li>
             @endcanany
 
+            <!-- Inquiry -->
+            @can('view_inquiry')
+            <li class="nav-item {{ request()->is('inquiry*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('inquiry.index') }}">
+                    <i data-feather="help-circle"></i>
+                    <span class="menu-title text-truncate">Inquiry</span>
+                </a>
+            </li>
+            @endcan
+
             <!-- Navigation Header: Master Data -->
             @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order', 'view_sparepart'])
             <li class="navigation-header">
@@ -125,6 +135,14 @@
                         </a>
                     </li>
                     @endcan
+                    @can('view_stock_outs')
+                    <li class="nav-item {{ request()->is('stock-outs*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('stock-outs.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Barang Keluar</span>
+                        </a>
+                    </li>
+                    @endcan
                     @can('view_satuan')
                     <li class="nav-item {{ request()->is('satuan*') ? 'active' : '' }}">
                         <a class="d-flex align-items-center" href="{{ route('satuan.index') }}">
@@ -146,8 +164,8 @@
             @endcanany
 
             <!-- Equipment Management -->
-            @canany(['view_unit', 'view_jenis_unit', 'view_merek'])
-            <li class="nav-item has-sub {{ request()->is('unit*', 'jenis-unit*', 'merek*') ? 'open' : '' }}">
+            @canany(['view_unit', 'view_jenis_unit', 'view_merek', 'view_brand'])
+            <li class="nav-item has-sub {{ request()->is('unit*', 'jenis-unit*', 'merek*', 'brand*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="box"></i>
                     <span class="menu-title text-truncate">Equipment</span>
@@ -174,6 +192,14 @@
                         <a class="d-flex align-items-center" href="{{ route('merek.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Merek</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('view_brand')
+                    <li class="nav-item {{ request()->is('brand*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('brand.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Brand</span>
                         </a>
                     </li>
                     @endcan
@@ -210,8 +236,8 @@
             @endcanany
 
             <!-- Configuration -->
-            @canany(['view_kelompok', 'view_biaya_tambahan', 'view_status_order'])
-            <li class="nav-item has-sub {{ request()->is('kelompok*', 'biaya-tambahan*', 'status-order*') ? 'open' : '' }}">
+            @canany(['view_kelompok', 'view_biaya_tambahan', 'view_status_order', 'view_item_groups'])
+            <li class="nav-item has-sub {{ request()->is('kelompok*', 'biaya-tambahan*', 'status-order*', 'item-groups*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="settings"></i>
                     <span class="menu-title text-truncate">Configuration</span>
@@ -222,6 +248,14 @@
                         <a class="d-flex align-items-center" href="{{ route('kelompok.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Kelompok</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('view_item_groups')
+                    <li class="nav-item {{ request()->is('item-groups*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('item-groups.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Kelompok Barang</span>
                         </a>
                     </li>
                     @endcan
