@@ -29,10 +29,10 @@
                             <label class="col-form-label" for="name">Role Name</label>
                         </div>
                         <div class="col-sm-9">
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" 
-                                id="name" 
-                                name="name" 
-                                value="{{ old('name', $role->name) }}" 
+                            <input type="text" class="form-control @error('name') is-invalid @enderror"
+                                id="name"
+                                name="name"
+                                value="{{ old('name', $role->name) }}"
                                 {{ $role->name === 'super-admin' ? 'readonly' : '' }}
                                 required />
                             @error('name')
@@ -78,27 +78,33 @@
                                                 @php
                                                     $menuItems = group_permissions_by_menu($group->permissions);
                                                 @endphp
-                                                
+
                                                 @foreach($menuItems as $menuItem => $permissions)
-                                                <div class="mb-3">
+                                                <div class="mb-1">
                                                     <div class="fw-bold text-primary mb-1">{{ $menuItem }}</div>
-                                                    <div class="d-flex flex-wrap">
+                                                    <div class="row">
                                                         @foreach($permissions as $permission)
                                                         @php
                                                             $parsed = parse_permission_name($permission->name);
                                                         @endphp
-                                                        <div class="form-check me-3 me-lg-5 mb-2">
-                                                            <input class="form-check-input" type="checkbox" 
-                                                                name="permissions[]" 
-                                                                value="{{ $permission->name }}"
-                                                                id="permission_{{ $permission->id }}"
-                                                                {{ $role->hasPermissionTo($permission->name) ? 'checked' : '' }}
-                                                                {{ $role->name === 'super-admin' ? '' : '' }}
-                                                                {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
-                                                            <label class="form-check-label" for="permission_{{ $permission->id }}">
-                                                                <span class="badge rounded-pill badge-light-primary">{{ $parsed['action'] }}</span>
-                                                            </label>
-                                                        </div>
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <input class="form-check-input" type="checkbox"
+                                                                            name="permissions[]"
+                                                                            value="{{ $permission->name }}"
+                                                                            id="permission_{{ $permission->id }}"
+                                                                            {{ $role->hasPermissionTo($permission->name) ? 'checked' : '' }}
+                                                                            {{ $role->name === 'super-admin' ? '' : '' }}
+                                                                            {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
+                                                                        <label class="form-check-label" for="permission_{{ $permission->id }}">
+                                                                            <span class="badge rounded-pill badge-light-primary">{{ $parsed['action'] }}</span>
+                                                                        </label>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                         @endforeach
                                                     </div>
                                                 </div>
