@@ -349,4 +349,36 @@ class InquiryController extends Controller
         }
         return view('inquiry.print-browser', compact('inquiry'));
     }
+
+    /**
+     * Simpan feedback supplier untuk inquiry
+     */
+    public function supplierFeedback(Request $request, $inquiryId, $supplierId)
+    {
+        $request->validate([
+            'feedback.*.brand' => 'nullable|string',
+            'feedback.*.price' => 'required|numeric|min:0',
+            'feedback.*.stock' => 'required|integer|min:0',
+            'feedback.*.weight' => 'nullable|numeric|min:0',
+            'feedback.*.location' => 'nullable|string',
+        ]);
+
+        $inquiry = Inquiry::findOrFail($inquiryId);
+        $supplier = InquirySupplier::where('inquiry_id', $inquiryId)->where('supplier_id', $supplierId)->firstOrFail();
+
+        // Simpan feedback per supplier (jika 1 supplier 1 feedback untuk semua item)
+        // Jika feedback per item, perlu tabel detail, ini contoh simpan di inquiry_supplier
+        $data = $request->input('feedback');
+        // Ambil data pertama saja (jika 1 supplier 1 feedback)
+        $first = reset($data);
+        $supplier->update([
+            'brand' => $first['brand'] ?? null,
+            'price' => $first['price'] ?? null,
+            'stock' => $first['stock'] ?? null,
+            'weight' => $first['weight'] ?? null,
+            'location' => $first['location'] ?? null,
+        ]);
+
+        return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+    }
 }

@@ -92,6 +92,26 @@
             </div>
         </div>
 
+        <div class="card mt-3">
+            <div class="card-header border-bottom p-1">
+                <div class="head-label">
+                    <h4 class="mb-0">Form Feedback Supplier</h4>
+                </div>
+            </div>
+            <div class="card-body">
+                @if($inquiry->suppliers->count() > 0)
+                    @foreach($inquiry->suppliers as $supplier)
+                        <div class="mb-4 p-3 border rounded">
+                            <h5 class="mb-2">{{ $supplier->nama_supplier }}</h5>
+                            @include('inquiry.partials.supplier-feedback-form', ['inquiry' => $inquiry, 'supplier' => $supplier])
+                        </div>
+                    @endforeach
+                @else
+                    <div class="alert alert-warning">Tidak ada supplier untuk inquiry ini.</div>
+                @endif
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
