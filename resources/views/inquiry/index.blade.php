@@ -96,6 +96,10 @@
                                                 <i data-feather="printer" class="me-50"></i>
                                                 <span>Print Browser</span>
                                             </a>
+                                            <a class="dropdown-item btn-print-feedback" href="#" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
+                                                <i data-feather="file-text" class="me-50"></i>
+                                                <span>Print Feedback</span>
+                                            </a>
                                             @endcan
                                             @can('edit_inquiry')
                                             <a class="dropdown-item" href="{{ route('inquiry.edit', $inquiry->id) }}">

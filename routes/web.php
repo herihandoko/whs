@@ -198,6 +198,7 @@ Route::post('inquiry-api/order-list-items', [InquiryController::class, 'getOrder
 Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
 Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 Route::post('inquiry/{inquiry}/supplier/{supplier}/feedback', [App\Http\Controllers\InquiryController::class, 'supplierFeedback'])->name('inquiry.supplier-feedback');
+Route::get('inquiry/{id}/print-feedback', [InquiryController::class, 'printFeedback'])->name('inquiry.print-feedback');
 
 // Test route for debugging
 Route::get('test-inquiry-api', function() {

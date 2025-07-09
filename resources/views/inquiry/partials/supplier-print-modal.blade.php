@@ -45,6 +45,15 @@ $(document).ready(function() {
         showSupplierModal();
     });
 
+    // Show modal on Print Feedback click
+    $('.btn-print-feedback').on('click', function(e) {
+        e.preventDefault();
+        selectedInquiryId = $(this).data('inquiry-id');
+        suppliers = $(this).data('suppliers');
+        actionType = 'print-feedback';
+        showSupplierModal();
+    });
+
     function showSupplierModal() {
         let html = '';
         suppliers.forEach(function(supplier) {
@@ -63,6 +72,9 @@ $(document).ready(function() {
         } else if (actionType === 'download-pdf') {
             $('#modalSupplierPrintLabel').text('Pilih Supplier untuk Download PDF');
             $('#processSelectedSupplier').text('Download PDF');
+        } else if (actionType === 'print-feedback') {
+            $('#modalSupplierPrintLabel').text('Pilih Supplier untuk Print Feedback');
+            $('#processSelectedSupplier').text('Print Feedback');
         }
 
         $('#modalSupplierPrint').modal('show');
@@ -91,11 +103,11 @@ $(document).ready(function() {
         }
 
         if (actionType === 'print-browser') {
-            // Redirect ke route print-browser dengan parameter supplier terpilih
             window.open('/inquiry/' + selectedInquiryId + '/print-browser?suppliers=' + selected.join(','), '_blank');
         } else if (actionType === 'download-pdf') {
-            // Redirect ke route print dengan parameter supplier terpilih
             window.open('/inquiry/' + selectedInquiryId + '/print?suppliers=' + selected.join(','), '_blank');
+        } else if (actionType === 'print-feedback') {
+            window.open('/inquiry/' + selectedInquiryId + '/print-feedback?suppliers=' + selected.join(','), '_blank');
         }
 
         $('#modalSupplierPrint').modal('hide');

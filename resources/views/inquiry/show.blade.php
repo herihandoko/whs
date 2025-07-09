@@ -22,6 +22,11 @@
                                 <i data-feather="printer"></i> Print Browser
                             </span>
                         </a>
+                        <a href="{{ route('inquiry.print-feedback', $inquiry->id) }}" class="dt-button btn btn-success me-1" target="_blank">
+                            <span>
+                                <i data-feather="file-text"></i> Print Feedback
+                            </span>
+                        </a>
                         <a href="{{ route('inquiry.index') }}" class="dt-button btn btn-warning">
                             <span>
                                 <i data-feather="arrow-left"></i> Kembali

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Inquiry;
 use App\Models\InquiryDetail;
-use App\Models\InquirySupplier;
+use App\Models\InquirySuppliers;
 use App\Models\OrderList;
 use App\Models\OrderListDetail;
 use App\Models\MasterSupplier;
@@ -290,7 +290,7 @@ class InquiryController extends Controller
         $supplierIds = explode(',', $request->supplier_ids);
         foreach ($supplierIds as $supplierId) {
             if (!empty($supplierId)) {
-                InquirySupplier::create([
+                InquirySuppliers::create([
                     'inquiry_id' => $inquiry->id,
                     'supplier_id' => $supplierId,
                     'lokasi_id' => $user->id_lokasi,
@@ -406,7 +406,7 @@ class InquiryController extends Controller
             $supplierIds = explode(',', $request->supplier_ids);
             foreach ($supplierIds as $supplierId) {
                 if (!empty($supplierId)) {
-                    InquirySupplier::create([
+                    InquirySuppliers::create([
                         'inquiry_id' => $inquiry->id,
                         'supplier_id' => $supplierId,
                         'lokasi_id' => Auth::user()->id_lokasi,
@@ -458,14 +458,17 @@ class InquiryController extends Controller
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
 
+        // Get supplier feedback data
+        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+
         $nomor = preg_replace('/[\/\\\\]/', '-', $inquiry->nomor_inquiry ?? $inquiry->id);
         $filename = 'inquiry-' . $nomor . '.pdf';
 
         // Jika ada supplier, buat halaman terpisah untuk setiap supplier
         if ($inquiry->suppliers->count() > 0) {
-            $pdf = Pdf::loadView('inquiry.print-multi-supplier', compact('inquiry'));
+            $pdf = Pdf::loadView('inquiry.print-multi-supplier', compact('inquiry', 'supplierFeedback'));
         } else {
-            $pdf = Pdf::loadView('inquiry.print', compact('inquiry'));
+            $pdf = Pdf::loadView('inquiry.print', compact('inquiry', 'supplierFeedback'));
         }
 
         return $pdf->download($filename);
@@ -482,7 +485,11 @@ class InquiryController extends Controller
             $ids = explode(',', $supplierIds);
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
-        return view('inquiry.print-browser', compact('inquiry'));
+
+        // Get supplier feedback data
+        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+
+        return view('inquiry.print-browser', compact('inquiry', 'supplierFeedback'));
     }
 
     /**
@@ -499,7 +506,7 @@ class InquiryController extends Controller
         ]);
 
         $inquiry = Inquiry::findOrFail($inquiryId);
-        $supplier = InquirySupplier::where('inquiry_id', $inquiryId)->where('supplier_id', $supplierId)->firstOrFail();
+        $supplier = InquirySuppliers::where('inquiry_id', $inquiryId)->where('supplier_id', $supplierId)->firstOrFail();
 
         // Simpan feedback per supplier (jika 1 supplier 1 feedback untuk semua item)
         // Jika feedback per item, perlu tabel detail, ini contoh simpan di inquiry_supplier
@@ -515,5 +522,20 @@ class InquiryController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+    }
+
+    public function printFeedback($id)
+    {
+        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
+        $supplierIds = request()->query('suppliers');
+        if ($supplierIds) {
+            $ids = explode(',', $supplierIds);
+            $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
+        }
+        $suppliers = $inquiry->suppliers;
+        $details = $inquiry->details;
+        // Ambil feedback per supplier
+        $feedbacks = \App\Models\InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        return view('inquiry.print-feedback', compact('inquiry', 'suppliers', 'details', 'feedbacks'));
     }
 }
