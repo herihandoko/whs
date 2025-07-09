@@ -12,12 +12,12 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('inquiry.print', $inquiry->id) }}" class="dt-button btn btn-primary me-1" target="_blank">
+                        <a href="#" class="dt-button btn btn-primary me-1 btn-download-pdf" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
                             <span>
                                 <i data-feather="download"></i> Download PDF
                             </span>
                         </a>
-                        <a href="{{ route('inquiry.print-browser', $inquiry->id) }}" class="dt-button btn btn-info me-1" target="_blank">
+                        <a href="#" class="dt-button btn btn-info me-1 btn-print-browser" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
                             <span>
                                 <i data-feather="printer"></i> Print Browser
                             </span>
@@ -127,4 +127,7 @@
         </div>
     </div>
 </div>
-@endsection 
+
+@include('inquiry.partials.supplier-print-modal')
+
+@endsection

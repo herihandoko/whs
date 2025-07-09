@@ -98,7 +98,7 @@ class InquiryController extends Controller
     public function getOrderListsBySupplier(Request $request)
     {
         $supplierIds = explode(',', $request->supplier_ids);
-        
+
         // Get Order Lists that have items related to the selected suppliers
         $orderLists = OrderList::whereIn('status', ['processed_to_po', 'outstanding_po'])
                               ->whereHas('details.sparepart', function($query) use ($supplierIds) {
@@ -157,7 +157,7 @@ class InquiryController extends Controller
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.keterangan' => 'nullable|string',
         ]);
-        
+
         $user = Auth::user();
         $inquiry = Inquiry::create([
             'nomor_inquiry' => Inquiry::generateNomorInquiry(),
@@ -167,7 +167,7 @@ class InquiryController extends Controller
             'lokasi_id' => $user->id_lokasi,
             'created_by' => $user->id,
         ]);
-        
+
         // Simpan detail
         foreach ($request->details as $detail) {
             InquiryDetail::create([
@@ -181,7 +181,7 @@ class InquiryController extends Controller
                 'lokasi_id' => $user->id_lokasi,
             ]);
         }
-        
+
         // Simpan supplier (convert comma-separated string to array)
         $supplierIds = explode(',', $request->supplier_ids);
         foreach ($supplierIds as $supplierId) {
@@ -193,7 +193,7 @@ class InquiryController extends Controller
                 ]);
             }
         }
-        
+
         return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil dibuat!');
     }
 
@@ -214,7 +214,7 @@ class InquiryController extends Controller
         $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers'])->findOrFail($id);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
-        
+
         return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan'));
     }
 
@@ -224,7 +224,7 @@ class InquiryController extends Controller
     public function update(Request $request, string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
-        
+
         $request->validate([
             'tanggal_inquiry' => 'required|date',
             'category' => 'required|in:urgent,normal',
@@ -239,7 +239,7 @@ class InquiryController extends Controller
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.keterangan' => 'nullable|string',
         ]);
-        
+
         DB::beginTransaction();
         try {
             // Update inquiry header
@@ -248,11 +248,11 @@ class InquiryController extends Controller
                 'category' => $request->category,
                 'keterangan' => $request->keterangan,
             ]);
-            
+
             // Delete existing details and suppliers
             $inquiry->details()->delete();
             $inquiry->suppliers()->detach();
-            
+
             // Create new details
             foreach ($request->details as $detail) {
                 InquiryDetail::create([
@@ -266,7 +266,7 @@ class InquiryController extends Controller
                     'lokasi_id' => Auth::user()->id_lokasi,
                 ]);
             }
-            
+
             // Create new supplier relationships
             $supplierIds = explode(',', $request->supplier_ids);
             foreach ($supplierIds as $supplierId) {
@@ -278,10 +278,10 @@ class InquiryController extends Controller
                     ]);
                 }
             }
-            
+
             DB::commit();
             return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil diperbarui!');
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
@@ -294,17 +294,17 @@ class InquiryController extends Controller
     public function destroy(string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
-        
+
         DB::beginTransaction();
         try {
             // Delete related records
             $inquiry->details()->delete();
             $inquiry->suppliers()->detach();
             $inquiry->delete();
-            
+
             DB::commit();
             return redirect()->route('inquiry.index')->with('success', 'Inquiry berhasil dihapus!');
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -317,17 +317,22 @@ class InquiryController extends Controller
     public function print($id)
     {
         $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
-        
+        $supplierIds = request()->query('suppliers');
+        if ($supplierIds) {
+            $ids = explode(',', $supplierIds);
+            $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
+        }
+
         $nomor = preg_replace('/[\/\\\\]/', '-', $inquiry->nomor_inquiry ?? $inquiry->id);
         $filename = 'inquiry-' . $nomor . '.pdf';
-        
+
         // Jika ada supplier, buat halaman terpisah untuk setiap supplier
         if ($inquiry->suppliers->count() > 0) {
             $pdf = Pdf::loadView('inquiry.print-multi-supplier', compact('inquiry'));
         } else {
             $pdf = Pdf::loadView('inquiry.print', compact('inquiry'));
         }
-        
+
         return $pdf->download($filename);
     }
 
@@ -337,7 +342,11 @@ class InquiryController extends Controller
     public function printBrowser($id)
     {
         $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
-        
+        $supplierIds = request()->query('suppliers');
+        if ($supplierIds) {
+            $ids = explode(',', $supplierIds);
+            $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
+        }
         return view('inquiry.print-browser', compact('inquiry'));
     }
 }

@@ -88,11 +88,11 @@
                                                 <i data-feather="eye" class="me-50"></i>
                                                 <span>View</span>
                                             </a>
-                                            <a class="dropdown-item" href="{{ route('inquiry.print', $inquiry->id) }}" target="_blank">
+                                            <a class="dropdown-item btn-download-pdf" href="#" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
                                                 <i data-feather="download" class="me-50"></i>
                                                 <span>Download PDF</span>
                                             </a>
-                                            <a class="dropdown-item" href="{{ route('inquiry.print-browser', $inquiry->id) }}" target="_blank">
+                                            <a class="dropdown-item btn-print-browser" href="#" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
                                                 <i data-feather="printer" class="me-50"></i>
                                                 <span>Print Browser</span>
                                             </a>
@@ -132,4 +132,7 @@
         </div>
     </div>
 </div>
-@endsection 
+
+@include('inquiry.partials.supplier-print-modal')
+
+@endsection
