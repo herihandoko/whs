@@ -193,9 +193,32 @@ Route::middleware('auth')->group(function () {
     // Inquiry Routes
 Route::resource('inquiry', InquiryController::class);
 Route::post('inquiry/order-lists-by-supplier', [InquiryController::class, 'getOrderListsBySupplier'])->name('inquiry.order-lists-by-supplier');
+Route::get('inquiry-api/available-order-lists', [InquiryController::class, 'getAvailableOrderLists'])->name('inquiry.available-order-lists');
+Route::post('inquiry-api/order-list-items', [InquiryController::class, 'getOrderListItems'])->name('inquiry.order-list-items');
 Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
 Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 Route::post('inquiry/{inquiry}/supplier/{supplier}/feedback', [App\Http\Controllers\InquiryController::class, 'supplierFeedback'])->name('inquiry.supplier-feedback');
+
+// Test route for debugging
+Route::get('test-inquiry-api', function() {
+    return response()->json([
+        'message' => 'Test route working',
+        'user' => auth()->user() ? auth()->user()->id : 'not authenticated',
+        'timestamp' => now()
+    ]);
+})->name('test.inquiry.api');
+
+// Test route without auth for debugging
+Route::get('test-inquiry-api-public', function() {
+    return response()->json([
+        'message' => 'Public test route working',
+        'timestamp' => now(),
+        'routes' => [
+            'available_order_lists' => route('inquiry.available-order-lists'),
+            'order_list_items' => route('inquiry.order-list-items')
+        ]
+    ]);
+})->name('test.inquiry.api.public');
 });
 
 // Impersonate leave routes - completely outside any middleware groups

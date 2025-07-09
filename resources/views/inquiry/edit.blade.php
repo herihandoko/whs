@@ -24,7 +24,7 @@
                 <form action="{{ route('inquiry.update', $inquiry->id) }}" method="POST" id="form-inquiry">
                     @csrf
                     @method('PUT')
-                    
+
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <ul>
@@ -34,7 +34,7 @@
                             </ul>
                         </div>
                     @endif
-                    
+
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group">
@@ -58,7 +58,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-2">
+
+                    <!-- Supplier Selection Section -->
+                    <div class="row mt-3">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label for="supplier_search" class="form-label">Pilih Supplier</label>
@@ -75,20 +77,46 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-2">
+
+                    <!-- Order List Selection Section -->
+                    <div class="row mt-3">
                         <div class="col-md-12">
                             <div class="form-group">
-                                <label class="form-label">Order List Items</label>
-                                <div id="order-list-container">
-                                    <div class="alert alert-info">
-                                        <i data-feather="info"></i>
-                                        Pilih supplier terlebih dahulu untuk melihat item Order List yang tersedia.
+                                <label class="form-label">
+                                    <i data-feather="check-square" class="me-1"></i>
+                                    Pilih Order List
+                                </label>
+                                <div class="order-list-checkboxes border rounded p-3" id="order-list-checkboxes" style="max-height: 300px; overflow-y: auto;">
+                                    <!-- Will be populated via AJAX -->
+                                    <div class="text-muted text-center py-3">
+                                        <i data-feather="info" class="me-1"></i>
+                                        Loading Order List yang tersedia...
                                     </div>
                                 </div>
-                                <div id="selected_ols_container" class="mt-2">
-                                    <h6>Item Order List Terpilih:</h6>
+                                <!-- Hidden inputs for form submission -->
+                                <div id="order-list-hidden-inputs">
+                                    <!-- Will be populated dynamically -->
+                                </div>
+                                <small class="form-text text-muted">Pilih Order List untuk memuat item yang akan di-inquiry.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order List Items Section -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label">Item dari Order List Terpilih</label>
+                                <div id="order-list-items-container">
+                                    <div class="alert alert-info">
+                                        <i data-feather="info"></i>
+                                        Pilih Order List terlebih dahulu untuk melihat item yang tersedia.
+                                    </div>
+                                </div>
+                                <div id="selected_items_container" class="mt-2">
+                                    <h6>Item Inquiry Terpilih:</h6>
                                     <div class="table-responsive">
-                                        <table class="table table-sm table-bordered" id="selected-ol-table">
+                                        <table class="table table-sm table-bordered" id="selected-items-table">
                                             <thead>
                                                 <tr>
                                                     <th>Nomor OL</th>
@@ -98,12 +126,11 @@
                                                     <th>Qty</th>
                                                     <th>Satuan</th>
                                                     <th>Location</th>
-                                                    <th>Supplier</th>
                                                     <th>Pilih</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <!-- Item OL terpilih akan muncul di sini via JS -->
+                                                <!-- Item terpilih akan muncul di sini via JS -->
                                             </tbody>
                                         </table>
                                     </div>
@@ -112,53 +139,8 @@
                             </div>
                         </div>
                     </div>
-                    <div id="ol-items-section" style="display:none;">
-                        <div class="row mt-2">
-                            <div class="col-12">
-                                <h5>Item dari Order List</h5>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered" id="ol-items-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Sparepart</th>
-                                                <th>Qty</th>
-                                                <th>Satuan</th>
-                                                <th>Keterangan</th>
-                                                <th>Pilih</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <!-- Akan diisi via JS -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="selected-items-section" style="display:none;">
-                        <div class="row mt-2">
-                            <div class="col-12">
-                                <h5>Item Inquiry</h5>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered" id="selected-items-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Sparepart</th>
-                                                <th>Qty</th>
-                                                <th>Satuan</th>
-                                                <th>Keterangan</th>
-                                                <th>Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <!-- Akan diisi via JS -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mt-2">
+
+                    <div class="row mt-3">
                         <div class="col-12">
                             <button type="submit" class="btn btn-success">Update Inquiry</button>
                         </div>
@@ -177,11 +159,14 @@
     const inquiry = @json($inquiry);
     let selectedItems = [];
     let selectedSuppliers = [];
-    let selectedOLs = [];
-    let availableOrderLists = []; // Store available OLs from AJAX response
+    let selectedOrderLists = [];
+    let availableOrderListItems = []; // Store available items from selected Order Lists
 
     // Initialize with existing data
     $(document).ready(function() {
+        // Load available Order Lists
+        loadAvailableOrderLists();
+
         // Load existing suppliers
         inquiry.suppliers.forEach(supplier => {
             selectedSuppliers.push(supplier);
@@ -191,27 +176,16 @@
 
         // Load existing items
         inquiry.details.forEach(detail => {
-            selectedItems.push({
-                order_list_id: detail.order_list_id,
-                order_list_detail_id: detail.order_list_detail_id,
-                sparepart_id: detail.sparepart_id,
-                sparepart: detail.sparepart,
-                qty: detail.qty,
-                satuan_id: detail.satuan_id,
-                satuan: detail.satuan,
-                keterangan: detail.keterangan,
-                // Add dummy data for display
-                nomor_ol: detail.order_list_id ? 'OL-' + detail.order_list_id : 'N/A',
-                unit_name: 'N/A',
-                category: 'normal',
-                nama_part: detail.sparepart ? detail.sparepart.nama_part : 'N/A',
-                satuan_nama: detail.satuan ? detail.satuan.nama_satuan : 'N/A',
-                lokasi_nama: 'N/A',
-                supplier_nama: 'N/A'
-            });
+            selectedItems.push(detail);
         });
-        renderSelectedOLItems();
-        updateOLIdsInput();
+
+        // Get unique Order List IDs from existing items
+        const existingOrderListIds = [...new Set(inquiry.details.map(detail => detail.order_list_id).filter(id => id))];
+        selectedOrderLists = existingOrderListIds;
+
+        // Render selected items immediately
+        renderSelectedItems();
+        updateOrderListIdsInput();
 
         // Supplier autocomplete functionality
         $('#supplier_search').autocomplete({
@@ -221,15 +195,15 @@
                     response([]);
                     return;
                 }
-                
-                const matches = suppliers.filter(supplier => 
+
+                                const matches = suppliers.filter(supplier =>
                     supplier.nama_supplier.toLowerCase().includes(term)
                 ).map(supplier => ({
-                    label: `${supplier.nama_supplier} (${supplier.kota || 'N/A'})`,
+                    label: supplier.nama_supplier,
                     value: supplier.nama_supplier,
                     supplier: supplier
                 }));
-                
+
                 response(matches.slice(0, 10));
             },
             minLength: 2,
@@ -252,11 +226,11 @@
                 alert('Ketik minimal 2 karakter untuk mencari supplier');
                 return;
             }
-            
-            const matchingSupplier = suppliers.find(s => 
+
+            const matchingSupplier = suppliers.find(s =>
                 s.nama_supplier.toLowerCase().includes(searchTerm.toLowerCase())
             );
-            
+
             if (matchingSupplier) {
                 addSupplier(matchingSupplier);
                 $('#supplier_search').val('');
@@ -265,33 +239,14 @@
             }
         });
 
-        // Hapus item dari tabel terpilih (delegasi event)
-        $('#selected-ol-table').on('change', '.select-item-checkbox', function() {
-            const itemId = $(this).data('item-id');
-            const isChecked = $(this).is(':checked');
-            
-            if (isChecked) {
-                // Add to selected items
-                const item = availableOrderLists.find(i => i.order_list_detail_id === itemId);
-                if (item && !selectedItems.find(si => si.order_list_detail_id === itemId)) {
-                    selectedItems.push(item);
-                }
-            } else {
-                // Remove from selected items
-                selectedItems = selectedItems.filter(si => si.order_list_detail_id !== itemId);
-            }
-            
-            updateOLIdsInput();
-        });
-
-        // Handle checkbox changes in main table
+        // Handle checkbox changes in items table
         $(document).on('change', '#order-list-items-table .select-item-checkbox', function() {
             const itemId = $(this).data('item-id');
             const isChecked = $(this).is(':checked');
-            
+
             if (isChecked) {
                 // Add to selected items
-                const item = availableOrderLists.find(i => i.order_list_detail_id === itemId);
+                const item = availableOrderListItems.find(i => i.order_list_detail_id === itemId);
                 if (item && !selectedItems.find(si => si.order_list_detail_id === itemId)) {
                     selectedItems.push(item);
                 }
@@ -299,11 +254,252 @@
                 // Remove from selected items
                 selectedItems = selectedItems.filter(si => si.order_list_detail_id !== itemId);
             }
-            
-            renderSelectedOLItems();
-            updateOLIdsInput();
+
+            renderSelectedItems();
+            updateOrderListIdsInput();
         });
     });
+
+        function loadAvailableOrderLists() {
+        $.ajax({
+            url: '{{ route("inquiry.available-order-lists") }}',
+            method: 'GET',
+            success: function(response) {
+                renderOrderListCheckboxes(response);
+
+                // Mark existing Order Lists as selected
+                selectedOrderLists.forEach(olId => {
+                    $(`#order-list-${olId}`).prop('checked', true);
+                    addOrderListHiddenInput(olId);
+                });
+
+                // Load items from selected Order Lists
+                if (selectedOrderLists.length > 0) {
+                    loadOrderListItems();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading Order Lists:', error);
+                $('#order-list-checkboxes').html(`
+                    <div class="alert alert-danger">
+                        <i data-feather="alert-circle"></i>
+                        Terjadi kesalahan saat memuat Order List: ${error}
+                    </div>
+                `);
+            }
+        });
+    }
+
+    function renderOrderListCheckboxes(orderLists) {
+        const container = $('#order-list-checkboxes');
+        container.empty();
+
+        if (orderLists.length === 0) {
+            container.html(`
+                <div class="text-muted text-center py-3">
+                    <i data-feather="info" class="me-1"></i>
+                    Tidak ada Order List yang tersedia untuk inquiry
+                </div>
+            `);
+        } else {
+            orderLists.forEach(function(ol) {
+                const categoryClass = ol.category === 'urgent' ? 'bg-danger' : 'bg-info';
+                const categoryText = ol.category === 'urgent' ? 'Urgent' : 'Normal';
+                const isSelected = selectedOrderLists.includes(ol.id);
+
+                const checkboxDiv = document.createElement('div');
+                checkboxDiv.className = 'form-check mb-2';
+                checkboxDiv.innerHTML = `
+                    <input type="checkbox" class="form-check-input order-list-checkbox" id="order-list-${ol.id}" value="${ol.id}" onchange="handleOrderListSelection(${ol.id}, this.checked)" ${isSelected ? 'checked' : ''}>
+                    <label class="form-check-label" for="order-list-${ol.id}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${ol.nomor_ol}</strong> - ${ol.unit_name}
+                                <br>
+                                <small class="text-muted">
+                                    <span class="badge ${categoryClass}">${categoryText}</span>
+                                    • ${ol.tanggal_ol} • ${ol.total_items} items
+                                </small>
+                            </div>
+                        </div>
+                    </label>
+                `;
+                container.append(checkboxDiv);
+            });
+        }
+
+        // Initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    }
+
+    function handleOrderListSelection(olId, isChecked) {
+        if (isChecked) {
+            selectedOrderLists.push(olId);
+            addOrderListHiddenInput(olId);
+        } else {
+            selectedOrderLists = selectedOrderLists.filter(id => id !== olId);
+            removeOrderListHiddenInput(olId);
+        }
+
+        // Load items from selected Order Lists
+        if (selectedOrderLists.length > 0) {
+            loadOrderListItems();
+        } else {
+            // Clear items when no Order List selected
+            availableOrderListItems = [];
+            selectedItems = [];
+            renderOrderListItems([]);
+            renderSelectedItems();
+            updateOrderListIdsInput();
+        }
+    }
+
+        function loadOrderListItems() {
+        const orderListIds = selectedOrderLists.join(',');
+
+        $.ajax({
+            url: '{{ route("inquiry.order-list-items") }}',
+            method: 'POST',
+            data: {
+                order_list_ids: orderListIds,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                availableOrderListItems = response;
+                renderOrderListItems(response);
+
+                // Mark existing items as selected and ensure they're in selectedItems array
+                selectedItems.forEach(item => {
+                    const checkbox = $(`#order-list-items-table .select-item-checkbox[data-item-id="${item.order_list_detail_id}"]`);
+                    if (checkbox.length > 0) {
+                        checkbox.prop('checked', true);
+                    }
+                });
+
+                // Re-render selected items to ensure they appear in the table
+                renderSelectedItems();
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading Order List items:', error);
+                $('#order-list-items-container').html(`
+                    <div class="alert alert-danger">
+                        <i data-feather="alert-circle"></i>
+                        Terjadi kesalahan saat memuat item Order List: ${error}
+                    </div>
+                `);
+            }
+        });
+    }
+
+    function renderOrderListItems(items) {
+        if (items.length === 0) {
+            $('#order-list-items-container').html(`
+                <div class="alert alert-warning">
+                    <i data-feather="alert-triangle"></i>
+                    Tidak ada item yang tersedia dari Order List yang dipilih.
+                </div>
+            `);
+            return;
+        }
+
+        let tableHtml = `
+            <div class="table-responsive">
+                <table class="table table-bordered" id="order-list-items-table">
+                    <thead>
+                        <tr>
+                            <th>Nomor OL</th>
+                            <th>Unit</th>
+                            <th>Kategori</th>
+                            <th>Sparepart</th>
+                            <th>Qty</th>
+                            <th>Satuan</th>
+                            <th>Location</th>
+                            <th>Pilih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        items.forEach((item, index) => {
+            const categoryClass = item.category === 'urgent' ? 'bg-danger' : 'bg-info';
+            const categoryText = item.category === 'urgent' ? 'Urgent' : 'Normal';
+            const isSelected = selectedItems.find(si => si.order_list_detail_id === item.order_list_detail_id);
+
+            tableHtml += `
+                <tr>
+                    <td>${item.nomor_ol}</td>
+                    <td>${item.unit_name}</td>
+                    <td><span class="badge ${categoryClass}">${categoryText}</span></td>
+                    <td>${item.nama_part}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.satuan_nama}</td>
+                    <td>${item.lokasi_nama}</td>
+                    <td>
+                        <input type="checkbox" class="select-item-checkbox"
+                               data-item-id="${item.order_list_detail_id}"
+                               ${isSelected ? 'checked' : ''}>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableHtml += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        $('#order-list-items-container').html(tableHtml);
+    }
+
+    function renderSelectedItems() {
+        const tbody = $('#selected-items-table tbody');
+        tbody.empty();
+
+        if (selectedItems.length === 0) {
+            tbody.append('<tr><td colspan="9" class="text-center text-muted">Belum ada item yang dipilih</td></tr>');
+            return;
+        }
+
+        selectedItems.forEach((item, index) => {
+            const categoryClass = item.category === 'urgent' ? 'bg-danger' : 'bg-info';
+            const categoryText = item.category === 'urgent' ? 'Urgent' : 'Normal';
+
+            tbody.append(`
+                <tr>
+                    <td>${item.order_list && item.order_list.nomor_ol ? item.order_list.nomor_ol : 'N/A'}</td>
+                    <td>${item.order_list && item.order_list.unit_name ? item.order_list.unit_name : 'N/A'}</td>
+                    <td><span class="badge ${categoryClass}">${categoryText}</span></td>
+                    <td>${item.sparepart ? item.sparepart.nama_part : item.nama_part}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.satuan ? item.satuan.nama_satuan : item.satuan_nama}</td>
+                    <td>${item.order_list && item.order_list.lokasi ? item.order_list.lokasi.lokasi_nama : 'N/A'}</td>
+                    <td>
+                        <input type="hidden" name="details[${index}][order_list_id]" value="${item.order_list_id}">
+                        <input type="hidden" name="details[${index}][order_list_detail_id]" value="${item.order_list_detail_id}">
+                        <input type="hidden" name="details[${index}][sparepart_id]" value="${item.sparepart_id}">
+                        <input type="hidden" name="details[${index}][qty]" value="${item.qty}">
+                        <input type="hidden" name="details[${index}][satuan_id]" value="${item.satuan_id}">
+                        <input type="hidden" name="details[${index}][keterangan]" value="${item.keterangan || ''}">
+                        <button type="button" class="btn btn-sm btn-danger remove-item-btn" data-item-id="${item.order_list_detail_id}">Hapus</button>
+                    </td>
+                </tr>
+            `);
+        });
+
+        // Add remove event listeners
+        $('.remove-item-btn').click(function() {
+            const itemId = $(this).data('item-id');
+            selectedItems = selectedItems.filter(item => item.order_list_detail_id !== itemId);
+            renderSelectedItems();
+            updateOrderListIdsInput();
+
+            // Update checkbox in main table
+            $(`#order-list-items-table .select-item-checkbox[data-item-id="${itemId}"]`).prop('checked', false);
+        });
+    }
 
     function addSupplier(supplier) {
         // Check if supplier already selected
@@ -311,7 +507,7 @@
             alert('Supplier ini sudah dipilih!');
             return;
         }
-        
+
         selectedSuppliers.push(supplier);
         renderSelectedSuppliers();
         updateSupplierIdsInput();
@@ -326,24 +522,24 @@
     function renderSelectedSuppliers() {
         const container = $('#selected_suppliers_container');
         container.empty();
-        
+
         if (selectedSuppliers.length === 0) {
             container.html('<small class="text-muted">Belum ada supplier yang dipilih</small>');
             return;
         }
-        
+
         selectedSuppliers.forEach(supplier => {
             container.append(`
                 <div class="badge bg-primary me-2 mb-2 p-2" style="font-size: 0.9em;">
                     ${supplier.nama_supplier}
-                    <button type="button" class="btn btn-sm btn-outline-light ms-2" 
+                    <button type="button" class="btn btn-sm btn-outline-light ms-2"
                             onclick="removeSupplier(${supplier.id})" style="padding: 0 4px; font-size: 0.8em;">
                         <i data-feather="x" style="width: 12px; height: 12px;"></i>
                     </button>
                 </div>
             `);
         });
-        
+
         // Reinitialize Feather icons
         if (typeof feather !== 'undefined') {
             feather.replace();
@@ -353,199 +549,24 @@
     function updateSupplierIdsInput() {
         const supplierIds = selectedSuppliers.map(s => s.id).join(',');
         $('#supplier_ids_input').val(supplierIds);
-        
-        // Load Order Lists based on selected suppliers
-        if (selectedSuppliers.length > 0) {
-            loadOrderListsBySupplier();
-        } else {
-            // Reset Order List container
-            $('#order-list-container').html(`
-                <div class="alert alert-info">
-                    <i data-feather="info"></i>
-                    Pilih supplier terlebih dahulu untuk melihat item Order List yang tersedia.
-                </div>
-            `);
-            // Clear selected items
-            selectedItems = [];
-            renderSelectedOLItems();
-            updateOLIdsInput();
+    }
+
+    function addOrderListHiddenInput(olId) {
+        const container = $('#order-list-hidden-inputs');
+        const existingInput = container.find(`input[value="${olId}"]`);
+        if (existingInput.length === 0) {
+            container.append(`<input type="hidden" name="order_list_ids[]" value="${olId}">`);
         }
     }
 
-    function loadOrderListsBySupplier() {
-        const supplierIds = selectedSuppliers.map(s => s.id).join(',');
-        
-        $.ajax({
-            url: '{{ route("inquiry.order-lists-by-supplier") }}',
-            method: 'POST',
-            data: {
-                supplier_ids: supplierIds,
-                _token: '{{ csrf_token() }}'
-            },
-            success: function(response) {
-                if (response.length > 0) {
-                    availableOrderLists = response;
-                    renderOrderListItems(response);
-                } else {
-                    $('#order-list-container').html(`
-                        <div class="alert alert-warning">
-                            <i data-feather="alert-triangle"></i>
-                            Tidak ada item Order List yang tersedia untuk supplier yang dipilih.
-                        </div>
-                    `);
-                }
-            },
-            error: function() {
-                $('#order-list-container').html(`
-                    <div class="alert alert-danger">
-                        <i data-feather="alert-circle"></i>
-                        Terjadi kesalahan saat memuat item Order List.
-                    </div>
-                `);
-            }
-        });
+    function removeOrderListHiddenInput(olId) {
+        const container = $('#order-list-hidden-inputs');
+        container.find(`input[value="${olId}"]`).remove();
     }
 
-    function renderOrderListItems(items) {
-        let tableHtml = `
-            <div class="table-responsive">
-                <table class="table table-bordered" id="order-list-items-table">
-                    <thead>
-                        <tr>
-                            <th>Nomor OL</th>
-                            <th>Unit</th>
-                            <th>Kategori</th>
-                            <th>Sparepart</th>
-                            <th>Qty</th>
-                            <th>Satuan</th>
-                            <th>Location</th>
-                            <th>Supplier</th>
-                            <th>Pilih</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-        `;
-        
-        items.forEach((item, index) => {
-            const categoryClass = item.category === 'urgent' ? 'bg-danger' : 'bg-info';
-            const categoryText = item.category === 'urgent' ? 'Urgent' : 'Normal';
-            const isSelected = selectedItems.find(si => si.order_list_detail_id === item.order_list_detail_id);
-            
-            tableHtml += `
-                <tr>
-                    <td>${item.nomor_ol}</td>
-                    <td>${item.unit_name}</td>
-                    <td><span class="badge ${categoryClass}">${categoryText}</span></td>
-                    <td>${item.nama_part}</td>
-                    <td>${item.qty}</td>
-                    <td>${item.satuan_nama}</td>
-                    <td>${item.lokasi_nama}</td>
-                    <td>${item.supplier_nama}</td>
-                    <td>
-                        <input type="checkbox" class="select-item-checkbox" 
-                               data-item-id="${item.order_list_detail_id}" 
-                               ${isSelected ? 'checked' : ''}>
-                    </td>
-                </tr>
-            `;
-        });
-        
-        tableHtml += `
-                    </tbody>
-                </table>
-            </div>
-        `;
-        
-        $('#order-list-container').html(tableHtml);
-    }
-
-    function renderSelectedOLItems() {
-        const tbody = $('#selected-ol-table tbody');
-        tbody.empty();
-        
-        if (selectedItems.length === 0) {
-            tbody.append('<tr><td colspan="9" class="text-center text-muted">Belum ada item yang dipilih</td></tr>');
-            return;
-        }
-        
-        selectedItems.forEach((item, index) => {
-            const categoryClass = item.category === 'urgent' ? 'bg-danger' : 'bg-info';
-            const categoryText = item.category === 'urgent' ? 'Urgent' : 'Normal';
-            
-            tbody.append(`
-                <tr>
-                    <td>${item.nomor_ol}</td>
-                    <td>${item.unit_name}</td>
-                    <td><span class="badge ${categoryClass}">${categoryText}</span></td>
-                    <td>${item.nama_part}</td>
-                    <td>${item.qty}</td>
-                    <td>${item.satuan_nama}</td>
-                    <td>${item.lokasi_nama}</td>
-                    <td>${item.supplier_nama}</td>
-                    <td>
-                        <input type="hidden" name="details[${index}][order_list_id]" value="${item.order_list_id}">
-                        <input type="hidden" name="details[${index}][order_list_detail_id]" value="${item.order_list_detail_id}">
-                        <input type="hidden" name="details[${index}][sparepart_id]" value="${item.sparepart_id}">
-                        <input type="hidden" name="details[${index}][qty]" value="${item.qty}">
-                        <input type="hidden" name="details[${index}][satuan_id]" value="${item.satuan_id}">
-                        <input type="hidden" name="details[${index}][keterangan]" value="${item.keterangan || ''}">
-                        <button type="button" class="btn btn-sm btn-danger remove-item-btn" data-item-id="${item.order_list_detail_id}">Hapus</button>
-                    </td>
-                </tr>
-            `);
-        });
-        
-        // Add remove event listeners
-        $('.remove-item-btn').click(function() {
-            const itemId = $(this).data('item-id');
-            selectedItems = selectedItems.filter(item => item.order_list_detail_id !== itemId);
-            renderSelectedOLItems();
-            updateOLIdsInput();
-            
-            // Update checkbox in main table
-            $(`#order-list-items-table .select-item-checkbox[data-item-id="${itemId}"]`).prop('checked', false);
-        });
-    }
-
-    function updateOLIdsInput() {
+    function updateOrderListIdsInput() {
         const olIds = [...new Set(selectedItems.map(item => item.order_list_id))].join(',');
         $('#order_list_ids_input').val(olIds);
-    }
-
-    function renderSelectedItems() {
-        const tbody = $('#selected-items-table tbody');
-        tbody.empty();
-        
-        if (selectedItems.length === 0) {
-            tbody.append('<tr><td colspan="5" class="text-center text-muted">Belum ada item yang dipilih</td></tr>');
-            return;
-        }
-        
-        selectedItems.forEach((item, index) => {
-            tbody.append(`
-                <tr>
-                    <td>
-                        <input type="hidden" name="details[${index}][sparepart_id]" value="${item.sparepart_id}">
-                        ${item.sparepart ? item.sparepart.nama_part : item.nama_part}
-                    </td>
-                    <td><input type="number" name="details[${index}][qty]" value="${item.qty}" class="form-control" min="1" required></td>
-                    <td>
-                        <select name="details[${index}][satuan_id]" class="form-control" required>
-                            ${satuanList.map(s => `<option value="${s.id}" ${s.id == item.satuan_id ? 'selected' : ''}>${s.nama_satuan}</option>`).join('')}
-                        </select>
-                    </td>
-                    <td><input type="text" name="details[${index}][keterangan]" class="form-control" value="${item.keterangan || ''}"></td>
-                    <td><button type="button" class="btn btn-danger btn-sm remove-item-btn" data-index="${index}">Hapus</button></td>
-                </tr>
-            `);
-        });
-        
-        // Add remove event listeners
-        $('.remove-item-btn').click(function() {
-            const index = $(this).data('index');
-            selectedItems.splice(index, 1);
-            renderSelectedItems();
-        });
     }
 
     // Form validation
@@ -555,13 +576,13 @@
             alert('Pilih minimal satu supplier!');
             return false;
         }
-        
+
         if (selectedItems.length === 0) {
             e.preventDefault();
-            alert('Pilih minimal satu item!');
+            alert('Pilih minimal satu item dari Order List!');
             return false;
         }
-        
+
         return true;
     });
 </script>
@@ -593,5 +614,37 @@
 .autocomplete-dropdown .ui-menu-item:last-child {
     border-bottom: none;
 }
+
+/* Order List checkboxes styling */
+.order-list-checkboxes {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6 !important;
+}
+
+.order-list-checkboxes .form-check {
+    border-bottom: 1px solid #e9ecef;
+    padding: 10px 0;
+    margin-bottom: 0 !important;
+}
+
+.order-list-checkboxes .form-check:last-child {
+    border-bottom: none;
+}
+
+.order-list-checkboxes .form-check-input {
+    margin-top: 0.2rem;
+}
+
+.order-list-checkboxes .form-check-label {
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    width: 100%;
+}
+
+.order-list-checkboxes .form-check-input:checked + .form-check-label {
+    color: #007bff;
+    font-weight: 500;
+}
 </style>
-@endpush 
+@endpush

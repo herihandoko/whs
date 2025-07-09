@@ -129,13 +129,117 @@ class InquiryController extends Controller
                         'satuan_id' => $detail->satuan_id,
                         'satuan_nama' => $detail->satuan ? $detail->satuan->nama_satuan : 'N/A',
                         'keterangan' => $detail->keterangan,
-                        'supplier_nama' => $detail->sparepart->supplier ? $detail->sparepart->supplier->nama_supplier : 'N/A'
+                        'supplier_nama' => '-',
                     ];
                 }
             }
         }
 
         return response()->json($transformedData);
+    }
+
+    /**
+     * Get available Order Lists for selection
+     */
+    public function getAvailableOrderLists(Request $request)
+    {
+        try {
+            $user = Auth::user();
+
+            if (!$user) {
+                return response()->json(['error' => 'User not authenticated'], 401);
+            }
+
+            // Get Order Lists that are available for inquiry (processed_to_po, outstanding_po)
+            $orderLists = OrderList::whereIn('status', ['processed_to_po', 'outstanding_po'])
+                                  ->where('lokasi_id', $user->id_lokasi)
+                                  ->with(['lokasi', 'details.sparepart.supplier'])
+                                  ->orderByDesc('created_at')
+                                  ->get();
+
+            $transformedData = [];
+            foreach ($orderLists as $ol) {
+                // Count items per supplier for this Order List
+                $supplierItems = [];
+                foreach ($ol->details as $detail) {
+                    if ($detail->sparepart) {
+                        $supplierId = $detail->sparepart->supplier_id;
+                        $supplierName = $detail->sparepart->supplier ? $detail->sparepart->supplier->nama_supplier : 'N/A';
+
+                        if (!isset($supplierItems[$supplierId])) {
+                            $supplierItems[$supplierId] = [
+                                'supplier_id' => $supplierId,
+                                'supplier_name' => $supplierName,
+                                'item_count' => 0
+                            ];
+                        }
+                        $supplierItems[$supplierId]['item_count']++;
+                    }
+                }
+
+                $transformedData[] = [
+                    'id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'unit_name' => $ol->unit_name,
+                    'category' => $ol->category,
+                    'tanggal_ol' => $ol->tanggal_ol,
+                    'lokasi_nama' => $ol->lokasi ? $ol->lokasi->lokasi_nama : 'N/A',
+                    'total_items' => $ol->details->count(),
+                    'suppliers' => array_values($supplierItems)
+                ];
+            }
+
+            return response()->json($transformedData);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in getAvailableOrderLists: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Get Order List items by Order List IDs
+     */
+    public function getOrderListItems(Request $request)
+    {
+        try {
+            $orderListIds = explode(',', $request->order_list_ids);
+
+            $orderLists = OrderList::whereIn('id', $orderListIds)
+                                  ->with(['details.sparepart.supplier', 'details.satuan', 'lokasi'])
+                                  ->get();
+
+            $transformedData = [];
+            foreach ($orderLists as $ol) {
+                foreach ($ol->details as $detail) {
+                    if ($detail->sparepart) {
+                        $transformedData[] = [
+                            'order_list_id' => $ol->id,
+                            'order_list_detail_id' => $detail->id,
+                            'nomor_ol' => $ol->nomor_ol,
+                            'unit_name' => $ol->unit_name,
+                            'category' => $ol->category,
+                            'tanggal_ol' => $ol->tanggal_ol,
+                            'lokasi_nama' => $ol->lokasi ? $ol->lokasi->lokasi_nama : 'N/A',
+                            'sparepart_id' => $detail->sparepart_id,
+                            'nomor_part' => $detail->nomor_part,
+                            'nama_part' => $detail->nama_part,
+                            'qty' => $detail->jumlah_permintaan,
+                            'satuan_id' => $detail->satuan_id,
+                            'satuan_nama' => $detail->satuan ? $detail->satuan->nama_satuan : 'N/A',
+                            'keterangan' => $detail->keterangan,
+                            'supplier_nama' => '-',
+                        ];
+                    }
+                }
+            }
+
+            return response()->json($transformedData);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in getOrderListItems: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -211,11 +315,42 @@ class InquiryController extends Controller
      */
     public function edit(string $id)
     {
-        $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers'])->findOrFail($id);
+        $inquiry = Inquiry::with([
+            'details.sparepart',
+            'details.satuan',
+            'details.orderList',
+            'details.orderList.lokasi',
+            'suppliers'
+        ])->findOrFail($id);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
 
-        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan'));
+        // Serialize details for JS
+        $details = $inquiry->details->map(function($detail) {
+            return [
+                'order_list_id' => $detail->order_list_id,
+                'order_list_detail_id' => $detail->order_list_detail_id,
+                'sparepart_id' => $detail->sparepart_id,
+                'qty' => $detail->qty,
+                'satuan_id' => $detail->satuan_id,
+                'keterangan' => $detail->keterangan,
+                'order_list' => $detail->orderList ? [
+                    'nomor_ol' => $detail->orderList->nomor_ol,
+                    'unit_name' => $detail->orderList->unit_name,
+                    'lokasi' => $detail->orderList->lokasi ? [
+                        'lokasi_nama' => $detail->orderList->lokasi->lokasi_nama
+                    ] : null
+                ] : null,
+                'sparepart' => $detail->sparepart ? [
+                    'nama_part' => $detail->sparepart->nama_part
+                ] : null,
+                'satuan' => $detail->satuan ? [
+                    'nama_satuan' => $detail->satuan->nama_satuan
+                ] : null,
+            ];
+        });
+
+        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'details'));
     }
 
     /**

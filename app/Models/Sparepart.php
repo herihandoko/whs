@@ -188,4 +188,9 @@ class Sparepart extends Model
     {
         return $this->belongsTo(\App\Models\MasterSatuan::class, 'satuan_id');
     }
+
+    public function supplier()
+    {
+        return $this->belongsTo(\App\Models\MasterSupplier::class, 'supplier_id');
+    }
 }
