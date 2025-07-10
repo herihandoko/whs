@@ -39,7 +39,7 @@
                                 <th>No</th>
                                 <th>Kode Unit</th>
                                 <th>Nama Unit</th>
-                                <th>Merek</th>
+                                <th>Brand</th>
                                 <th>Jenis Unit</th>
                                 <th>Serial Number</th>
                                 <th>Aksi</th>
@@ -51,7 +51,7 @@
                                 <td>{{ $loop->iteration + $unit->firstItem() - 1 }}</td>
                                 <td>{{ $item->kode_unit }}</td>
                                 <td>{{ $item->nama_unit }}</td>
-                                <td>{{ $item->merek ? $item->merek->nama_merek : '-' }}</td>
+                                <td>{{ $item->brand ? $item->brand->nama_brand : '-' }}</td>
                                 <td>{{ $item->jenisUnit ? $item->jenisUnit->nama : '-' }}</td>
                                 <td>{{ $item->serial_number }}</td>
                                 <td>

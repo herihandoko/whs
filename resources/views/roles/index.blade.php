@@ -149,16 +149,24 @@
                                     @endphp
 
                                     @foreach($menuItems as $menuItem => $permissions)
-                                    <div class="mb-2">
+                                    <div class="mb-1">
                                         <div class="fw-bold text-primary mb-1">{{ $menuItem }}</div>
-                                        <div class="d-flex flex-wrap">
+                                        <div class="row">
                                             @foreach($permissions as $permission)
                                             @php
                                                 $parsed = parse_permission_name($permission->name);
                                             @endphp
-                                            <span class="badge rounded-pill badge-light-primary me-1 mb-1">
-                                                {{ $parsed['action'] }}
-                                            </span>
+                                            <table>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <span class="badge rounded-pill badge-light-primary me-1 mb-1">
+                                                                {{ $parsed['action'] }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                             @endforeach
                                         </div>
                                     </div>

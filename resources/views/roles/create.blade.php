@@ -28,7 +28,7 @@
                             <label class="col-form-label" for="name">Role Name</label>
                         </div>
                         <div class="col-sm-9">
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                            <input type="text" class="form-control @error('name') is-invalid @enderror"
                                 id="name" name="name" placeholder="Enter role name" value="{{ old('name') }}" required />
                             @error('name')
                                 <span class="invalid-feedback" role="alert">
@@ -73,25 +73,32 @@
                                                 @php
                                                     $menuItems = group_permissions_by_menu($group->permissions);
                                                 @endphp
-                                                
+
                                                 @foreach($menuItems as $menuItem => $permissions)
-                                                <div class="mb-3">
+                                                <div class="mb-1">
                                                     <div class="fw-bold text-primary mb-1">{{ $menuItem }}</div>
-                                                    <div class="d-flex flex-wrap">
+                                                    <div class="row">
                                                         @foreach($permissions as $permission)
                                                         @php
                                                             $parsed = parse_permission_name($permission->name);
                                                         @endphp
-                                                        <div class="form-check me-3 me-lg-5 mb-2">
-                                                            <input class="form-check-input" type="checkbox" 
-                                                                name="permissions[]" 
-                                                                value="{{ $permission->name }}"
-                                                                id="permission_{{ $permission->id }}"
-                                                                {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
-                                                            <label class="form-check-label" for="permission_{{ $permission->id }}">
-                                                                <span class="badge rounded-pill badge-light-primary">{{ $parsed['action'] }}</span>
-                                                            </label>
-                                                        </div>
+                                                        <table>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        <input class="form-check-input" type="checkbox"
+                                                                            name="permissions[]"
+                                                                            value="{{ $permission->name }}"
+                                                                            id="permission_{{ $permission->id }}"
+                                                                            {{ (old('permissions') && in_array($permission->name, old('permissions'))) ? 'checked' : '' }} />
+                                                                        <label class="form-check-label" for="permission_{{ $permission->id }}">
+                                                                        <label class="form-check-label" for="permission_{{ $permission->id }}">
+                                                                            <span class="badge rounded-pill badge-light-primary">{{ $parsed['action'] }}</span>
+                                                                        </label>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                         @endforeach
                                                     </div>
                                                 </div>

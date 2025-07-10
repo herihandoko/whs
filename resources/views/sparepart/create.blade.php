@@ -68,34 +68,17 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="kelompok_id">Kelompok <span class="text-danger">*</span></label>
-                                <select class="form-select @error('kelompok_id') is-invalid @enderror"
-                                        id="kelompok_id" name="kelompok_id" required>
-                                    <option value="">Pilih Kelompok</option>
-                                    @foreach($kelompoks as $kelompok)
-                                        <option value="{{ $kelompok->id }}" {{ old('kelompok_id') == $kelompok->id ? 'selected' : '' }}>
-                                            {{ $kelompok->nama_kelompok }}
+                                <label class="form-label" for="jenis_barang_id">Jenis Barang <span class="text-danger">*</span></label>
+                                <select class="form-select @error('jenis_barang_id') is-invalid @enderror"
+                                        id="jenis_barang_id" name="jenis_barang_id" required>
+                                    <option value="">Pilih Jenis Barang</option>
+                                    @foreach($jenisBarangs as $jenisBarang)
+                                        <option value="{{ $jenisBarang->id }}" {{ old('jenis_barang_id') == $jenisBarang->id ? 'selected' : '' }}>
+                                            {{ $jenisBarang->nama_jenis }}
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('kelompok_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                <select class="form-select @error('supplier_id') is-invalid @enderror"
-                                        id="supplier_id" name="supplier_id" required>
-                                    <option value="">Pilih Supplier</option>
-                                    @foreach($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}" {{ old('supplier_id') == $supplier->id ? 'selected' : '' }}>
-                                            {{ $supplier->nama_supplier }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('supplier_id')
+                                @error('jenis_barang_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

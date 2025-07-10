@@ -12,7 +12,12 @@ class InquirySupplier extends Model
     protected $fillable = [
         'inquiry_id',
         'supplier_id',
-        'lokasi_id'
+        'lokasi_id',
+        'brand',
+        'price',
+        'stock',
+        'weight',
+        'location',
     ];
 
     public function inquiry()

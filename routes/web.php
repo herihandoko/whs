@@ -65,21 +65,21 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class);
     Route::resource('roles', RoleController::class);
     Route::resource('permissions', PermissionController::class);
-    
+
     Route::get('lokasi/data', [MasterDataLokasiController::class, 'getData'])->name('lokasi.data');
     Route::resource('lokasi', MasterDataLokasiController::class);
-    
+
     Route::get('satuan/data', [MasterSatuanController::class, 'getData'])->name('satuan.data');
     Route::resource('satuan', MasterSatuanController::class);
-    
+
     Route::get('unit/data', [MasterUnitController::class, 'getData'])->name('unit.data');
     Route::resource('unit', MasterUnitController::class);
-    
+
     Route::resource('merek', MasterMerekController::class);
     Route::resource('jenis-barang', MasterJenisBarangController::class);
     Route::resource('posisi-barang', MasterPosisiBarangController::class);
     Route::resource('supplier', MasterSupplierController::class);
-    
+
     // Configuration routes
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
     Route::post('configs', [ConfigController::class, 'update'])->name('configs.update');
@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function () {
     Route::get('activities', [App\Http\Controllers\ActivityController::class, 'index'])->name('activities.index');
 
     Route::resource('karyawan', MasterKaryawanController::class);
-    
+
     // Jabatan Routes
     Route::get('jabatan/data', [MasterJabatanController::class, 'getData'])->name('jabatan.data');
     Route::resource('jabatan', MasterJabatanController::class);
@@ -193,8 +193,33 @@ Route::middleware('auth')->group(function () {
     // Inquiry Routes
 Route::resource('inquiry', InquiryController::class);
 Route::post('inquiry/order-lists-by-supplier', [InquiryController::class, 'getOrderListsBySupplier'])->name('inquiry.order-lists-by-supplier');
+Route::get('inquiry-api/available-order-lists', [InquiryController::class, 'getAvailableOrderLists'])->name('inquiry.available-order-lists');
+Route::post('inquiry-api/order-list-items', [InquiryController::class, 'getOrderListItems'])->name('inquiry.order-list-items');
 Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
 Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
+Route::post('inquiry/{inquiry}/supplier/{supplier}/feedback', [App\Http\Controllers\InquiryController::class, 'supplierFeedback'])->name('inquiry.supplier-feedback');
+Route::get('inquiry/{id}/print-feedback', [InquiryController::class, 'printFeedback'])->name('inquiry.print-feedback');
+
+// Test route for debugging
+Route::get('test-inquiry-api', function() {
+    return response()->json([
+        'message' => 'Test route working',
+        'user' => auth()->user() ? auth()->user()->id : 'not authenticated',
+        'timestamp' => now()
+    ]);
+})->name('test.inquiry.api');
+
+// Test route without auth for debugging
+Route::get('test-inquiry-api-public', function() {
+    return response()->json([
+        'message' => 'Public test route working',
+        'timestamp' => now(),
+        'routes' => [
+            'available_order_lists' => route('inquiry.available-order-lists'),
+            'order_list_items' => route('inquiry.order-list-items')
+        ]
+    ]);
+})->name('test.inquiry.api.public');
 });
 
 // Impersonate leave routes - completely outside any middleware groups
@@ -232,24 +257,24 @@ Route::post('test-backup-create', function() {
     try {
         $type = request('type', 'structure');
         $description = request('description', 'Test backup');
-        
+
         $timestamp = \Carbon\Carbon::now()->format('Y-m-d_H-i-s');
         $filename = "wms_backup_{$type}_{$timestamp}.sql";
-        
+
         $backupPath = storage_path('app/backups');
         if (!file_exists($backupPath)) {
             mkdir($backupPath, 0755, true);
         }
-        
+
         $fullPath = $backupPath . '/' . $filename;
-        
+
         // Get database configuration
         $database = config('database.connections.mysql.database');
         $username = config('database.connections.mysql.username');
         $password = config('database.connections.mysql.password');
         $host = config('database.connections.mysql.host');
         $port = config('database.connections.mysql.port');
-        
+
         // Build mysqldump command
         $command = "/usr/local/mysql/bin/mysqldump";
         $command .= " --host={$host}";
@@ -258,7 +283,7 @@ Route::post('test-backup-create', function() {
         if ($password) {
             $command .= " --password={$password}";
         }
-        
+
         // Add type-specific options
         if ($type === 'structure') {
             $command .= " --no-data"; // Structure only
@@ -266,13 +291,13 @@ Route::post('test-backup-create', function() {
             $command .= " --no-create-info"; // Data only
         }
         // For 'full', no additional options needed
-        
+
         $command .= " --single-transaction";
         $command .= " --routines";
         $command .= " --triggers";
         $command .= " --events";
         $command .= " {$database} > {$fullPath}";
-        
+
         // Debug info
         $debug = [
             'command' => $command,
@@ -284,22 +309,22 @@ Route::post('test-backup-create', function() {
             'port' => $port,
             'has_password' => !empty($password)
         ];
-        
+
         // Execute backup command
         $output = [];
         $returnCode = 0;
         exec($command . " 2>&1", $output, $returnCode);
-        
+
         if ($returnCode !== 0) {
             return response()->json([
-                'success' => false, 
+                'success' => false,
                 'message' => 'Backup failed: ' . implode("\n", $output),
                 'debug' => $debug,
                 'return_code' => $returnCode,
                 'output' => $output
             ]);
         }
-        
+
         return response()->json([
             'success' => true,
             'message' => "Backup created successfully: {$filename}",
@@ -307,7 +332,7 @@ Route::post('test-backup-create', function() {
             'size' => filesize($fullPath),
             'debug' => $debug
         ]);
-        
+
     } catch (\Exception $e) {
         return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
     }

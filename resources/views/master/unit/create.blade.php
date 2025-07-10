@@ -43,16 +43,16 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="kode_merek">Merek</label>
-                                <select class="form-control @error('kode_merek') is-invalid @enderror" id="kode_merek" name="kode_merek" required>
-                                    <option value="">Pilih Merek</option>
-                                    @foreach($merek as $m)
-                                    <option value="{{ $m->kode_merek }}" {{ old('kode_merek') == $m->kode_merek ? 'selected' : '' }}>
-                                        {{ $m->nama_merek }}
+                                <label class="form-label" for="brand_id">Brand</label>
+                                <select class="form-control select2 @error('brand_id') is-invalid @enderror" id="brand_id" name="brand_id" required>
+                                    <option value="">Pilih Brand</option>
+                                    @foreach($brands as $brand)
+                                    <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
+                                        {{ $brand->nama_brand }}
                                     </option>
                                     @endforeach
                                 </select>
-                                @error('kode_merek')
+                                @error('brand_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -60,7 +60,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label class="form-label" for="id_jenis_unit">Jenis Unit</label>
-                                <select class="form-control @error('id_jenis_unit') is-invalid @enderror" id="id_jenis_unit" name="id_jenis_unit" required>
+                                <select class="form-control select2 @error('id_jenis_unit') is-invalid @enderror" id="id_jenis_unit" name="id_jenis_unit" required>
                                     <option value="">Pilih Jenis Unit</option>
                                     @foreach($jenisUnit as $ju)
                                     <option value="{{ $ju->id }}" {{ old('id_jenis_unit') == $ju->id ? 'selected' : '' }}>
@@ -96,3 +96,45 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Initialize Select2 for Brand
+    $('#brand_id').select2({
+        placeholder: 'Pilih Brand',
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "Tidak ada data ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        }
+    });
+
+    // Initialize Select2 for Jenis Unit
+    $('#id_jenis_unit').select2({
+        placeholder: 'Pilih Jenis Unit',
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "Tidak ada data ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        }
+    });
+});
+</script>
+<style>
+/* Hide Select2 dropdown arrow */
+.select2-container .select2-selection__arrow {
+    display: none !important;
+}
+</style>
+@endpush
