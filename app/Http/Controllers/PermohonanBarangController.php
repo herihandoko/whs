@@ -213,7 +213,7 @@ class PermohonanBarangController extends Controller
         try {
             $currentUser = Auth::user();
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
-            
+
             $permohonanData = [
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
@@ -226,12 +226,12 @@ class PermohonanBarangController extends Controller
                 'lokasi_id' => $currentUser->id_lokasi,
                 'created_by' => $currentUser->id
             ];
-            
+
             $permohonan = PermohonanBarang::create($permohonanData);
-            
+
             foreach ($request->details as $index => $detail) {
                 $sparepart = Sparepart::find($detail['sparepart_id']);
-                
+
                 PermohonanBarangDetail::create([
                     'permohonan_id' => $permohonan->id,
                     'no_item' => $index + 1,
@@ -246,10 +246,10 @@ class PermohonanBarangController extends Controller
                     'created_by' => $currentUser->id
                 ]);
             }
-            
+
             DB::commit();
             return redirect()->route('work-order.index')->with('success', 'Work Order berhasil dibuat!');
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -401,7 +401,7 @@ class PermohonanBarangController extends Controller
             }
 
             $requestedByUser = Auth::user();
-            
+
             $permohonan->update([
                 'status' => PermohonanBarang::STATUS_SUBMITTED,
                 'requested_by' => $requestedByUser->name,
@@ -413,7 +413,7 @@ class PermohonanBarangController extends Controller
             $this->sendNotification($permohonan, 'submitted');
 
             return redirect()->route('work-order.show', $id)->with('success', 'Work Order berhasil disubmit!');
-            
+
         } catch (\Exception $e) {
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -649,7 +649,7 @@ class PermohonanBarangController extends Controller
         $currentUser = Auth::user();
         $search = $request->get('search', '');
 
-        $query = Sparepart::with(['kelompok', 'supplier']);
+        $query = Sparepart::with(['jenisBarang']);
 
         // Filter by user location
         if (!$currentUser->hasRole('super-admin')) {
@@ -746,12 +746,12 @@ class PermohonanBarangController extends Controller
     public function print($id)
     {
         $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
-        
+
         // Load user data for signatures
         $requestedByUser = null;
         $acknowledgedByUser = null;
         $approvedByUser = null;
-        
+
         if ($permohonan->requested_by_user_id) {
             $requestedByUser = \App\Models\User::find($permohonan->requested_by_user_id);
         }
@@ -773,12 +773,12 @@ class PermohonanBarangController extends Controller
     public function printBrowser($id)
     {
         $permohonan = \App\Models\PermohonanBarang::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
-        
+
         // Load user data for signatures
         $requestedByUser = null;
         $acknowledgedByUser = null;
         $approvedByUser = null;
-        
+
         if ($permohonan->requested_by_user_id) {
             $requestedByUser = \App\Models\User::find($permohonan->requested_by_user_id);
         }
@@ -788,7 +788,7 @@ class PermohonanBarangController extends Controller
         if ($permohonan->approved_by_user_id) {
             $approvedByUser = \App\Models\User::find($permohonan->approved_by_user_id);
         }
-        
+
         return view('work-order.print-browser', compact('permohonan', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
     }
 }

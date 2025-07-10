@@ -72,7 +72,7 @@
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $item->sparepart->nomor_part }}</td>
                                 <td>{{ $item->sparepart->nama_part }}</td>
-                                <td>{{ $item->sparepart->kelompok->nama_kelompok ?? '-' }}</td>
+                                <td>{{ $item->sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
                                 <td>{{ $item->sparepart->supplier->nama_supplier ?? '-' }}</td>
                                 <td>
                                     @if($item->is_default)
@@ -105,4 +105,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection

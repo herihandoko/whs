@@ -19,12 +19,12 @@
                 font-family: Arial, sans-serif;
                 font-size: 12px;
             }
-            
+
             .no-print {
                 display: none !important;
             }
         }
-        
+
         @media screen {
             body {
                 font-family: Arial, sans-serif;
@@ -32,7 +32,7 @@
                 margin: 20px;
                 background: #f5f5f5;
             }
-            
+
             .print-container {
                 background: white;
                 padding: 20px;
@@ -143,7 +143,7 @@
             font-size: 9px;
             color: #666;
         }
-        
+
         .print-buttons {
             text-align: center;
             margin-bottom: 20px;
@@ -151,7 +151,7 @@
             background: #f8f9fa;
             border-radius: 5px;
         }
-        
+
         .print-buttons button {
             margin: 0 10px;
             padding: 8px 16px;
@@ -160,26 +160,26 @@
             cursor: pointer;
             font-size: 14px;
         }
-        
+
         .btn-print {
             background: #007bff;
             color: white;
         }
-        
+
         .btn-back {
             background: #6c757d;
             color: white;
         }
-        
+
         .btn-pdf {
             background: #28a745;
             color: white;
         }
-        
+
         .page-break {
             page-break-after: always;
         }
-        
+
         .supplier-highlight {
             background: #e8f4fd;
             padding: 8px;
@@ -187,14 +187,14 @@
             margin-bottom: 10px;
             border-radius: 4px;
         }
-        
+
         .supplier-title {
             font-weight: bold;
             font-size: 14px;
             color: #0066cc;
             margin-bottom: 5px;
         }
-        
+
         .supplier-page {
             margin-bottom: 20px;
         }
@@ -208,7 +208,7 @@
             <button class="btn-print" onclick="window.print()">Print</button>
             <button class="btn-pdf" onclick="window.open('{{ route('inquiry.print', $inquiry->id) }}', '_blank')">Cetak PDF</button>
         </div>
-        
+
         @if($inquiry->suppliers->count() > 0)
             @foreach($inquiry->suppliers as $supplierIndex => $supplier)
                 <div class="supplier-page">
@@ -233,13 +233,13 @@
                         </tr>
                     </table>
                     <br>
-                    
+
                     <!-- Supplier Highlight -->
                     <div class="supplier-highlight">
                         <div class="supplier-title">SUPPLIER: {{ $supplier->nama_supplier }}</div>
                         <div>Halaman {{ $supplierIndex + 1 }} dari {{ $inquiry->suppliers->count() }}</div>
                     </div>
-                    
+
                     <table class="info-table">
                         <tr>
                             <td width="15%">JOB SITE</td>
@@ -282,19 +282,27 @@
                             <tr>
                                 <th>NO</th>
                                 <th>QTY</th>
-                                <th>PART NUMBER</th>
-                                <th>PART NAME</th>
-                                <th>REMARKS</th>
+                                <th>SATUAN</th>
+                                <th>SPAREPART</th>
+                                <th>BRAND</th>
+                                <th>PRICE</th>
+                                <th>STOCK</th>
+                                <th>WEIGHT</th>
+                                <th>LOCATION</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($inquiry->details as $i => $detail)
                                 <tr>
                                     <td class="text-center">{{ $i + 1 }}</td>
-                                    <td class="text-center">{{ $detail->qty }} {{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
-                                    <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '-' }}</td>
-                                    <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '-' }}</td>
-                                    <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                                    <td class="text-center">{{ $detail->qty }}</td>
+                                    <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                                    <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
+                                    <td>{{ $supplierFeedback->get($supplier->id)->brand ?? '' }}</td>
+                                    <td>{{ $supplierFeedback->get($supplier->id)->price ?? '' }}</td>
+                                    <td>{{ $supplierFeedback->get($supplier->id)->stock ?? '' }}</td>
+                                    <td>{{ $supplierFeedback->get($supplier->id)->weight ?? '' }}</td>
+                                    <td>{{ $supplierFeedback->get($supplier->id)->location ?? '' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -330,12 +338,12 @@
                             </td>
                         </tr>
                     </table>
-                    
+
                     <div class="footer">
                         Dicetak pada: {{ now()->format('d M Y H:i:s') }} | Supplier: {{ $supplier->nama_supplier }}
                     </div>
                 </div>
-                
+
                 @if(!$loop->last)
                     <div class="page-break"></div>
                 @endif
@@ -413,19 +421,27 @@
                     <tr>
                         <th>NO</th>
                         <th>QTY</th>
-                        <th>PART NUMBER</th>
-                        <th>PART NAME</th>
-                        <th>REMARKS</th>
+                        <th>SATUAN</th>
+                        <th>SPAREPART</th>
+                        <th>BRAND</th>
+                        <th>PRICE</th>
+                        <th>STOCK</th>
+                        <th>WEIGHT</th>
+                        <th>LOCATION</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($inquiry->details as $i => $detail)
                         <tr>
                             <td class="text-center">{{ $i + 1 }}</td>
-                            <td class="text-center">{{ $detail->qty }} {{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
-                            <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '-' }}</td>
-                            <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '-' }}</td>
-                            <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                            <td class="text-center">{{ $detail->qty }}</td>
+                            <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                            <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
+                            <td>{{ $supplierFeedback->first()->brand ?? '' }}</td>
+                            <td>{{ $supplierFeedback->first()->price ?? '' }}</td>
+                            <td>{{ $supplierFeedback->first()->stock ?? '' }}</td>
+                            <td>{{ $supplierFeedback->first()->weight ?? '' }}</td>
+                            <td>{{ $supplierFeedback->first()->location ?? '' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -461,14 +477,14 @@
                     </td>
                 </tr>
             </table>
-            
+
             <div class="footer">
                 Dicetak pada: {{ now()->format('d M Y H:i:s') }}
             </div>
         @endif
     </div>
-    
+
 
 </body>
 
-</html> 
+</html>

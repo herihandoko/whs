@@ -193,19 +193,27 @@
             <tr>
                 <th>NO</th>
                 <th>QTY</th>
-                <th>PART NUMBER</th>
-                <th>PART NAME</th>
-                <th>REMARKS</th>
+                <th>SATUAN</th>
+                <th>SPAREPART</th>
+                <th>BRAND</th>
+                <th>PRICE</th>
+                <th>STOCK</th>
+                <th>WEIGHT</th>
+                <th>LOCATION</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($inquiry->details as $i => $detail)
                 <tr>
                     <td class="text-center">{{ $i + 1 }}</td>
-                    <td class="text-center">{{ $detail->qty }} {{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
-                    <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '-' }}</td>
-                    <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '-' }}</td>
-                    <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                    <td class="text-center">{{ $detail->qty }}</td>
+                    <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                    <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
+                    <td>{{ $supplierFeedback->first()->brand ?? '' }}</td>
+                    <td>{{ $supplierFeedback->first()->price ?? '' }}</td>
+                    <td>{{ $supplierFeedback->first()->stock ?? '' }}</td>
+                    <td>{{ $supplierFeedback->first()->weight ?? '' }}</td>
+                    <td>{{ $supplierFeedback->first()->location ?? '' }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -241,10 +249,10 @@
             </td>
         </tr>
     </table>
-    
+
     <div class="footer">
         Dicetak pada: {{ now()->format('d M Y H:i:s') }}
     </div>
 </body>
 
-</html> 
+</html>

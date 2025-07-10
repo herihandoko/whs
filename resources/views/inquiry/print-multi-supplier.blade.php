@@ -164,13 +164,13 @@
                 </tr>
             </table>
             <br>
-            
+
             <!-- Supplier Highlight -->
             <div class="supplier-highlight">
                 <div class="supplier-title">SUPPLIER: {{ $supplier->nama_supplier }}</div>
                 <div>Halaman {{ $supplierIndex + 1 }} dari {{ $inquiry->suppliers->count() }}</div>
             </div>
-            
+
             <table class="info-table">
                 <tr>
                     <td width="15%">JOB SITE</td>
@@ -213,19 +213,27 @@
                     <tr>
                         <th>NO</th>
                         <th>QTY</th>
-                        <th>PART NUMBER</th>
-                        <th>PART NAME</th>
-                        <th>REMARKS</th>
+                        <th>SATUAN</th>
+                        <th>SPAREPART</th>
+                        <th>BRAND</th>
+                        <th>PRICE</th>
+                        <th>STOCK</th>
+                        <th>WEIGHT</th>
+                        <th>LOCATION</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($inquiry->details as $i => $detail)
                         <tr>
                             <td class="text-center">{{ $i + 1 }}</td>
-                            <td class="text-center">{{ $detail->qty }} {{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
-                            <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '-' }}</td>
-                            <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '-' }}</td>
-                            <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                            <td class="text-center">{{ $detail->qty }}</td>
+                            <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                            <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
+                            <td>{{ $supplierFeedback->get($supplier->id)->brand ?? '' }}</td>
+                            <td>{{ $supplierFeedback->get($supplier->id)->price ?? '' }}</td>
+                            <td>{{ $supplierFeedback->get($supplier->id)->stock ?? '' }}</td>
+                            <td>{{ $supplierFeedback->get($supplier->id)->weight ?? '' }}</td>
+                            <td>{{ $supplierFeedback->get($supplier->id)->location ?? '' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -261,16 +269,16 @@
                     </td>
                 </tr>
             </table>
-            
+
             <div class="footer">
                 Dicetak pada: {{ now()->format('d M Y H:i:s') }} | Supplier: {{ $supplier->nama_supplier }}
             </div>
         </div>
-        
+
         @if(!$loop->last)
             <div class="page-break"></div>
         @endif
     @endforeach
 </body>
 
-</html> 
+</html>
