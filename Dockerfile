@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y \
     $(apt-cache search php8.3- \
     | awk '{print $1}' \
     | grep -vE \
-    'php8.3-apcu|php8.3-yac|php8.3-gmagick|php8.3-imagick|php8.3-ds|php8.3-sass')
+    'php8.3-apcu|php8.3-yac|php8.3-gmagick|php8.3-imagick|php8.3-ds|php8.3-sass|php8.3-psr')
 
 # === Build stage
 FROM base AS build
@@ -16,11 +16,11 @@ RUN curl -fsSL "https://raw.githubusercontent.com/tj/n/master/bin/n" \
     | bash -s install 22
 WORKDIR /var/www/html
 COPY . .
-RUN composer install \
+RUN composer install --no-dev --prefer-dist \
     && npm install \
     && npm run build \
     && php artisan config:clear \
-	&& php artisan cache:clear \
+    && php artisan cache:clear \
     && php artisan key:generate
 
 # === Deploy stage
