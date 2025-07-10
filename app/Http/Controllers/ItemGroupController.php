@@ -24,7 +24,7 @@ class ItemGroupController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         // Handle AJAX autocomplete requests
         if ($request->ajax()) {
             if ($request->filled('ajax_nomor_part')) {
@@ -34,10 +34,10 @@ class ItemGroupController extends Controller
                     ->distinct()
                     ->limit(10)
                     ->get();
-                
+
                 return response()->json(['nomor_parts' => $spareparts]);
             }
-            
+
             if ($request->filled('ajax_nama_part')) {
                 $query = $request->ajax_nama_part;
                 $spareparts = Sparepart::where('nama_part', 'like', "%{$query}%")
@@ -45,11 +45,11 @@ class ItemGroupController extends Controller
                     ->distinct()
                     ->limit(10)
                     ->get();
-                
+
                 return response()->json(['nama_parts' => $spareparts]);
             }
         }
-        
+
         $query = ItemGroup::with(['items.sparepart', 'creator']);
 
         // Filter by user location for non-super-admin users
@@ -101,14 +101,14 @@ class ItemGroupController extends Controller
     public function create()
     {
         $user = Auth::user();
-        
+
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
+        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
         $spareparts = $sparepartsQuery->get();
-        
+
         return view('item-groups.create', compact('spareparts'));
     }
 
@@ -172,7 +172,7 @@ class ItemGroupController extends Controller
      */
     public function show(ItemGroup $itemGroup)
     {
-        $itemGroup->load(['items.sparepart.kelompok', 'items.sparepart.supplier', 'creator']);
+        $itemGroup->load(['items.sparepart.jenisBarang', 'items.sparepart.supplier', 'creator']);
         // Load interchanges untuk setiap sparepart di kelompok
         foreach ($itemGroup->items as $item) {
             $item->sparepart->load('interchanges');
@@ -186,16 +186,16 @@ class ItemGroupController extends Controller
     public function edit(ItemGroup $itemGroup)
     {
         $user = Auth::user();
-        
+
         $itemGroup->load(['items.sparepart']);
-        
+
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
+        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
         $spareparts = $sparepartsQuery->get();
-        
+
         return view('item-groups.edit', compact('itemGroup', 'spareparts'));
     }
 

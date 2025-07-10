@@ -25,7 +25,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="name" class="form-label">Nama Kelompok <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                                <input type="text" class="form-control @error('name') is-invalid @enderror"
                                        id="name" name="name" value="{{ old('name') }}" required>
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -35,7 +35,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="description" class="form-label">Deskripsi</label>
-                                <textarea class="form-control @error('description') is-invalid @enderror" 
+                                <textarea class="form-control @error('description') is-invalid @enderror"
                                           id="description" name="description" rows="3">{{ old('description') }}</textarea>
                                 @error('description')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -48,15 +48,15 @@
                         <div class="col-12">
                             <div class="mb-1">
                                 <label class="form-label">Pilih Barang <span class="text-danger">*</span></label>
-                                
+
                                 @if(!auth()->user()->hasRole('super-admin'))
                                 <div class="alert alert-info mb-2">
                                     <i data-feather="info"></i>
-                                    <strong>Info:</strong> Barang yang ditampilkan sudah difilter berdasarkan lokasi Anda: 
+                                    <strong>Info:</strong> Barang yang ditampilkan sudah difilter berdasarkan lokasi Anda:
                                     <strong>{{ auth()->user()->lokasi->lokasi_nama ?? 'Tidak ada lokasi' }}</strong>
                                 </div>
                                 @endif
-                                
+
                                 <!-- Search and Filter Controls -->
                                 <div class="row mb-2">
                                     <div class="col-md-4">
@@ -95,23 +95,23 @@
                                         </thead>
                                         <tbody>
                                             @foreach($spareparts as $sparepart)
-                                            <tr class="sparepart-row" 
+                                            <tr class="sparepart-row"
                                                 data-nomor="{{ $sparepart->nomor_part }}"
                                                 data-nama="{{ $sparepart->nama_part }}"
-                                                data-kelompok="{{ $sparepart->kelompok->nama_kelompok ?? '' }}"
+                                                data-kelompok="{{ $sparepart->jenisBarang->nama_jenis ?? '' }}"
                                                 data-supplier="{{ $sparepart->supplier->nama_supplier ?? '' }}">
                                                 <td>
-                                                    <input type="checkbox" name="sparepart_ids[]" 
-                                                           value="{{ $sparepart->id }}" 
+                                                    <input type="checkbox" name="sparepart_ids[]"
+                                                           value="{{ $sparepart->id }}"
                                                            class="form-check-input sparepart-checkbox">
                                                 </td>
                                                 <td>{{ $sparepart->nomor_part }}</td>
                                                 <td>{{ $sparepart->nama_part }}</td>
-                                                <td>{{ $sparepart->kelompok->nama_kelompok ?? '-' }}</td>
+                                                <td>{{ $sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
                                                 <td>{{ $sparepart->supplier->nama_supplier ?? '-' }}</td>
                                                 <td>
-                                                    <input type="radio" name="default_sparepart_id" 
-                                                           value="{{ $sparepart->id }}" 
+                                                    <input type="radio" name="default_sparepart_id"
+                                                           value="{{ $sparepart->id }}"
                                                            class="form-check-input default-radio">
                                                 </td>
                                             </tr>
@@ -212,14 +212,14 @@ $(document).ready(function() {
     // Enable/disable default radio based on checkbox selection
     function updateDefaultRadios() {
         var checkedBoxes = $('.sparepart-checkbox:checked');
-        
+
         // Enable/disable default radios based on checkbox selection
         $('.default-radio').prop('disabled', true);
         checkedBoxes.each(function() {
             var sparepartId = $(this).val();
             $('input[name="default_sparepart_id"][value="' + sparepartId + '"]').prop('disabled', false);
         });
-        
+
         // If no checkboxes selected, disable all radios
         if (checkedBoxes.length === 0) {
             $('.default-radio').prop('disabled', true);
@@ -235,7 +235,7 @@ $(document).ready(function() {
     function updateSelectAll() {
         var visibleCheckboxes = $('.sparepart-checkbox:visible');
         var checkedVisibleCheckboxes = $('.sparepart-checkbox:visible:checked');
-        
+
         if (checkedVisibleCheckboxes.length === visibleCheckboxes.length && visibleCheckboxes.length > 0) {
             $('#select-all').prop('checked', true);
         } else {
@@ -250,7 +250,7 @@ $(document).ready(function() {
         $('.sparepart-row').each(function() {
             var kelompok = $(this).data('kelompok');
             var supplier = $(this).data('supplier');
-            
+
             if (kelompok && kelompok !== '-') {
                 kelompokOptions.add(kelompok);
             }
@@ -316,4 +316,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endpush 
+@endpush

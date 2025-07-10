@@ -75,9 +75,9 @@ class InventoryController extends Controller
     public function create()
     {
         $user = Auth::user();
-        
+
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
+        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
@@ -99,7 +99,7 @@ class InventoryController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        
+
         $request->validate([
             'sparepart_id' => 'required|exists:master_sparepart,id',
             'lokasi_id' => 'required|exists:master_data_lokasi,id',
@@ -147,7 +147,7 @@ class InventoryController extends Controller
     public function show(Inventory $inventory)
     {
         $user = Auth::user();
-        
+
         // Check if user can view this inventory
         if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
             abort(403, 'Anda tidak memiliki akses untuk melihat inventory ini.');
@@ -162,14 +162,14 @@ class InventoryController extends Controller
     public function edit(Inventory $inventory)
     {
         $user = Auth::user();
-        
+
         // Check if user can edit this inventory
         if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
             abort(403, 'Anda tidak memiliki akses untuk mengedit inventory ini.');
         }
 
         // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['kelompok', 'supplier']);
+        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
         if (!$user->hasRole('super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
@@ -191,7 +191,7 @@ class InventoryController extends Controller
     public function update(Request $request, Inventory $inventory)
     {
         $user = Auth::user();
-        
+
         // Check if user can update this inventory
         if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
             abort(403, 'Anda tidak memiliki akses untuk mengupdate inventory ini.');
@@ -240,7 +240,7 @@ class InventoryController extends Controller
     public function destroy(Inventory $inventory)
     {
         $user = Auth::user();
-        
+
         // Check if user can delete this inventory
         if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
             abort(403, 'Anda tidak memiliki akses untuk menghapus inventory ini.');
@@ -346,10 +346,10 @@ class InventoryController extends Controller
             ->get();
 
         return view('inventory.dashboard', compact(
-            'totalItems', 
+            'totalItems',
             'availableItems',
-            'lowStockItems', 
-            'outOfStockItems', 
+            'lowStockItems',
+            'outOfStockItems',
             'lowStockAlerts',
             'locationData',
             'recentActivities'
@@ -392,7 +392,7 @@ class InventoryController extends Controller
 
         $callback = function() use ($inventories) {
             $file = fopen('php://output', 'w');
-            
+
             // CSV headers
             fputcsv($file, [
                 'Nomor Part',

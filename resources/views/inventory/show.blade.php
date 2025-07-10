@@ -47,7 +47,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Kelompok:</strong></td>
-                                <td>{{ $inventory->sparepart->kelompok->nama_kelompok ?? '-' }}</td>
+                                <td>{{ $inventory->sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -88,7 +88,7 @@
                         </table>
                     </div>
                 </div>
-                
+
                 @if($inventory->keterangan)
                 <div class="row mt-2">
                     <div class="col-12">
@@ -158,11 +158,11 @@
                     <form action="{{ route('inventory.add-stock', $inventory->id) }}" method="POST">
                         @csrf
                         <div class="form-group">
-                            <input type="number" class="form-control" name="quantity" 
+                            <input type="number" class="form-control" name="quantity"
                                    placeholder="Jumlah" min="1" required>
                         </div>
                         <div class="form-group mt-2">
-                            <textarea class="form-control" name="keterangan" 
+                            <textarea class="form-control" name="keterangan"
                                       placeholder="Keterangan (opsional)" rows="2"></textarea>
                         </div>
                         <button type="submit" class="btn btn-success btn-sm btn-block mt-2">
@@ -179,11 +179,11 @@
                     <form action="{{ route('inventory.reduce-stock', $inventory->id) }}" method="POST">
                         @csrf
                         <div class="form-group">
-                            <input type="number" class="form-control" name="quantity" 
+                            <input type="number" class="form-control" name="quantity"
                                    placeholder="Jumlah" min="1" max="{{ $inventory->quantity }}" required>
                         </div>
                         <div class="form-group mt-2">
-                            <textarea class="form-control" name="keterangan" 
+                            <textarea class="form-control" name="keterangan"
                                       placeholder="Keterangan (opsional)" rows="2"></textarea>
                         </div>
                         <button type="submit" class="btn btn-warning btn-sm btn-block mt-2">
@@ -200,11 +200,11 @@
                     <form action="{{ route('inventory.set-stock', $inventory->id) }}" method="POST">
                         @csrf
                         <div class="form-group">
-                            <input type="number" class="form-control" name="quantity" 
+                            <input type="number" class="form-control" name="quantity"
                                    placeholder="Jumlah baru" min="0" required>
                         </div>
                         <div class="form-group mt-2">
-                            <textarea class="form-control" name="keterangan" 
+                            <textarea class="form-control" name="keterangan"
                                       placeholder="Keterangan (opsional)" rows="2"></textarea>
                         </div>
                         <button type="submit" class="btn btn-info btn-sm btn-block mt-2">
@@ -216,4 +216,4 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
