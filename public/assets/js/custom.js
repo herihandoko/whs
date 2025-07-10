@@ -21,7 +21,7 @@ window.colors = {
         danger: '#EA54551a',
         dark: '#4b4b4b1a'
     }
-}; 
+};
 
 // Custom JavaScript for WMS Dashboard
 
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.style.backgroundColor = '#f8f9fa';
             this.style.transform = 'scale(1.01)';
         });
-        
+
         row.addEventListener('mouseleave', function() {
             this.style.backgroundColor = '';
             this.style.transform = 'scale(1)';
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (href === '#') {
                 return;
             }
-            
+
             e.preventDefault();
             const target = document.querySelector(href);
             if (target) {
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 icon: '/app-assets/images/favicon/favicon-96x96.png'
             });
         }
-        
+
         // Play notification sound
         playNotificationSound();
     }
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 newOrderListBtn.click();
             }
         }
-        
+
         // Ctrl/Cmd + P for new purchase order
         if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
             e.preventDefault();
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 newPOBtn.click();
             }
         }
-        
+
         // Ctrl/Cmd + I for inventory
         if ((e.ctrlKey || e.metaKey) && e.key === 'i') {
             e.preventDefault();
@@ -192,11 +192,11 @@ document.addEventListener('DOMContentLoaded', function() {
             searchInput.type = 'text';
             searchInput.className = 'form-control mb-2';
             searchInput.placeholder = 'Search...';
-            
+
             searchInput.addEventListener('keyup', function() {
                 const searchTerm = this.value.toLowerCase();
                 const rows = table.querySelectorAll('tbody tr');
-                
+
                 rows.forEach(function(row) {
                     const text = row.textContent.toLowerCase();
                     if (text.includes(searchTerm)) {
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
             });
-            
+
             table.parentNode.insertBefore(searchInput, table);
         });
     }
@@ -218,10 +218,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function exportTableData(tableId, filename) {
         const table = document.getElementById(tableId);
         if (!table) return;
-        
+
         const rows = Array.from(table.querySelectorAll('tr'));
         let csv = [];
-        
+
         rows.forEach(function(row) {
             const cols = Array.from(row.querySelectorAll('td, th'));
             const rowData = cols.map(function(col) {
@@ -229,11 +229,11 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             csv.push(rowData.join(','));
         });
-        
+
         const csvContent = csv.join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
-        
+
         if (link.download !== undefined) {
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
@@ -260,18 +260,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 
-}); 
+});
 
 // Fix mobile menu toggle - force menu-open class
 $(document).ready(function() {
     // Load saved menu state from localStorage
     function loadMenuState() {
         const savedState = localStorage.getItem('menuCollapsed');
-        
+
         // Get current classes and remove both menu classes first
         let currentClasses = document.body.className;
         currentClasses = currentClasses.replace('menu-collapsed', '').replace('menu-expanded', '').trim();
-        
+
         // Set default state if localStorage is empty
         let shouldBeCollapsed = false;
         if (savedState === 'true') {
@@ -283,29 +283,29 @@ $(document).ready(function() {
             shouldBeCollapsed = false;
             localStorage.setItem('menuCollapsed', 'false');
         }
-        
+
         if (shouldBeCollapsed) {
             currentClasses = currentClasses + ' menu-collapsed';
         } else {
             currentClasses = currentClasses + ' menu-expanded';
         }
-        
+
         document.body.className = currentClasses;
         updateToggleIcon();
     }
-    
+
     // Update toggle icon based on menu state
     function updateToggleIcon() {
         // Find the desktop icon (the one with d-none d-xl-block)
         const toggleIcon = $('.modern-nav-toggle svg.d-none.d-xl-block');
-        
+
         if (toggleIcon.length === 0) {
             return;
         }
-        
+
         // Get current classes
         const currentClasses = toggleIcon.attr('class');
-        
+
         if ($('body').hasClass('menu-collapsed')) {
             // Menu collapsed - show disc icon
             toggleIcon.removeClass('feather-circle').addClass('feather-disc');
@@ -316,56 +316,55 @@ $(document).ready(function() {
             toggleIcon.html('<circle cx="12" cy="12" r="10"></circle>');
         }
     }
-    
+
     // Load menu state on page load
     loadMenuState();
-    
+
     // Override menu toggle untuk mobile
     $(document).on('click', '.menu-toggle', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         // Toggle menu-open class
         $('body').toggleClass('menu-open');
-        
+
         // Toggle sidenav overlay
         if ($('body').hasClass('menu-open')) {
             $('.sidenav-overlay').addClass('show');
         } else {
             $('.sidenav-overlay').removeClass('show');
         }
-        
+
         return false;
     });
-    
+
     // Close menu when clicking overlay
     $(document).on('click', '.sidenav-overlay', function() {
         $('body').removeClass('menu-open');
         $('.sidenav-overlay').removeClass('show');
     });
-    
+
     // Let the original app.js handle modern-nav-toggle clicks
     // Our loadMenuState function will handle loading the saved state
-    
+
     // Override modern-nav-toggle click handler with our own implementation
     $(document).off('click', '.modern-nav-toggle').on('click', '.modern-nav-toggle', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         // Toggle menu using Vuexy's built-in function
         $.app.menu.toggle();
-        
+
         // Wait a bit then save state
         setTimeout(function() {
             const isCollapsed = $('body').hasClass('menu-collapsed');
             localStorage.setItem('menuCollapsed', isCollapsed.toString());
-            
+
             // Update icon
             updateToggleIcon();
         }, 100);
-        
+
         return false;
     });
-}); 
+});
 
- 
