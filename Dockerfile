@@ -1,11 +1,11 @@
 # === Base image
-FROM ubuntu:24.04 AS base
+FROM debian:bookworm AS base
 RUN apt-get update && apt-get install -y \
-    php8.3 \
-    $(apt-cache search php8.3- \
+    php8.2 \
+    $(apt-cache search php8.2- \
     | awk '{print $1}' \
     | grep -vE \
-    'php8.3-apcu|php8.3-yac|php8.3-gmagick|php8.3-imagick|php8.3-ds|php8.3-sass|php8.3-psr')
+    'php8.2-apcu|php8.2-yac|php8.2-gmagick|php8.2-imagick|php8.2-ds|php8.2-sass|php8.2-psr')
 
 # === Build stage
 FROM base AS build
@@ -27,13 +27,13 @@ RUN composer install --no-dev --prefer-dist \
 FROM base AS deploy
 RUN apt-get update && apt-get install -y \
     apache2 \
-    php8.3-fpm \
+    php8.2-fpm \
     libapache2-mod-fcgid \
-    libapache2-mod-php8.3
+    libapache2-mod-php8.2
 RUN a2enmod rewrite proxy proxy_fcgi setenvif headers expires deflate fcgid
-RUN a2enconf php8.3-fpm
-RUN service php8.3-fpm start
-RUN service php8.3-fpm restart
+RUN a2enconf php8.2-fpm
+RUN service php8.2-fpm start
+RUN service php8.2-fpm restart
 RUN service apache2 start
 RUN service apache2 restart
 WORKDIR /var/www/html
