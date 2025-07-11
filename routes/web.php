@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function () {
     Route::get('purchase-order/{id}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
+    Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');
     Route::resource('purchase-order', PurchaseOrderController::class);
 
     // Documentation Routes

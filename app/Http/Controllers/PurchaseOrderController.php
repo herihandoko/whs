@@ -7,6 +7,7 @@ use App\Models\PurchaseOrderDetail;
 use App\Models\MasterSupplier;
 use App\Models\Sparepart;
 use App\Models\OrderList;
+use App\Models\Inventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -105,7 +106,7 @@ class PurchaseOrderController extends Controller
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
-        $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
+        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
@@ -237,7 +238,7 @@ class PurchaseOrderController extends Controller
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
-        $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
+        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
 
         $purchaseOrder->load(['details', 'orderLists']);
@@ -591,21 +592,60 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Get sparepart data for AJAX search
+     */
+    public function getSparepartData(Request $request)
+    {
+        $currentUser = Auth::user();
+        $search = $request->get('search', '');
+
+        $query = Sparepart::with(['jenisBarang']);
+
+        // Filter by user location
+        if ($currentUser->id_lokasi) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
+
+        // Apply search
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_part', 'like', "%{$search}%")
+                  ->orWhere('nama_part', 'like', "%{$search}%");
+            });
+        }
+
+        $spareparts = $query->limit(20)->get();
+
+        // Convert to array and add current stock data
+        $result = [];
+        foreach ($spareparts as $sparepart) {
+            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $sparepartArray = $sparepart->toArray();
+            $sparepartArray['current_stock'] = $stock;
+            $sparepartArray['nama_merek'] = 'N/A'; // Since merek field has been removed
+            $result[] = $sparepartArray;
+        }
+
+        return response()->json($result);
+    }
+
+    /**
      * Get Order List items for AJAX
      */
     public function getOrderListItems($id)
     {
-        $orderList = OrderList::with(['details.sparepart.merek', 'details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart.satuan'])->findOrFail($id);
         
         $items = [];
         foreach ($orderList->details as $detail) {
+            $sparepart = $detail->sparepart;
             $items[] = [
-                'sparepart_id' => $detail->sparepart_id,
-                'nomor_part' => $detail->nomor_part,
-                'nama_part' => $detail->nama_part,
-                'nama_merek' => $detail->nama_merek,
-                'qty_requested' => $detail->qty,
-                'qty_ordered' => $detail->qty,
+                'sparepart_id' => $sparepart ? $sparepart->id : $detail->sparepart_id,
+                'nomor_part' => $sparepart ? $sparepart->nomor_part : $detail->nomor_part,
+                'nama_part' => $sparepart ? $sparepart->nama_part : $detail->nama_part,
+                // Tidak ada field nama_merek
+                'qty_requested' => $detail->jumlah_permintaan,
+                'qty_ordered' => $detail->jumlah_permintaan,
                 'unit_price' => 0,
                 'keterangan' => $detail->keterangan,
             ];
