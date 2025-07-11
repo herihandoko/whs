@@ -49,7 +49,7 @@
                             <div class="mb-1">
                                 <label class="form-label">Pilih Barang <span class="text-danger">*</span></label>
 
-                                @if(!auth()->user()->hasRole('super-admin'))
+                                @if(!auth()->user()->roles->contains('name', 'super-admin'))
                                 <div class="alert alert-info mb-2">
                                     <i data-feather="info"></i>
                                     <strong>Info:</strong> Barang yang ditampilkan sudah difilter berdasarkan lokasi Anda:
@@ -59,20 +59,15 @@
 
                                 <!-- Search and Filter Controls -->
                                 <div class="row mb-2">
-                                    <div class="col-md-4">
+                                    <div class="col-md-6">
                                         <input type="text" id="search-sparepart" class="form-control" placeholder="Cari nomor part atau nama part...">
                                     </div>
                                     <div class="col-md-3">
-                                        <select id="filter-kelompok" class="form-control">
-                                            <option value="">Semua Kelompok</option>
+                                        <select id="filter-jenis-barang" class="form-control select2-filter">
+                                            <option value="">Semua Jenis Barang</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
-                                        <select id="filter-supplier" class="form-control">
-                                            <option value="">Semua Supplier</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
                                         <button type="button" id="clear-filters" class="btn btn-warning btn-sm">
                                             <i data-feather="refresh-ccw"></i> Reset
                                         </button>
@@ -88,8 +83,7 @@
                                                 </th>
                                                 <th>Nomor Part</th>
                                                 <th>Nama Part</th>
-                                                <th>Kelompok</th>
-                                                <th>Supplier</th>
+                                                <th>Jenis Barang</th>
                                                 <th>Default</th>
                                             </tr>
                                         </thead>
@@ -98,8 +92,7 @@
                                             <tr class="sparepart-row"
                                                 data-nomor="{{ $sparepart->nomor_part }}"
                                                 data-nama="{{ $sparepart->nama_part }}"
-                                                data-kelompok="{{ $sparepart->jenisBarang->nama_jenis ?? '' }}"
-                                                data-supplier="{{ $sparepart->supplier->nama_supplier ?? '' }}">
+                                                data-jenis-barang="{{ $sparepart->jenisBarang->nama_jenis ?? '' }}">
                                                 <td>
                                                     <input type="checkbox" name="sparepart_ids[]"
                                                            value="{{ $sparepart->id }}"
@@ -108,7 +101,6 @@
                                                 <td>{{ $sparepart->nomor_part }}</td>
                                                 <td>{{ $sparepart->nama_part }}</td>
                                                 <td>{{ $sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
-                                                <td>{{ $sparepart->supplier->nama_supplier ?? '-' }}</td>
                                                 <td>
                                                     <input type="radio" name="default_sparepart_id"
                                                            value="{{ $sparepart->id }}"
@@ -116,7 +108,7 @@
                                                 </td>
                                             </tr>
                                             <tr class="interchange-row" id="interchange-row-{{ $sparepart->id }}" style="display:none;">
-                                                <td colspan="6">
+                                                <td colspan="5">
                                                     <label class="form-label">Sparepart Interchange/Substitute untuk <b>{{ $sparepart->nomor_part }} - {{ $sparepart->nama_part }}</b></label>
                                                     <select name="interchanges[{{ $sparepart->id }}][]" class="form-control select2-interchange" multiple="multiple" style="width:100%">
                                                         @foreach($spareparts as $sub)
@@ -160,6 +152,15 @@
 #name {
     text-transform: uppercase;
 }
+
+/* Hide Select2 dropdown arrow */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none !important;
+}
+
+.select2-container--default .select2-selection--single {
+    background-image: none !important;
+}
 </style>
 @endpush
 
@@ -179,21 +180,15 @@ $(document).ready(function() {
         filterSpareparts();
     });
 
-    // Filter by kelompok
-    $('#filter-kelompok').on('change', function() {
-        filterSpareparts();
-    });
-
-    // Filter by supplier
-    $('#filter-supplier').on('change', function() {
+    // Filter by jenis barang
+    $('#filter-jenis-barang').on('change', function() {
         filterSpareparts();
     });
 
     // Clear filters
     $('#clear-filters').on('click', function() {
         $('#search-sparepart').val('');
-        $('#filter-kelompok').val('');
-        $('#filter-supplier').val('');
+        $('#filter-jenis-barang').val('');
         filterSpareparts();
     });
 
@@ -244,49 +239,36 @@ $(document).ready(function() {
     }
 
     function initializeFilters() {
-        var kelompokOptions = new Set();
-        var supplierOptions = new Set();
+        var jenisBarangOptions = new Set();
 
         $('.sparepart-row').each(function() {
-            var kelompok = $(this).data('kelompok');
-            var supplier = $(this).data('supplier');
+            var jenisBarang = $(this).data('jenis-barang');
 
-            if (kelompok && kelompok !== '-') {
-                kelompokOptions.add(kelompok);
-            }
-            if (supplier && supplier !== '-') {
-                supplierOptions.add(supplier);
+            if (jenisBarang && jenisBarang !== '-') {
+                jenisBarangOptions.add(jenisBarang);
             }
         });
 
-        // Populate kelompok filter
-        kelompokOptions.forEach(function(kelompok) {
-            $('#filter-kelompok').append('<option value="' + kelompok + '">' + kelompok + '</option>');
-        });
-
-        // Populate supplier filter
-        supplierOptions.forEach(function(supplier) {
-            $('#filter-supplier').append('<option value="' + supplier + '">' + supplier + '</option>');
+        // Populate jenis barang filter
+        jenisBarangOptions.forEach(function(jenisBarang) {
+            $('#filter-jenis-barang').append('<option value="' + jenisBarang + '">' + jenisBarang + '</option>');
         });
     }
 
     function filterSpareparts() {
         var searchTerm = $('#search-sparepart').val().toLowerCase();
-        var selectedKelompok = $('#filter-kelompok').val();
-        var selectedSupplier = $('#filter-supplier').val();
+        var selectedJenisBarang = $('#filter-jenis-barang').val();
 
         $('.sparepart-row').each(function() {
             var row = $(this);
             var nomor = row.data('nomor').toLowerCase();
             var nama = row.data('nama').toLowerCase();
-            var kelompok = row.data('kelompok');
-            var supplier = row.data('supplier');
+            var jenisBarang = row.data('jenis-barang');
 
             var matchesSearch = nomor.includes(searchTerm) || nama.includes(searchTerm);
-            var matchesKelompok = !selectedKelompok || kelompok === selectedKelompok;
-            var matchesSupplier = !selectedSupplier || supplier === selectedSupplier;
+            var matchesJenisBarang = !selectedJenisBarang || jenisBarang === selectedJenisBarang;
 
-            if (matchesSearch && matchesKelompok && matchesSupplier) {
+            if (matchesSearch && matchesJenisBarang) {
                 row.show();
             } else {
                 row.hide();
@@ -313,6 +295,21 @@ $(document).ready(function() {
         placeholder: 'Pilih sparepart interchange (bisa lebih dari satu)',
         allowClear: true,
         width: 'resolve'
+    });
+
+    // Inisialisasi Select2 untuk filter jenis barang
+    $('#filter-jenis-barang').select2({
+        placeholder: 'Pilih jenis barang...',
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "Tidak ada hasil yang ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        }
     });
 });
 </script>

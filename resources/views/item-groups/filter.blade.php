@@ -13,13 +13,24 @@
                     <label class="form-label">Deskripsi</label>
                     <input type="text" class="form-control" name="description" value="{{ request('description') }}" placeholder="Cari deskripsi...">
                 </div>
-                <div class="col-md-3 mb-1">
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Kode Sparepart</label>
                     <input type="text" class="form-control autocomplete-input" name="kode_sparepart" value="{{ request('kode_sparepart') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
                 </div>
-                <div class="col-md-3 mb-1">
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Nama Sparepart</label>
                     <input type="text" class="form-control autocomplete-input" name="nama_sparepart" value="{{ request('nama_sparepart') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nama_part" data-display="nama_part">
+                </div>
+                <div class="col-md-2 mb-1">
+                    <label class="form-label">Jenis Barang</label>
+                    <select class="form-control select2-jenis-barang" name="jenis_barang_id">
+                        <option value="">Semua Jenis</option>
+                        @foreach($jenisBarang ?? [] as $jenis)
+                            <option value="{{ $jenis->id }}" {{ request('jenis_barang_id') == $jenis->id ? 'selected' : '' }}>
+                                {{ $jenis->nama_jenis }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -38,6 +49,21 @@
 <script>
 $(document).ready(function() {
     console.log('Item Groups filter script loaded');
+    
+    // Initialize Select2 for Jenis Barang filter
+    $('.select2-jenis-barang').select2({
+        placeholder: 'Pilih jenis barang...',
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "Tidak ada hasil yang ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        }
+    });
     
     // Data for autocomplete
     const spareparts = @json($spareparts ?? []);
@@ -122,6 +148,15 @@ $(document).ready(function() {
 
 .autocomplete-dropdown .ui-menu-item:last-child {
     border-bottom: none;
+}
+
+/* Hide Select2 dropdown arrow */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none !important;
+}
+
+.select2-container--default .select2-selection--single {
+    background-image: none !important;
 }
 </style>
 @endpush 
