@@ -73,6 +73,16 @@
                                                     <i class="fas fa-eye me-1"></i> Detail
                                                 </a>
                                             </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-order.print', $po->id) }}" target="_blank">
+                                                    <i class="fas fa-file-pdf me-1"></i> Cetak PDF
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-order.print-browser', $po->id) }}" target="_blank">
+                                                    <i class="fas fa-print me-1"></i> Print
+                                                </a>
+                                            </li>
                                             @can('purchase-order-edit')
                                             @if(in_array($po->status, ['draft', 'rejected']))
                                             <li>

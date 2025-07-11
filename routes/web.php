@@ -145,6 +145,8 @@ Route::middleware('auth')->group(function () {
     Route::post('purchase-order/{purchase_order}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
     Route::post('purchase-order/{purchase_order}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
     Route::post('purchase-order/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+    Route::get('purchase-order/{id}/print', [PurchaseOrderController::class, 'print'])->name('purchase-order.print');
+    Route::get('purchase-order/{id}/print-browser', [PurchaseOrderController::class, 'printBrowser'])->name('purchase-order.print-browser');
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
     Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');

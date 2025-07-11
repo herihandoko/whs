@@ -743,4 +743,42 @@ class PurchaseOrderController extends Controller
         
         return response()->json($items);
     }
+
+    /**
+     * Print the specified Purchase Order as PDF
+     */
+    public function print($id)
+    {
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($purchaseOrder->created_by) {
+            $requestedByUser = \App\Models\User::find($purchaseOrder->created_by);
+        }
+        if ($purchaseOrder->acknowledged_by) {
+            $acknowledgedByUser = \App\Models\User::find($purchaseOrder->acknowledged_by);
+        }
+        if ($purchaseOrder->approved_by) {
+            $approvedByUser = \App\Models\User::find($purchaseOrder->approved_by);
+        }
+        
+        $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
+        $filename = 'purchase-order-' . $nomor . '.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Print the specified Purchase Order for browser
+     */
+    public function printBrowser($id)
+    {
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        
+        return view('purchase-order.print-browser', compact('purchaseOrder'));
+    }
 } 

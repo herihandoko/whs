@@ -12,11 +12,17 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-warning">
-                            <i data-feather="arrow-left"></i> Kembali
+                        <a href="{{ route('purchase-order.print', $purchaseOrder->id) }}" class="dt-button create-new btn btn-info me-1" target="_blank">
+                            <i class="fas fa-file-pdf"></i> Cetak PDF
+                        </a>
+                        <a href="{{ route('purchase-order.print-browser', $purchaseOrder->id) }}" class="dt-button create-new btn btn-secondary me-1" target="_blank">
+                            <i class="fas fa-print"></i> Print
+                        </a>
+                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-warning me-1">
+                            <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                         @can('purchase-order-edit')
-                        <a href="{{ route('purchase-order.edit', $purchaseOrder->id) }}" class="dt-button create-new btn btn-primary ms-1">
+                        <a href="{{ route('purchase-order.edit', $purchaseOrder->id) }}" class="dt-button create-new btn btn-primary">
                             <i class="fas fa-edit"></i> Edit
                         </a>
                         @endcan
@@ -196,7 +202,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin submit PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
-                                        <i data-feather="send" class="me-1"></i> Submit PO
+                                        <i class="fas fa-paper-plane me-1"></i> Submit PO
                                     </button>
                                 </form>
                                 
@@ -204,7 +210,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin cancel PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-danger">
-                                        <i data-feather="x" class="me-1"></i> Cancel PO
+                                        <i class="fas fa-times me-1"></i> Cancel PO
                                     </button>
                                 </form>
                             </div>
@@ -225,7 +231,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin mengakui PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
-                                        <i data-feather="check-square" class="me-1"></i> Di Ketahui
+                                        <i class="fas fa-info-circle me-1"></i> Di Ketahui
                                     </button>
                                 </form>
                                 
@@ -233,7 +239,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin approve PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
-                                        <i data-feather="check" class="me-1"></i> Approve PO
+                                        <i class="fas fa-check me-1"></i> Approve PO
                                     </button>
                                 </form>
                                 
@@ -241,7 +247,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin reject PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-warning">
-                                        <i data-feather="x-circle" class="me-1"></i> Reject PO
+                                        <i class="fas fa-times-circle me-1"></i> Reject PO
                                     </button>
                                 </form>
                             </div>
@@ -262,7 +268,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin process PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
-                                        <i data-feather="play" class="me-1"></i> Process PO
+                                        <i class="fas fa-play me-1"></i> Process PO
                                     </button>
                                 </form>
                             </div>
@@ -283,7 +289,7 @@
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin close PO ini?')">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
-                                        <i data-feather="check-circle" class="me-1"></i> Close PO
+                                        <i class="fas fa-check-circle me-1"></i> Close PO
                                     </button>
                                 </form>
                             </div>
