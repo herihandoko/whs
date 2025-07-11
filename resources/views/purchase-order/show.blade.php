@@ -15,9 +15,9 @@
                         <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-warning">
                             <i data-feather="arrow-left"></i> Kembali
                         </a>
-                        @can('edit purchase-order')
+                        @can('purchase-order-edit')
                         <a href="{{ route('purchase-order.edit', $purchaseOrder->id) }}" class="dt-button create-new btn btn-primary ms-1">
-                            <i data-feather="edit"></i> Edit
+                            <i class="fas fa-edit"></i> Edit
                         </a>
                         @endcan
                     </div>
@@ -218,9 +218,17 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h5 class="card-title">Approval Actions</h5>
+                                <h5 class="card-title">Status Actions</h5>
                             </div>
                             <div class="card-body">
+                                <form method="POST" action="{{ route('purchase-order.acknowledge', $purchaseOrder->id) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Yakin ingin mengakui PO ini?')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-info">
+                                        <i data-feather="check-square" class="me-1"></i> Di Ketahui
+                                    </button>
+                                </form>
+                                
                                 <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}" 
                                       style="display: inline;" onsubmit="return confirm('Yakin ingin approve PO ini?')">
                                     @csrf

@@ -1,0 +1,1 @@
+ALTER TABLE purchase_orders MODIFY COLUMN status ENUM('draft', 'submitted', 'acknowledged', 'pending_approval', 'approved', 'rejected', 'processed', 'closed', 'cancelled') DEFAULT 'draft'; 

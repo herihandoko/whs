@@ -198,12 +198,14 @@
                                     <thead>
                                         <tr>
                                             <th width="5%">No</th>
-                                            <th width="20%">Sparepart</th>
-                                            <th width="10%">Qty Requested</th>
-                                            <th width="10%">Qty Ordered</th>
-                                            <th width="15%">Unit Price</th>
-                                            <th width="15%">Total Price</th>
-                                            <th width="15%">Keterangan</th>
+                                            <th width="15%">Sparepart</th>
+                                            <th width="10%">Merek</th>
+                                            <th width="10%">Satuan</th>
+                                            <th width="8%">Qty Requested</th>
+                                            <th width="8%">Qty Ordered</th>
+                                            <th width="12%">Unit Price</th>
+                                            <th width="12%">Total Price</th>
+                                            <th width="10%">Keterangan</th>
                                             <th width="10%">Action</th>
                                         </tr>
                                     </thead>
@@ -213,7 +215,7 @@
                                 </table>
                             </div>
                             <button type="button" class="btn btn-success mt-2" onclick="addItem()">
-                                <i data-feather="plus"></i> Tambah Item
+                                <i class="fas fa-plus"></i> Tambah Item
                             </button>
                         </div>
                     </div>
@@ -237,7 +239,7 @@
                     <div class="row">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
-                                <i data-feather="save" class="me-1"></i> Simpan PO
+                                <i class="fas fa-save me-1"></i> Simpan PO
                             </button>
                         </div>
                     </div>
@@ -260,6 +262,22 @@
             <input type="hidden" name="details[{index}][nama_merek]" class="nama-merek">
         </td>
         <td>
+            <select class="form-control merek-select" name="details[{index}][merek_id]" required>
+                <option value="">Pilih Merek</option>
+                @foreach($merek as $m)
+                    <option value="{{ $m->id }}">{{ $m->nama_merek }}</option>
+                @endforeach
+            </select>
+        </td>
+        <td>
+            <select class="form-control satuan-select" name="details[{index}][satuan_id]" required>
+                <option value="">Pilih Satuan</option>
+                @foreach($satuan as $s)
+                    <option value="{{ $s->id }}">{{ $s->nama_satuan }}</option>
+                @endforeach
+            </select>
+        </td>
+        <td>
             <input type="number" class="form-control qty-requested" 
                    name="details[{index}][qty_requested]" min="1" required>
         </td>
@@ -279,7 +297,7 @@
         </td>
         <td>
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(this)">
-                <i data-feather="trash"></i>
+                <i class="fas fa-trash"></i>
             </button>
         </td>
     </tr>
@@ -481,10 +499,17 @@ function attachEventListeners() {
                     var nomorPart = row.querySelector('.nomor-part');
                     var namaPart = row.querySelector('.nama-part');
                     var namaMerek = row.querySelector('.nama-merek');
+                    var merekSelect = row.querySelector('.merek-select');
+                    var satuanSelect = row.querySelector('.satuan-select');
 
                     if (nomorPart) nomorPart.value = selectedData.nomor_part || '';
                     if (namaPart) namaPart.value = selectedData.nama_part || '';
-                    if (namaMerek) namaMerek.value = selectedData.nama_merek || '';
+                    if (namaMerek) namaMerek.value = selectedData.nama_merek || '-';
+                    
+                    // Set satuan if available from sparepart
+                    if (satuanSelect && selectedData.satuan_id) {
+                        satuanSelect.value = selectedData.satuan_id;
+                    }
                 }
             });
 
@@ -495,10 +520,14 @@ function attachEventListeners() {
                     var nomorPart = row.querySelector('.nomor-part');
                     var namaPart = row.querySelector('.nama-part');
                     var namaMerek = row.querySelector('.nama-merek');
+                    var merekSelect = row.querySelector('.merek-select');
+                    var satuanSelect = row.querySelector('.satuan-select');
 
                     if (nomorPart) nomorPart.value = '';
                     if (namaPart) namaPart.value = '';
                     if (namaMerek) namaMerek.value = '';
+                    if (merekSelect) merekSelect.value = '';
+                    if (satuanSelect) satuanSelect.value = '';
                 }
             });
         }
@@ -674,10 +703,42 @@ function addItemFromOrderList(item, olId) {
     const lastRow = document.querySelector('.item-row:last-child');
     lastRow.querySelector('.nomor-part').value = item.nomor_part;
     lastRow.querySelector('.nama-part').value = item.nama_part;
+    lastRow.querySelector('.nama-merek').value = item.nama_merek || '-';
+    if (item.merek_id) {
+        lastRow.querySelector('.merek-select').value = item.merek_id;
+    }
+    if (item.satuan_id) {
+        lastRow.querySelector('.satuan-select').value = item.satuan_id;
+    }
     lastRow.querySelector('.qty-requested').value = item.qty_requested;
     lastRow.querySelector('.qty-ordered').value = item.qty_ordered;
     lastRow.querySelector('.unit-price').value = item.unit_price;
     lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');
+    
+    // Add event listeners to the new row
+    const qtyOrdered = lastRow.querySelector('.qty-ordered');
+    const unitPrice = lastRow.querySelector('.unit-price');
+    const qtyRequested = lastRow.querySelector('.qty-requested');
+    
+    // Quantity and price change
+    [qtyOrdered, unitPrice].forEach(input => {
+        if (input) {
+            input.addEventListener('input', function() {
+                calculateItemTotal(this);
+            });
+        }
+    });
+    
+    // Qty requested change
+    if (qtyRequested) {
+        qtyRequested.addEventListener('input', function() {
+            const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
+            if (qtyOrdered && !qtyOrdered.value) {
+                qtyOrdered.value = this.value;
+                calculateItemTotal(qtyOrdered);
+            }
+        });
+    }
     
     // Isi dropdown sparepart dengan option statis (seperti di OL)
     const sparepartSelect = lastRow.querySelector('.sparepart-select');
@@ -849,7 +910,40 @@ document.addEventListener('DOMContentLoaded', function() {
         width: '100%'
     });
     
+    // Add event listeners to existing items (if any)
+    attachEventListenersToExistingItems();
+    
     addItem(); // Add first item
 });
+
+// Attach event listeners to existing items
+function attachEventListenersToExistingItems() {
+    const rows = document.querySelectorAll('.item-row');
+    rows.forEach(row => {
+        const qtyOrdered = row.querySelector('.qty-ordered');
+        const unitPrice = row.querySelector('.unit-price');
+        const qtyRequested = row.querySelector('.qty-requested');
+        
+        // Quantity and price change
+        [qtyOrdered, unitPrice].forEach(input => {
+            if (input) {
+                input.addEventListener('input', function() {
+                    calculateItemTotal(this);
+                });
+            }
+        });
+        
+        // Qty requested change
+        if (qtyRequested) {
+            qtyRequested.addEventListener('input', function() {
+                const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
+                if (qtyOrdered && !qtyOrdered.value) {
+                    qtyOrdered.value = this.value;
+                    calculateItemTotal(qtyOrdered);
+                }
+            });
+        }
+    });
+}
 </script>
 @endpush 

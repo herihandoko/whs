@@ -138,12 +138,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('order-list', OrderListController::class);
 
     // Purchase Order Routes
-    Route::get('purchase-order/{id}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-order.submit');
-    Route::post('purchase-order/{id}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-order.approve');
-    Route::post('purchase-order/{id}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-order.reject');
-    Route::get('purchase-order/{id}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
-    Route::get('purchase-order/{id}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
-    Route::get('purchase-order/{id}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+    Route::post('purchase-order/{purchase_order}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-order.submit');
+    Route::post('purchase-order/{purchase_order}/acknowledge', [PurchaseOrderController::class, 'acknowledge'])->name('purchase-order.acknowledge');
+    Route::post('purchase-order/{purchase_order}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-order.approve');
+    Route::post('purchase-order/{purchase_order}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-order.reject');
+    Route::post('purchase-order/{purchase_order}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
+    Route::post('purchase-order/{purchase_order}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
+    Route::post('purchase-order/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
     Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');
