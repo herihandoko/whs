@@ -61,8 +61,7 @@
                                 <th>No</th>
                                 <th>Nomor Part</th>
                                 <th>Nama Part</th>
-                                <th>Kelompok</th>
-                                <th>Supplier</th>
+                                <th>Jenis Barang</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -73,7 +72,6 @@
                                 <td>{{ $item->sparepart->nomor_part }}</td>
                                 <td>{{ $item->sparepart->nama_part }}</td>
                                 <td>{{ $item->sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
-                                <td>{{ $item->sparepart->supplier->nama_supplier ?? '-' }}</td>
                                 <td>
                                     @if($item->is_default)
                                         <span class="badge rounded-pill badge-light-success">Default</span>
@@ -85,7 +83,7 @@
                             @if($item->sparepart->interchanges && $item->sparepart->interchanges->count())
                             <tr class="table-active">
                                 <td></td>
-                                <td colspan="5">
+                                <td colspan="4">
                                     <strong>Interchange/Substitute:</strong>
                                     @foreach($item->sparepart->interchanges as $interchange)
                                         <span class="badge bg-info text-dark">{{ $interchange->nomor_part }} - {{ $interchange->nama_part }}</span>
@@ -95,7 +93,7 @@
                             @endif
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center">Tidak ada barang dalam kelompok ini</td>
+                                <td colspan="5" class="text-center">Tidak ada barang dalam kelompok ini</td>
                             </tr>
                             @endforelse
                         </tbody>

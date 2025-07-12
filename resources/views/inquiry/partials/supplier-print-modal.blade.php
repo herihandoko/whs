@@ -48,10 +48,24 @@ $(document).ready(function() {
     // Show modal on Print Feedback click
     $('.btn-print-feedback').on('click', function(e) {
         e.preventDefault();
+
+        // Show loading state on main button
+        var $btn = $(this);
+        var $btnText = $btn.find('.btn-text');
+        var originalText = $btnText.text();
+        $btn.prop('disabled', true);
+        $btnText.html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...');
+
         selectedInquiryId = $(this).data('inquiry-id');
         suppliers = $(this).data('suppliers');
         actionType = 'print-feedback';
         showSupplierModal();
+
+        // Reset button after modal shows
+        setTimeout(function() {
+            $btn.prop('disabled', false);
+            $btnText.text(originalText);
+        }, 500);
     });
 
     function showSupplierModal() {
@@ -102,6 +116,11 @@ $(document).ready(function() {
             return;
         }
 
+        // Show loading state
+        var $btn = $(this);
+        var originalText = $btn.text();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...');
+
         if (actionType === 'print-browser') {
             window.open('/inquiry/' + selectedInquiryId + '/print-browser?suppliers=' + selected.join(','), '_blank');
         } else if (actionType === 'download-pdf') {
@@ -110,7 +129,11 @@ $(document).ready(function() {
             window.open('/inquiry/' + selectedInquiryId + '/print-feedback?suppliers=' + selected.join(','), '_blank');
         }
 
-        $('#modalSupplierPrint').modal('hide');
+        // Reset button after a short delay
+        setTimeout(function() {
+            $btn.prop('disabled', false).text(originalText);
+            $('#modalSupplierPrint').modal('hide');
+        }, 1000);
     });
 });
 </script>

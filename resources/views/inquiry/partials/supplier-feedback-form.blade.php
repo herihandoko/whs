@@ -9,6 +9,10 @@
         ->first();
 @endphp
 
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+
 <form method="POST" action="{{ route('inquiry.supplier-feedback', [$inquiry->id, $supplier->id]) }}">
     @csrf
     <div class="table-responsive">

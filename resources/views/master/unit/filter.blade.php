@@ -5,13 +5,17 @@
     <div class="card-body">
         <form method="GET" action="{{ route('unit.index') }}">
             <div class="row">
-                <div class="col-md-3 mb-1">
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Kode Unit</label>
                     <input type="text" class="form-control" name="kode_unit" value="{{ request('kode_unit') }}" placeholder="Cari kode unit...">
                 </div>
-                <div class="col-md-3 mb-1">
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Nama Unit</label>
                     <input type="text" class="form-control" name="nama_unit" value="{{ request('nama_unit') }}" placeholder="Cari nama unit...">
+                </div>
+                <div class="col-md-2 mb-1">
+                    <label class="form-label">Serial Number</label>
+                    <input type="text" class="form-control" name="serial_number" value="{{ request('serial_number') }}" placeholder="Cari serial number...">
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Brand</label>

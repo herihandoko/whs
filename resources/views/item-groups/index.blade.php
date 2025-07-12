@@ -48,6 +48,7 @@
                                 <th>No</th>
                                 <th>Nama Kelompok</th>
                                 <th>Deskripsi</th>
+                                <th>Jenis Barang</th>
                                 <th>Jumlah Barang</th>
                                 <th>Barang Default</th>
                                 <th>Dibuat Oleh</th>
@@ -61,6 +62,20 @@
                                 <td>{{ $loop->iteration + $itemGroups->firstItem() - 1 }}</td>
                                 <td>{{ $itemGroup->name }}</td>
                                 <td>{{ $itemGroup->description ?? '-' }}</td>
+                                <td>
+                                    @php
+                                        $jenisBarangCounts = $itemGroup->items->groupBy('sparepart.jenisBarang.nama_jenis')->map->count();
+                                        $mostCommonJenis = $jenisBarangCounts->sortDesc()->keys()->first();
+                                    @endphp
+                                    @if($mostCommonJenis)
+                                        <span class="badge rounded-pill badge-light-info">{{ $mostCommonJenis }}</span>
+                                        @if($jenisBarangCounts->count() > 1)
+                                            <small class="text-muted">+{{ $jenisBarangCounts->count() - 1 }} jenis lain</small>
+                                        @endif
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <span class="badge rounded-pill badge-light-primary">{{ $itemGroup->items->count() }} barang</span>
                                 </td>
@@ -110,7 +125,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

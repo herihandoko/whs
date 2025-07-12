@@ -7,12 +7,14 @@ use App\Models\PurchaseOrderDetail;
 use App\Models\MasterSupplier;
 use App\Models\Sparepart;
 use App\Models\OrderList;
+use App\Models\Inventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class PurchaseOrderController extends Controller
 {
@@ -22,7 +24,10 @@ class PurchaseOrderController extends Controller
         $this->middleware('permission:purchase-order-create', ['only' => ['create', 'store']]);
         $this->middleware('permission:purchase-order-edit', ['only' => ['edit', 'update']]);
         $this->middleware('permission:purchase-order-delete', ['only' => ['destroy']]);
+        $this->middleware('permission:purchase-order-submit', ['only' => ['submit', 'cancel']]);
+        $this->middleware('permission:purchase-order-acknowledge', ['only' => ['acknowledge']]);
         $this->middleware('permission:purchase-order-approve', ['only' => ['approve', 'reject']]);
+        $this->middleware('permission:purchase-order-process', ['only' => ['process', 'close']]);
     }
 
     /**
@@ -104,12 +109,17 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
-        $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
+        $spareparts = Sparepart::with(['satuan'])
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('nama_part')
+            ->get();
+        $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
+        $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
+        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
-        return view('purchase-order.create', compact('suppliers', 'spareparts', 'orderLists', 'priorities', 'poNumber'));
+        return view('purchase-order.create', compact('suppliers', 'spareparts', 'satuan', 'merek', 'orderLists', 'priorities', 'poNumber'));
     }
 
     /**
@@ -128,6 +138,8 @@ class PurchaseOrderController extends Controller
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.merek_id' => 'required|exists:master_merek,id',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
@@ -166,13 +178,16 @@ class PurchaseOrderController extends Controller
             // Create PO details
             foreach ($request->details as $detail) {
                 $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
                 
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => '-',
+                    'nama_merek' => $merek->nama_merek,
+                    'nama_satuan' => $satuan->nama_satuan,
                     'qty_requested' => $detail['qty_requested'],
                     'qty_ordered' => $detail['qty_ordered'],
                     'unit_price' => $detail['unit_price'],
@@ -236,13 +251,18 @@ class PurchaseOrderController extends Controller
         }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $spareparts = Sparepart::with(['satuan'])->orderBy('nama_part')->get();
-        $orderLists = OrderList::where('status', 'active')->orderBy('created_at', 'desc')->get();
+        $spareparts = Sparepart::with(['satuan'])
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('nama_part')
+            ->get();
+        $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
+        $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
+        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
         $priorities = PurchaseOrder::getPriorityLabels();
 
-        $purchaseOrder->load(['details', 'orderLists']);
+        $purchaseOrder->load(['details.sparepart', 'orderLists']);
 
-        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'spareparts', 'orderLists', 'priorities'));
+        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'spareparts', 'satuan', 'merek', 'orderLists', 'priorities'));
     }
 
     /**
@@ -272,6 +292,8 @@ class PurchaseOrderController extends Controller
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'details.*.merek_id' => 'required|exists:master_merek,id',
+            'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
@@ -310,13 +332,16 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
                 
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchaseOrder->id,
                     'sparepart_id' => $detail['sparepart_id'],
                     'nomor_part' => $sparepart->nomor_part,
                     'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => '-',
+                    'nama_merek' => $merek->nama_merek,
+                    'nama_satuan' => $satuan->nama_satuan,
                     'qty_requested' => $detail['qty_requested'],
                     'qty_ordered' => $detail['qty_ordered'],
                     'unit_price' => $detail['unit_price'],
@@ -377,19 +402,77 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Acknowledge PO
+     */
+    public function acknowledge(PurchaseOrder $purchaseOrder)
+    {
+        if (!$purchaseOrder->canBeAcknowledged()) {
+            return redirect()->back()
+                ->with('error', 'Purchase Order tidak dapat diakui dalam status ini.');
+        }
+
+        try {
+            $purchaseOrder->update([
+                'status' => PurchaseOrder::STATUS_ACKNOWLEDGED,
+                'acknowledged_by' => Auth::id(),
+                'acknowledged_at' => now(),
+                'updated_by' => Auth::id(),
+            ]);
+
+            Log::info('PO ACKNOWLEDGE: Status berhasil diupdate', [
+                'po_id' => $purchaseOrder->id,
+                'status_sesudah' => $purchaseOrder->status,
+                'user_id' => Auth::id(),
+            ]);
+
+            activity()
+                ->performedOn($purchaseOrder)
+                ->log('Purchase Order acknowledged');
+
+            return redirect()->back()
+                ->with('success', 'Purchase Order berhasil diakui.');
+
+        } catch (\Exception $e) {
+            Log::error('PO ACKNOWLEDGE: Error saat acknowledge', [
+                'po_id' => $purchaseOrder->id,
+                'error' => $e->getMessage(),
+                'user_id' => Auth::id(),
+            ]);
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Submit PO for approval
      */
     public function submit(PurchaseOrder $purchaseOrder)
     {
+        Log::info('PO SUBMIT: Mulai submit', [
+            'po_id' => $purchaseOrder->id,
+            'status_sebelum' => $purchaseOrder->status,
+            'user_id' => Auth::id(),
+        ]);
         if (!$purchaseOrder->canBeSubmitted()) {
+            Log::warning('PO SUBMIT: Tidak bisa submit', [
+                'po_id' => $purchaseOrder->id,
+                'status' => $purchaseOrder->status,
+                'user_id' => Auth::id(),
+            ]);
             return redirect()->back()
                 ->with('error', 'Purchase Order tidak dapat disubmit dalam status ini.');
         }
 
         try {
             $purchaseOrder->update([
-                'status' => PurchaseOrder::STATUS_PENDING_APPROVAL,
+                'status' => PurchaseOrder::STATUS_SUBMITTED,
                 'updated_by' => Auth::id(),
+            ]);
+
+            Log::info('PO SUBMIT: Status berhasil diupdate', [
+                'po_id' => $purchaseOrder->id,
+                'status_sesudah' => $purchaseOrder->status,
+                'user_id' => Auth::id(),
             ]);
 
             activity()
@@ -400,6 +483,11 @@ class PurchaseOrderController extends Controller
                 ->with('success', 'Purchase Order berhasil disubmit untuk approval.');
 
         } catch (\Exception $e) {
+            Log::error('PO SUBMIT: Error saat submit', [
+                'po_id' => $purchaseOrder->id,
+                'error' => $e->getMessage(),
+                'user_id' => Auth::id(),
+            ]);
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -591,26 +679,106 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Get sparepart data for AJAX search
+     */
+    public function getSparepartData(Request $request)
+    {
+        $currentUser = Auth::user();
+        $search = $request->get('search', '');
+
+        $query = Sparepart::with(['jenisBarang']);
+
+        // Filter by user location
+        if ($currentUser->id_lokasi) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
+
+        // Apply search
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_part', 'like', "%{$search}%")
+                  ->orWhere('nama_part', 'like', "%{$search}%");
+            });
+        }
+
+        $spareparts = $query->limit(20)->get();
+
+        // Convert to array and add current stock data
+        $result = [];
+        foreach ($spareparts as $sparepart) {
+            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $sparepartArray = $sparepart->toArray();
+            $sparepartArray['current_stock'] = $stock;
+            $sparepartArray['nama_merek'] = '-'; // Since merek field has been removed
+            $sparepartArray['satuan_id'] = $sparepart->satuan_id ?? null;
+            $result[] = $sparepartArray;
+        }
+
+        return response()->json($result);
+    }
+
+    /**
      * Get Order List items for AJAX
      */
     public function getOrderListItems($id)
     {
-        $orderList = OrderList::with(['details.sparepart.merek', 'details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart.satuan'])->findOrFail($id);
         
         $items = [];
         foreach ($orderList->details as $detail) {
+            $sparepart = $detail->sparepart;
             $items[] = [
-                'sparepart_id' => $detail->sparepart_id,
-                'nomor_part' => $detail->nomor_part,
-                'nama_part' => $detail->nama_part,
-                'nama_merek' => $detail->nama_merek,
-                'qty_requested' => $detail->qty,
-                'qty_ordered' => $detail->qty,
+                'sparepart_id' => $sparepart ? $sparepart->id : $detail->sparepart_id,
+                'nomor_part' => $sparepart ? $sparepart->nomor_part : $detail->nomor_part,
+                'nama_part' => $sparepart ? $sparepart->nama_part : $detail->nama_part,
+                'nama_merek' => '-', // Since merek field has been removed
+                'merek_id' => null, // Will be selected by user
+                'satuan_id' => $sparepart && $sparepart->satuan ? $sparepart->satuan->id : null,
+                'qty_requested' => $detail->jumlah_permintaan,
+                'qty_ordered' => $detail->jumlah_permintaan,
                 'unit_price' => 0,
                 'keterangan' => $detail->keterangan,
             ];
         }
         
         return response()->json($items);
+    }
+
+    /**
+     * Print the specified Purchase Order as PDF
+     */
+    public function print($id)
+    {
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        
+        // Load user data for signatures
+        $requestedByUser = null;
+        $acknowledgedByUser = null;
+        $approvedByUser = null;
+        
+        if ($purchaseOrder->created_by) {
+            $requestedByUser = \App\Models\User::find($purchaseOrder->created_by);
+        }
+        if ($purchaseOrder->acknowledged_by) {
+            $acknowledgedByUser = \App\Models\User::find($purchaseOrder->acknowledged_by);
+        }
+        if ($purchaseOrder->approved_by) {
+            $approvedByUser = \App\Models\User::find($purchaseOrder->approved_by);
+        }
+        
+        $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
+        $filename = 'purchase-order-' . $nomor . '.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Print the specified Purchase Order for browser
+     */
+    public function printBrowser($id)
+    {
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        
+        return view('purchase-order.print-browser', compact('purchaseOrder'));
     }
 } 

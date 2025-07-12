@@ -8,6 +8,7 @@ use App\Models\Sparepart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class ItemGroupController extends Controller
@@ -50,10 +51,10 @@ class ItemGroupController extends Controller
             }
         }
 
-        $query = ItemGroup::with(['items.sparepart', 'creator']);
+        $query = ItemGroup::with(['items.sparepart.jenisBarang', 'creator']);
 
         // Filter by user location for non-super-admin users
-        if (!$user->hasRole('super-admin')) {
+        if (!$user->roles->contains('name', 'super-admin')) {
             $query->whereHas('items.sparepart', function($q) use ($user) {
                 $q->where('lokasi_id', $user->id_lokasi);
             });
@@ -83,16 +84,27 @@ class ItemGroupController extends Controller
             });
         }
 
+        // Apply jenis barang filter
+        if ($request->filled('jenis_barang_id')) {
+            $query->whereHas('items.sparepart', function($q) use ($request) {
+                $q->where('jenis_barang_id', $request->jenis_barang_id);
+            });
+        }
+
         $itemGroups = $query->orderBy('created_at', 'desc')->paginate(15);
 
         // Get spareparts for autocomplete
         $sparepartsQuery = Sparepart::select('nomor_part', 'nama_part');
-        if (!$user->hasRole('super-admin')) {
+        if (!$user->roles->contains('name', 'super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
         $spareparts = $sparepartsQuery->distinct()->get();
 
-        return view('item-groups.index', compact('itemGroups', 'spareparts'));
+        // Get jenis barang for filter
+        $jenisBarangQuery = \App\Models\MasterJenisBarang::select('id', 'nama_jenis');
+        $jenisBarang = $jenisBarangQuery->orderBy('nama_jenis')->get();
+
+        return view('item-groups.index', compact('itemGroups', 'spareparts', 'jenisBarang'));
     }
 
     /**
@@ -104,7 +116,7 @@ class ItemGroupController extends Controller
 
         // Get spareparts filtered by user location
         $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
-        if (!$user->hasRole('super-admin')) {
+        if (!$user->roles->contains('name', 'super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
         $spareparts = $sparepartsQuery->get();
@@ -191,7 +203,7 @@ class ItemGroupController extends Controller
 
         // Get spareparts filtered by user location
         $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
-        if (!$user->hasRole('super-admin')) {
+        if (!$user->roles->contains('name', 'super-admin')) {
             $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
         }
         $spareparts = $sparepartsQuery->get();
