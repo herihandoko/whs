@@ -22,9 +22,9 @@
                                 <i data-feather="printer"></i> Print Browser
                             </span>
                         </a>
-                        <a href="{{ route('inquiry.print-feedback', $inquiry->id) }}" class="dt-button btn btn-success me-1" target="_blank">
+                        <a href="#" class="dt-button btn btn-success me-1 btn-print-feedback" data-inquiry-id="{{ $inquiry->id }}" data-suppliers='@json($inquiry->suppliers)'>
                             <span>
-                                <i data-feather="file-text"></i> Print Feedback
+                                <i data-feather="file-text"></i> <span class="btn-text">Print Feedback</span>
                             </span>
                         </a>
                         <a href="{{ route('inquiry.index') }}" class="dt-button btn btn-warning">
@@ -106,7 +106,7 @@
             <div class="card-body">
                 @if($inquiry->suppliers->count() > 0)
                     @foreach($inquiry->suppliers as $supplier)
-                        <div class="mb-4 p-3 border rounded">
+                        <div class="mb-4 p-3 border rounded mt-2">
                             <h5 class="mb-2">{{ $supplier->nama_supplier }}</h5>
                             @include('inquiry.partials.supplier-feedback-form', ['inquiry' => $inquiry, 'supplier' => $supplier])
                         </div>

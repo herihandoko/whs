@@ -298,11 +298,11 @@
                                     <td class="text-center">{{ $detail->qty }}</td>
                                     <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
                                     <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
-                                    <td>{{ $supplierFeedback->get($supplier->id)->brand ?? '' }}</td>
-                                    <td>{{ $supplierFeedback->get($supplier->id)->price ?? '' }}</td>
-                                    <td>{{ $supplierFeedback->get($supplier->id)->stock ?? '' }}</td>
-                                    <td>{{ $supplierFeedback->get($supplier->id)->weight ?? '' }}</td>
-                                    <td>{{ $supplierFeedback->get($supplier->id)->location ?? '' }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
                                 </tr>
                             @endforeach
                         </tbody>

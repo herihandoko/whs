@@ -173,7 +173,7 @@
             <td></td>
             <td></td>
             <td></td>
-            <td>ORDER CLASS</td>
+            <td>KETERANGAN</td>
             <td>:</td>
             <td>{{ $permohonan->keperluan ?? '-' }}</td>
         </tr>

@@ -36,6 +36,8 @@ class PurchaseOrder extends Model
         'deleted_by',
         'approved_by',
         'approved_at',
+        'acknowledged_by',
+        'acknowledged_at',
         'rejected_by',
         'rejected_at'
     ];
@@ -46,12 +48,14 @@ class PurchaseOrder extends Model
         'total_amount' => 'decimal:2',
         'unit_price' => 'decimal:2',
         'approved_at' => 'datetime',
+        'acknowledged_at' => 'datetime',
         'rejected_at' => 'datetime',
     ];
 
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
+    const STATUS_ACKNOWLEDGED = 'acknowledged';
     const STATUS_PENDING_APPROVAL = 'pending_approval';
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
@@ -71,6 +75,7 @@ class PurchaseOrder extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_ACKNOWLEDGED => 'Acknowledged',
             self::STATUS_PENDING_APPROVAL => 'Pending Approval',
             self::STATUS_APPROVED => 'Approved',
             self::STATUS_REJECTED => 'Rejected',
@@ -107,8 +112,9 @@ class PurchaseOrder extends Model
     public function getStatusBadgeClassAttribute()
     {
         $classes = [
-            self::STATUS_DRAFT => 'badge-light-secondary',
+            self::STATUS_DRAFT => 'badge-light-warning',
             self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_ACKNOWLEDGED => 'badge-light-primary',
             self::STATUS_PENDING_APPROVAL => 'badge-light-warning',
             self::STATUS_APPROVED => 'badge-light-success',
             self::STATUS_REJECTED => 'badge-light-danger',
@@ -125,7 +131,7 @@ class PurchaseOrder extends Model
     {
         $classes = [
             self::PRIORITY_LOW => 'badge-light-info',
-            self::PRIORITY_NORMAL => 'badge-light-secondary',
+            self::PRIORITY_NORMAL => 'badge-light-primary',
             self::PRIORITY_HIGH => 'badge-light-warning',
             self::PRIORITY_URGENT => 'badge-light-danger',
         ];
@@ -172,6 +178,11 @@ class PurchaseOrder extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function acknowledger()
+    {
+        return $this->belongsTo(User::class, 'acknowledged_by');
     }
 
     public function rejector()
@@ -223,13 +234,13 @@ class PurchaseOrder extends Model
     // Check if PO can be approved
     public function canBeApproved()
     {
-        return $this->status === self::STATUS_PENDING_APPROVAL;
+        return $this->status === self::STATUS_SUBMITTED;
     }
 
     // Check if PO can be rejected
     public function canBeRejected()
     {
-        return $this->status === self::STATUS_PENDING_APPROVAL;
+        return $this->status === self::STATUS_SUBMITTED;
     }
 
     // Check if PO can be processed
@@ -247,7 +258,13 @@ class PurchaseOrder extends Model
     // Check if PO can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PENDING_APPROVAL]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+    }
+
+    // Check if PO can be acknowledged
+    public function canBeAcknowledged()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
     }
 
     // Calculate total amount
@@ -271,7 +288,7 @@ class PurchaseOrder extends Model
 
     public function scopePendingApproval($query)
     {
-        return $query->where('status', self::STATUS_PENDING_APPROVAL);
+        return $query->where('status', self::STATUS_SUBMITTED);
     }
 
     public function scopeApproved($query)

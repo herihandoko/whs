@@ -16,7 +16,7 @@
                     <div class="dt-buttons d-inline-flex">
                         @can('purchase-order-create')
                         <a href="{{ route('purchase-order.create') }}" class="dt-button create-new btn btn-primary">
-                            <i data-feather="plus"></i> Buat PO
+                            <i class="fas fa-plus"></i> Buat PO
                         </a>
                         @endcan
                     </div>
@@ -24,7 +24,7 @@
             </div>
             <div class="card-body">
                 <!-- Data Table -->
-                <div class="table-responsive">
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-striped">
                         <thead>
                             <tr>
@@ -50,33 +50,44 @@
                                 <td>{{ $po->supplier->nama_supplier }}</td>
                                 <td>{{ $po->tanggal_po->format('d/m/Y') }}</td>
                                 <td>
-                                    <span class="badge bg-{{ $po->status_color }}">
+                                    <span class="badge rounded-pill {{ $po->status_badge_class }}">
                                         {{ $po->status_label }}
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-{{ $po->priority_color }}">
+                                    <span class="badge rounded-pill {{ $po->priority_badge_class }}">
                                         {{ $po->priority_label }}
                                     </span>
                                 </td>
                                 <td class="text-end">Rp {{ number_format($po->total_amount, 0, ',', '.') }}</td>
                                 <td>
                                     <div class="dropdown">
-                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i data-feather="more-vertical"></i>
+                                        <button class="btn btn-sm dropdown-toggle" type="button" 
+                                                data-bs-toggle="dropdown" aria-expanded="false"
+                                                style="background: none; border: none; color: #6c757d;">
+                                            <i class="fas fa-ellipsis-v"></i>
                                         </button>
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('purchase-order.show', $po->id) }}">
-                                                    <i data-feather="eye" class="me-1"></i> Detail
+                                                    <i class="fas fa-eye me-1"></i> Detail
                                                 </a>
                                             </li>
-                                            @can('edit purchase-order')
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-order.print', $po->id) }}" target="_blank">
+                                                    <i class="fas fa-file-pdf me-1"></i> Cetak PDF
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-order.print-browser', $po->id) }}" target="_blank">
+                                                    <i class="fas fa-print me-1"></i> Print
+                                                </a>
+                                            </li>
+                                            @can('purchase-order-edit')
                                             @if(in_array($po->status, ['draft', 'rejected']))
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('purchase-order.edit', $po->id) }}">
-                                                    <i data-feather="edit" class="me-1"></i> Edit
+                                                    <i class="fas fa-edit me-1"></i> Edit
                                                 </a>
                                             </li>
                                             @endif
@@ -87,7 +98,7 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin submit PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
-                                                        <i data-feather="send" class="me-1"></i> Submit
+                                                        <i class="fas fa-paper-plane me-1"></i> Submit
                                                     </button>
                                                 </form>
                                             </li>
@@ -98,7 +109,7 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin approve PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
-                                                        <i data-feather="check" class="me-1"></i> Approve
+                                                        <i class="fas fa-check me-1"></i> Approve
                                                     </button>
                                                 </form>
                                             </li>
@@ -107,10 +118,21 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin reject PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
-                                                        <i data-feather="x-circle" class="me-1"></i> Reject
+                                                        <i class="fas fa-times-circle me-1"></i> Reject
                                                     </button>
                                                 </form>
                                             </li>
+                                            @can('purchase-order-acknowledge')
+                                            <li>
+                                                <form method="POST" action="{{ route('purchase-order.acknowledge', $po->id) }}" 
+                                                      style="display: inline;" onsubmit="return confirm('Yakin ingin menandai PO ini sebagai Di Ketahui?')">
+                                                    @csrf
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="fas fa-info-circle me-1"></i> Acknowledge
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            @endcan
                                             @endif
                                             @if($po->status == 'approved')
                                             <li>
@@ -118,7 +140,7 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin process PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
-                                                        <i data-feather="play" class="me-1"></i> Process
+                                                        <i class="fas fa-play me-1"></i> Process
                                                     </button>
                                                 </form>
                                             </li>
@@ -129,7 +151,7 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin close PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
-                                                        <i data-feather="check-circle" class="me-1"></i> Close
+                                                        <i class="fas fa-check-circle me-1"></i> Close
                                                     </button>
                                                 </form>
                                             </li>
@@ -140,7 +162,7 @@
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin cancel PO ini?')">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item text-danger">
-                                                        <i data-feather="x" class="me-1"></i> Cancel
+                                                        <i class="fas fa-times me-1"></i> Cancel
                                                     </button>
                                                 </form>
                                             </li>

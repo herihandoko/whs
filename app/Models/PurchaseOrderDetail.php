@@ -20,6 +20,7 @@ class PurchaseOrderDetail extends Model
         'nomor_part',
         'nama_part',
         'nama_merek',
+        'nama_satuan',
         'qty_requested',
         'qty_ordered',
         'unit_price',

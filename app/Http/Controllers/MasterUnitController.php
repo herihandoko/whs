@@ -74,12 +74,15 @@ class MasterUnitController extends Controller
             ],
             'nama_unit' => [
                 'required',
-                'max:100',
-                Rule::unique('master_unit', 'nama_unit')->whereNull('deleted_at')
+                'max:100'
             ],
             'brand_id' => 'required|exists:brands,id',
             'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
-            'serial_number' => 'required|max:50',
+            'serial_number' => [
+                'required',
+                'max:50',
+                Rule::unique('master_unit', 'serial_number')->whereNull('deleted_at')
+            ],
         ]);
 
         $data = $request->all();
@@ -122,14 +125,17 @@ class MasterUnitController extends Controller
             ],
             'nama_unit' => [
                 'required',
-                'max:100',
-                Rule::unique('master_unit', 'nama_unit')
-                    ->whereNull('deleted_at')
-                    ->ignore($unit->id)
+                'max:100'
             ],
             'brand_id' => 'required|exists:brands,id',
             'id_jenis_unit' => 'required|exists:master_jenis_unit,id',
-            'serial_number' => 'required|max:50',
+            'serial_number' => [
+                'required',
+                'max:50',
+                Rule::unique('master_unit', 'serial_number')
+                    ->whereNull('deleted_at')
+                    ->ignore($unit->id)
+            ],
         ]);
 
         $data = $request->all();
