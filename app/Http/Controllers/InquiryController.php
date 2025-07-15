@@ -89,7 +89,52 @@ class InquiryController extends Controller
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
-        return view('inquiry.create', compact('suppliers', 'satuan'));
+        $user = Auth::user()->load('lokasi');
+        return view('inquiry.create', compact('suppliers', 'satuan', 'user'));
+    }
+
+    /**
+     * Get available spareparts for manual inquiry
+     */
+    public function getAvailableSpareparts(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            
+            // Get spareparts filtered by user location
+            $sparepartsQuery = Sparepart::with(['jenisBarang', 'satuan']);
+            if (!$user->hasRole('super-admin')) {
+                $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
+            }
+            
+            // Add search filter if provided
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $sparepartsQuery->where(function($query) use ($search) {
+                    $query->where('nomor_part', 'like', '%' . $search . '%')
+                          ->orWhere('nama_part', 'like', '%' . $search . '%');
+                });
+            }
+            
+            $spareparts = $sparepartsQuery->orderBy('nomor_part')->limit(50)->get();
+            
+            $transformedData = $spareparts->map(function($sparepart) {
+                return [
+                    'id' => $sparepart->id,
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'jenis_barang' => $sparepart->jenisBarang ? $sparepart->jenisBarang->nama_jenis : 'N/A',
+                    'satuan_id' => $sparepart->satuan ? $sparepart->satuan->id : null,
+                    'satuan_nama' => $sparepart->satuan ? $sparepart->satuan->nama_satuan : 'N/A',
+                ];
+            });
+            
+            return response()->json($transformedData);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error in getAvailableSpareparts: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -252,10 +297,10 @@ class InquiryController extends Controller
             'category' => 'required|in:urgent,normal',
             'keterangan' => 'nullable|string',
             'supplier_ids' => 'required|string',
-            'order_list_ids' => 'required|string',
+            'order_list_ids' => 'nullable|string', // Made nullable
             'details' => 'required|array|min:1',
-            'details.*.order_list_id' => 'required|exists:order_list,id',
-            'details.*.order_list_detail_id' => 'required|exists:order_list_detail,id',
+            'details.*.order_list_id' => 'nullable|exists:order_list,id', // Made nullable
+            'details.*.order_list_detail_id' => 'nullable|exists:order_list_detail,id', // Made nullable
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.qty' => 'required|integer|min:1',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
@@ -276,8 +321,8 @@ class InquiryController extends Controller
         foreach ($request->details as $detail) {
             InquiryDetail::create([
                 'inquiry_id' => $inquiry->id,
-                'order_list_id' => $detail['order_list_id'],
-                'order_list_detail_id' => $detail['order_list_detail_id'],
+                'order_list_id' => $detail['order_list_id'] ?? null, // Allow null
+                'order_list_detail_id' => $detail['order_list_detail_id'] ?? null, // Allow null
                 'sparepart_id' => $detail['sparepart_id'],
                 'qty' => $detail['qty'],
                 'satuan_id' => $detail['satuan_id'],
@@ -318,15 +363,19 @@ class InquiryController extends Controller
         $inquiry = Inquiry::with([
             'details.sparepart',
             'details.satuan',
+            'details.lokasi',
             'details.orderList',
             'details.orderList.lokasi',
             'suppliers'
         ])->findOrFail($id);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        $user = Auth::user()->load('lokasi');
 
         // Serialize details for JS
         $details = $inquiry->details->map(function($detail) {
+            $isManual = is_null($detail->order_list_id);
+            
             return [
                 'order_list_id' => $detail->order_list_id,
                 'order_list_detail_id' => $detail->order_list_detail_id,
@@ -334,6 +383,10 @@ class InquiryController extends Controller
                 'qty' => $detail->qty,
                 'satuan_id' => $detail->satuan_id,
                 'keterangan' => $detail->keterangan,
+                'category' => $isManual ? 'manual' : ($detail->orderList ? $detail->orderList->category : 'normal'),
+                'nomor_ol' => $isManual ? 'Manual' : ($detail->orderList ? $detail->orderList->nomor_ol : 'N/A'),
+                'unit_name' => $isManual ? 'Manual' : ($detail->orderList ? $detail->orderList->unit_name : 'N/A'),
+                'lokasi_nama' => $isManual ? ($detail->lokasi ? $detail->lokasi->lokasi_nama : 'N/A') : ($detail->orderList && $detail->orderList->lokasi ? $detail->orderList->lokasi->lokasi_nama : 'N/A'),
                 'order_list' => $detail->orderList ? [
                     'nomor_ol' => $detail->orderList->nomor_ol,
                     'unit_name' => $detail->orderList->unit_name,
@@ -350,7 +403,7 @@ class InquiryController extends Controller
             ];
         });
 
-        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'details'));
+        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'details', 'user'));
     }
 
     /**

@@ -199,6 +199,7 @@ Route::resource('inquiry', InquiryController::class);
 Route::post('inquiry/order-lists-by-supplier', [InquiryController::class, 'getOrderListsBySupplier'])->name('inquiry.order-lists-by-supplier');
 Route::get('inquiry-api/available-order-lists', [InquiryController::class, 'getAvailableOrderLists'])->name('inquiry.available-order-lists');
 Route::post('inquiry-api/order-list-items', [InquiryController::class, 'getOrderListItems'])->name('inquiry.order-list-items');
+Route::get('inquiry-api/available-spareparts', [InquiryController::class, 'getAvailableSpareparts'])->name('inquiry.available-spareparts');
 Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inquiry.print');
 Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 Route::post('inquiry/{inquiry}/supplier/{supplier}/feedback', [App\Http\Controllers\InquiryController::class, 'supplierFeedback'])->name('inquiry.supplier-feedback');

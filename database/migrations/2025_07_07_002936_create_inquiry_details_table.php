@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('inquiry_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('inquiry_id');
-            $table->unsignedBigInteger('order_list_id');
-            $table->unsignedBigInteger('order_list_detail_id');
+            $table->unsignedBigInteger('order_list_id')->nullable(); // Made nullable
+            $table->unsignedBigInteger('order_list_detail_id')->nullable(); // Made nullable
             $table->unsignedBigInteger('sparepart_id');
             $table->integer('qty');
             $table->unsignedBigInteger('satuan_id');
