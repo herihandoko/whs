@@ -189,6 +189,79 @@
                     </div>
                 </div>
 
+                <!-- Financial Information -->
+                @if($purchaseOrder->calculated_subtotal > 0 || $purchaseOrder->ppn_percentage > 0 || $purchaseOrder->discount_percentage > 0)
+                <div class="row">
+                    <div class="col-12">
+                        <h5>Informasi Financial</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                @if($purchaseOrder->remarks)
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Remarks:</strong></label>
+                                    <p class="mb-0">{{ $purchaseOrder->remarks }}</p>
+                                </div>
+                                @endif
+                                @if($purchaseOrder->payment_remarks)
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Payment Remarks:</strong></label>
+                                    <p class="mb-0">{{ $purchaseOrder->payment_remarks }}</p>
+                                </div>
+                                @endif
+                            </div>
+                            <div class="col-md-6">
+                                <div class="financial-summary-section">
+                                    <table class="table table-borderless financial-summary-table">
+                                        <tr>
+                                            <td><strong>Subtotal:</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->calculated_subtotal, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        @if($purchaseOrder->calculated_discount_total > 0)
+                                        <tr>
+                                            <td><strong>Discount:</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->calculated_discount_total, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Subtotal setelah Discount:</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseOrder->calculated_ppn_amount > 0)
+                                        <tr>
+                                            <td><strong>PPN ({{ $purchaseOrder->ppn_percentage }}%):</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->calculated_ppn_amount, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseOrder->pph23_amount > 0)
+                                        <tr>
+                                            <td><strong>PPH 23:</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->pph23_amount, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        <tr class="table-active">
+                                            <td><strong>Grand Total:</strong></td>
+                                            <td class="text-end">
+                                                <strong>Rp {{ number_format($purchaseOrder->calculated_grand_total, 0, ',', '.') }}</strong>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 <!-- Status Actions -->
                 @if($purchaseOrder->status == 'draft')
                 <div class="row mt-3">
@@ -301,4 +374,47 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
+
+@push('css')
+<style>
+/* Financial Summary Styling */
+.financial-summary-section {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+}
+
+.financial-summary-table {
+    margin-bottom: 0;
+}
+
+.financial-summary-table tr {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.financial-summary-table tr:last-child {
+    border-bottom: none;
+}
+
+.financial-summary-table tr.table-active {
+    background-color: #e3f2fd;
+    font-weight: bold;
+}
+
+.financial-summary-table td {
+    padding: 0.5rem 0;
+    vertical-align: middle;
+}
+
+.financial-summary-table td:first-child {
+    font-weight: 500;
+}
+
+.financial-summary-table td:last-child {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+}
+</style>
+@endpush 
