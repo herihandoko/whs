@@ -129,7 +129,7 @@
             <div class="card-body">
                 @if($inquiry->suppliers->count() > 0)
                     @foreach($inquiry->suppliers as $supplier)
-                        <div class="mb-4 p-3 border rounded mt-2">
+                        <div class="mb-1 p-1 border rounded mt-1">
                             <h5 class="mb-2">{{ $supplier->nama_supplier }}</h5>
                             @include('inquiry.partials.supplier-feedback-form', ['inquiry' => $inquiry, 'supplier' => $supplier])
                         </div>

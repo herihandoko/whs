@@ -126,7 +126,7 @@
                                                     @endforeach
                                                 </tbody>
                                             </table>
-                                            <div class="mt-2">
+                                            <div class="mt-1 mb-1">
                                                 <button type="button" 
                                                         class="btn btn-outline-primary btn-sm btn-add-brand" 
                                                         data-detail-id="{{ $detail->id }}">

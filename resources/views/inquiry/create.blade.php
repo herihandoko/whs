@@ -80,7 +80,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-1">
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="unit_code" class="form-label">Unit Code</label>
@@ -112,7 +112,7 @@
                     </div>
 
                     <!-- Supplier Selection Section -->
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label for="supplier_search" class="form-label">Pilih Supplier</label>
@@ -131,7 +131,7 @@
                     </div>
 
                     <!-- Order List Selection Section -->
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label class="form-label">
@@ -155,7 +155,7 @@
                     </div>
 
                     <!-- Order List Items Section -->
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label class="form-label">Item dari Order List Terpilih</label>
@@ -170,7 +170,7 @@
                     </div>
 
                     <!-- Manual Item Input Section -->
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label class="form-label">
@@ -226,7 +226,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label class="form-label">Item Inquiry Terpilih:</label>
@@ -254,7 +254,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-3">
+                    <div class="row mt-1">
                         <div class="col-12">
                             <button type="submit" class="btn btn-success">Simpan Inquiry</button>
                             <a href="{{ route('inquiry.index') }}" class="btn btn-secondary">Batal</a>
