@@ -147,6 +147,26 @@ class ConfigController extends Controller
                 'options' => array_combine(timezone_identifiers_list(), timezone_identifiers_list()),
                 'validation' => 'required|string',
                 'order' => 3
+            ],
+            
+            // Order List Configuration
+            [
+                'key' => 'order_list_masa_aktif_days',
+                'value' => '30',
+                'type' => 'number',
+                'group' => 'order_list',
+                'label' => 'Masa Aktif Order List (Hari)',
+                'validation' => 'required|integer|min:1|max:365',
+                'order' => 1
+            ],
+            [
+                'key' => 'order_list_masa_aktif_description',
+                'value' => 'Masa aktif default untuk Order List baru (dalam hari)',
+                'type' => 'textarea',
+                'group' => 'order_list',
+                'label' => 'Deskripsi Masa Aktif',
+                'validation' => 'nullable|string|max:500',
+                'order' => 2
             ]
         ];
 

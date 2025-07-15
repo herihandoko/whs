@@ -15,9 +15,9 @@
                     <li class="nav-item">
                         <a class="nav-link {{ $activeGroup === $group ? 'active' : '' }}" 
                            href="{{ route('configs.index', ['group' => $group]) }}">
-                            <i data-feather="{{ $group === 'general' ? 'settings' : ($group === 'appearance' ? 'layout' : 'clock') }}" 
+                            <i data-feather="{{ $group === 'general' ? 'settings' : ($group === 'appearance' ? 'layout' : ($group === 'datetime' ? 'clock' : ($group === 'order_list' ? 'list' : 'settings'))) }}" 
                                class="font-medium-3 me-50"></i>
-                            <span class="fw-bold">{{ ucfirst($group) }}</span>
+                            <span class="fw-bold">{{ ucfirst(str_replace('_', ' ', $group)) }}</span>
                         </a>
                     </li>
                     @endforeach

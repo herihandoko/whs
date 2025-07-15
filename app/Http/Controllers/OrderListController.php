@@ -98,10 +98,14 @@ class OrderListController extends Controller
         $olNumber = OrderList::generateOLNumber();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
+        // Get masa aktif from config
+        $masaAktifDays = config_app('order_list_masa_aktif_days', 30);
+        $masaAktif = Carbon::now()->addDays($masaAktifDays)->format('Y-m-d');
+        
         // Get approved work orders for the same unit
         $workOrders = collect(); // Will be populated based on selected unit
         
-        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan'));
+        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan', 'masaAktif'));
     }
 
     /**
