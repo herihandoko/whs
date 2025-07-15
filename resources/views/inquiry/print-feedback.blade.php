@@ -268,33 +268,23 @@
         </tbody>
     </table>
     <br>
-    <table class="signature-table">
+    <table class="signature-table" style="width: 100%;">
         <tr>
-            <td>CREATED BY</td>
-            <td>REVIEWED BY</td>
-            <td>APPROVED BY</td>
+            <td style="width: 33%; text-align: center;">CREATED BY</td>
+            <td style="width: 34%;"></td>
+            <td style="width: 33%;"></td>
         </tr>
         <tr>
-            <td style="height:80px; vertical-align: top; padding-top: 10px;">
+            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center;">
                 @if ($inquiry->creator)
-                    <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
+                    <div style="border-bottom: 1px solid #000; width: 150px; margin: 0 auto; height: 40px;"></div>
                     <div style="font-size: 10px; margin-top: 5px;">
                         {{ $inquiry->creator->name ?? '' }}<br><span style="font-size:10px;">{{ $inquiry->created_at ? $inquiry->created_at->format('d M Y H:i') : '' }}</span>
                     </div>
                 @endif
             </td>
-            <td style="height:80px; vertical-align: top; padding-top: 10px;">
-                <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
-                <div style="font-size: 10px; margin-top: 5px;">
-                    <br><span style="font-size:10px;"></span>
-                </div>
-            </td>
-            <td style="height:80px; vertical-align: top; padding-top: 10px;">
-                <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
-                <div style="font-size: 10px; margin-top: 5px;">
-                    <br><span style="font-size:10px;"></span>
-                </div>
-            </td>
+            <td></td>
+            <td></td>
         </tr>
     </table>
     <div class="footer">
