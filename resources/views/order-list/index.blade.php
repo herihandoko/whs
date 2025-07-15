@@ -100,13 +100,16 @@
                             <span>Print</span>
                         </a>
 
-                                            @if($orderList->status == 'draft')
+                                            @if(in_array($orderList->status, ['draft', 'processed_to_po']))
                                                 @can('edit_order_list')
                                                 <a class="dropdown-item" href="{{ route('order-list.edit', $orderList->id) }}">
                                                     <i data-feather="edit-2" class="me-50"></i>
                                                     <span>Edit</span>
                                                 </a>
                                                 @endcan
+                                            @endif
+                                            
+                                            @if($orderList->status == 'draft')
                                                 @can('cancel_order_list')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
                                                     <i data-feather="x-circle" class="me-50"></i>

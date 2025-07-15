@@ -306,12 +306,15 @@
                 <div class="row mt-3">
                     <div class="col-12">
                         <div class="d-flex justify-content-start">
-                            @if($orderList->status == 'draft')
+                            @if(in_array($orderList->status, ['draft', 'processed_to_po']))
                                 @can('edit_order_list')
                                 <a href="{{ route('order-list.edit', $orderList->id) }}" class="btn btn-warning me-2">
                                     <i data-feather="edit"></i> Edit
                                 </a>
                                 @endcan
+                            @endif
+                            
+                            @if($orderList->status == 'draft')
                                 @can('cancel_order_list')
                                 <button type="button" class="btn btn-danger me-2" onclick="showCancelModal({{ $orderList->id }})">
                                     <i data-feather="x-circle"></i> Cancel

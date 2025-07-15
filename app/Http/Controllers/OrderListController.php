@@ -202,8 +202,8 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
-            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
         // Pastikan $spareparts mengandung SEMUA sparepart yang pernah dipakai di order list ini
