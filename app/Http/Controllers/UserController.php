@@ -29,7 +29,7 @@ class UserController extends Controller
         if ($request->has('email') && !empty($request->email)) {
             $query->where('email', 'like', '%' . $request->email . '%');
         }
-
+        $query->orderBy('created_at', 'desc');
         $users = $query->paginate(10);
         $roles = Role::all();
         return view('users.index', compact('users', 'roles'));
