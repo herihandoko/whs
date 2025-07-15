@@ -206,6 +206,23 @@
         </tbody>
     </table>
     <br>
+    @if($orderList->workOrders && $orderList->workOrders->count() > 0)
+    <div style="margin-top: 2px;">
+        <strong style="font-size: 10px;">Work Order :</strong>
+        <table style="margin-top: 8px; width: 100%; border-collapse: collapse;">
+            <tr>
+                @foreach($orderList->workOrders->chunk(5) as $chunk)
+                    <td style="vertical-align: top; padding-right: 30px;">
+                        @foreach($chunk as $workOrder)
+                            <div style="font-size: 10px; margin-bottom: 2px;">{{ $workOrder->nomor_permohonan }}</div>
+                        @endforeach
+                    </td>
+                @endforeach
+            </tr>
+        </table>
+    </div>
+    @endif
+    <br>
     <div class="footer">
         Dicetak pada: {{ now()->format('d M Y H:i:s') }}
     </div>

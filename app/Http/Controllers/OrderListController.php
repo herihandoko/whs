@@ -573,7 +573,7 @@ class OrderListController extends Controller
      */
     public function print($id)
     {
-        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi', 'workOrders'])->findOrFail($id);
         
         // Load user data for signatures
         $requestedByUser = null;
@@ -601,7 +601,7 @@ class OrderListController extends Controller
      */
     public function printBrowser($id)
     {
-        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi', 'workOrders'])->findOrFail($id);
         
         return view('order-list.print-browser', compact('orderList'));
     }
