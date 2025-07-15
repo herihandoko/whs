@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Inquiry;
 use App\Models\InquiryDetail;
 use App\Models\InquirySuppliers;
+use App\Models\InquirySupplierFeedback;
 use App\Models\OrderList;
 use App\Models\OrderListDetail;
 use App\Models\MasterSupplier;
@@ -535,8 +536,11 @@ class InquiryController extends Controller
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
 
-        // Get supplier feedback data
-        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        // Get supplier feedback data (multi-brand)
+        $supplierFeedback = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
 
         $nomor = preg_replace('/[\/\\\\]/', '-', $inquiry->nomor_inquiry ?? $inquiry->id);
         $filename = 'inquiry-' . $nomor . '.pdf';
@@ -563,42 +567,68 @@ class InquiryController extends Controller
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
 
-        // Get supplier feedback data
-        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        // Get supplier feedback data (multi-brand)
+        $supplierFeedback = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
 
         return view('inquiry.print-browser', compact('inquiry', 'supplierFeedback'));
     }
 
     /**
-     * Simpan feedback supplier untuk inquiry
+     * Simpan feedback supplier untuk inquiry (multi-brand per sparepart)
      */
     public function supplierFeedback(Request $request, $inquiryId, $supplierId)
     {
         $request->validate([
-            'feedback.*.brand' => 'nullable|string',
-            'feedback.*.price' => 'required|numeric|min:0',
-            'feedback.*.stock' => 'required|integer|min:0',
-            'feedback.*.weight' => 'nullable|numeric|min:0',
-            'feedback.*.location' => 'nullable|string',
+            'feedback.*.*.brand' => 'nullable|string',
+            'feedback.*.*.price' => 'required|numeric|min:0',
+            'feedback.*.*.stock' => 'required|integer|min:0',
+            'feedback.*.*.weight' => 'nullable|numeric|min:0',
+            'feedback.*.*.location' => 'nullable|string',
         ]);
 
         $inquiry = Inquiry::findOrFail($inquiryId);
-        $supplier = InquirySuppliers::where('inquiry_id', $inquiryId)->where('supplier_id', $supplierId)->firstOrFail();
+        
+        DB::beginTransaction();
+        try {
+            // Hapus feedback lama untuk supplier ini
+            InquirySupplierFeedback::where('inquiry_id', $inquiryId)
+                ->where('supplier_id', $supplierId)
+                ->delete();
 
-        // Simpan feedback per supplier (jika 1 supplier 1 feedback untuk semua item)
-        // Jika feedback per item, perlu tabel detail, ini contoh simpan di inquiry_supplier
-        $data = $request->input('feedback');
-        // Ambil data pertama saja (jika 1 supplier 1 feedback)
-        $first = reset($data);
-        $supplier->update([
-            'brand' => $first['brand'] ?? null,
-            'price' => $first['price'] ?? null,
-            'stock' => $first['stock'] ?? null,
-            'weight' => $first['weight'] ?? null,
-            'location' => $first['location'] ?? null,
-        ]);
+            // Simpan feedback baru (multi-brand per sparepart)
+            $feedbackData = $request->input('feedback', []);
+            
+            foreach ($feedbackData as $detailId => $brands) {
+                foreach ($brands as $brandData) {
+                    // Skip jika brand kosong
+                    if (empty($brandData['brand']) && empty($brandData['price']) && empty($brandData['stock'])) {
+                        continue;
+                    }
+                    
+                    InquirySupplierFeedback::create([
+                        'inquiry_id' => $inquiryId,
+                        'supplier_id' => $supplierId,
+                        'inquiry_detail_id' => $detailId,
+                        'brand' => $brandData['brand'] ?? null,
+                        'price' => $brandData['price'] ?? null,
+                        'stock' => $brandData['stock'] ?? null,
+                        'weight' => $brandData['weight'] ?? null,
+                        'location' => $brandData['location'] ?? null,
+                        'keterangan' => $brandData['keterangan'] ?? null,
+                    ]);
+                }
+            }
 
-        return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+            DB::commit();
+            return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     public function printFeedback($id)
@@ -611,8 +641,13 @@ class InquiryController extends Controller
         }
         $suppliers = $inquiry->suppliers;
         $details = $inquiry->details;
-        // Ambil feedback per supplier
-        $feedbacks = \App\Models\InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        
+        // Ambil feedback multi-brand per supplier per detail
+        $feedbacks = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
+            
         return view('inquiry.print-feedback', compact('inquiry', 'suppliers', 'details', 'feedbacks'));
     }
 }

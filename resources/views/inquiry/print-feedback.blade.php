@@ -235,11 +235,27 @@
         </thead>
         <tbody>
         @foreach($details as $i => $detail)
+            @php
+                $maxBrands = 1;
+                foreach($suppliers as $supplier) {
+                    $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
+                    $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
+                    $maxBrands = max($maxBrands, $detailFeedbacks->count());
+                }
+            @endphp
+            
+            @for($brandIndex = 0; $brandIndex < $maxBrands; $brandIndex++)
             <tr>
-                <td>{{ $i+1 }}</td>
-                <td style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
+                @if($brandIndex === 0)
+                    <td rowspan="{{ $maxBrands }}">{{ $i+1 }}</td>
+                    <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
+                @endif
                 @foreach($suppliers as $supplier)
-                    @php $fb = $feedbacks->get($supplier->id); @endphp
+                    @php 
+                        $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
+                        $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
+                        $fb = $detailFeedbacks->get($brandIndex);
+                    @endphp
                     <td>{{ $fb->brand ?? '' }}</td>
                     <td>{{ $fb->price ?? '' }}</td>
                     <td>{{ $fb->stock ?? '' }}</td>
@@ -247,6 +263,7 @@
                     <td>{{ $fb->location ?? '' }}</td>
                 @endforeach
             </tr>
+            @endfor
         @endforeach
         </tbody>
     </table>
