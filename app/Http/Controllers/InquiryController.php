@@ -9,6 +9,7 @@ use App\Models\InquirySuppliers;
 use App\Models\OrderList;
 use App\Models\OrderListDetail;
 use App\Models\MasterSupplier;
+use App\Models\MasterUnit;
 use App\Models\Sparepart;
 use App\Models\MasterSatuan;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,14 @@ class InquiryController extends Controller
             $query->where('category', $request->category);
         }
 
+        if ($request->filled('unit_code')) {
+            $query->where('unit_code', 'like', '%' . $request->unit_code . '%');
+        }
+
+        if ($request->filled('unit_name')) {
+            $query->where('unit_name', 'like', '%' . $request->unit_name . '%');
+        }
+
         if ($request->filled('supplier')) {
             $query->whereHas('suppliers', function($q) use ($request) {
                 $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
@@ -78,8 +87,9 @@ class InquiryController extends Controller
         $lokasi = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
         $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
         $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
+        $units = \App\Models\MasterUnit::orderBy('kode_unit')->get();
 
-        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts'));
+        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts', 'units'));
     }
 
     /**
@@ -89,8 +99,9 @@ class InquiryController extends Controller
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        $units = MasterUnit::orderBy('kode_unit')->get();
         $user = Auth::user()->load('lokasi');
-        return view('inquiry.create', compact('suppliers', 'satuan', 'user'));
+        return view('inquiry.create', compact('suppliers', 'satuan', 'units', 'user'));
     }
 
     /**
@@ -296,6 +307,9 @@ class InquiryController extends Controller
             'tanggal_inquiry' => 'required|date',
             'category' => 'required|in:urgent,normal',
             'keterangan' => 'nullable|string',
+            'unit_code' => 'nullable|string',
+            'unit_name' => 'nullable|string',
+            'serial_number' => 'nullable|string',
             'supplier_ids' => 'required|string',
             'order_list_ids' => 'nullable|string', // Made nullable
             'details' => 'required|array|min:1',
@@ -313,6 +327,9 @@ class InquiryController extends Controller
             'tanggal_inquiry' => $request->tanggal_inquiry,
             'category' => $request->category,
             'keterangan' => $request->keterangan,
+            'unit_code' => $request->unit_code,
+            'unit_name' => $request->unit_name,
+            'serial_number' => $request->serial_number,
             'lokasi_id' => $user->id_lokasi,
             'created_by' => $user->id,
         ]);
@@ -370,6 +387,7 @@ class InquiryController extends Controller
         ])->findOrFail($id);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        $units = MasterUnit::orderBy('kode_unit')->get();
         $user = Auth::user()->load('lokasi');
 
         // Serialize details for JS
@@ -403,7 +421,7 @@ class InquiryController extends Controller
             ];
         });
 
-        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'details', 'user'));
+        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'units', 'details', 'user'));
     }
 
     /**
@@ -417,6 +435,9 @@ class InquiryController extends Controller
             'tanggal_inquiry' => 'required|date',
             'category' => 'required|in:urgent,normal',
             'keterangan' => 'nullable|string',
+            'unit_code' => 'nullable|string',
+            'unit_name' => 'nullable|string',
+            'serial_number' => 'nullable|string',
             'supplier_ids' => 'required|string',
             'order_list_ids' => 'nullable|string',
             'details' => 'required|array|min:1',
@@ -435,6 +456,9 @@ class InquiryController extends Controller
                 'tanggal_inquiry' => $request->tanggal_inquiry,
                 'category' => $request->category,
                 'keterangan' => $request->keterangan,
+                'unit_code' => $request->unit_code,
+                'unit_name' => $request->unit_name,
+                'serial_number' => $request->serial_number,
             ]);
 
             // Delete existing details and suppliers

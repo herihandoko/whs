@@ -205,6 +205,10 @@
             <td>CATEGORY</td><td>:</td><td>{{ strtoupper($inquiry->category ?? 'NORMAL') }}</td>
         </tr>
         <tr>
+            <td>UNIT CODE</td><td>:</td><td>{{ $inquiry->unit_code ?: '-' }}</td>
+            <td>UNIT NAME</td><td>:</td><td>{{ $inquiry->unit_name ?: '-' }}</td>
+        </tr>
+        <tr>
             <td>CREATED BY</td><td>:</td><td>{{ $inquiry->creator ? $inquiry->creator->name : '-' }}</td>
             <td>REMARKS</td><td>:</td><td>{{ $inquiry->keterangan ?: '-' }}</td>
         </tr>

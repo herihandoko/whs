@@ -49,6 +49,7 @@
                                 <th>Nomor Inquiry</th>
                                 <th>Tanggal</th>
                                 <th>Kategori</th>
+                                <th>Unit</th>
                                 <th>Supplier</th>
                                 <th>Lokasi</th>
                                 <th>Dibuat Oleh</th>
@@ -65,6 +66,16 @@
                                     <span class="badge rounded-pill {{ $inquiry->category == 'urgent' ? 'bg-danger' : 'bg-info' }} me-1">
                                         {{ ucfirst($inquiry->category) }}
                                     </span>
+                                </td>
+                                <td>
+                                    @if($inquiry->unit_code)
+                                        <div>
+                                            <strong>{{ $inquiry->unit_code }}</strong><br>
+                                            <small class="text-muted">{{ $inquiry->unit_name }}</small>
+                                        </div>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($inquiry->suppliers->count() > 0)
@@ -123,7 +134,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="text-center">Belum ada inquiry.</td>
+                                <td colspan="9" class="text-center">Belum ada inquiry.</td>
                             </tr>
                             @endforelse
                         </tbody>

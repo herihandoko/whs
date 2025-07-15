@@ -71,10 +71,32 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
+                            <label class="form-label"><strong>Unit Code:</strong></label>
+                            <p>{{ $inquiry->unit_code ?: '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label"><strong>Unit Name:</strong></label>
+                            <p>{{ $inquiry->unit_name ?: '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label"><strong>Serial Number:</strong></label>
+                            <p>{{ $inquiry->serial_number ?: '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
                             <label class="form-label"><strong>Dibuat Oleh:</strong></label>
                             <p>{{ $inquiry->creator->name ?? '-' }}</p>
                         </div>
                     </div>
+                </div>
+                <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label"><strong>Keterangan:</strong></label>
@@ -82,6 +104,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="row">
                     <div class="col-12">
                         <div class="form-group">

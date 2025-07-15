@@ -3,6 +3,37 @@
 @section('title', 'Buat Inquiry')
 
 @section('content')
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+/* Select2 Custom Styling */
+.select2-container--bootstrap-5 .select2-selection {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single {
+    height: 38px;
+    padding: 0.375rem 0.75rem;
+}
+
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    line-height: 1.5;
+    padding-left: 0;
+}
+
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    right: 8px;
+}
+
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+}
+</style>
+@endpush
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -45,6 +76,37 @@
                             <div class="form-group">
                                 <label for="keterangan" class="form-label">Keterangan</label>
                                 <input type="text" name="keterangan" id="keterangan" class="form-control" value="{{ old('keterangan') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="unit_code" class="form-label">Unit Code</label>
+                                <select class="form-control" id="unit_code" name="unit_code">
+                                    <option value="">Pilih Unit</option>
+                                    @foreach($units as $unit)
+                                    <option value="{{ $unit->kode_unit }}" 
+                                            data-unit-name="{{ $unit->nama_unit }}"
+                                            data-serial-number="{{ $unit->serial_number }}"
+                                            {{ old('unit_code') == $unit->kode_unit ? 'selected' : '' }}>
+                                        {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="unit_name" class="form-label">Unit Name</label>
+                                <input type="text" class="form-control" id="unit_name" name="unit_name" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="serial_number" class="form-label">Serial Number</label>
+                                <input type="text" class="form-control" id="serial_number" name="serial_number" readonly>
                             </div>
                         </div>
                     </div>
@@ -206,6 +268,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     const satuanList = @json($satuan);
     const suppliers = @json($suppliers);
@@ -218,6 +281,58 @@
 
     // Initialize page
     $(document).ready(function() {
+        // Initialize Select2 for unit_code
+        $('#unit_code').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih Unit (ketik untuk mencari...)',
+            allowClear: true,
+            language: {
+                noResults: function() {
+                    return "Tidak ada unit yang ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                if (!data.id) return data.text;
+                
+                return $(`
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${data.text.split(' - ')[0]}</strong> - ${data.text.split(' - ')[1]}
+                        </div>
+                    </div>
+                `);
+            },
+            templateSelection: function(data) {
+                if (!data.id) return data.text;
+                return data.text;
+            }
+        });
+
+        // Handle unit selection change
+        $('#unit_code').on('select2:select', function(e) {
+            var selectedOption = e.params.data;
+            var optionElement = this.querySelector(`option[value="${selectedOption.id}"]`);
+            
+            if (optionElement) {
+                var unitName = optionElement.getAttribute('data-unit-name');
+                var serialNumber = optionElement.getAttribute('data-serial-number');
+                
+                document.getElementById('unit_name').value = unitName || '';
+                document.getElementById('serial_number').value = serialNumber || '';
+            }
+        });
+
+        // Handle unit selection clear
+        $('#unit_code').on('select2:clear', function(e) {
+            document.getElementById('unit_name').value = '';
+            document.getElementById('serial_number').value = '';
+        });
+
         // Load available Order Lists
         loadAvailableOrderLists();
 
@@ -709,6 +824,8 @@
         $('#manual_satuan').val(sparepartData.satuan_id);
         $('#sparepart_search_results').hide();
     });
+
+
 
     // Form validation
     $('#form-inquiry').submit(function(e) {
