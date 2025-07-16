@@ -21,7 +21,7 @@
 
 <form method="POST" action="{{ route('inquiry.supplier-feedback', [$inquiry->id, $supplier->id]) }}">
     @csrf
-    
+
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -73,50 +73,50 @@
                                                     @foreach($rows as $j => $fb)
                                                     <tr class="brand-row">
                                                         <td>
-                                                            <input type="text" 
-                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][brand]" 
-                                                                   class="form-control form-control-sm" 
-                                                                   value="{{ $fb->brand ?? '' }}" 
+                                                            <input type="text"
+                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][brand]"
+                                                                   class="form-control form-control-sm"
+                                                                   value="{{ $fb->brand ?? '' }}"
                                                                    placeholder="Nama brand..."
                                                                    required>
                                                         </td>
                                                         <td>
                                                             <div class="input-group input-group-sm">
                                                                 <span class="input-group-text">Rp</span>
-                                                                <input type="number" 
-                                                                       name="feedback[{{ $detail->id }}][{{ $j }}][price]" 
-                                                                       class="form-control" 
-                                                                       value="{{ $fb->price ?? '' }}" 
+                                                                <input type="number"
+                                                                       name="feedback[{{ $detail->id }}][{{ $j }}][price]"
+                                                                       class="form-control"
+                                                                       value="{{ $fb->price ?? '' }}"
                                                                        placeholder="0"
                                                                        required>
                                                             </div>
                                                         </td>
                                                         <td>
-                                                            <input type="number" 
-                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][stock]" 
-                                                                   class="form-control form-control-sm" 
-                                                                   value="{{ $fb->stock ?? '' }}" 
+                                                            <input type="number"
+                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][stock]"
+                                                                   class="form-control form-control-sm"
+                                                                   value="{{ $fb->stock ?? '' }}"
                                                                    placeholder="0"
                                                                    required>
                                                         </td>
                                                         <td>
-                                                            <input type="number" 
-                                                                   step="0.01" 
-                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][weight]" 
-                                                                   class="form-control form-control-sm" 
-                                                                   value="{{ $fb->weight ?? '' }}" 
+                                                            <input type="number"
+                                                                   step="0.01"
+                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][weight]"
+                                                                   class="form-control form-control-sm"
+                                                                   value="{{ $fb->weight ?? '' }}"
                                                                    placeholder="0.00">
                                                         </td>
                                                         <td>
-                                                            <input type="text" 
-                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][location]" 
-                                                                   class="form-control form-control-sm" 
-                                                                   value="{{ $fb->location ?? '' }}" 
+                                                            <input type="text"
+                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][location]"
+                                                                   class="form-control form-control-sm"
+                                                                   value="{{ $fb->location ?? '' }}"
                                                                    placeholder="Lokasi...">
                                                         </td>
                                                         <td class="text-center">
-                                                            <button type="button" 
-                                                                    class="btn btn-outline-danger btn-sm btn-remove-brand" 
+                                                            <button type="button"
+                                                                    class="btn btn-outline-danger btn-sm btn-remove-brand"
                                                                     title="Hapus Brand"
                                                                     data-bs-toggle="tooltip">
                                                                 <i data-feather="trash-2" class="feather-sm"></i>
@@ -126,9 +126,9 @@
                                                     @endforeach
                                                 </tbody>
                                             </table>
-                                            <div class="mt-1 mb-1">
-                                                <button type="button" 
-                                                        class="btn btn-outline-primary btn-sm btn-add-brand" 
+                                            <div class="mt-1 mb-1 ms-1">
+                                                <button type="button"
+                                                        class="btn btn-outline-primary btn-sm btn-add-brand"
                                                         data-detail-id="{{ $detail->id }}">
                                                     <i data-feather="plus" class="feather-sm me-1"></i>
                                                     Tambah Brand
@@ -141,7 +141,7 @@
                             </tbody>
                         </table>
                     </div>
-                    
+
                     <div class="d-flex justify-content-end mt-3">
                         <button type="submit" class="btn btn-success">
                             <i data-feather="save" class="me-1"></i>
@@ -170,45 +170,45 @@ $(document).ready(function() {
         var rowCount = table.find('tr').length;
         var newRow = `<tr class="brand-row">
             <td>
-                <input type="text" 
-                       name="feedback[${detailId}][${rowCount}][brand]" 
-                       class="form-control form-control-sm" 
+                <input type="text"
+                       name="feedback[${detailId}][${rowCount}][brand]"
+                       class="form-control form-control-sm"
                        placeholder="Nama brand..."
                        required>
             </td>
             <td>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">Rp</span>
-                    <input type="number" 
-                           name="feedback[${detailId}][${rowCount}][price]" 
-                           class="form-control" 
+                    <input type="number"
+                           name="feedback[${detailId}][${rowCount}][price]"
+                           class="form-control"
                            placeholder="0"
                            required>
                 </div>
             </td>
             <td>
-                <input type="number" 
-                       name="feedback[${detailId}][${rowCount}][stock]" 
-                       class="form-control form-control-sm" 
+                <input type="number"
+                       name="feedback[${detailId}][${rowCount}][stock]"
+                       class="form-control form-control-sm"
                        placeholder="0"
                        required>
             </td>
             <td>
-                <input type="number" 
-                       step="0.01" 
-                       name="feedback[${detailId}][${rowCount}][weight]" 
-                       class="form-control form-control-sm" 
+                <input type="number"
+                       step="0.01"
+                       name="feedback[${detailId}][${rowCount}][weight]"
+                       class="form-control form-control-sm"
                        placeholder="0.00">
             </td>
             <td>
-                <input type="text" 
-                       name="feedback[${detailId}][${rowCount}][location]" 
-                       class="form-control form-control-sm" 
+                <input type="text"
+                       name="feedback[${detailId}][${rowCount}][location]"
+                       class="form-control form-control-sm"
                        placeholder="Lokasi...">
             </td>
             <td class="text-center">
-                <button type="button" 
-                        class="btn btn-outline-danger btn-sm btn-remove-brand" 
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm btn-remove-brand"
                         title="Hapus Brand"
                         data-bs-toggle="tooltip">
                     <i data-feather="trash-2" class="feather-sm"></i>
@@ -216,7 +216,7 @@ $(document).ready(function() {
             </td>
         </tr>`;
         table.append(newRow);
-        
+
         // Reinitialize tooltips for new elements
         feather.replace();
         var newTooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
