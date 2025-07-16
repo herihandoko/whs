@@ -3,6 +3,10 @@
     function formatDate($date) {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    
+    // Prepare supplier groups for pagination
+    $suppliersPerPage = 3;
+    $supplierGroups = $suppliers->chunk($suppliersPerPage);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -167,6 +171,17 @@
         .supplier-page {
             margin-bottom: 20px;
         }
+        @media print {
+            .supplier-page {
+                page-break-inside: avoid;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+            .supplier-page:last-child {
+                page-break-after: auto;
+            }
+        }
     </style>
 </head>
 <body>
@@ -188,6 +203,7 @@
                 <div class="info-row">NO. REVISI FORM: 1</div>
                 <div class="info-row">TANGGAL:
                     {{ $inquiry->created_at ? $inquiry->created_at->format('d M Y') : '-' }}</div>
+                <div class="info-row">HALAMAN: 1 dari {{ $supplierGroups->count() }}</div>
             </td>
             <td class="icon">
                 <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon" height="72">
@@ -214,79 +230,132 @@
         </tr>
     </table>
     <br>
-    <table class="items-table">
-        <thead>
-        <tr>
-            <th rowspan="2">NO</th>
-            <th rowspan="2" style="text-align:left;">Sparepart</th>
-            @foreach($suppliers as $idx => $supplier)
-                <th class="supplier-header" colspan="5">{{ $supplier->nama_supplier }}</th>
-            @endforeach
-        </tr>
-        <tr>
-            @foreach($suppliers as $idx => $supplier)
-                <th>Brand</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Weight</th>
-                <th>Location</th>
-            @endforeach
-        </tr>
-        </thead>
-        <tbody>
-        @foreach($details as $i => $detail)
-            @php
-                $maxBrands = 1;
-                foreach($suppliers as $supplier) {
-                    $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
-                    $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
-                    $maxBrands = max($maxBrands, $detailFeedbacks->count());
-                }
-            @endphp
-            
-            @for($brandIndex = 0; $brandIndex < $maxBrands; $brandIndex++)
+    
+    @foreach($supplierGroups as $groupIndex => $supplierGroup)
+    <div class="supplier-page">
+        @if($groupIndex > 0)
+            <div class="page-break"></div>
+            <!-- Header untuk halaman berikutnya -->
+            <table class="header">
+                <tr>
+                    <td class="logo">
+                        <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
+                    </td>
+                    <td class="title">
+                        INQUIRY FEEDBACK
+                    </td>
+                    <td class="info">
+                        <div class="info-row"><strong>FORM-INQ-RP</strong></div>
+                        <div class="info-row">NO. REVISI FORM: 1</div>
+                        <div class="info-row">TANGGAL:
+                            {{ $inquiry->created_at ? $inquiry->created_at->format('d M Y') : '-' }}</div>
+                        <div class="info-row">HALAMAN: {{ $groupIndex + 1 }} dari {{ $supplierGroups->count() }}</div>
+                    </td>
+                    <td class="icon">
+                        <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon" height="72">
+                    </td>
+                </tr>
+            </table>
+            <br>
+            <table class="info-table">
+                <tr>
+                    <td width="15%">INQUIRY NO</td><td width="2%">:</td><td width="33%">{{ $inquiry->nomor_inquiry ?? '-' }}</td>
+                    <td width="15%">DATE</td><td width="2%">:</td><td width="33%">{{ $inquiry->tanggal_inquiry ? formatDate($inquiry->tanggal_inquiry) : '-' }}</td>
+                </tr>
+                <tr>
+                    <td>JOB SITE</td><td>:</td><td>{{ $inquiry->lokasi ? $inquiry->lokasi->lokasi_nama : '-' }}</td>
+                    <td>CATEGORY</td><td>:</td><td>{{ strtoupper($inquiry->category ?? 'NORMAL') }}</td>
+                </tr>
+                <tr>
+                    <td>UNIT CODE</td><td>:</td><td>{{ $inquiry->unit_code ?: '-' }}</td>
+                    <td>UNIT NAME</td><td>:</td><td>{{ $inquiry->unit_name ?: '-' }}</td>
+                </tr>
+                <tr>
+                    <td>CREATED BY</td><td>:</td><td>{{ $inquiry->creator ? $inquiry->creator->name : '-' }}</td>
+                    <td>REMARKS</td><td>:</td><td>{{ $inquiry->keterangan ?: '-' }}</td>
+                </tr>
+            </table>
+            <br>
+        @endif
+        
+        <table class="items-table">
+            <thead>
             <tr>
-                @if($brandIndex === 0)
-                    <td rowspan="{{ $maxBrands }}">{{ $i+1 }}</td>
-                    <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
-                @endif
-                @foreach($suppliers as $supplier)
-                    @php 
-                        $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
-                        $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
-                        $fb = $detailFeedbacks->get($brandIndex);
-                    @endphp
-                    <td>{{ $fb->brand ?? '' }}</td>
-                    <td>{{ $fb->price ?? '' }}</td>
-                    <td>{{ $fb->stock ?? '' }}</td>
-                    <td>{{ $fb->weight ?? '' }}</td>
-                    <td>{{ $fb->location ?? '' }}</td>
+                <th rowspan="2">NO</th>
+                <th rowspan="2" style="text-align:left;">Sparepart</th>
+                @foreach($supplierGroup as $idx => $supplier)
+                    <th class="supplier-header" colspan="5">{{ $supplier->nama_supplier }}</th>
                 @endforeach
             </tr>
-            @endfor
-        @endforeach
-        </tbody>
-    </table>
-    <br>
-    <table class="signature-table" style="width: 100%;">
-        <tr>
-            <td style="width: 33%; text-align: center;">CREATED BY</td>
-            <td style="width: 34%;"></td>
-            <td style="width: 33%;"></td>
-        </tr>
-        <tr>
-            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center;">
-                @if ($inquiry->creator)
-                    <div style="border-bottom: 1px solid #000; width: 150px; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        {{ $inquiry->creator->name ?? '' }}<br><span style="font-size:10px;">{{ $inquiry->created_at ? $inquiry->created_at->format('d M Y H:i') : '' }}</span>
-                    </div>
-                @endif
-            </td>
-            <td></td>
-            <td></td>
-        </tr>
-    </table>
+            <tr>
+                @foreach($supplierGroup as $idx => $supplier)
+                    <th>Brand</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Weight</th>
+                    <th>Location</th>
+                @endforeach
+            </tr>
+            </thead>
+            <tbody>
+            @foreach($details as $i => $detail)
+                @php
+                    $maxBrands = 1;
+                    foreach($supplierGroup as $supplier) {
+                        $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
+                        $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
+                        $maxBrands = max($maxBrands, $detailFeedbacks->count());
+                    }
+                @endphp
+                
+                @for($brandIndex = 0; $brandIndex < $maxBrands; $brandIndex++)
+                <tr>
+                    @if($brandIndex === 0)
+                        <td rowspan="{{ $maxBrands }}">{{ $i+1 }}</td>
+                        <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
+                    @endif
+                    @foreach($supplierGroup as $supplier)
+                        @php 
+                            $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
+                            $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
+                            $fb = $detailFeedbacks->get($brandIndex);
+                        @endphp
+                        <td>{{ $fb->brand ?? '' }}</td>
+                        <td>{{ $fb->price ?? '' }}</td>
+                        <td>{{ $fb->stock ?? '' }}</td>
+                        <td>{{ $fb->weight ?? '' }}</td>
+                        <td>{{ $fb->location ?? '' }}</td>
+                    @endforeach
+                </tr>
+                @endfor
+            @endforeach
+            </tbody>
+        </table>
+        
+        @if($groupIndex === $supplierGroups->count() - 1)
+        <br>
+        <table class="signature-table" style="width: 100%;">
+            <tr>
+                <td style="width: 33%; text-align: center;">CREATED BY</td>
+                <td style="width: 34%;"></td>
+                <td style="width: 33%;"></td>
+            </tr>
+            <tr>
+                <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center;">
+                    @if ($inquiry->creator)
+                        <div style="border-bottom: 1px solid #000; width: 150px; margin: 0 auto; height: 40px;"></div>
+                        <div style="font-size: 10px; margin-top: 5px;">
+                            {{ $inquiry->creator->name ?? '' }}<br><span style="font-size:10px;">{{ $inquiry->created_at ? $inquiry->created_at->format('d M Y H:i') : '' }}</span>
+                        </div>
+                    @endif
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+        @endif
+    </div>
+    @endforeach
     <div class="footer">
         Dicetak pada: {{ now()->format('d M Y H:i:s') }}
     </div>
