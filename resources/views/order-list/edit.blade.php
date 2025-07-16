@@ -94,10 +94,11 @@
                             <div class="mb-3">
                                 <label for="masa_aktif" class="form-label">Masa Aktif <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('masa_aktif') is-invalid @enderror" 
-                                       id="masa_aktif" name="masa_aktif" value="{{ old('masa_aktif', $orderList->masa_aktif->format('Y-m-d')) }}" required>
+                                       id="masa_aktif" name="masa_aktif" value="{{ old('masa_aktif', $orderList->masa_aktif->format('Y-m-d')) }}" readonly>
                                 @error('masa_aktif')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <small class="form-text text-muted">Nilai diambil dari konfigurasi aplikasi ({{ config_app('order_list_masa_aktif_days', 30) }} hari)</small>
                             </div>
                         </div>
                         <div class="col-md-6">

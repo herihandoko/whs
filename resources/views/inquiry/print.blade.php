@@ -162,9 +162,9 @@
             <td>{{ strtoupper($inquiry->category ?? 'NORMAL') }}</td>
         </tr>
         <tr>
-            <td>CREATED BY</td>
+            <td>UNIT CODE</td>
             <td>:</td>
-            <td>{{ $inquiry->creator ? $inquiry->creator->name : '-' }}</td>
+            <td>{{ $inquiry->unit_code ?: '-' }}</td>
             <td>SUPPLIERS</td>
             <td>:</td>
             <td>
@@ -178,12 +178,20 @@
             </td>
         </tr>
         <tr>
-            <td></td>
-            <td></td>
-            <td></td>
+            <td>UNIT NAME</td>
+            <td>:</td>
+            <td>{{ $inquiry->unit_name ?: '-' }}</td>
             <td>REMARKS</td>
             <td>:</td>
             <td>{{ $inquiry->keterangan ?: '-' }}</td>
+        </tr>
+        <tr>
+            <td>CREATED BY</td>
+            <td>:</td>
+            <td>{{ $inquiry->creator ? $inquiry->creator->name : '-' }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
         </tr>
     </table>
     <br>

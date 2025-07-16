@@ -123,6 +123,77 @@
                         </div>
                     </div>
 
+                    <!-- Financial Information -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="remarks" class="form-label">Remarks</label>
+                                <textarea class="form-control @error('remarks') is-invalid @enderror" 
+                                          id="remarks" name="remarks" rows="3">{{ old('remarks') }}</textarea>
+                                @error('remarks')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="payment_remarks" class="form-label">Payment Remarks</label>
+                                <textarea class="form-control @error('payment_remarks') is-invalid @enderror" 
+                                          id="payment_remarks" name="payment_remarks" rows="3">{{ old('payment_remarks') }}</textarea>
+                                @error('payment_remarks')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="ppn_percentage" class="form-label">PPN (%)</label>
+                                <input type="number" class="form-control @error('ppn_percentage') is-invalid @enderror" 
+                                       id="ppn_percentage" name="ppn_percentage" min="0" max="100" step="0.01" 
+                                       value="{{ old('ppn_percentage', 0) }}">
+                                @error('ppn_percentage')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="pph23_amount" class="form-label">PPH23</label>
+                                <input type="number" class="form-control @error('pph23_amount') is-invalid @enderror" 
+                                       id="pph23_amount" name="pph23_amount" min="0" step="0.01" 
+                                       value="{{ old('pph23_amount', 0) }}">
+                                @error('pph23_amount')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="discount_percentage" class="form-label">Discount (%)</label>
+                                <input type="number" class="form-control @error('discount_percentage') is-invalid @enderror" 
+                                       id="discount_percentage" name="discount_percentage" min="0" max="100" step="0.01" 
+                                       value="{{ old('discount_percentage', 0) }}">
+                                @error('discount_percentage')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="discount_amount" class="form-label">Discount Amount</label>
+                                <input type="number" class="form-control @error('discount_amount') is-invalid @enderror" 
+                                       id="discount_amount" name="discount_amount" min="0" step="0.01" 
+                                       value="{{ old('discount_amount', 0) }}">
+                                @error('discount_amount')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -225,14 +296,46 @@
                     <!-- Summary -->
                     <div class="row">
                         <div class="col-md-6 offset-md-6">
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Total Amount:</strong></td>
-                                    <td class="text-end">
-                                        <strong id="totalAmount">Rp 0</strong>
-                                    </td>
-                                </tr>
-                            </table>
+                            <div class="financial-summary-section">
+                                <table class="table table-borderless financial-summary-table">
+                                    <tr>
+                                        <td><strong>Subtotal:</strong></td>
+                                        <td class="text-end">
+                                            <span id="subtotalDisplay">Rp 0</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Discount:</strong></td>
+                                        <td class="text-end">
+                                            <span id="discountDisplay">Rp 0</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Subtotal setelah Discount:</strong></td>
+                                        <td class="text-end">
+                                            <span id="subtotalAfterDiscountDisplay">Rp 0</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>PPN:</strong></td>
+                                        <td class="text-end">
+                                            <span id="ppnDisplay">Rp 0</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>PPH 23:</strong></td>
+                                        <td class="text-end">
+                                            <span id="pph23Display">Rp 0</span>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td><strong>Total:</strong></td>
+                                        <td class="text-end">
+                                            <strong id="grandTotalDisplay">Rp 0</strong>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
@@ -371,6 +474,45 @@
 .order-list-checkboxes .form-check-input:checked + .form-check-label {
     color: #007bff;
     font-weight: 500;
+}
+
+/* Financial Summary Styling */
+.financial-summary-section {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+}
+
+.financial-summary-table {
+    margin-bottom: 0;
+}
+
+.financial-summary-table tr {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.financial-summary-table tr:last-child {
+    border-bottom: none;
+}
+
+.financial-summary-table tr.table-active {
+    background-color: #e3f2fd;
+    font-weight: bold;
+}
+
+.financial-summary-table td {
+    padding: 0.5rem 0;
+    vertical-align: middle;
+}
+
+.financial-summary-table td:first-child {
+    font-weight: 500;
+}
+
+.financial-summary-table td:last-child {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
 }
 </style>
 @endpush
@@ -558,26 +700,148 @@ function attachEventListeners() {
 // Calculate item total
 function calculateItemTotal(input) {
     const row = input.closest('tr');
-    const qty = parseFloat(row.querySelector('.qty-ordered').value) || 0;
-    const price = parseFloat(row.querySelector('.unit-price').value) || 0;
+    if (!row) return;
+    
+    const qtyOrdered = row.querySelector('.qty-ordered');
+    const unitPrice = row.querySelector('.unit-price');
+    const totalPrice = row.querySelector('.total-price');
+    
+    if (!qtyOrdered || !unitPrice || !totalPrice) return;
+    
+    const qty = parseFloat(qtyOrdered.value) || 0;
+    const price = parseFloat(unitPrice.value) || 0;
     const total = qty * price;
     
-    row.querySelector('.total-price').value = total.toLocaleString('id-ID');
+    totalPrice.value = total.toLocaleString('id-ID');
     calculateTotal();
 }
 
 // Calculate total amount
 function calculateTotal() {
-    let total = 0;
+    let subtotal = 0;
     const rows = document.querySelectorAll('.item-row');
     
     rows.forEach(row => {
-        const qty = parseFloat(row.querySelector('.qty-ordered').value) || 0;
-        const price = parseFloat(row.querySelector('.unit-price').value) || 0;
-        total += qty * price;
+        const qtyOrdered = row.querySelector('.qty-ordered');
+        const unitPrice = row.querySelector('.unit-price');
+        
+        if (qtyOrdered && unitPrice) {
+            const qty = parseFloat(qtyOrdered.value) || 0;
+            const price = parseFloat(unitPrice.value) || 0;
+            subtotal += qty * price;
+        }
     });
     
-    document.getElementById('totalAmount').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    // Update subtotal display
+    const totalAmountElement = document.getElementById('totalAmount');
+    if (totalAmountElement) {
+        totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+    }
+    
+    // Calculate financial components
+    calculateFinancialComponents(subtotal);
+}
+
+// Calculate financial components (PPN, PPH, Discount, Total)
+function calculateFinancialComponents(subtotal) {
+    // Get financial field values
+    const discountPercentageElement = document.getElementById('discount_percentage');
+    const discountAmountElement = document.getElementById('discount_amount');
+    const ppnPercentageElement = document.getElementById('ppn_percentage');
+    const pph23AmountElement = document.getElementById('pph23_amount');
+    
+    const discountPercentage = discountPercentageElement ? parseFloat(discountPercentageElement.value) || 0 : 0;
+    const discountAmount = discountAmountElement ? parseFloat(discountAmountElement.value) || 0 : 0;
+    const ppnPercentage = ppnPercentageElement ? parseFloat(ppnPercentageElement.value) || 0 : 0;
+    const pph23Amount = pph23AmountElement ? parseFloat(pph23AmountElement.value) || 0 : 0;
+    
+    // Validate inputs
+    const validatedDiscountPercentage = Math.max(0, Math.min(100, discountPercentage));
+    const validatedDiscountAmount = Math.max(0, discountAmount);
+    const validatedPpnPercentage = Math.max(0, Math.min(100, ppnPercentage));
+    const validatedPph23Amount = Math.max(0, pph23Amount);
+    
+    // Update field values if they were invalid
+    if (discountPercentageElement && discountPercentage !== validatedDiscountPercentage) {
+        discountPercentageElement.value = validatedDiscountPercentage;
+    }
+    if (discountAmountElement && discountAmount !== validatedDiscountAmount) {
+        discountAmountElement.value = validatedDiscountAmount;
+    }
+    if (ppnPercentageElement && ppnPercentage !== validatedPpnPercentage) {
+        ppnPercentageElement.value = validatedPpnPercentage;
+    }
+    if (pph23AmountElement && pph23Amount !== validatedPph23Amount) {
+        pph23AmountElement.value = validatedPph23Amount;
+    }
+    
+    // Calculate discount
+    const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
+    const totalDiscount = discountFromPercentage + validatedDiscountAmount;
+    
+    // Calculate subtotal after discount (ensure it's not negative)
+    const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
+    
+    // Calculate PPN (from subtotal after discount)
+    const ppnAmount = (subtotalAfterDiscount * validatedPpnPercentage) / 100;
+    
+    // Calculate grand total
+    const grandTotal = subtotalAfterDiscount + ppnAmount;
+    
+    // Update display elements
+    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, validatedPph23Amount, grandTotal);
+}
+
+// Update financial display
+function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
+    // Update display elements using specific IDs
+    const displays = {
+        'subtotalDisplay': subtotal,
+        'discountDisplay': totalDiscount,
+        'subtotalAfterDiscountDisplay': subtotalAfterDiscount,
+        'ppnDisplay': ppnAmount,
+        'pph23Display': pph23Amount,
+        'grandTotalDisplay': grandTotal
+    };
+    
+    Object.keys(displays).forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = 'Rp ' + displays[id].toLocaleString('id-ID');
+        }
+    });
+    
+    // Also update the old totalAmount for backward compatibility
+    const totalAmountElement = document.getElementById('totalAmount');
+    if (totalAmountElement) {
+        totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+    }
+    
+    // Update hidden fields for form submission
+    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
+}
+
+// Update hidden fields for form submission
+function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
+    // Create or update hidden fields
+    const hiddenFields = [
+        { name: 'calculated_subtotal', value: subtotal },
+        { name: 'calculated_discount_total', value: totalDiscount },
+        { name: 'calculated_subtotal_after_discount', value: subtotalAfterDiscount },
+        { name: 'calculated_ppn_amount', value: ppnAmount },
+        { name: 'calculated_grand_total', value: grandTotal }
+    ];
+    
+    hiddenFields.forEach(field => {
+        let hiddenInput = document.querySelector(`input[name="${field.name}"]`);
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = field.name;
+            document.getElementById('poForm').appendChild(hiddenInput);
+        }
+        hiddenInput.value = field.value;
+    });
 }
 
 // Handle Order List selection
@@ -913,8 +1177,34 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add event listeners to existing items (if any)
     attachEventListenersToExistingItems();
     
+    // Add event listeners to financial fields
+    attachFinancialFieldListeners();
+    
     addItem(); // Add first item
+    
+    // Initial calculation
+    calculateTotal();
 });
+
+// Attach event listeners to financial fields
+function attachFinancialFieldListeners() {
+    const financialFields = [
+        'discount_percentage',
+        'discount_amount', 
+        'ppn_percentage',
+        'pph23_amount'
+    ];
+    
+    financialFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('input', function() {
+                // Recalculate when financial fields change
+                calculateTotal();
+            });
+        }
+    });
+}
 
 // Attach event listeners to existing items
 function attachEventListenersToExistingItems() {

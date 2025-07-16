@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use App\Models\Inquiry;
 use App\Models\InquiryDetail;
 use App\Models\InquirySuppliers;
+use App\Models\InquirySupplierFeedback;
 use App\Models\OrderList;
 use App\Models\OrderListDetail;
 use App\Models\MasterSupplier;
+use App\Models\MasterUnit;
 use App\Models\Sparepart;
 use App\Models\MasterSatuan;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +48,14 @@ class InquiryController extends Controller
             $query->where('category', $request->category);
         }
 
+        if ($request->filled('unit_code')) {
+            $query->where('unit_code', 'like', '%' . $request->unit_code . '%');
+        }
+
+        if ($request->filled('unit_name')) {
+            $query->where('unit_name', 'like', '%' . $request->unit_name . '%');
+        }
+
         if ($request->filled('supplier')) {
             $query->whereHas('suppliers', function($q) use ($request) {
                 $q->where('nama_supplier', 'like', '%' . $request->supplier . '%');
@@ -78,8 +88,9 @@ class InquiryController extends Controller
         $lokasi = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
         $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
         $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
+        $units = \App\Models\MasterUnit::orderBy('kode_unit')->get();
 
-        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts'));
+        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts', 'units'));
     }
 
     /**
@@ -89,7 +100,53 @@ class InquiryController extends Controller
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
-        return view('inquiry.create', compact('suppliers', 'satuan'));
+        $units = MasterUnit::orderBy('kode_unit')->get();
+        $user = Auth::user()->load('lokasi');
+        return view('inquiry.create', compact('suppliers', 'satuan', 'units', 'user'));
+    }
+
+    /**
+     * Get available spareparts for manual inquiry
+     */
+    public function getAvailableSpareparts(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            
+            // Get spareparts filtered by user location
+            $sparepartsQuery = Sparepart::with(['jenisBarang', 'satuan']);
+            if (!$user->hasRole('super-admin')) {
+                $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
+            }
+            
+            // Add search filter if provided
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $sparepartsQuery->where(function($query) use ($search) {
+                    $query->where('nomor_part', 'like', '%' . $search . '%')
+                          ->orWhere('nama_part', 'like', '%' . $search . '%');
+                });
+            }
+            
+            $spareparts = $sparepartsQuery->orderBy('nomor_part')->limit(50)->get();
+            
+            $transformedData = $spareparts->map(function($sparepart) {
+                return [
+                    'id' => $sparepart->id,
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'jenis_barang' => $sparepart->jenisBarang ? $sparepart->jenisBarang->nama_jenis : 'N/A',
+                    'satuan_id' => $sparepart->satuan ? $sparepart->satuan->id : null,
+                    'satuan_nama' => $sparepart->satuan ? $sparepart->satuan->nama_satuan : 'N/A',
+                ];
+            });
+            
+            return response()->json($transformedData);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error in getAvailableSpareparts: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -251,11 +308,14 @@ class InquiryController extends Controller
             'tanggal_inquiry' => 'required|date',
             'category' => 'required|in:urgent,normal',
             'keterangan' => 'nullable|string',
+            'unit_code' => 'nullable|string',
+            'unit_name' => 'nullable|string',
+            'serial_number' => 'nullable|string',
             'supplier_ids' => 'required|string',
-            'order_list_ids' => 'required|string',
+            'order_list_ids' => 'nullable|string', // Made nullable
             'details' => 'required|array|min:1',
-            'details.*.order_list_id' => 'required|exists:order_list,id',
-            'details.*.order_list_detail_id' => 'required|exists:order_list_detail,id',
+            'details.*.order_list_id' => 'nullable|exists:order_list,id', // Made nullable
+            'details.*.order_list_detail_id' => 'nullable|exists:order_list_detail,id', // Made nullable
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.qty' => 'required|integer|min:1',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
@@ -268,6 +328,9 @@ class InquiryController extends Controller
             'tanggal_inquiry' => $request->tanggal_inquiry,
             'category' => $request->category,
             'keterangan' => $request->keterangan,
+            'unit_code' => $request->unit_code,
+            'unit_name' => $request->unit_name,
+            'serial_number' => $request->serial_number,
             'lokasi_id' => $user->id_lokasi,
             'created_by' => $user->id,
         ]);
@@ -276,8 +339,8 @@ class InquiryController extends Controller
         foreach ($request->details as $detail) {
             InquiryDetail::create([
                 'inquiry_id' => $inquiry->id,
-                'order_list_id' => $detail['order_list_id'],
-                'order_list_detail_id' => $detail['order_list_detail_id'],
+                'order_list_id' => $detail['order_list_id'] ?? null, // Allow null
+                'order_list_detail_id' => $detail['order_list_detail_id'] ?? null, // Allow null
                 'sparepart_id' => $detail['sparepart_id'],
                 'qty' => $detail['qty'],
                 'satuan_id' => $detail['satuan_id'],
@@ -318,15 +381,20 @@ class InquiryController extends Controller
         $inquiry = Inquiry::with([
             'details.sparepart',
             'details.satuan',
+            'details.lokasi',
             'details.orderList',
             'details.orderList.lokasi',
             'suppliers'
         ])->findOrFail($id);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        $units = MasterUnit::orderBy('kode_unit')->get();
+        $user = Auth::user()->load('lokasi');
 
         // Serialize details for JS
         $details = $inquiry->details->map(function($detail) {
+            $isManual = is_null($detail->order_list_id);
+            
             return [
                 'order_list_id' => $detail->order_list_id,
                 'order_list_detail_id' => $detail->order_list_detail_id,
@@ -334,6 +402,10 @@ class InquiryController extends Controller
                 'qty' => $detail->qty,
                 'satuan_id' => $detail->satuan_id,
                 'keterangan' => $detail->keterangan,
+                'category' => $isManual ? 'manual' : ($detail->orderList ? $detail->orderList->category : 'normal'),
+                'nomor_ol' => $isManual ? 'Manual' : ($detail->orderList ? $detail->orderList->nomor_ol : 'N/A'),
+                'unit_name' => $isManual ? 'Manual' : ($detail->orderList ? $detail->orderList->unit_name : 'N/A'),
+                'lokasi_nama' => $isManual ? ($detail->lokasi ? $detail->lokasi->lokasi_nama : 'N/A') : ($detail->orderList && $detail->orderList->lokasi ? $detail->orderList->lokasi->lokasi_nama : 'N/A'),
                 'order_list' => $detail->orderList ? [
                     'nomor_ol' => $detail->orderList->nomor_ol,
                     'unit_name' => $detail->orderList->unit_name,
@@ -350,7 +422,7 @@ class InquiryController extends Controller
             ];
         });
 
-        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'details'));
+        return view('inquiry.edit', compact('inquiry', 'suppliers', 'satuan', 'units', 'details', 'user'));
     }
 
     /**
@@ -364,6 +436,9 @@ class InquiryController extends Controller
             'tanggal_inquiry' => 'required|date',
             'category' => 'required|in:urgent,normal',
             'keterangan' => 'nullable|string',
+            'unit_code' => 'nullable|string',
+            'unit_name' => 'nullable|string',
+            'serial_number' => 'nullable|string',
             'supplier_ids' => 'required|string',
             'order_list_ids' => 'nullable|string',
             'details' => 'required|array|min:1',
@@ -382,6 +457,9 @@ class InquiryController extends Controller
                 'tanggal_inquiry' => $request->tanggal_inquiry,
                 'category' => $request->category,
                 'keterangan' => $request->keterangan,
+                'unit_code' => $request->unit_code,
+                'unit_name' => $request->unit_name,
+                'serial_number' => $request->serial_number,
             ]);
 
             // Delete existing details and suppliers
@@ -458,8 +536,11 @@ class InquiryController extends Controller
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
 
-        // Get supplier feedback data
-        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        // Get supplier feedback data (multi-brand)
+        $supplierFeedback = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
 
         $nomor = preg_replace('/[\/\\\\]/', '-', $inquiry->nomor_inquiry ?? $inquiry->id);
         $filename = 'inquiry-' . $nomor . '.pdf';
@@ -486,42 +567,68 @@ class InquiryController extends Controller
             $inquiry->setRelation('suppliers', $inquiry->suppliers->whereIn('id', $ids)->values());
         }
 
-        // Get supplier feedback data
-        $supplierFeedback = InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        // Get supplier feedback data (multi-brand)
+        $supplierFeedback = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
 
         return view('inquiry.print-browser', compact('inquiry', 'supplierFeedback'));
     }
 
     /**
-     * Simpan feedback supplier untuk inquiry
+     * Simpan feedback supplier untuk inquiry (multi-brand per sparepart)
      */
     public function supplierFeedback(Request $request, $inquiryId, $supplierId)
     {
         $request->validate([
-            'feedback.*.brand' => 'nullable|string',
-            'feedback.*.price' => 'required|numeric|min:0',
-            'feedback.*.stock' => 'required|integer|min:0',
-            'feedback.*.weight' => 'nullable|numeric|min:0',
-            'feedback.*.location' => 'nullable|string',
+            'feedback.*.*.brand' => 'nullable|string',
+            'feedback.*.*.price' => 'required|numeric|min:0',
+            'feedback.*.*.stock' => 'required|integer|min:0',
+            'feedback.*.*.weight' => 'nullable|numeric|min:0',
+            'feedback.*.*.location' => 'nullable|string',
         ]);
 
         $inquiry = Inquiry::findOrFail($inquiryId);
-        $supplier = InquirySuppliers::where('inquiry_id', $inquiryId)->where('supplier_id', $supplierId)->firstOrFail();
+        
+        DB::beginTransaction();
+        try {
+            // Hapus feedback lama untuk supplier ini
+            InquirySupplierFeedback::where('inquiry_id', $inquiryId)
+                ->where('supplier_id', $supplierId)
+                ->delete();
 
-        // Simpan feedback per supplier (jika 1 supplier 1 feedback untuk semua item)
-        // Jika feedback per item, perlu tabel detail, ini contoh simpan di inquiry_supplier
-        $data = $request->input('feedback');
-        // Ambil data pertama saja (jika 1 supplier 1 feedback)
-        $first = reset($data);
-        $supplier->update([
-            'brand' => $first['brand'] ?? null,
-            'price' => $first['price'] ?? null,
-            'stock' => $first['stock'] ?? null,
-            'weight' => $first['weight'] ?? null,
-            'location' => $first['location'] ?? null,
-        ]);
+            // Simpan feedback baru (multi-brand per sparepart)
+            $feedbackData = $request->input('feedback', []);
+            
+            foreach ($feedbackData as $detailId => $brands) {
+                foreach ($brands as $brandData) {
+                    // Skip jika brand kosong
+                    if (empty($brandData['brand']) && empty($brandData['price']) && empty($brandData['stock'])) {
+                        continue;
+                    }
+                    
+                    InquirySupplierFeedback::create([
+                        'inquiry_id' => $inquiryId,
+                        'supplier_id' => $supplierId,
+                        'inquiry_detail_id' => $detailId,
+                        'brand' => $brandData['brand'] ?? null,
+                        'price' => $brandData['price'] ?? null,
+                        'stock' => $brandData['stock'] ?? null,
+                        'weight' => $brandData['weight'] ?? null,
+                        'location' => $brandData['location'] ?? null,
+                        'keterangan' => $brandData['keterangan'] ?? null,
+                    ]);
+                }
+            }
 
-        return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+            DB::commit();
+            return redirect()->back()->with('success', 'Feedback supplier berhasil disimpan!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     public function printFeedback($id)
@@ -534,8 +641,13 @@ class InquiryController extends Controller
         }
         $suppliers = $inquiry->suppliers;
         $details = $inquiry->details;
-        // Ambil feedback per supplier
-        $feedbacks = \App\Models\InquirySuppliers::where('inquiry_id', $id)->get()->keyBy('supplier_id');
+        
+        // Ambil feedback multi-brand per supplier per detail
+        $feedbacks = InquirySupplierFeedback::where('inquiry_id', $id)
+            ->with(['supplier', 'inquiryDetail'])
+            ->get()
+            ->groupBy(['supplier_id', 'inquiry_detail_id']);
+            
         return view('inquiry.print-feedback', compact('inquiry', 'suppliers', 'details', 'feedbacks'));
     }
 }

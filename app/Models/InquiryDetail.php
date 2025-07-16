@@ -49,4 +49,9 @@ class InquiryDetail extends Model
     {
         return $this->belongsTo(\App\Models\OrderListDetail::class, 'order_list_detail_id');
     }
+
+    public function supplierFeedbacks()
+    {
+        return $this->hasMany(InquirySupplierFeedback::class, 'inquiry_detail_id');
+    }
 }

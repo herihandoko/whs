@@ -98,10 +98,14 @@ class OrderListController extends Controller
         $olNumber = OrderList::generateOLNumber();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
+        // Get masa aktif from config
+        $masaAktifDays = config_app('order_list_masa_aktif_days', 30);
+        $masaAktif = Carbon::now()->addDays($masaAktifDays)->format('Y-m-d');
+        
         // Get approved work orders for the same unit
         $workOrders = collect(); // Will be populated based on selected unit
         
-        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan'));
+        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan', 'masaAktif'));
     }
 
     /**
@@ -202,8 +206,8 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
         
-        if ($orderList->status !== OrderList::STATUS_DRAFT) {
-            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah disubmit tidak dapat diedit!');
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
         // Pastikan $spareparts mengandung SEMUA sparepart yang pernah dipakai di order list ini
@@ -573,7 +577,7 @@ class OrderListController extends Controller
      */
     public function print($id)
     {
-        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi', 'workOrders'])->findOrFail($id);
         
         // Load user data for signatures
         $requestedByUser = null;
@@ -601,7 +605,7 @@ class OrderListController extends Controller
      */
     public function printBrowser($id)
     {
-        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi'])->findOrFail($id);
+        $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi', 'workOrders'])->findOrFail($id);
         
         return view('order-list.print-browser', compact('orderList'));
     }

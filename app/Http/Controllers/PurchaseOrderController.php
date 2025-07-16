@@ -134,6 +134,12 @@ class PurchaseOrderController extends Controller
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
             'keterangan' => 'nullable|string',
+            'remarks' => 'nullable|string',
+            'payment_remarks' => 'nullable|string',
+            'ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'pph23_amount' => 'nullable|numeric|min:0',
+            'discount_percentage' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
@@ -157,6 +163,30 @@ class PurchaseOrderController extends Controller
             // Get supplier info
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
+            // Calculate financial components
+            $subtotal = 0;
+            foreach ($request->details as $detail) {
+                $subtotal += $detail['qty_ordered'] * $detail['unit_price'];
+            }
+            
+            $discountPercentage = $request->discount_percentage ?? 0;
+            $discountAmount = $request->discount_amount ?? 0;
+            $ppnPercentage = $request->ppn_percentage ?? 0;
+            $pph23Amount = $request->pph23_amount ?? 0;
+            
+            // Calculate discount
+            $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
+            $totalDiscount = $discountFromPercentage + $discountAmount;
+            
+            // Calculate subtotal after discount
+            $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
+            
+            // Calculate PPN
+            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
+            
+            // Calculate grand total
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount;
+
             // Create PO
             $purchaseOrder = PurchaseOrder::create([
                 'nomor_po' => $request->nomor_po,
@@ -170,6 +200,17 @@ class PurchaseOrderController extends Controller
                 'status' => PurchaseOrder::STATUS_DRAFT,
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
+                'remarks' => $request->remarks,
+                'payment_remarks' => $request->payment_remarks,
+                'ppn_percentage' => $ppnPercentage,
+                'pph23_amount' => $pph23Amount,
+                'discount_percentage' => $discountPercentage,
+                'discount_amount' => $discountAmount,
+                'calculated_subtotal' => $subtotal,
+                'calculated_discount_total' => $totalDiscount,
+                'calculated_subtotal_after_discount' => $subtotalAfterDiscount,
+                'calculated_ppn_amount' => $ppnAmount,
+                'calculated_grand_total' => $grandTotal,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
                 'created_by' => Auth::id(),
@@ -288,6 +329,12 @@ class PurchaseOrderController extends Controller
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
             'keterangan' => 'nullable|string',
+            'remarks' => 'nullable|string',
+            'payment_remarks' => 'nullable|string',
+            'ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'pph23_amount' => 'nullable|numeric|min:0',
+            'discount_percentage' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
@@ -311,6 +358,30 @@ class PurchaseOrderController extends Controller
             // Get supplier info
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
+            // Calculate financial components
+            $subtotal = 0;
+            foreach ($request->details as $detail) {
+                $subtotal += $detail['qty_ordered'] * $detail['unit_price'];
+            }
+            
+            $discountPercentage = $request->discount_percentage ?? 0;
+            $discountAmount = $request->discount_amount ?? 0;
+            $ppnPercentage = $request->ppn_percentage ?? 0;
+            $pph23Amount = $request->pph23_amount ?? 0;
+            
+            // Calculate discount
+            $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
+            $totalDiscount = $discountFromPercentage + $discountAmount;
+            
+            // Calculate subtotal after discount
+            $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
+            
+            // Calculate PPN
+            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
+            
+            // Calculate grand total
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount;
+
             // Update PO
             $purchaseOrder->update([
                 'nomor_po' => $request->nomor_po,
@@ -323,6 +394,17 @@ class PurchaseOrderController extends Controller
                 'tanggal_dibutuhkan' => $request->tanggal_dibutuhkan,
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
+                'remarks' => $request->remarks,
+                'payment_remarks' => $request->payment_remarks,
+                'ppn_percentage' => $ppnPercentage,
+                'pph23_amount' => $pph23Amount,
+                'discount_percentage' => $discountPercentage,
+                'discount_amount' => $discountAmount,
+                'calculated_subtotal' => $subtotal,
+                'calculated_discount_total' => $totalDiscount,
+                'calculated_subtotal_after_discount' => $subtotalAfterDiscount,
+                'calculated_ppn_amount' => $ppnAmount,
+                'calculated_grand_total' => $grandTotal,
                 'updated_by' => Auth::id(),
             ]);
 

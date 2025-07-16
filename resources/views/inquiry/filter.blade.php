@@ -22,6 +22,14 @@
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Unit Code</label>
+                    <input type="text" class="form-control autocomplete-input" name="unit_code" value="{{ request('unit_code') }}" placeholder="Ketik minimal 3 karakter..." data-source="units" data-field="kode_unit" data-display="kode_unit">
+                </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Unit Name</label>
+                    <input type="text" class="form-control autocomplete-input" name="unit_name" value="{{ request('unit_name') }}" placeholder="Ketik minimal 3 karakter..." data-source="units" data-field="nama_unit" data-display="nama_unit">
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Supplier</label>
                     <input type="text" class="form-control autocomplete-input" name="supplier" value="{{ request('supplier') }}" placeholder="Ketik minimal 3 karakter..." data-source="suppliers" data-field="nama_supplier" data-display="nama_supplier">
                 </div>
@@ -67,6 +75,7 @@ $(document).ready(function() {
     // Data for autocomplete
     const suppliers = @json($suppliers);
     const spareparts = @json($spareparts);
+    const units = @json($units);
     
     // Initialize autocomplete for Supplier
     $('input[name="supplier"]').autocomplete({
@@ -109,6 +118,58 @@ $(document).ready(function() {
             ).map(sparepart => ({
                 label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
                 value: sparepart.nomor_part
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+
+    // Initialize autocomplete for Unit Code
+    $('input[name="unit_code"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = units.filter(unit => 
+                unit.kode_unit.toLowerCase().includes(term)
+            ).map(unit => ({
+                label: `${unit.kode_unit} - ${unit.nama_unit}`,
+                value: unit.kode_unit
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+
+    // Initialize autocomplete for Unit Name
+    $('input[name="unit_name"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = units.filter(unit => 
+                unit.nama_unit.toLowerCase().includes(term)
+            ).map(unit => ({
+                label: `${unit.kode_unit} - ${unit.nama_unit}`,
+                value: unit.nama_unit
             }));
             
             response(matches.slice(0, 10)); // Limit to 10 results

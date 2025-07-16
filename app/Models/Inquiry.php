@@ -14,6 +14,9 @@ class Inquiry extends Model
         'tanggal_inquiry',
         'category',
         'keterangan',
+        'unit_code',
+        'unit_name',
+        'serial_number',
         'lokasi_id',
         'created_by'
     ];

@@ -278,6 +278,7 @@
                 </ul>
             </li>
             @endcanany
+
             @endcanany
 
             <!-- Navigation Header: System -->
@@ -309,6 +310,16 @@
                 <a class="d-flex align-items-center" href="{{ route('activities.index') }}">
                     <i data-feather="clock"></i>
                     <span class="menu-title text-truncate">Activities</span>
+                </a>
+            </li>
+            @endcan
+
+            <!-- Application Configuration -->
+            @can('manage_configs')
+            <li class="nav-item {{ request()->is('configs*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('configs.index', ['group' => 'order_list']) }}">
+                    <i data-feather="settings"></i>
+                    <span class="menu-title text-truncate">Application Config</span>
                 </a>
             </li>
             @endcan
