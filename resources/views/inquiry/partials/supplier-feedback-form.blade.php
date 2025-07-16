@@ -130,7 +130,7 @@
                                                 <button type="button"
                                                         class="btn btn-outline-primary btn-sm btn-add-brand"
                                                         data-detail-id="{{ $detail->id }}">
-                                                    <i data-feather="plus" class="feather-sm me-1"></i>
+                                                    <i data-feather="plus" class="feather-sm"></i>
                                                     Tambah Brand
                                                 </button>
                                             </div>
