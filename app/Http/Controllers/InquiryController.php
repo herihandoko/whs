@@ -207,12 +207,15 @@ class InquiryController extends Controller
                 return response()->json(['error' => 'User not authenticated'], 401);
             }
 
-            // Get Order Lists that are available for inquiry (processed_to_po, outstanding_po)
-            $orderLists = OrderList::whereIn('status', ['processed_to_po', 'outstanding_po'])
+            // Get Order Lists that are available for inquiry (draft, processed_to_po, outstanding_po)
+            $orderLists = OrderList::whereIn('status', ['draft', 'processed_to_po', 'outstanding_po'])
                                   ->where('lokasi_id', $user->id_lokasi)
                                   ->with(['lokasi', 'details.sparepart.supplier'])
                                   ->orderByDesc('created_at')
                                   ->get();
+
+            // Debug: Log the query results
+            \Log::info('getAvailableOrderLists - User ID: ' . $user->id . ', Lokasi ID: ' . $user->id_lokasi . ', Found: ' . $orderLists->count() . ' Order Lists');
 
             $transformedData = [];
             foreach ($orderLists as $ol) {

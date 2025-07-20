@@ -4,6 +4,7 @@
 
 @section('content')
 <style>
+    /* Compact styling for items table */
     #items-table {
         font-size: 0.875rem;
     }
@@ -43,6 +44,224 @@
     
     #unit_code + .select2-container .select2-selection--single {
         padding-right: 0.75rem !important;
+    }
+
+    /* Compact table styling */
+    #items-table {
+        width: 100%;
+        table-layout: fixed;
+        font-size: 0.8rem;
+    }
+
+    #items-table th,
+    #items-table td {
+        padding: 6px 8px;
+        vertical-align: middle;
+        border: 1px solid #dee2e6;
+    }
+
+    #items-table .form-control,
+    #items-table .form-select {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+        height: auto;
+        min-height: 32px;
+    }
+
+    #items-table .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    #items-table .table-light {
+        background-color: #f8f9fa;
+    }
+
+    /* Select2 Custom Styling for compact table */
+    #items-table .select2-container--bootstrap-5 .select2-selection {
+        min-height: 32px;
+        border: 1px solid #dce7f1;
+    }
+
+    #items-table .select2-container--bootstrap-5 .select2-selection--single {
+        padding: 0.25rem 0.5rem;
+    }
+
+    #items-table .select2-container--bootstrap-5 .select2-selection__rendered {
+        padding-left: 0;
+        line-height: 1.4;
+        font-size: 0.8rem;
+    }
+
+    #items-table .select2-container--bootstrap-5 .select2-selection__arrow {
+        height: 30px;
+    }
+
+    /* Compact dropdown */
+    #items-table .select2-dropdown {
+        font-size: 0.8rem;
+    }
+
+    #items-table .select2-results__option {
+        padding: 0.25rem 0.5rem;
+    }
+
+    /* Work Order checkboxes styling */
+    .work-order-checkboxes {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6 !important;
+    }
+
+    .work-order-checkboxes .form-check {
+        border-bottom: 1px solid #e9ecef;
+        padding: 10px 0;
+        margin-bottom: 0 !important;
+    }
+
+    .work-order-checkboxes .form-check:last-child {
+        border-bottom: none;
+    }
+
+    .work-order-checkboxes .form-check-input {
+        margin-top: 0.2rem;
+    }
+
+    .work-order-checkboxes .form-check-label {
+        cursor: pointer;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .work-order-checkboxes .form-check-input:checked + .form-check-label {
+        color: #007bff;
+        font-weight: 500;
+    }
+
+    /* Work Order items styling */
+    .wo-item {
+        background-color: #f8f9fa;
+    }
+
+    .wo-item td {
+        border-color: #dee2e6;
+    }
+
+    /* Icon styling */
+    .feather {
+        width: 16px;
+        height: 16px;
+        vertical-align: middle;
+    }
+
+    /* Searchable sparepart styling */
+    .sparepart-dropdown {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .sparepart-item {
+        transition: background-color 0.2s;
+    }
+
+    .sparepart-item:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    .sparepart-item:last-child {
+        border-bottom: none !important;
+    }
+
+    .sparepart-search {
+        position: relative;
+    }
+
+    .sparepart-search:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    /* Dropdown search box styling */
+    .sparepart-dropdown .form-control-sm {
+        font-size: 0.875rem;
+        padding: 0.375rem 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+
+    .sparepart-dropdown .form-control-sm:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    #dropdown-items {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    /* Work Order Checkbox Styling */
+    #work-order-checkboxes .form-check {
+        margin-bottom: 0.5rem;
+        padding: 0.5rem;
+        border-radius: 0.375rem;
+        transition: background-color 0.15s ease-in-out;
+    }
+
+    #work-order-checkboxes .form-check:hover {
+        background-color: #f8f9fa;
+    }
+
+    #work-order-checkboxes .form-check:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Search and Filter Styling for Work Orders */
+    .work-order-search-section {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .work-order-search-section .input-group-text {
+        background-color: #e9ecef;
+        border-color: #ced4da;
+    }
+
+    .work-order-search-section .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .work-order-item {
+        transition: all 0.2s ease-in-out;
+    }
+
+    .work-order-item:hover {
+        background-color: #f8f9fa;
+        border-radius: 0.375rem;
+    }
+
+    .work-order-item[style*="display: none"] {
+        display: none !important;
+    }
+
+    /* No results styling for Work Orders */
+    #no-work-order-results {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 0.375rem;
+        color: #856404;
+    }
+
+    /* Loading animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-spinner {
+        animation: spin 1s linear infinite;
     }
 </style>
 
@@ -180,7 +399,7 @@
                                                 </label>
                                                 
                                                 <!-- Search and Filter Section -->
-                                                <div class="row mb-3">
+                                                <div class="row mb-1">
                                                     <div class="col-md-6">
                                                         <div class="input-group">
                                                             <span class="input-group-text">
@@ -242,14 +461,14 @@
                                         <table class="table table-bordered" id="items-table">
                                             <thead>
                                                 <tr>
-                                                    <th width="5%">No</th>
-                                                    <th width="20%">Sparepart</th>
-                                                    <th width="15%">Nomor Part</th>
-                                                    <th width="20%">Nama Part</th>
-                                                    <th width="10%">Satuan</th>
-                                                    <th width="10%">Jumlah</th>
-                                                    <th width="15%">Keterangan</th>
-                                                    <th width="5%">Aksi</th>
+                                                    <th width="4%">No</th>
+                                                    <th width="25%">Sparepart</th>
+                                                    <th width="12%">Nomor Part</th>
+                                                    <th width="15%">Nama Part</th>
+                                                    <th width="8%">Satuan</th>
+                                                    <th width="8%">Qty</th>
+                                                    <th width="12%">Keterangan</th>
+                                                    <th width="8%">Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="items-tbody">
@@ -491,6 +710,36 @@
 @push('js')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+// Format configuration from config/format.php
+var formatConfig = {
+    number: {
+        decimal_separator: ',',
+        thousands_separator: '.',
+        decimal_places: 0
+    }
+};
+
+// Function to format number with thousands separator
+function formatNumber(value) {
+    if (!value) return '';
+    
+    // Remove existing separators and convert to number
+    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
+    if (isNaN(num)) return '';
+    
+    // Format with thousands separator
+    return num.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    });
+}
+
+// Function to unformat number (remove separators)
+function unformatNumber(value) {
+    if (!value) return '';
+    return value.toString().replace(/[.,]/g, '');
+}
+
 var satuanList = @json($satuan);
 
 // Initialize variables
@@ -579,7 +828,7 @@ function addItem() {
     row.id = 'item-row-' + itemCounter;
     
     row.innerHTML = `
-        <td>${itemCounter}</td>
+        <td class="text-center">${itemCounter}</td>
         <td>
             <select class="form-select sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
                 <option value="">Pilih Sparepart</option>
@@ -595,17 +844,17 @@ function addItem() {
             <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
-                    <option value="{{ $s->id }}">{{ $s->nama_satuan }}</option>
+                    <option value="{{ $s->id }}">{{ $s->kode_satuan }}</option>
                 @endforeach
             </select>
         </td>
         <td>
-            <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" min="1" required>
+            <input type="text" class="form-control qty-input" name="details[${itemCounter}][jumlah_permintaan]" value="1" required data-original-value="1">
         </td>
         <td>
             <input type="text" class="form-control" name="details[${itemCounter}][keterangan]">
         </td>
-        <td>
+        <td class="text-center">
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
                 <i data-feather="trash"></i>
             </button>
@@ -613,6 +862,32 @@ function addItem() {
     `;
     
     tbody.appendChild(row);
+    
+    // Initialize QTY input formatting
+    var qtyInput = row.querySelector('.qty-input');
+    if (qtyInput) {
+        // Format on change (real-time)
+        qtyInput.addEventListener('input', function() {
+            var value = this.value;
+            if (value) {
+                // Allow only numbers
+                value = value.replace(/[^0-9]/g, '');
+                if (value) {
+                    var formatted = formatNumber(value);
+                    this.value = formatted;
+                }
+            }
+        });
+        
+        // Unformat on focus
+        qtyInput.addEventListener('focus', function() {
+            var value = this.value;
+            if (value) {
+                var unformatted = unformatNumber(value);
+                this.value = unformatted;
+            }
+        });
+    }
     
     // Initialize Select2 for the new sparepart dropdown
     var newSparepartSelect = row.querySelector('.sparepart-select');
@@ -1009,11 +1284,11 @@ function addItemFromWorkOrder(item) {
     // Satuan dropdown options
     var satuanOptions = '<option value="">Pilih Satuan</option>';
     satuanList.forEach(function(s) {
-        satuanOptions += `<option value="${s.id}" ${(parseInt(item.satuan_id) === parseInt(s.id)) ? 'selected' : ''}>${s.nama_satuan}</option>`;
+        satuanOptions += `<option value="${s.id}" ${(parseInt(item.satuan_id) === parseInt(s.id)) ? 'selected' : ''}>${s.kode_satuan}</option>`;
     });
 
     row.innerHTML = `
-        <td>${itemCounter}</td>
+        <td class="text-center">${itemCounter}</td>
         <td>
             <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
             <input type="hidden" name="details[${itemCounter}][sparepart_id]" value="${item.sparepart_id}" required>
@@ -1030,18 +1305,46 @@ function addItemFromWorkOrder(item) {
             </select>
         </td>
         <td>
-            <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" value="${item.jumlah_permintaan}" min="1" required>
+            <input type="text" class="form-control qty-input" name="details[${itemCounter}][jumlah_permintaan]" value="${formatNumber(item.jumlah_permintaan)}" required data-original-value="${item.jumlah_permintaan}">
         </td>
         <td>
             <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${item.keterangan || ''}">
         </td>
-        <td>
+        <td class="text-center">
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
                 <i data-feather="trash"></i>
             </button>
         </td>
     `;
+    
     tbody.appendChild(row);
+    
+    // Initialize QTY input formatting for WO items
+    var qtyInput = row.querySelector('.qty-input');
+    if (qtyInput) {
+        // Format on change (real-time)
+        qtyInput.addEventListener('input', function() {
+            var value = this.value;
+            if (value) {
+                // Allow only numbers
+                value = value.replace(/[^0-9]/g, '');
+                if (value) {
+                    var formatted = formatNumber(value);
+                    this.value = formatted;
+                }
+            }
+        });
+        
+        // Unformat on focus
+        qtyInput.addEventListener('focus', function() {
+            var value = this.value;
+            if (value) {
+                var unformatted = unformatNumber(value);
+                this.value = unformatted;
+            }
+        });
+    }
+    
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
@@ -1117,6 +1420,14 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
         alert('Minimal harus ada 1 item!');
         return false;
     }
+    
+    // Convert formatted QTY values back to plain numbers before submit
+    var qtyInputs = this.querySelectorAll('.qty-input');
+    qtyInputs.forEach(function(input) {
+        if (input.value) {
+            input.value = unformatNumber(input.value);
+        }
+    });
     
     // Check if all required fields are filled
     var requiredFields = document.querySelectorAll('#order-list-form [required]');

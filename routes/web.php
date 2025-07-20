@@ -220,26 +220,42 @@ Route::prefix('format-example')->name('format-example.')->group(function () {
     Route::post('/api/parse', [App\Http\Controllers\ExampleFormatController::class, 'apiParse'])->name('api.parse');
 });
 
-// Test route for debugging
-Route::get('test-inquiry-api', function() {
+// Test route for debugging inquiry API without auth - OUTSIDE middleware group
+Route::get('test-inquiry-api-no-auth', function() {
+    $orderLists = \App\Models\OrderList::whereIn('status', ['draft', 'processed_to_po', 'outstanding_po'])
+                                      ->whereNotIn('status', ['closed', 'cancelled'])
+                                      ->with(['lokasi', 'details.sparepart.supplier'])
+                                      ->orderByDesc('created_at')
+                                      ->get();
+    
     return response()->json([
-        'message' => 'Test route working',
-        'user' => auth()->user() ? auth()->user()->id : 'not authenticated',
+        'order_lists_count' => $orderLists->count(),
+        'order_lists' => $orderLists->map(function($ol) {
+            return [
+                'id' => $ol->id,
+                'nomor_ol' => $ol->nomor_ol,
+                'status' => $ol->status,
+                'lokasi_id' => $ol->lokasi_id,
+                'lokasi_nama' => $ol->lokasi ? $ol->lokasi->lokasi_nama : 'N/A',
+                'details_count' => $ol->details->count()
+            ];
+        })
+    ]);
+})->name('test.inquiry.api.no.auth');
+
+// Test route for debugging authentication - OUTSIDE middleware group
+Route::get('test-auth', function() {
+    return response()->json([
+        'authenticated' => Auth::check(),
+        'user' => Auth::user() ? [
+            'id' => Auth::user()->id,
+            'name' => Auth::user()->name,
+            'lokasi_id' => Auth::user()->id_lokasi
+        ] : null,
+        'session_id' => session()->getId(),
         'timestamp' => now()
     ]);
-})->name('test.inquiry.api');
-
-// Test route without auth for debugging
-Route::get('test-inquiry-api-public', function() {
-    return response()->json([
-        'message' => 'Public test route working',
-        'timestamp' => now(),
-        'routes' => [
-            'available_order_lists' => route('inquiry.available-order-lists'),
-            'order_list_items' => route('inquiry.order-list-items')
-        ]
-    ]);
-})->name('test.inquiry.api.public');
+})->name('test.auth');
 });
 
 // Impersonate leave routes - completely outside any middleware groups

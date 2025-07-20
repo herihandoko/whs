@@ -380,12 +380,16 @@ document.addEventListener('DOMContentLoaded', function() {
         // Initialize QTY input formatting
         var qtyInput = newRow.querySelector('.qty-input');
         if (qtyInput) {
-            // Format on blur
-            qtyInput.addEventListener('blur', function() {
+            // Format on change (real-time)
+            qtyInput.addEventListener('input', function() {
                 var value = this.value;
                 if (value) {
-                    var formatted = formatNumber(value);
-                    this.value = formatted;
+                    // Allow only numbers
+                    value = value.replace(/[^0-9]/g, '');
+                    if (value) {
+                        var formatted = formatNumber(value);
+                        this.value = formatted;
+                    }
                 }
             });
             
@@ -396,12 +400,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     var unformatted = unformatNumber(value);
                     this.value = unformatted;
                 }
-            });
-            
-            // Handle input changes
-            qtyInput.addEventListener('input', function() {
-                // Allow only numbers
-                this.value = this.value.replace(/[^0-9]/g, '');
             });
         }
 
