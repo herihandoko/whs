@@ -32,6 +32,67 @@ class PurchaseOrderController extends Controller
         $this->middleware('permission:purchase-order-approve', ['only' => ['approve', 'reject']]);
         $this->middleware('permission:purchase-order-process', ['only' => ['process', 'close']]);
     }
+    
+    /**
+     * Convert formatted numbers to numeric values
+     */
+    private function convertFormattedNumbers(Request $request)
+    {
+        // Convert financial fields
+        $financialFields = [
+            'ppn_percentage',
+            'pph23_amount', 
+            'discount_percentage',
+            'discount_amount'
+        ];
+        
+        foreach ($financialFields as $field) {
+            if ($request->has($field) && !empty($request->input($field))) {
+                $value = $request->input($field);
+                if (is_string($value)) {
+                    // Remove commas and dots, then convert to float
+                    $value = str_replace([',', '.'], '', $value);
+                    $value = floatval($value);
+                }
+                $request->merge([$field => $value]);
+            }
+        }
+        
+        // Convert biaya tambahan nominal
+        if ($request->has('biaya_tambahan')) {
+            $biayaTambahan = $request->input('biaya_tambahan');
+            foreach ($biayaTambahan as $index => $biaya) {
+                if (isset($biaya['nominal']) && !empty($biaya['nominal'])) {
+                    $nominal = $biaya['nominal'];
+                    if (is_string($nominal)) {
+                        $nominal = str_replace([',', '.'], '', $nominal);
+                        $nominal = floatval($nominal);
+                    }
+                    $biayaTambahan[$index]['nominal'] = $nominal;
+                }
+            }
+            $request->merge(['biaya_tambahan' => $biayaTambahan]);
+        }
+        
+        // Convert detail items numeric fields
+        if ($request->has('details')) {
+            $details = $request->input('details');
+            foreach ($details as $index => $detail) {
+                $numericFields = ['qty_requested', 'qty_ordered', 'unit_price'];
+                foreach ($numericFields as $field) {
+                    if (isset($detail[$field]) && !empty($detail[$field])) {
+                        $value = $detail[$field];
+                        if (is_string($value)) {
+                            $value = str_replace([',', '.'], '', $value);
+                            $value = floatval($value);
+                        }
+                        $details[$index][$field] = $value;
+                    }
+                }
+            }
+            $request->merge(['details' => $details]);
+        }
+    }
 
     /**
      * Display a listing of the resource.
@@ -136,6 +197,13 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {
+        // Pre-process financial data to convert formatted numbers
+        $this->convertFormattedNumbers($request);
+        
+        // Get jenis barang info for conditional validation
+        $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
+        $isOthers = ($jenisBarang->nama_jenis === 'OTHERS');
+        
         $validator = Validator::make($request->all(), [
             'nomor_po' => 'required|string|max:50|unique:purchase_orders,nomor_po',
             'supplier_id' => 'required|exists:master_supplier,id',
@@ -153,10 +221,10 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
-            'details.*.nomor_part' => 'nullable|string|max:50',
-            'details.*.nama_part' => 'nullable|string|max:255',
-            'details.*.nama_merek' => 'nullable|string|max:100',
+            'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
+            'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
+            'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
+            'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
@@ -170,10 +238,18 @@ class PurchaseOrderController extends Controller
         ]);
 
         if ($validator->fails()) {
+            \Log::error('PO CREATE: Validation failed', [
+                'jenis_barang' => $jenisBarang->nama_jenis,
+                'is_others' => $isOthers,
+                'errors' => $validator->errors()->toArray(),
+                'request_data' => $request->all()
+            ]);
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
         }
+
+
 
         DB::beginTransaction();
         try {
@@ -214,9 +290,8 @@ class PurchaseOrderController extends Controller
             // Calculate grand total (including biaya tambahan)
             $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
 
-            // Check if jenis barang is "OTHERS" (manual input)
-            $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
-            $isManualInput = ($jenisBarang->nama_jenis === 'OTHERS');
+            // Use the same variable for consistency
+            $isManualInput = $isOthers;
 
             // Create PO
             $purchaseOrder = PurchaseOrder::create([
@@ -394,29 +469,8 @@ class PurchaseOrderController extends Controller
             'all_data' => $request->all()
         ]);
         
-        // Pre-process biaya tambahan data to convert formatted numbers
-        if ($request->has('biaya_tambahan')) {
-            $biayaTambahan = $request->input('biaya_tambahan');
-            foreach ($biayaTambahan as $index => $biaya) {
-                if (isset($biaya['nominal']) && !empty($biaya['nominal'])) {
-                    // Convert formatted number to numeric
-                    $nominal = $biaya['nominal'];
-                    if (is_string($nominal)) {
-                        // Remove commas and dots, then convert to float
-                        $nominal = str_replace([',', '.'], '', $nominal);
-                        $nominal = floatval($nominal);
-                    }
-                    $biayaTambahan[$index]['nominal'] = $nominal;
-                    
-                    \Log::info("Biaya tambahan {$index} nominal converted", [
-                        'original' => $biaya['nominal'],
-                        'converted' => $nominal
-                    ]);
-                }
-            }
-            // Replace the request data with processed data
-            $request->merge(['biaya_tambahan' => $biayaTambahan]);
-        }
+        // Pre-process all formatted numbers
+        $this->convertFormattedNumbers($request);
         
         // Check if PO can be edited
         if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
