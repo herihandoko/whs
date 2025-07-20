@@ -115,7 +115,11 @@ class PurchaseOrderController extends Controller
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
-        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
+        $orderLists = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc')
+            ->get();
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
@@ -298,7 +302,11 @@ class PurchaseOrderController extends Controller
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
-        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
+        $orderLists = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc')
+            ->get();
         $priorities = PurchaseOrder::getPriorityLabels();
 
         $purchaseOrder->load(['details.sparepart', 'orderLists']);
@@ -800,30 +808,77 @@ class PurchaseOrderController extends Controller
     }
 
     /**
-     * Get Order List items for AJAX
+     * Get Order List items for a specific Order List
      */
     public function getOrderListItems($id)
     {
-        $orderList = OrderList::with(['details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
-        $items = [];
-        foreach ($orderList->details as $detail) {
-            $sparepart = $detail->sparepart;
-            $items[] = [
-                'sparepart_id' => $sparepart ? $sparepart->id : $detail->sparepart_id,
-                'nomor_part' => $sparepart ? $sparepart->nomor_part : $detail->nomor_part,
-                'nama_part' => $sparepart ? $sparepart->nama_part : $detail->nama_part,
-                'nama_merek' => '-', // Since merek field has been removed
-                'merek_id' => null, // Will be selected by user
-                'satuan_id' => $sparepart && $sparepart->satuan ? $sparepart->satuan->id : null,
+        $items = $orderList->details->map(function($detail) {
+            return [
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'merek_id' => $detail->merek_id,
+                'satuan_id' => $detail->satuan_id,
+                'nama_satuan' => $detail->nama_satuan,
                 'qty_requested' => $detail->jumlah_permintaan,
-                'qty_ordered' => $detail->jumlah_permintaan,
-                'unit_price' => 0,
+                'qty_ordered' => $detail->jumlah_permintaan, // Default to requested qty
+                'unit_price' => 0, // Default to 0, user can fill later
                 'keterangan' => $detail->keterangan,
             ];
-        }
+        });
         
         return response()->json($items);
+    }
+
+    /**
+     * Search Order Lists for dropdown/autocomplete
+     */
+    public function searchOrderLists(Request $request)
+    {
+        $query = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc');
+
+        // Search by nomor_ol, unit_name, or category
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_ol', 'like', '%' . $search . '%')
+                  ->orWhere('unit_name', 'like', '%' . $search . '%')
+                  ->orWhere('category', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by category if provided
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        // Limit results for performance
+        $orderLists = $query->limit(50)->get();
+
+        $formattedOrderLists = $orderLists->map(function($ol) {
+            $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
+            $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+            
+            return [
+                'id' => $ol->id,
+                'nomor_ol' => $ol->nomor_ol,
+                'unit_name' => $ol->unit_name,
+                'category' => $ol->category,
+                'category_class' => $categoryClass,
+                'category_text' => $categoryText,
+                'tanggal_ol' => $ol->tanggal_ol->format('d/m/Y'),
+                'item_count' => $ol->details->count(),
+                'display_text' => $ol->nomor_ol . ' - ' . $ol->unit_name . ' (' . $categoryText . ') - ' . $ol->details->count() . ' items'
+            ];
+        });
+
+        return response()->json($formattedOrderLists);
     }
 
     /**

@@ -131,6 +131,7 @@ Route::middleware('auth')->group(function () {
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
     Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');
+    Route::get('order-list/search-work-orders', [OrderListController::class, 'searchWorkOrders'])->name('order-list.search-work-orders');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
     Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
     Route::get('order-list/{id}/print', [OrderListController::class, 'print'])->name('order-list.print');
@@ -150,6 +151,7 @@ Route::middleware('auth')->group(function () {
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
     Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');
+    Route::get('purchase-order/search-order-lists', [PurchaseOrderController::class, 'searchOrderLists'])->name('purchase-order.search-order-lists');
     Route::resource('purchase-order', PurchaseOrderController::class);
 
     // Documentation Routes
@@ -204,6 +206,19 @@ Route::get('inquiry/{id}/print', [InquiryController::class, 'print'])->name('inq
 Route::get('inquiry/{id}/print-browser', [InquiryController::class, 'printBrowser'])->name('inquiry.print-browser');
 Route::post('inquiry/{inquiry}/supplier/{supplier}/feedback', [App\Http\Controllers\InquiryController::class, 'supplierFeedback'])->name('inquiry.supplier-feedback');
 Route::get('inquiry/{id}/print-feedback', [InquiryController::class, 'printFeedback'])->name('inquiry.print-feedback');
+
+// Number Format Example Routes
+Route::prefix('format-example')->name('format-example.')->group(function () {
+    Route::get('/', [App\Http\Controllers\ExampleFormatController::class, 'index'])->name('index');
+    Route::get('/parse-form', [App\Http\Controllers\ExampleFormatController::class, 'showParseForm'])->name('parse-form');
+    Route::post('/parse', [App\Http\Controllers\ExampleFormatController::class, 'parseNumbers'])->name('parse');
+    Route::get('/multiple', [App\Http\Controllers\ExampleFormatController::class, 'multipleFormat'])->name('multiple');
+    Route::get('/config', [App\Http\Controllers\ExampleFormatController::class, 'showConfig'])->name('config');
+    
+    // API routes for AJAX calls
+    Route::post('/api/format', [App\Http\Controllers\ExampleFormatController::class, 'apiFormat'])->name('api.format');
+    Route::post('/api/parse', [App\Http\Controllers\ExampleFormatController::class, 'apiParse'])->name('api.parse');
+});
 
 // Test route for debugging
 Route::get('test-inquiry-api', function() {

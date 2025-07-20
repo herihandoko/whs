@@ -139,7 +139,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
-                'status' => OrderList::STATUS_PROCESSED_TO_PO,
+                'status' => OrderList::STATUS_DRAFT,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
@@ -458,6 +458,58 @@ class OrderListController extends Controller
         }
         
         return response()->json($items);
+    }
+
+    /**
+     * Search Work Orders for dropdown/autocomplete
+     */
+    public function searchWorkOrders(Request $request)
+    {
+        $unitCode = $request->unit_code;
+        
+        if (!$unitCode) {
+            return response()->json([]);
+        }
+        
+        $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+            ->where('unit_code', $unitCode);
+        
+        // Search by nomor_permohonan, keperluan, or status
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_permohonan', 'like', '%' . $search . '%')
+                  ->orWhere('keperluan', 'like', '%' . $search . '%')
+                  ->orWhere('status', 'like', '%' . $search . '%');
+            });
+        }
+        
+        // Filter by priority if provided
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+        
+        // Limit results for performance
+        $workOrders = $query->limit(50)->get();
+        
+        $formattedWorkOrders = $workOrders->map(function($wo) {
+            $priorityClass = $wo->priority === 'urgent' ? 'bg-danger' : 'bg-info';
+            $priorityText = $wo->priority === 'urgent' ? 'Urgent' : 'Normal';
+            
+            return [
+                'id' => $wo->id,
+                'nomor_permohonan' => $wo->nomor_permohonan,
+                'keperluan' => $wo->keperluan,
+                'priority' => $wo->priority,
+                'priority_class' => $priorityClass,
+                'priority_text' => $priorityText,
+                'tanggal_periode' => $wo->tanggal_periode ? $wo->tanggal_periode->format('d/m/Y') : '-',
+                'item_count' => $wo->details->count(),
+                'display_text' => $wo->nomor_permohonan . ' - ' . $wo->keperluan . ' (' . $priorityText . ') - ' . $wo->details->count() . ' items'
+            ];
+        });
+        
+        return response()->json($formattedWorkOrders);
     }
 
     /**

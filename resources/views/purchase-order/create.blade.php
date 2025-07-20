@@ -211,6 +211,36 @@
                                     <i data-feather="check-square" class="me-1"></i>
                                     Pilih Order List (Opsional)
                                 </label>
+                                <small class="form-text text-muted d-block mb-2">
+                                    <i data-feather="info" class="me-1"></i>
+                                    Hanya menampilkan Order List yang aktif (Draft) dan belum diproses
+                                </small>
+                                
+                                <!-- Search and Filter Section -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i data-feather="search"></i>
+                                            </span>
+                                            <input type="text" class="form-control" id="order-list-search" 
+                                                   placeholder="Cari Order List (nomor, unit, kategori)...">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="form-control" id="order-list-category-filter">
+                                            <option value="">Semua Kategori</option>
+                                            <option value="normal">Normal</option>
+                                            <option value="urgent">Urgent</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="button" class="btn btn-outline-secondary" id="clear-search">
+                                            <i data-feather="refresh-cw"></i> Clear
+                                        </button>
+                                    </div>
+                                </div>
+                                
                                 <div class="order-list-checkboxes border rounded p-3" id="order-list-checkboxes" style="max-height: 300px; overflow-y: auto;">
                                     @if($orderLists->count() > 0)
                                         @foreach($orderLists as $ol)
@@ -218,7 +248,10 @@
                                                 $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
                                                 $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
                                             @endphp
-                                            <div class="form-check mb-2">
+                                            <div class="form-check mb-2 order-list-item" 
+                                                 data-nomor="{{ $ol->nomor_ol }}" 
+                                                 data-unit="{{ $ol->unit_name }}" 
+                                                 data-category="{{ $ol->category }}">
                                                 <input type="checkbox" class="form-check-input order-list-checkbox" 
                                                        id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
                                                        onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
@@ -239,7 +272,9 @@
                                     @else
                                         <div class="text-muted text-center py-3">
                                             <i data-feather="info" class="me-1"></i>
-                                            Tidak ada Order List yang tersedia
+                                            Tidak ada Order List yang aktif (Draft) yang tersedia
+                                            <br>
+                                            <small>Semua Order List sudah diproses atau dalam status lain</small>
                                         </div>
                                     @endif
                                 </div>
@@ -475,6 +510,56 @@
 .order-list-checkboxes .form-check-input:checked + .form-check-label {
     color: #007bff;
     font-weight: 500;
+}
+
+/* Search and Filter Styling */
+.order-list-search-section {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.order-list-search-section .input-group-text {
+    background-color: #e9ecef;
+    border-color: #ced4da;
+}
+
+.order-list-search-section .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.order-list-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.order-list-item:hover {
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+}
+
+.order-list-item[style*="display: none"] {
+    display: none !important;
+}
+
+/* No results styling */
+#no-search-results {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 0.375rem;
+    color: #856404;
+}
+
+/* Loading animation */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    animation: spin 1s linear infinite;
 }
 
 /* Financial Summary Styling */
@@ -931,7 +1016,7 @@ function loadOrderListItems() {
                 }
             })
             .catch(error => {
-                console.error('Error loading OL items:', error);
+                console.error('Error loading Order List items:', error);
                 processedOLs++;
                 
                 if (processedOLs === selectedOrderLists.length) {
@@ -939,10 +1024,142 @@ function loadOrderListItems() {
                     if (loadingElement) {
                         loadingElement.remove();
                     }
-                    showAlert('Terjadi kesalahan saat memuat items dari Order List.', 'danger');
+                    showAlert('Terjadi kesalahan saat memuat items dari Order List.', 'error');
                 }
             });
     });
+}
+
+// Search and Filter Order Lists
+function searchOrderLists() {
+    const searchTerm = document.getElementById('order-list-search').value.toLowerCase();
+    const categoryFilter = document.getElementById('order-list-category-filter').value;
+    const orderListItems = document.querySelectorAll('.order-list-item');
+    
+    orderListItems.forEach(item => {
+        const nomor = item.getAttribute('data-nomor').toLowerCase();
+        const unit = item.getAttribute('data-unit').toLowerCase();
+        const category = item.getAttribute('data-category');
+        
+        let matchesSearch = true;
+        let matchesCategory = true;
+        
+        // Check search term
+        if (searchTerm) {
+            matchesSearch = nomor.includes(searchTerm) || 
+                           unit.includes(searchTerm) || 
+                           category.includes(searchTerm);
+        }
+        
+        // Check category filter
+        if (categoryFilter) {
+            matchesCategory = category === categoryFilter;
+        }
+        
+        // Show/hide item
+        if (matchesSearch && matchesCategory) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Show message if no results
+    const visibleItems = document.querySelectorAll('.order-list-item[style="display: block"], .order-list-item:not([style*="display: none"])');
+    const noResultsDiv = document.getElementById('no-search-results');
+    
+    if (visibleItems.length === 0 && (searchTerm || categoryFilter)) {
+        if (!noResultsDiv) {
+            const div = document.createElement('div');
+            div.id = 'no-search-results';
+            div.className = 'text-muted text-center py-3';
+            div.innerHTML = '<i data-feather="search" class="me-1"></i> Tidak ada Order List yang sesuai dengan pencarian';
+            document.getElementById('order-list-checkboxes').appendChild(div);
+        }
+    } else if (noResultsDiv) {
+        noResultsDiv.remove();
+    }
+}
+
+// Clear search and filters
+function clearSearchAndFilters() {
+    document.getElementById('order-list-search').value = '';
+    document.getElementById('order-list-category-filter').value = '';
+    
+    // Show all items
+    const orderListItems = document.querySelectorAll('.order-list-item');
+    orderListItems.forEach(item => {
+        item.style.display = 'block';
+    });
+    
+    // Remove no results message
+    const noResultsDiv = document.getElementById('no-search-results');
+    if (noResultsDiv) {
+        noResultsDiv.remove();
+    }
+}
+
+// Advanced search using AJAX (for large datasets)
+function advancedSearchOrderLists() {
+    const searchTerm = document.getElementById('order-list-search').value;
+    const categoryFilter = document.getElementById('order-list-category-filter').value;
+    
+    // Show loading
+    const checkboxesContainer = document.getElementById('order-list-checkboxes');
+    checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="loader" class="me-1"></i> Mencari Order List...</div>';
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    if (searchTerm) params.append('search', searchTerm);
+    if (categoryFilter) params.append('category', categoryFilter);
+    
+    fetch(`/purchase-order/search-order-lists?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            checkboxesContainer.innerHTML = '';
+            
+            if (data.length === 0) {
+                checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="search" class="me-1"></i> Tidak ada Order List yang sesuai dengan pencarian</div>';
+                return;
+            }
+            
+            data.forEach(ol => {
+                const div = document.createElement('div');
+                div.className = 'form-check mb-2 order-list-item';
+                div.setAttribute('data-nomor', ol.nomor_ol);
+                div.setAttribute('data-unit', ol.unit_name);
+                div.setAttribute('data-category', ol.category);
+                
+                div.innerHTML = `
+                    <input type="checkbox" class="form-check-input order-list-checkbox" 
+                           id="order-list-${ol.id}" value="${ol.id}" 
+                           onchange="handleOrderListSelection(${ol.id}, this.checked)">
+                    <label class="form-check-label" for="order-list-${ol.id}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${ol.nomor_ol}</strong> - ${ol.unit_name}
+                                <br>
+                                <small class="text-muted">
+                                    <span class="badge ${ol.category_class}">${ol.category_text}</span>
+                                    • ${ol.tanggal_ol} • ${ol.item_count} items
+                                </small>
+                            </div>
+                        </div>
+                    </label>
+                `;
+                
+                checkboxesContainer.appendChild(div);
+            });
+            
+            // Reinitialize feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+        })
+        .catch(error => {
+            console.error('Error searching Order Lists:', error);
+            checkboxesContainer.innerHTML = '<div class="text-danger text-center py-3"><i data-feather="alert-circle" class="me-1"></i> Terjadi kesalahan saat mencari Order List</div>';
+        });
 }
 
 // Add item from Order List
@@ -1175,8 +1392,66 @@ document.addEventListener('DOMContentLoaded', function() {
         width: '100%'
     });
     
-    // Add event listeners to existing items (if any)
-    attachEventListenersToExistingItems();
+    // Initialize selected Order Lists from existing data
+    selectedOrderLists = Array.from(document.querySelectorAll('.order-list-checkbox:checked')).map(cb => parseInt(cb.value));
+    
+    // Search and Filter Event Listeners
+    const searchInput = document.getElementById('order-list-search');
+    const categoryFilter = document.getElementById('order-list-category-filter');
+    const clearSearchBtn = document.getElementById('clear-search');
+    
+    // Search input event (with debounce)
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            searchOrderLists();
+        }, 300);
+    });
+    
+    // Category filter change
+    categoryFilter.addEventListener('change', function() {
+        searchOrderLists();
+    });
+    
+    // Clear search button
+    clearSearchBtn.addEventListener('click', function() {
+        clearSearchAndFilters();
+    });
+    
+    // Attach event listeners to existing items
+    const existingRows = document.querySelectorAll('.item-row');
+    existingRows.forEach(row => {
+        const sparepartSelect = row.querySelector('.sparepart-select');
+        const qtyOrdered = row.querySelector('.qty-ordered');
+        const unitPrice = row.querySelector('.unit-price');
+        const qtyRequested = row.querySelector('.qty-requested');
+        
+        // Sparepart select change
+        sparepartSelect.addEventListener('change', function() {
+            const option = this.options[this.selectedIndex];
+            if (option.value) {
+                row.querySelector('.nomor-part').value = option.dataset.nomor;
+                row.querySelector('.nama-part').value = option.dataset.nama;
+                row.querySelector('.nama-merek').value = option.dataset.merek;
+            }
+        });
+        
+        // Quantity and price change
+        [qtyOrdered, unitPrice].forEach(input => {
+            input.addEventListener('input', function() {
+                calculateItemTotal(this);
+            });
+        });
+        
+        // Qty requested change
+        qtyRequested.addEventListener('input', function() {
+            if (!qtyOrdered.value) {
+                qtyOrdered.value = this.value;
+                calculateItemTotal(qtyOrdered);
+            }
+        });
+    });
     
     // Add event listeners to financial fields
     attachFinancialFieldListeners();
