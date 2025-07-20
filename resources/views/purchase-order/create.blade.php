@@ -52,7 +52,7 @@
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="nomor_po" class="form-label">Nomor PO <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('nomor_po') is-invalid @enderror" 
                                        id="nomor_po" name="nomor_po" value="{{ old('nomor_po', $poNumber) }}" required>
@@ -62,7 +62,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="supplier_id" class="form-label">Supplier <span class="text-danger">*</span></label>
                                 <select class="form-control select2 @error('supplier_id') is-invalid @enderror" 
                                         id="supplier_id" name="supplier_id" required>
@@ -83,7 +83,7 @@
 
                     <div class="row">
                         <div class="col-md-4">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="tanggal_po" class="form-label">Tanggal PO <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('tanggal_po') is-invalid @enderror" 
                                        id="tanggal_po" name="tanggal_po" value="{{ old('tanggal_po', date('Y-m-d')) }}" required>
@@ -93,7 +93,7 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="tanggal_dibutuhkan" class="form-label">Tanggal Dibutuhkan <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('tanggal_dibutuhkan') is-invalid @enderror" 
                                        id="tanggal_dibutuhkan" name="tanggal_dibutuhkan" 
@@ -104,7 +104,7 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
                                 <select class="form-control @error('priority') is-invalid @enderror" 
                                         id="priority" name="priority" required>
@@ -126,7 +126,7 @@
                     <!-- Financial Information -->
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="remarks" class="form-label">Remarks</label>
                                 <textarea class="form-control @error('remarks') is-invalid @enderror" 
                                           id="remarks" name="remarks" rows="3">{{ old('remarks') }}</textarea>
@@ -136,7 +136,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="payment_remarks" class="form-label">Payment Remarks</label>
                                 <textarea class="form-control @error('payment_remarks') is-invalid @enderror" 
                                           id="payment_remarks" name="payment_remarks" rows="3">{{ old('payment_remarks') }}</textarea>
@@ -149,7 +149,7 @@
 
                     <div class="row">
                         <div class="col-md-3">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="ppn_percentage" class="form-label">PPN (%)</label>
                                 <input type="number" class="form-control @error('ppn_percentage') is-invalid @enderror" 
                                        id="ppn_percentage" name="ppn_percentage" min="0" max="100" step="0.01" 
@@ -160,7 +160,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="pph23_amount" class="form-label">PPH23</label>
                                 <input type="number" class="form-control @error('pph23_amount') is-invalid @enderror" 
                                        id="pph23_amount" name="pph23_amount" min="0" step="0.01" 
@@ -171,7 +171,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="discount_percentage" class="form-label">Discount (%)</label>
                                 <input type="number" class="form-control @error('discount_percentage') is-invalid @enderror" 
                                        id="discount_percentage" name="discount_percentage" min="0" max="100" step="0.01" 
@@ -182,7 +182,7 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="discount_amount" class="form-label">Discount Amount</label>
                                 <input type="number" class="form-control @error('discount_amount') is-invalid @enderror" 
                                        id="discount_amount" name="discount_amount" min="0" step="0.01" 
@@ -195,8 +195,18 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
+                        <div class="col-md-12">
+                            <div class="mb-1">
+                                <label for="keterangan" class="form-label">Keterangan</label>
+                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
+                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan') }}</textarea>
+                                @error('keterangan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="mb-1">
                                 <label class="form-label">
                                     <i data-feather="check-square" class="me-1"></i>
                                     Pilih Order List (Opsional)
@@ -246,16 +256,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
-                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan') }}</textarea>
-                                @error('keterangan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
+                        
                     </div>
 
                     <hr>
