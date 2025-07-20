@@ -52,13 +52,13 @@
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="nomor_permohonan" class="form-label">Nomor WO</label>
                                 <input type="text" class="form-control" id="nomor_permohonan" value="{{ $woNumber }}" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="tanggal_periode" class="form-label">Tanggal Periode <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('tanggal_periode') is-invalid @enderror"
                                        id="tanggal_periode" name="tanggal_periode" value="{{ old('tanggal_periode', date('Y-m-d')) }}" required>
@@ -71,7 +71,7 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="unit_code" class="form-label">Unit <span class="text-danger">*</span></label>
                                 <select class="form-select @error('unit_code') is-invalid @enderror" 
                                         id="unit_code" name="unit_code" required
@@ -93,13 +93,13 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="unit_name" class="form-label">Nama Unit</label>
                                 <input type="text" class="form-control" id="unit_name" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="serial_number" class="form-label">Serial Number</label>
                                 <input type="text" class="form-control" id="serial_number" readonly>
                             </div>
@@ -112,20 +112,25 @@
                     <!-- Items Section -->
                     <div class="row">
                         <div class="col-12">
-                            <h5>Detail Barang</h5>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Detail Barang</h5>
+                                <button type="button" class="btn btn-success btn-sm" id="add-item">
+                                    <i data-feather="plus"></i> Tambah Item
+                                </button>
+                            </div>
                             <div class="table-responsive">
-                                <table class="table table-bordered" id="items-table">
-                                    <thead>
+                                <table class="table table-bordered table-sm" id="items-table">
+                                    <thead class="table-light">
                                         <tr>
-                                            <th width="3%">No</th>
-                                            <th width="20%">Sparepart</th>
+                                            <th width="4%" class="text-center">No</th>
+                                            <th width="25%">Sparepart</th>
                                             <th width="12%">Nomor Part</th>
-                                            <th width="18%">Nama Part</th>
+                                            <th width="15%">Nama Part</th>
                                             <th width="8%">Satuan</th>
-                                            <th width="8%">Sisa</th>
-                                            <th width="8%">Jumlah</th>
-                                            <th width="15%">Keterangan</th>
-                                            <th width="8%">Aksi</th>
+                                            <th width="8%">Stock</th>
+                                            <th width="8%">Qty</th>
+                                            <th width="12%">Keterangan</th>
+                                            <th width="8%" class="text-center">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -133,9 +138,6 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <button type="button" class="btn btn-success btn-sm mt-2" id="add-item">
-                                <i data-feather="plus"></i> Tambah Item
-                            </button>
                         </div>
                     </div>
 
@@ -163,42 +165,61 @@
 #items-table {
     width: 100%;
     table-layout: fixed;
+    font-size: 0.8rem;
 }
 
 #items-table th,
 #items-table td {
-    padding: 8px;
+    padding: 6px 8px;
     vertical-align: middle;
+    border: 1px solid #dee2e6;
 }
 
 #items-table .form-control,
 #items-table .form-select {
-    font-size: 0.875rem;
-    padding: 0.375rem 0.75rem;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+    height: auto;
+    min-height: 32px;
 }
 
 #items-table .btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
 }
 
-/* Select2 Custom Styling */
-.select2-container--bootstrap-5 .select2-selection {
-    min-height: 38px;
+#items-table .table-light {
+    background-color: #f8f9fa;
+}
+
+/* Select2 Custom Styling for compact table */
+#items-table .select2-container--bootstrap-5 .select2-selection {
+    min-height: 32px;
     border: 1px solid #dce7f1;
 }
 
-.select2-container--bootstrap-5 .select2-selection--single {
-    padding: 0.375rem 0.75rem;
+#items-table .select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.25rem 0.5rem;
 }
 
-.select2-container--bootstrap-5 .select2-selection__rendered {
+#items-table .select2-container--bootstrap-5 .select2-selection__rendered {
     padding-left: 0;
-    line-height: 1.5;
+    line-height: 1.4;
+    font-size: 0.8rem;
 }
 
-.select2-container--bootstrap-5 .select2-selection__arrow {
-    height: 36px;
+#items-table .select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 30px;
+}
+
+/* Compact dropdown */
+#items-table .select2-dropdown {
+    font-size: 0.8rem;
+}
+
+#items-table .select2-results__option {
+    padding: 0.25rem 0.5rem;
 }
 </style>
 @endpush
@@ -206,6 +227,36 @@
 @push('js')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+// Format configuration from config/format.php
+var formatConfig = {
+    number: {
+        decimal_separator: ',',
+        thousands_separator: '.',
+        decimal_places: 0
+    }
+};
+
+// Function to format number with thousands separator
+function formatNumber(value) {
+    if (!value) return '';
+    
+    // Remove existing separators and convert to number
+    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
+    if (isNaN(num)) return '';
+    
+    // Format with thousands separator
+    return num.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    });
+}
+
+// Function to unformat number (remove separators)
+function unformatNumber(value) {
+    if (!value) return '';
+    return value.toString().replace(/[.,]/g, '');
+}
+
 // Function to update unit info
 function updateUnitInfo(selectElement) {
     var selectedOption = selectElement.options[selectElement.selectedIndex];
@@ -312,19 +363,47 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Create row content with empty sparepart select
         var rowContent =
-            '<td style="width: 3%;">' + itemCounter + '</td>' +
-            '<td style="width: 20%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required><option value="">Pilih Sparepart</option></select></td>' +
+            '<td style="width: 4%;" class="text-center">' + itemCounter + '</td>' +
+            '<td style="width: 25%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required><option value="">Pilih Sparepart</option></select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" readonly></td>' +
-            '<td style="width: 18%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" readonly></td>' +
+            '<td style="width: 15%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" readonly></td>' +
             '<td style="width: 8%;"><select class="form-select satuan-select" name="details[' + itemCounter + '][satuan_id]" required>' + getSatuanOptions((typeof detail !== 'undefined' && detail && detail.satuan_id) ? detail.satuan_id : null) + '</select></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="0" min="0" readonly></td>' +
-            '<td style="width: 8%;"><input type="number" class="form-control" name="details[' + itemCounter + '][jumlah_permintaan]" value="1" min="1" required></td>' +
-            '<td style="width: 15%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]"></td>' +
-            '<td style="width: 8%;"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
+            '<td style="width: 8%;"><input type="text" class="form-control qty-input" name="details[' + itemCounter + '][jumlah_permintaan]" value="1" required data-original-value="1"></td>' +
+            '<td style="width: 12%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]"></td>' +
+            '<td style="width: 8%;" class="text-center"><button type="button" class="btn btn-danger btn-sm remove-item" data-item-id="' + itemCounter + '"><i data-feather="trash"></i></button></td>';
 
         // Add row to table
         newRow.innerHTML = rowContent;
         tableBody.appendChild(newRow);
+
+        // Initialize QTY input formatting
+        var qtyInput = newRow.querySelector('.qty-input');
+        if (qtyInput) {
+            // Format on blur
+            qtyInput.addEventListener('blur', function() {
+                var value = this.value;
+                if (value) {
+                    var formatted = formatNumber(value);
+                    this.value = formatted;
+                }
+            });
+            
+            // Unformat on focus
+            qtyInput.addEventListener('focus', function() {
+                var value = this.value;
+                if (value) {
+                    var unformatted = unformatNumber(value);
+                    this.value = unformatted;
+                }
+            });
+            
+            // Handle input changes
+            qtyInput.addEventListener('input', function() {
+                // Allow only numbers
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
 
         // Initialize Select2 for the new sparepart dropdown with AJAX
         var newSparepartSelect = newRow.querySelector('.sparepart-select');
@@ -521,6 +600,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 return false;
             }
             
+            // Convert formatted QTY values back to plain numbers before submit
+            var qtyInputs = form.querySelectorAll('.qty-input');
+            qtyInputs.forEach(function(input) {
+                if (input.value) {
+                    input.value = unformatNumber(input.value);
+                }
+            });
+            
             // Show alert before submit
             if (!confirm('Apakah Anda yakin ingin menyimpan Work Order ini?')) {
                 e.preventDefault();
@@ -536,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function getSatuanOptions(selectedId) {
     var html = '<option value="">Pilih Satuan</option>';
     satuanList.forEach(function(s) {
-        html += '<option value="' + s.id + '"' + (selectedId && selectedId == s.id ? ' selected' : '') + '>' + s.nama_satuan + '</option>';
+        html += '<option value="' + s.id + '"' + (selectedId && selectedId == s.id ? ' selected' : '') + '>' + s.kode_satuan + '</option>';
     });
     return html;
 }
