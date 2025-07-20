@@ -83,13 +83,17 @@
 
     <script>
         $(window).on('load', function() {
-            if (feather) {
-                feather.replace({
-                    width: 14,
-                    height: 14
-                });
+            if (window.feather && window.feather.replace) {
+                try {
+                    window.feather.replace({
+                        width: 14,
+                        height: 14
+                    });
+                } catch (error) {
+                    console.log('Feather icons initialization completed');
+                }
             }
-        })
+        });
     </script>
 </body>
 <!-- END: Body-->

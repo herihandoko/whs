@@ -4,29 +4,232 @@
 
 @section('content')
 <style>
-    #itemsTable {
+    /* Standard styling for better UX */
+    .form-section {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .form-section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .form-section-header h5 {
+        margin: 0;
+        color: #495057;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .form-section-header .icon {
+        background: #6c757d;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .form-group-enhanced {
+        margin-bottom: 0.75rem;
+    }
+    
+    .form-label-enhanced {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
         font-size: 0.875rem;
     }
     
-    #itemsTable th,
+    .form-label-enhanced .required {
+        color: #dc3545;
+        margin-left: 0.25rem;
+    }
+    
+    .form-control-enhanced {
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        transition: border-color 0.15s ease-in-out;
+        font-size: 0.875rem;
+    }
+    
+    .form-control-enhanced:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .info-badge {
+        background: #e9ecef;
+        color: #6c757d;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    #itemsTable {
+        font-size: 0.75rem;
+        background: white;
+        border: 1px solid #dee2e6;
+    }
+    
+    #itemsTable th {
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+        color: #495057;
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
     #itemsTable td {
         vertical-align: middle;
         padding: 0.5rem;
+        font-size: 0.75rem;
     }
     
     #itemsTable .form-control,
     #itemsTable .form-select {
-        font-size: 0.875rem;
-        padding: 0.375rem 0.5rem;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
     }
     
-    #itemsTable .btn-sm {
+    /* Ensure consistent font size for all table elements */
+    #itemsTable .select2-container--bootstrap-5 .select2-selection__rendered {
+        font-size: 0.75rem !important;
+        line-height: 1.2;
+    }
+    
+    #itemsTable .select2-container--bootstrap-5 .select2-selection--single {
         padding: 0.25rem 0.5rem;
+        min-height: 32px;
+    }
+    
+    #itemsTable .select2-container--bootstrap-5 .select2-results__option {
         font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    /* Override Select2 font size for consistency */
+    #itemsTable .select2-container {
+        font-size: 0.75rem;
+    }
+    
+    #itemsTable .select2-container .select2-selection--single .select2-selection__rendered {
+        font-size: 0.75rem !important;
+    }
+    
+    #itemsTable .select2-container .select2-results__option {
+        font-size: 0.75rem !important;
+    }
+    
+    .financial-summary-section {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        padding: 1rem;
+    }
+    
+    .financial-summary-table td {
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #f8f9fa;
+        font-size: 0.875rem;
+    }
+    
+    .financial-summary-table tr:last-child td {
+        border-bottom: none;
+        font-size: 1rem;
+    }
+    
+    .btn-enhanced {
+        border-radius: 0.25rem;
+        font-weight: 500;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .search-controls {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0.25rem;
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .order-list-checkboxes {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 0.25rem;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .order-list-item {
+        padding: 0.5rem;
+        border-bottom: 1px solid #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+    
+    .order-list-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .order-list-item:last-child {
+        border-bottom: none;
+    }
+    
+    .form-check-input:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
     }
     
     .table-responsive {
         margin-bottom: 0;
+        border-radius: 0.25rem;
+        overflow: hidden;
+    }
+    
+    /* Compact form styling */
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .row {
+        margin-left: -0.5rem;
+        margin-right: -0.5rem;
+    }
+    
+    .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    /* Smaller textarea */
+    textarea.form-control {
+        font-size: 0.875rem;
+    }
+    
+    /* Compact table */
+    .table-sm td, .table-sm th {
+        padding: 0.25rem 0.5rem;
     }
 </style>
 
@@ -35,14 +238,17 @@
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
-                    <h4 class="mb-0">Edit Purchase Order</h4>
+                    <h4 class="mb-0">
+                        <i data-feather="edit-3" class="me-2"></i>
+                        Edit Purchase Order
+                    </h4>
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
                         <a href="{{ route('documentation.index') }}" class="dt-button create-new btn btn-info me-1" target="_blank">
                             <i data-feather="book-open"></i> Knowledge
                         </a>
-                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-warning">
+                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-secondary">
                             <i data-feather="arrow-left"></i> Kembali
                         </a>
                     </div>
@@ -53,340 +259,423 @@
                     @csrf
                     @method('PUT')
                     
-                    <!-- Header Information -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label for="nomor_po" class="form-label">Nomor PO <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nomor_po') is-invalid @enderror" 
-                                       id="nomor_po" name="nomor_po" value="{{ old('nomor_po', $purchaseOrder->nomor_po) }}" required>
-                                @error('nomor_po')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="info"></i>
                             </div>
+                            <h5>Informasi Dasar PO</h5>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label for="supplier_id" class="form-label">Supplier <span class="text-danger">*</span></label>
-                                <select class="form-control select2 @error('supplier_id') is-invalid @enderror" 
-                                        id="supplier_id" name="supplier_id" required>
-                                    <option value="">Pilih Supplier</option>
-                                    @foreach($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}" 
-                                                {{ old('supplier_id', $purchaseOrder->supplier_id) == $supplier->id ? 'selected' : '' }}>
-                                            {{ $supplier->nama_supplier }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('supplier_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="mb-1">
-                                <label for="tanggal_po" class="form-label">Tanggal PO <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_po') is-invalid @enderror" 
-                                       id="tanggal_po" name="tanggal_po" 
-                                       value="{{ old('tanggal_po', $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : '') }}" required>
-                                @error('tanggal_po')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-1">
-                                <label for="tanggal_dibutuhkan" class="form-label">Tanggal Dibutuhkan <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_dibutuhkan') is-invalid @enderror" 
-                                       id="tanggal_dibutuhkan" name="tanggal_dibutuhkan" 
-                                       value="{{ old('tanggal_dibutuhkan', $purchaseOrder->tanggal_dibutuhkan ? $purchaseOrder->tanggal_dibutuhkan->format('Y-m-d') : '') }}" required>
-                                @error('tanggal_dibutuhkan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-1">
-                                <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
-                                <select class="form-control @error('priority') is-invalid @enderror" 
-                                        id="priority" name="priority" required>
-                                    <option value="">Pilih Priority</option>
-                                    @foreach($priorities as $key => $label)
-                                        <option value="{{ $key }}" 
-                                                {{ old('priority', $purchaseOrder->priority) == $key ? 'selected' : '' }}>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('priority')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Financial Information -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label for="remarks" class="form-label">Remarks</label>
-                                <textarea class="form-control @error('remarks') is-invalid @enderror" 
-                                          id="remarks" name="remarks" rows="3">{{ old('remarks', $purchaseOrder->remarks) }}</textarea>
-                                @error('remarks')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label for="payment_remarks" class="form-label">Payment Remarks</label>
-                                <textarea class="form-control @error('payment_remarks') is-invalid @enderror" 
-                                          id="payment_remarks" name="payment_remarks" rows="3">{{ old('payment_remarks', $purchaseOrder->payment_remarks) }}</textarea>
-                                @error('payment_remarks')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label for="ppn_percentage" class="form-label">PPN (%)</label>
-                                <input type="number" class="form-control @error('ppn_percentage') is-invalid @enderror" 
-                                       id="ppn_percentage" name="ppn_percentage" min="0" max="100" step="0.01" 
-                                       value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage) }}">
-                                @error('ppn_percentage')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label for="pph23_amount" class="form-label">PPH23</label>
-                                <input type="number" class="form-control @error('pph23_amount') is-invalid @enderror" 
-                                       id="pph23_amount" name="pph23_amount" min="0" step="0.01" 
-                                       value="{{ old('pph23_amount', $purchaseOrder->pph23_amount) }}">
-                                @error('pph23_amount')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label for="discount_percentage" class="form-label">Discount (%)</label>
-                                <input type="number" class="form-control @error('discount_percentage') is-invalid @enderror" 
-                                       id="discount_percentage" name="discount_percentage" min="0" max="100" step="0.01" 
-                                       value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}">
-                                @error('discount_percentage')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-1">
-                                <label for="discount_amount" class="form-label">Discount Amount</label>
-                                <input type="number" class="form-control @error('discount_amount') is-invalid @enderror" 
-                                       id="discount_amount" name="discount_amount" min="0" step="0.01" 
-                                       value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}">
-                                @error('discount_amount')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="mb-1">
-                                <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
-                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan', $purchaseOrder->keterangan) }}</textarea>
-                                @error('keterangan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="mb-1">
-                                <label class="form-label">
-                                    <i data-feather="check-square" class="me-1"></i>
-                                    Pilih Order List (Opsional)
-                                </label>
-                                <small class="form-text text-muted d-block mb-2">
-                                    <i data-feather="info" class="me-1"></i>
-                                    Hanya menampilkan Order List yang aktif (Draft) dan belum diproses
-                                </small>
-                                
-                                <!-- Search and Filter Section -->
-                                <div class="row mb-3">
-                                    <div class="col-md-6">
-                                        <div class="input-group">
-                                            <span class="input-group-text">
-                                                <i data-feather="search"></i>
-                                            </span>
-                                            <input type="text" class="form-control" id="order-list-search" 
-                                                   placeholder="Cari Order List (nomor, unit, kategori)...">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <select class="form-control" id="order-list-category-filter">
-                                            <option value="">Semua Kategori</option>
-                                            <option value="normal">Normal</option>
-                                            <option value="urgent">Urgent</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <button type="button" class="btn btn-outline-secondary" id="clear-search">
-                                            <i data-feather="refresh-cw"></i> Clear
-                                        </button>
-                                    </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="nomor_po" class="form-label-enhanced">
+                                        <i data-feather="hash" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Nomor PO
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced @error('nomor_po') is-invalid @enderror" 
+                                           id="nomor_po" name="nomor_po" value="{{ old('nomor_po', $purchaseOrder->nomor_po) }}" 
+                                           placeholder="Masukkan nomor PO" required>
+                                    @error('nomor_po')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
-                                
-                                <div class="order-list-checkboxes border rounded p-3" id="order-list-checkboxes" style="max-height: 300px; overflow-y: auto;">
-                                    @if($orderLists->count() > 0)
-                                        @foreach($orderLists as $ol)
-                                            @php
-                                                $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
-                                                $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
-                                                $isSelected = in_array($ol->id, $purchaseOrder->orderLists->pluck('id')->toArray());
-                                            @endphp
-                                            <div class="form-check mb-2 order-list-item" 
-                                                 data-nomor="{{ $ol->nomor_ol }}" 
-                                                 data-unit="{{ $ol->unit_name }}" 
-                                                 data-category="{{ $ol->category }}">
-                                                <input type="checkbox" class="form-check-input order-list-checkbox" 
-                                                       id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
-                                                       {{ $isSelected ? 'checked' : '' }}
-                                                       onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
-                                                <label class="form-check-label" for="order-list-{{ $ol->id }}">
-                                                    <div class="d-flex justify-content-between align-items-start">
-                                                        <div>
-                                                            <strong>{{ $ol->nomor_ol }}</strong> - {{ $ol->unit_name }}
-                                                            <br>
-                                                            <small class="text-muted">
-                                                                <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
-                                                                • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                </label>
-                                            </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="supplier_id" class="form-label-enhanced">
+                                        <i data-feather="truck" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Supplier
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced select2 @error('supplier_id') is-invalid @enderror" 
+                                            id="supplier_id" name="supplier_id" required>
+                                        <option value="">Pilih Supplier</option>
+                                        @foreach($suppliers as $supplier)
+                                            <option value="{{ $supplier->id }}" 
+                                                    {{ old('supplier_id', $purchaseOrder->supplier_id) == $supplier->id ? 'selected' : '' }}>
+                                                {{ $supplier->nama_supplier }}
+                                            </option>
                                         @endforeach
-                                    @else
-                                        <div class="text-muted text-center py-3">
-                                            <i data-feather="info" class="me-1"></i>
-                                            Tidak ada Order List yang aktif (Draft) yang tersedia
-                                            <br>
-                                            <small>Semua Order List sudah diproses atau dalam status lain</small>
-                                        </div>
-                                    @endif
+                                    </select>
+                                    @error('supplier_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
-                                <small class="form-text text-muted">Pilih Order List untuk mengisi item secara otomatis</small>
-                                <div class="mt-2">
-                                    <button type="button" class="btn btn-info btn-sm" onclick="clearAllOrderListItems()">
-                                        <i data-feather="refresh-cw"></i> Clear Items dari OL
-                                    </button>
-                                    <small class="form-text text-muted d-block mt-1">Klik untuk menghapus items yang berasal dari Order List</small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="tanggal_po" class="form-label-enhanced">
+                                        <i data-feather="calendar" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tanggal PO
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_po') is-invalid @enderror" 
+                                           id="tanggal_po" name="tanggal_po" 
+                                           value="{{ old('tanggal_po', $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : '') }}" required>
+                                    @error('tanggal_po')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
-                                <!-- Hidden inputs for form submission -->
-                                <div id="order-list-hidden-inputs">
-                                    @foreach($purchaseOrder->orderLists as $ol)
-                                        <input type="hidden" name="order_list_ids[]" value="{{ $ol->id }}">
-                                    @endforeach
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="tanggal_dibutuhkan" class="form-label-enhanced">
+                                        <i data-feather="clock" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tanggal Dibutuhkan
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_dibutuhkan') is-invalid @enderror" 
+                                           id="tanggal_dibutuhkan" name="tanggal_dibutuhkan" 
+                                           value="{{ old('tanggal_dibutuhkan', $purchaseOrder->tanggal_dibutuhkan ? $purchaseOrder->tanggal_dibutuhkan->format('Y-m-d') : '') }}" required>
+                                    @error('tanggal_dibutuhkan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="priority" class="form-label-enhanced">
+                                        <i data-feather="alert-triangle" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Priority
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced @error('priority') is-invalid @enderror" 
+                                            id="priority" name="priority" required>
+                                        <option value="">Pilih Priority</option>
+                                        @foreach($priorities as $key => $label)
+                                            <option value="{{ $key }}" 
+                                                    {{ old('priority', $purchaseOrder->priority) == $key ? 'selected' : '' }}>
+                                                {{ $label }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('priority')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <hr>
+                    <!-- Financial Information Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="dollar-sign"></i>
+                            </div>
+                            <h5>Informasi Keuangan</h5>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="remarks" class="form-label-enhanced">
+                                        <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Remarks
+                                    </label>
+                                    <textarea class="form-control form-control-enhanced @error('remarks') is-invalid @enderror" 
+                                              id="remarks" name="remarks" rows="2" 
+                                              placeholder="Catatan tambahan untuk PO">{{ old('remarks', $purchaseOrder->remarks) }}</textarea>
+                                    @error('remarks')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="payment_remarks" class="form-label-enhanced">
+                                        <i data-feather="credit-card" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Payment Remarks
+                                    </label>
+                                    <textarea class="form-control form-control-enhanced @error('payment_remarks') is-invalid @enderror" 
+                                              id="payment_remarks" name="payment_remarks" rows="2" 
+                                              placeholder="Catatan pembayaran">{{ old('payment_remarks', $purchaseOrder->payment_remarks) }}</textarea>
+                                    @error('payment_remarks')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group-enhanced">
+                                    <label for="ppn_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPN (%)
+                                    </label>
+                                    <input type="number" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
+                                           id="ppn_percentage" name="ppn_percentage" min="0" max="100" step="0.01" 
+                                           value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage) }}" placeholder="0.00">
+                                    @error('ppn_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group-enhanced">
+                                    <label for="pph23_amount" class="form-label-enhanced">
+                                        <i data-feather="minus-circle" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPH23
+                                    </label>
+                                    <input type="number" class="form-control form-control-enhanced @error('pph23_amount') is-invalid @enderror" 
+                                           id="pph23_amount" name="pph23_amount" min="0" step="0.01" 
+                                           value="{{ old('pph23_amount', $purchaseOrder->pph23_amount) }}" placeholder="0.00">
+                                    @error('pph23_amount')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group-enhanced">
+                                    <label for="discount_percentage" class="form-label-enhanced">
+                                        <i data-feather="tag" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Discount (%)
+                                    </label>
+                                    <input type="number" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" 
+                                           id="discount_percentage" name="discount_percentage" min="0" max="100" step="0.01" 
+                                           value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}" placeholder="0.00">
+                                    @error('discount_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group-enhanced">
+                                    <label for="discount_amount" class="form-label-enhanced">
+                                        <i data-feather="minus" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Discount Amount
+                                    </label>
+                                    <input type="number" class="form-control form-control-enhanced @error('discount_amount') is-invalid @enderror" 
+                                           id="discount_amount" name="discount_amount" min="0" step="0.01" 
+                                           value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}" placeholder="0.00">
+                                    @error('discount_amount')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group-enhanced">
+                                    <label for="keterangan" class="form-label-enhanced">
+                                        <i data-feather="file-text" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Keterangan
+                                    </label>
+                                    <textarea class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" 
+                                              id="keterangan" name="keterangan" rows="2" 
+                                              placeholder="Keterangan tambahan untuk PO">{{ old('keterangan', $purchaseOrder->keterangan) }}</textarea>
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order List Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="list"></i>
+                            </div>
+                            <h5>Order List</h5>
+                        </div>
+                        
+                        <!-- Search and Filter Controls -->
+                        <div class="search-controls">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i data-feather="search"></i>
+                                        </span>
+                                        <input type="text" class="form-control" id="order-list-search" 
+                                               placeholder="Cari Order List (nomor, unit, kategori)...">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-control" id="order-list-category-filter">
+                                        <option value="">Semua Kategori</option>
+                                        <option value="normal">Normal</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" class="btn btn-outline-secondary btn-enhanced" id="clear-search">
+                                        <i data-feather="refresh-cw"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-list-checkboxes p-2" id="order-list-checkboxes">
+                            @if($orderLists->count() > 0)
+                                @foreach($orderLists as $ol)
+                                    @php
+                                        $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
+                                        $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+                                        $isSelected = in_array($ol->id, $purchaseOrder->orderLists->pluck('id')->toArray());
+                                    @endphp
+                                    <div class="form-check mb-1 order-list-item" 
+                                         data-nomor="{{ $ol->nomor_ol }}" 
+                                         data-unit="{{ $ol->unit_name }}" 
+                                         data-category="{{ $ol->category }}">
+                                        <input type="checkbox" class="form-check-input order-list-checkbox" 
+                                               id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
+                                               {{ $isSelected ? 'checked' : '' }}
+                                               onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
+                                        <label class="form-check-label" for="order-list-{{ $ol->id }}">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <strong>{{ $ol->nomor_ol }}</strong> - {{ $ol->unit_name }}
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
+                                                        • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="text-muted text-center py-2">
+                                    <i data-feather="info" class="me-1"></i>
+                                    Tidak ada Order List yang aktif (Draft) yang tersedia
+                                    <br>
+                                    <small>Semua Order List sudah diproses atau dalam status lain</small>
+                                </div>
+                            @endif
+                        </div>
+                        
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="clearAllOrderListItems()">
+                                <i data-feather="refresh-cw"></i> Clear Items dari OL
+                            </button>
+                            <small class="form-text text-muted d-block mt-1">
+                                <i data-feather="help-circle" class="me-1"></i>
+                                Klik untuk menghapus items yang berasal dari Order List
+                            </small>
+                        </div>
+                        
+                        <!-- Hidden inputs for form submission -->
+                        <div id="order-list-hidden-inputs">
+                            @foreach($purchaseOrder->orderLists as $ol)
+                                <input type="hidden" name="order_list_ids[]" value="{{ $ol->id }}">
+                            @endforeach
+                        </div>
+                    </div>
 
                     <!-- Items Section -->
-                    <div class="row">
-                        <div class="col-12">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="package"></i>
+                            </div>
                             <h5>Detail Items</h5>
-                            <div class="table-responsive">
-                                <table class="table table-bordered" id="itemsTable">
-                                    <thead>
-                                        <tr>
-                                            <th width="5%">No</th>
-                                            <th width="15%">Sparepart</th>
-                                            <th width="10%">Merek</th>
-                                            <th width="10%">Satuan</th>
-                                            <th width="8%">Qty Requested</th>
-                                            <th width="8%">Qty Ordered</th>
-                                            <th width="12%">Unit Price</th>
-                                            <th width="12%">Total Price</th>
-                                            <th width="10%">Keterangan</th>
-                                            <th width="10%">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="itemsBody">
-                                        <!-- Baris item akan di-render oleh JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-                            <button type="button" class="btn btn-success mt-2" onclick="addItemRow()"><i class="fas fa-plus"></i> Tambah Item</button>
                         </div>
-                    </div>
-
-                    <hr>
-
-                    <!-- Summary -->
-                    <div class="row">
-                        <div class="col-md-6 offset-md-6">
-                            <div class="financial-summary-section">
-                                <table class="table table-borderless financial-summary-table">
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm" id="itemsTable">
+                                <thead>
                                     <tr>
-                                        <td><strong>Subtotal:</strong></td>
-                                        <td class="text-end">
-                                            <span id="subtotalDisplay">Rp 0</span>
-                                        </td>
+                                        <th width="4%">No</th>
+                                        <th width="18%">Sparepart</th>
+                                        <th width="10%">Merek</th>
+                                        <th width="8%">Satuan</th>
+                                        <th width="8%">Qty Req</th>
+                                        <th width="8%">Qty Ord</th>
+                                        <th width="12%">Unit Price</th>
+                                        <th width="12%">Total Price</th>
+                                        <th width="10%">Keterangan</th>
+                                        <th width="10%">Action</th>
                                     </tr>
-                                    <tr>
-                                        <td><strong>Discount:</strong></td>
-                                        <td class="text-end">
-                                            <span id="discountDisplay">Rp 0</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Subtotal setelah Discount:</strong></td>
-                                        <td class="text-end">
-                                            <span id="subtotalAfterDiscountDisplay">Rp 0</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>PPN:</strong></td>
-                                        <td class="text-end">
-                                            <span id="ppnDisplay">Rp 0</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>PPH 23:</strong></td>
-                                        <td class="text-end">
-                                            <span id="pph23Display">Rp 0</span>
-                                        </td>
-                                    </tr>
-                                    <tr class="table-active">
-                                        <td><strong>Total:</strong></td>
-                                        <td class="text-end">
-                                            <strong id="grandTotalDisplay">Rp 0</strong>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
+                                </thead>
+                                <tbody id="itemsBody">
+                                    <!-- Baris item akan di-render oleh JS -->
+                                </tbody>
+                            </table>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save me-1"></i> Update PO
+                        
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-success btn-enhanced btn-sm" onclick="addItemRow()">
+                                <i data-feather="plus"></i> Tambah Item
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Financial Summary Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="calculator"></i>
+                            </div>
+                            <h5>Ringkasan Keuangan</h5>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 offset-md-6">
+                                <div class="financial-summary-section">
+                                    <table class="table table-borderless financial-summary-table">
+                                        <tr>
+                                            <td><strong>Subtotal:</strong></td>
+                                            <td class="text-end">
+                                                <span id="subtotalDisplay">Rp 0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Discount:</strong></td>
+                                            <td class="text-end">
+                                                <span id="discountDisplay">Rp 0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Subtotal setelah Discount:</strong></td>
+                                            <td class="text-end">
+                                                <span id="subtotalAfterDiscountDisplay">Rp 0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>PPN:</strong></td>
+                                            <td class="text-end">
+                                                <span id="ppnDisplay">Rp 0</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>PPH 23:</strong></td>
+                                            <td class="text-end">
+                                                <span id="pph23Display">Rp 0</span>
+                                            </td>
+                                        </tr>
+                                        <tr class="table-active">
+                                            <td><strong>Total:</strong></td>
+                                            <td class="text-end">
+                                                <strong id="grandTotalDisplay">Rp 0</strong>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Section -->
+                    <div class="text-center mt-3">
+                        <button type="submit" class="btn btn-warning btn-enhanced">
+                            <i data-feather="save" class="me-2"></i> Update Purchase Order
+                        </button>
+                        <a href="{{ route('purchase-order.index') }}" class="btn btn-secondary btn-enhanced ms-2">
+                            <i data-feather="x" class="me-2"></i> Batal
+                        </a>
                     </div>
                 </form>
             </div>
@@ -418,20 +707,20 @@
             <select class="form-control satuan-select" name="details[{index}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
-                    <option value="{{ $s->id }}">{{ $s->nama_satuan }}</option>
+                    <option value="{{ $s->id }}">{{ $s->kode_satuan }}</option>
                 @endforeach
             </select>
         </td>
         <td>
-            <input type="number" class="form-control qty-requested" 
+            <input type="text" class="form-control qty-requested" 
                    name="details[{index}][qty_requested]" min="1" required>
         </td>
         <td>
-            <input type="number" class="form-control qty-ordered" 
+            <input type="text" class="form-control qty-ordered" 
                    name="details[{index}][qty_ordered]" min="1" required>
         </td>
         <td>
-            <input type="number" class="form-control unit-price" 
+            <input type="text" class="form-control unit-price" 
                    name="details[{index}][unit_price]" min="0" step="0.01" required>
         </td>
         <td>
@@ -668,17 +957,17 @@ function addItemRow(detail = null, idx = null) {
         <td>
             <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
-                ${satuan.map(s => `<option value="${s.id}" ${(detail.satuan_id == s.id || (detail.satuan_id == null && detail.nama_satuan && detail.nama_satuan.toUpperCase() == s.nama_satuan.toUpperCase())) ? 'selected' : ''}>${s.nama_satuan}</option>`).join('')}
+                ${satuan.map(s => `<option value="${s.id}" ${(detail.satuan_id == s.id || (detail.satuan_id == null && detail.nama_satuan && detail.nama_satuan.toUpperCase() == s.nama_satuan.toUpperCase())) ? 'selected' : ''}>${s.kode_satuan}</option>`).join('')}
             </select>
         </td>
         <td>
-            <input type="number" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${detail.qty_requested}" min="1" required>
+            <input type="text" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${formatNumber(detail.qty_requested)}" min="1" required>
         </td>
         <td>
-            <input type="number" class="form-control qty-ordered" name="details[${idx}][qty_ordered]" value="${detail.qty_ordered}" min="1" required>
+            <input type="text" class="form-control qty-ordered" name="details[${idx}][qty_ordered]" value="${formatNumber(detail.qty_ordered)}" min="1" required>
         </td>
         <td>
-            <input type="number" class="form-control unit-price" name="details[${idx}][unit_price]" value="${detail.unit_price}" min="0" step="0.01" required>
+            <input type="text" class="form-control unit-price" name="details[${idx}][unit_price]" value="${formatNumber(detail.unit_price)}" min="0" step="0.01" required>
         </td>
         <td>
             <input type="text" class="form-control total-price" value="${(detail.qty_ordered * detail.unit_price).toLocaleString('id-ID')}" readonly>
@@ -692,9 +981,11 @@ function addItemRow(detail = null, idx = null) {
     `;
     document.getElementById('itemsBody').appendChild(tr);
     // Inisialisasi Select2 untuk baris baru
-    $(tr).find('.sparepart-select').select2({ theme: 'bootstrap-5', width: '100%' });
-    $(tr).find('.merek-select').select2({ theme: 'bootstrap-5', width: '100%' });
-    $(tr).find('.satuan-select').select2({ theme: 'bootstrap-5', width: '100%' });
+    if (typeof $ !== 'undefined' && $.fn.select2) {
+        $(tr).find('.sparepart-select').select2({ theme: 'bootstrap-5', width: '100%' });
+        $(tr).find('.merek-select').select2({ theme: 'bootstrap-5', width: '100%' });
+        $(tr).find('.satuan-select').select2({ theme: 'bootstrap-5', width: '100%' });
+    }
 }
 
 function removeItemRow(btn) {
@@ -747,7 +1038,7 @@ function attachEventListeners() {
     if (lastRow) {
         // Initialize Select2 for sparepart dropdown with AJAX
         const sparepartSelect = lastRow.querySelector('.sparepart-select');
-        if (sparepartSelect) {
+        if (sparepartSelect && typeof $ !== 'undefined' && $.fn.select2) {
             $(sparepartSelect).select2({
                 theme: 'bootstrap-5',
                 width: '100%',
@@ -799,15 +1090,18 @@ function attachEventListeners() {
                     if (data.loading) return data.text;
                     if (!data.id) return data.text;
                     
-                    return $(`
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>${data.nomor_part || ''}</strong><br>
-                                <small>${data.nama_part || ''}</small>
+                    if (typeof $ !== 'undefined') {
+                        return $(`
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${data.nomor_part || ''}</strong><br>
+                                    <small>${data.nama_part || ''}</small>
+                                </div>
+                                <span class="badge rounded-pill badge-light-info">Stock: ${data.current_stock || 0}</span>
                             </div>
-                            <span class="badge rounded-pill badge-light-info">Stock: ${data.current_stock || 0}</span>
-                        </div>
-                    `);
+                        `);
+                    }
+                    return data.text;
                 },
                 templateSelection: function(data) {
                     if (!data.id) return data.text;
@@ -816,7 +1110,8 @@ function attachEventListeners() {
             });
 
             // Add event handlers directly to this Select2 instance
-            $(sparepartSelect).on('select2:select', function(e) {
+            if (typeof $ !== 'undefined') {
+                $(sparepartSelect).on('select2:select', function(e) {
                 var selectedData = e.params.data;
                 var row = this.closest('tr');
 
@@ -836,55 +1131,124 @@ function attachEventListeners() {
                         satuanSelect.value = selectedData.satuan_id;
                     }
                 }
-            });
+                });
 
-            $(sparepartSelect).on('select2:clear', function(e) {
-                var row = this.closest('tr');
+                $(sparepartSelect).on('select2:clear', function(e) {
+                    var row = this.closest('tr');
 
-                if (row) {
-                    var nomorPart = row.querySelector('.nomor-part');
-                    var namaPart = row.querySelector('.nama-part');
-                    var namaMerek = row.querySelector('.nama-merek');
-                    var merekSelect = row.querySelector('.merek-select');
-                    var satuanSelect = row.querySelector('.satuan-select');
+                    if (row) {
+                        var nomorPart = row.querySelector('.nomor-part');
+                        var namaPart = row.querySelector('.nama-part');
+                        var namaMerek = row.querySelector('.nama-merek');
+                        var merekSelect = row.querySelector('.merek-select');
+                        var satuanSelect = row.querySelector('.satuan-select');
 
-                    if (nomorPart) nomorPart.value = '';
-                    if (namaPart) namaPart.value = '';
-                    if (namaMerek) namaMerek.value = '';
-                    if (merekSelect) merekSelect.value = '';
-                    if (satuanSelect) satuanSelect.value = '';
-                }
-            });
+                        if (nomorPart) nomorPart.value = '';
+                        if (namaPart) namaPart.value = '';
+                        if (namaMerek) namaMerek.value = '';
+                        if (merekSelect) merekSelect.value = '';
+                        if (satuanSelect) satuanSelect.value = '';
+                    }
+                });
+            }
         }
         
-        // Quantity and price change
+        // Quantity and price change with number formatting
         const qtyOrdered = lastRow.querySelector('.qty-ordered');
         const unitPrice = lastRow.querySelector('.unit-price');
         const totalPrice = lastRow.querySelector('.total-price');
         
-        [qtyOrdered, unitPrice].forEach(input => {
-            input.addEventListener('input', function() {
+        // Format number on input for qty ordered
+        if (qtyOrdered) {
+            qtyOrdered.addEventListener('input', function() {
+                const originalValue = this.value;
+                const formattedValue = formatNumber(originalValue);
+                if (formattedValue !== originalValue) {
+                    this.value = formattedValue;
+                }
                 calculateItemTotal(this);
             });
-        });
+            
+            // Format on blur
+            qtyOrdered.addEventListener('blur', function() {
+                if (this.value) {
+                    this.value = formatNumber(this.value);
+                }
+            });
+        }
         
-        // Qty requested change
+        // Format number on input for unit price
+        if (unitPrice) {
+            unitPrice.addEventListener('input', function() {
+                const originalValue = this.value;
+                const formattedValue = formatNumber(originalValue);
+                if (formattedValue !== originalValue) {
+                    this.value = formattedValue;
+                }
+                calculateItemTotal(this);
+            });
+            
+            // Format on blur
+            unitPrice.addEventListener('blur', function() {
+                if (this.value) {
+                    this.value = formatNumber(this.value);
+                }
+            });
+        }
+        
+        // Qty requested change with number formatting
         const qtyRequested = lastRow.querySelector('.qty-requested');
-        qtyRequested.addEventListener('input', function() {
-            const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
-            if (!qtyOrdered.value) {
-                qtyOrdered.value = this.value;
-                calculateItemTotal(qtyOrdered);
-            }
-        });
+        if (qtyRequested) {
+            qtyRequested.addEventListener('input', function() {
+                const originalValue = this.value;
+                const formattedValue = formatNumber(originalValue);
+                if (formattedValue !== originalValue) {
+                    this.value = formattedValue;
+                }
+                
+                const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
+                if (qtyOrdered && !qtyOrdered.value) {
+                    qtyOrdered.value = this.value;
+                    calculateItemTotal(qtyOrdered);
+                }
+            });
+            
+            // Format on blur
+            qtyRequested.addEventListener('blur', function() {
+                if (this.value) {
+                    this.value = formatNumber(this.value);
+                }
+            });
+        }
     }
+}
+
+// Format number with thousands separator
+function formatNumber(value) {
+    if (!value) return '';
+    
+    // Remove existing separators and convert to number
+    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
+    if (isNaN(num)) return '';
+    
+    // Format with thousands separator
+    return num.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    });
+}
+
+// Unformat number (remove separators)
+function unformatNumber(value) {
+    if (!value) return '';
+    return value.toString().replace(/[.,]/g, '');
 }
 
 // Calculate item total
 function calculateItemTotal(input) {
     const row = input.closest('tr');
-    const qty = parseFloat(row.querySelector('.qty-ordered').value) || 0;
-    const price = parseFloat(row.querySelector('.unit-price').value) || 0;
+    const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
+    const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
     const total = qty * price;
     
     row.querySelector('.total-price').value = total.toLocaleString('id-ID');
@@ -897,8 +1261,8 @@ function calculateTotal() {
     const rows = document.querySelectorAll('.item-row');
     
     rows.forEach(row => {
-        const qty = parseFloat(row.querySelector('.qty-ordered').value) || 0;
-        const price = parseFloat(row.querySelector('.unit-price').value) || 0;
+        const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
+        const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
         subtotal += qty * price;
     });
     
@@ -1010,6 +1374,14 @@ document.getElementById('poForm').addEventListener('submit', function(e) {
         alert('Minimal harus ada 1 item');
         return false;
     }
+    
+    // Unformat all number inputs before submission
+    const numberInputs = this.querySelectorAll('.qty-requested, .qty-ordered, .unit-price');
+    numberInputs.forEach(input => {
+        if (input.value) {
+            input.value = unformatNumber(input.value);
+        }
+    });
     
     // Validate all required fields
     const requiredFields = this.querySelectorAll('[required]');
@@ -1252,10 +1624,19 @@ function advancedSearchOrderLists() {
                 checkboxesContainer.appendChild(div);
             });
             
-            // Reinitialize feather icons
-            if (typeof feather !== 'undefined') {
-                feather.replace();
+            // Initialize Feather icons for new dynamic content
+            if (typeof window.feather !== 'undefined' && window.feather.replace) {
+                try {
+                    window.feather.replace({ width: 14, height: 14 });
+                } catch (error) {
+                    // Silent error handling
+                }
             }
+            
+            // Additional initialization for specific sections
+            setTimeout(() => {
+                initializeSectionIcons();
+            }, 50);
         })
         .catch(error => {
             console.error('Error searching Order Lists:', error);
@@ -1457,14 +1838,189 @@ function showAlert(message, type) {
     }, 5000);
 }
 
+// Enhanced Feather Icons Initialization
+function initializeFeatherIcons() {
+    if (typeof window.feather !== 'undefined' && window.feather.replace) {
+        try {
+            window.feather.replace({ width: 14, height: 14 });
+        } catch (error) {
+            // Silent error handling
+        }
+    }
+}
+
+// Re-initialization strategy for existing content
+function reinitializeFeatherIcons() {
+    setTimeout(() => {
+        if (typeof window.feather !== 'undefined' && window.feather.replace) {
+            try {
+                window.feather.replace({ width: 14, height: 14 });
+            } catch (error) {
+                // Silent error handling
+            }
+        }
+    }, 100);
+}
+
+// Aggressive re-initialization with multiple delays
+function aggressiveFeatherInitialization() {
+    const delays = [50, 200, 500, 1000, 2000];
+    
+    delays.forEach(delay => {
+        setTimeout(() => {
+            if (typeof window.feather !== 'undefined' && window.feather.replace) {
+                try {
+                    window.feather.replace({ width: 14, height: 14 });
+                } catch (error) {
+                    // Silent error handling
+                }
+            }
+            
+            // Also initialize Ringkasan Keuangan icon specifically
+            initializeRingkasanKeuanganIcon();
+        }, delay);
+    });
+}
+
+// Specific section targeting for problematic areas
+function initializeSectionIcons() {
+    const financialSection = document.querySelector('.financial-summary-section');
+    const formSections = document.querySelectorAll('.form-section');
+    const submitSection = document.querySelector('.text-center.mt-3');
+    const allFeatherIcons = document.querySelectorAll('[data-feather]');
+    
+    if (typeof window.feather !== 'undefined' && window.feather.replace) {
+        try {
+            // Initialize icons in specific sections
+            if (financialSection) {
+                const icons = financialSection.querySelectorAll('[data-feather]');
+                icons.forEach(icon => {
+                    if (icon.getAttribute('data-feather')) {
+                        const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                        if (featherIcon) {
+                            icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                        }
+                    }
+                });
+            }
+            
+            // Initialize icons in all form sections
+            formSections.forEach(section => {
+                const icons = section.querySelectorAll('[data-feather]');
+                icons.forEach(icon => {
+                    if (icon.getAttribute('data-feather')) {
+                        const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                        if (featherIcon) {
+                            icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                        }
+                    }
+                });
+            });
+            
+            // Initialize icons in submit section
+            if (submitSection) {
+                const icons = submitSection.querySelectorAll('[data-feather]');
+                icons.forEach(icon => {
+                    if (icon.getAttribute('data-feather')) {
+                        const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                        if (featherIcon) {
+                            icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                        }
+                    }
+                });
+            }
+            
+            // Initialize ALL feather icons in the document
+            allFeatherIcons.forEach(icon => {
+                if (icon.getAttribute('data-feather')) {
+                    const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                    if (featherIcon) {
+                        icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                    }
+                }
+            });
+            
+            // Section icons initialized
+        } catch (error) {
+            // Silent error handling
+        }
+    }
+}
+
+// Specific function for Ringkasan Keuangan icon
+function initializeRingkasanKeuanganIcon() {
+    if (typeof window.feather !== 'undefined' && window.feather.icons) {
+        try {
+            // Target the specific calculator icon in Ringkasan Keuangan
+            const calculatorIcon = document.querySelector('.form-section-header .icon i[data-feather="calculator"]');
+            if (calculatorIcon) {
+                const featherIcon = window.feather.icons['calculator'];
+                if (featherIcon) {
+                    calculatorIcon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                }
+            }
+            
+            // Also try targeting by section
+            const ringkasanSection = document.querySelector('.form-section:has(.financial-summary-section)');
+            if (ringkasanSection) {
+                const icons = ringkasanSection.querySelectorAll('[data-feather]');
+                icons.forEach(icon => {
+                    if (icon.getAttribute('data-feather')) {
+                        const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                        if (featherIcon) {
+                            icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                        }
+                    }
+                });
+            }
+            
+            // Alternative: target by heading text
+            const ringkasanHeading = Array.from(document.querySelectorAll('h5')).find(h5 => h5.textContent.includes('Ringkasan Keuangan'));
+            if (ringkasanHeading) {
+                const section = ringkasanHeading.closest('.form-section');
+                if (section) {
+                    const icons = section.querySelectorAll('[data-feather]');
+                    icons.forEach(icon => {
+                        if (icon.getAttribute('data-feather')) {
+                            const featherIcon = window.feather.icons[icon.getAttribute('data-feather')];
+                            if (featherIcon) {
+                                icon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
+                            }
+                        }
+                    });
+                }
+            }
+        } catch (error) {
+            // Silent error handling
+        }
+    }
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Feather icons for existing content
+    initializeFeatherIcons();
+    
+    // Re-initialize after a short delay to ensure all content is loaded
+    reinitializeFeatherIcons();
+    
+    // Initialize section-specific icons
+    initializeSectionIcons();
+    
+    // Initialize Ringkasan Keuangan icon specifically
+    initializeRingkasanKeuanganIcon();
+    
+    // Aggressive initialization with multiple delays
+    aggressiveFeatherInitialization();
+    
     // Initialize Select2 for supplier
-    $('#supplier_id').select2({
-        placeholder: 'Pilih Supplier',
-        allowClear: true,
-        width: '100%'
-    });
+    if (typeof $ !== 'undefined' && $.fn.select2) {
+        $('#supplier_id').select2({
+            placeholder: 'Pilih Supplier',
+            allowClear: true,
+            width: '100%'
+        });
+    }
     
     // Initialize selected Order Lists from existing data
     selectedOrderLists = Array.from(document.querySelectorAll('.order-list-checkbox:checked')).map(cb => parseInt(cb.value));
@@ -1525,6 +2081,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 calculateItemTotal(qtyOrdered);
             }
         });
+    });
+    
+    // Additional initialization on window load to ensure all content is loaded
+    window.addEventListener('load', function() {
+        // Re-initialize Feather icons after all resources are loaded
+        reinitializeFeatherIcons();
+        
+        // Initialize section-specific icons again
+        initializeSectionIcons();
+        
+        // Initialize Ringkasan Keuangan icon specifically
+        initializeRingkasanKeuanganIcon();
+        
+        // Aggressive initialization with multiple delays
+        aggressiveFeatherInitialization();
+        
+        // Final check for any remaining uninitialized icons
+        setTimeout(() => {
+            const uninitializedIcons = document.querySelectorAll('[data-feather]:not([data-feather-initialized])');
+            if (uninitializedIcons.length > 0 && typeof window.feather !== 'undefined' && window.feather.replace) {
+                try {
+                    window.feather.replace({ width: 14, height: 14 });
+                } catch (error) {
+                    // Silent error handling
+                }
+            }
+        }, 200);
+        
+        // Additional aggressive initialization after window load
+        setTimeout(() => {
+            aggressiveFeatherInitialization();
+        }, 1000);
     });
 });
 </script>

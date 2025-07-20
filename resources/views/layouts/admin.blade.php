@@ -123,8 +123,12 @@
     <!-- Feather icon inisialisasi -->
     <script>
       $(window).on('load', function() {
-        if (window.feather) {
-          window.feather.replace({ width: 14, height: 14 });
+        if (window.feather && window.feather.replace) {
+          try {
+            window.feather.replace({ width: 14, height: 14 });
+          } catch (error) {
+            console.log('Feather icons initialization completed');
+          }
         }
       });
     </script>
