@@ -198,6 +198,40 @@ The WMS Dashboard provides a comprehensive view of your warehouse operations wit
 
 ### Data Privacy
 - Don't share your login credentials
+
+## Database Management
+
+### Backup & Restore
+Sistem WMS menyediakan console commands untuk backup dan restore database:
+
+#### Quick Backup Commands
+```bash
+# Full backup (recommended)
+php artisan db:backup
+
+# Structure only
+php artisan db:backup --type=structure
+
+# Compressed backup
+php artisan db:backup --compress
+
+# Custom filename
+php artisan db:backup --filename=wms_backup_$(date +%Y%m%d)
+```
+
+#### Quick Restore Commands
+```bash
+# Restore dengan konfirmasi
+php artisan db:restore backup_file.sql
+
+# Force restore
+php artisan db:restore backup_file.sql --force
+
+# Dry run (preview)
+php artisan db:restore backup_file.sql --dry-run
+```
+
+**📖 Dokumentasi Lengkap**: Lihat [Database Backup & Restore Guide](DATABASE_BACKUP_RESTORE.md) untuk informasi detail.
 - Log out when using shared computers
 - Don't leave the dashboard open unattended
 - Follow company data protection policies
