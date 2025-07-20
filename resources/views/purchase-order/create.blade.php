@@ -217,7 +217,7 @@
                                 </small>
                                 
                                 <!-- Search and Filter Section -->
-                                <div class="row mb-3">
+                                <div class="row mb-1">
                                     <div class="col-md-6">
                                         <div class="input-group">
                                             <span class="input-group-text">
