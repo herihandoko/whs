@@ -18,6 +18,8 @@ class PurchaseOrder extends Model
     protected $fillable = [
         'nomor_po',
         'supplier_id',
+        'jenis_barang_id',
+        'is_manual_input',
         'supplier_name',
         'supplier_address',
         'supplier_phone',
@@ -67,6 +69,7 @@ class PurchaseOrder extends Model
         'calculated_subtotal_after_discount' => 'decimal:2',
         'calculated_ppn_amount' => 'decimal:2',
         'calculated_grand_total' => 'decimal:2',
+        'is_manual_input' => 'boolean',
         'approved_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'rejected_at' => 'datetime',
@@ -175,9 +178,19 @@ class PurchaseOrder extends Model
         return $this->belongsTo(MasterSupplier::class, 'supplier_id');
     }
 
+    public function jenisBarang()
+    {
+        return $this->belongsTo(MasterJenisBarang::class, 'jenis_barang_id');
+    }
+
     public function orderLists()
     {
         return $this->belongsToMany(OrderList::class, 'purchase_order_order_list', 'purchase_order_id', 'order_list_id');
+    }
+
+    public function biayaTambahan()
+    {
+        return $this->hasMany(PurchaseOrderBiayaTambahan::class, 'purchase_order_id');
     }
 
     public function creator()

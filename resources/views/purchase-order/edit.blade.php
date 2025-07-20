@@ -245,10 +245,7 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('documentation.index') }}" class="dt-button create-new btn btn-info me-1" target="_blank">
-                            <i data-feather="book-open"></i> Knowledge
-                        </a>
-                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-secondary">
+                        <a href="{{ route('purchase-order.index') }}" class="dt-button create-new btn btn-warning">
                             <i data-feather="arrow-left"></i> Kembali
                         </a>
                     </div>
@@ -269,7 +266,7 @@
                         </div>
                         
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group-enhanced">
                                     <label for="nomor_po" class="form-label-enhanced">
                                         <i data-feather="hash" class="me-1" style="width: 14px; height: 14px;"></i>
@@ -284,7 +281,7 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group-enhanced">
                                     <label for="supplier_id" class="form-label-enhanced">
                                         <i data-feather="truck" class="me-1" style="width: 14px; height: 14px;"></i>
@@ -302,6 +299,28 @@
                                         @endforeach
                                     </select>
                                     @error('supplier_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="jenis_barang_id" class="form-label-enhanced">
+                                        <i data-feather="package" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Jenis Barang
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" 
+                                            id="jenis_barang_id" name="jenis_barang_id" required onchange="handleJenisBarangChange()">
+                                        <option value="">Pilih Jenis Barang</option>
+                                        @foreach($jenisBarang as $jenis)
+                                            <option value="{{ $jenis->id }}" 
+                                                    {{ old('jenis_barang_id', $purchaseOrder->jenis_barang_id) == $jenis->id ? 'selected' : '' }}>
+                                                {{ $jenis->nama_jenis }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('jenis_barang_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -411,9 +430,10 @@
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPN (%)
                                     </label>
-                                    <input type="number" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
-                                           id="ppn_percentage" name="ppn_percentage" min="0" max="100" step="0.01" 
-                                           value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage) }}" placeholder="0.00">
+                                    <input type="text" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
+                                           id="ppn_percentage" name="ppn_percentage" 
+                                           value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage) }}" placeholder="0" 
+                                           oninput="formatNumberInput(this)">
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -425,9 +445,10 @@
                                         <i data-feather="minus-circle" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPH23
                                     </label>
-                                    <input type="number" class="form-control form-control-enhanced @error('pph23_amount') is-invalid @enderror" 
-                                           id="pph23_amount" name="pph23_amount" min="0" step="0.01" 
-                                           value="{{ old('pph23_amount', $purchaseOrder->pph23_amount) }}" placeholder="0.00">
+                                    <input type="text" class="form-control form-control-enhanced @error('pph23_amount') is-invalid @enderror" 
+                                           id="pph23_amount" name="pph23_amount" 
+                                           value="{{ old('pph23_amount', $purchaseOrder->pph23_amount) }}" placeholder="0" 
+                                           oninput="formatNumberInput(this)">
                                     @error('pph23_amount')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -439,9 +460,10 @@
                                         <i data-feather="tag" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Discount (%)
                                     </label>
-                                    <input type="number" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" 
-                                           id="discount_percentage" name="discount_percentage" min="0" max="100" step="0.01" 
-                                           value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}" placeholder="0.00">
+                                    <input type="text" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" 
+                                           id="discount_percentage" name="discount_percentage" 
+                                           value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}" placeholder="0" 
+                                           oninput="formatNumberInput(this)">
                                     @error('discount_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -453,9 +475,10 @@
                                         <i data-feather="minus" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Discount Amount
                                     </label>
-                                    <input type="number" class="form-control form-control-enhanced @error('discount_amount') is-invalid @enderror" 
-                                           id="discount_amount" name="discount_amount" min="0" step="0.01" 
-                                           value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}" placeholder="0.00">
+                                    <input type="text" class="form-control form-control-enhanced @error('discount_amount') is-invalid @enderror" 
+                                           id="discount_amount" name="discount_amount" 
+                                           value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}" placeholder="0" 
+                                           oninput="formatNumberInput(this)">
                                     @error('discount_amount')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -510,7 +533,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-3">
-                                    <button type="button" class="btn btn-outline-secondary btn-enhanced" id="clear-search">
+                                    <button type="button" class="btn btn-outline-secondary" id="clear-search">
                                         <i data-feather="refresh-cw"></i> Clear
                                     </button>
                                 </div>
@@ -613,11 +636,44 @@
                         </div>
                     </div>
 
+                    <!-- Biaya Tambahan Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="plus-circle"></i>
+                            </div>
+                            <h5>Biaya Tambahan</h5>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm" id="biayaTambahanTable" style="font-size: 0.875rem;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 5%; font-size: 0.75rem;">No</th>
+                                        <th style="width: 35%; font-size: 0.75rem;">Jenis Biaya</th>
+                                        <th style="width: 25%; font-size: 0.75rem;">Nominal</th>
+                                        <th style="width: 25%; font-size: 0.75rem;">Keterangan</th>
+                                        <th style="width: 10%; font-size: 0.75rem;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="biayaTambahanTableBody">
+                                    <!-- Biaya tambahan rows will be added here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="addBiayaTambahan()">
+                                <i data-feather="plus"></i> Tambah Biaya
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Financial Summary Section -->
                     <div class="form-section">
                         <div class="form-section-header">
                             <div class="icon">
-                                <i data-feather="calculator"></i>
+                                <i data-feather="dollar-sign"></i>
                             </div>
                             <h5>Ringkasan Keuangan</h5>
                         </div>
@@ -656,6 +712,12 @@
                                                 <span id="pph23Display">Rp 0</span>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <td><strong>Biaya Tambahan:</strong></td>
+                                            <td class="text-end">
+                                                <span id="biayaTambahanDisplay">Rp 0</span>
+                                            </td>
+                                        </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
                                             <td class="text-end">
@@ -669,13 +731,10 @@
                     </div>
 
                     <!-- Submit Section -->
-                    <div class="text-center mt-3">
-                        <button type="submit" class="btn btn-warning btn-enhanced">
+                    <div class="text-left mt-1">
+                        <button type="submit" class="btn btn-success">
                             <i data-feather="save" class="me-2"></i> Update Purchase Order
                         </button>
-                        <a href="{{ route('purchase-order.index') }}" class="btn btn-secondary btn-enhanced ms-2">
-                            <i data-feather="x" class="me-2"></i> Batal
-                        </a>
                     </div>
                 </form>
             </div>
@@ -688,20 +747,31 @@
     <tr class="item-row">
         <td class="item-no"></td>
         <td>
-            <select class="form-control sparepart-select" name="details[{index}][sparepart_id]" required>
+            <!-- Sparepart Dropdown (for non-OTHERS) -->
+            <select class="form-control sparepart-select" name="details[{index}][sparepart_id]">
                 <option value="">Pilih Sparepart</option>
             </select>
             <input type="hidden" name="details[{index}][nomor_part]" class="nomor-part">
             <input type="hidden" name="details[{index}][nama_part]" class="nama-part">
             <input type="hidden" name="details[{index}][nama_merek]" class="nama-merek">
+            
+            <!-- Manual Input Fields (for OTHERS) -->
+            <div class="manual-input-fields" style="display: none;">
+                <input type="text" class="form-control" name="details[{index}][nomor_part]" placeholder="Nomor Part">
+                <input type="text" class="form-control mt-1" name="details[{index}][nama_part]" placeholder="Nama Part">
+            </div>
         </td>
         <td>
-            <select class="form-control merek-select" name="details[{index}][merek_id]" required>
+            <!-- Merek Dropdown (for non-OTHERS) -->
+            <select class="form-control merek-select" name="details[{index}][merek_id]">
                 <option value="">Pilih Merek</option>
                 @foreach($merek as $m)
                     <option value="{{ $m->id }}">{{ $m->nama_merek }}</option>
                 @endforeach
             </select>
+            
+            <!-- Manual Merek Input (for OTHERS) -->
+            <input type="text" class="form-control manual-merek-input" name="details[{index}][nama_merek]" placeholder="Nama Merek" style="display: none;">
         </td>
         <td>
             <select class="form-control satuan-select" name="details[{index}][satuan_id]" required>
@@ -713,15 +783,18 @@
         </td>
         <td>
             <input type="text" class="form-control qty-requested" 
-                   name="details[{index}][qty_requested]" min="1" required>
+                   name="details[{index}][qty_requested]" min="1" required
+                   oninput="formatNumberInput(this)">
         </td>
         <td>
             <input type="text" class="form-control qty-ordered" 
-                   name="details[{index}][qty_ordered]" min="1" required>
+                   name="details[{index}][qty_ordered]" min="1" required
+                   oninput="formatNumberInput(this)">
         </td>
         <td>
             <input type="text" class="form-control unit-price" 
-                   name="details[{index}][unit_price]" min="0" step="0.01" required>
+                   name="details[{index}][unit_price]" min="0" step="0.01" required
+                   oninput="formatNumberInput(this)">
         </td>
         <td>
             <input type="text" class="form-control total-price" readonly>
@@ -731,6 +804,37 @@
         </td>
         <td>
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+<!-- Biaya Tambahan Template (Hidden) -->
+<template id="biayaTambahanTemplate">
+    <tr class="biaya-tambahan-row">
+        <td class="biaya-no" style="font-size: 0.75rem;"></td>
+        <td>
+            <select class="form-control form-control-sm biaya-tambahan-select" name="biaya_tambahan[{index}][master_biaya_tambahan_id]" onchange="updateBiayaNama(this)" style="font-size: 0.75rem;">
+                <option value="">Pilih Jenis Biaya</option>
+                @foreach($biayaTambahan as $bt)
+                    <option value="{{ $bt->id }}" data-nama="{{ $bt->nama_biaya }}">{{ $bt->nama_biaya }}</option>
+                @endforeach
+            </select>
+            <input type="hidden" name="biaya_tambahan[{index}][nama_biaya]" class="nama-biaya">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm nominal-biaya" 
+                   name="biaya_tambahan[{index}][nominal]" 
+                   placeholder="0" 
+                   oninput="formatNumberInput(this)" 
+                   style="font-size: 0.75rem;">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="biaya_tambahan[{index}][keterangan]" placeholder="Keterangan (opsional)" style="font-size: 0.75rem;">
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeBiayaTambahan(this)" style="font-size: 0.75rem;">
                 <i class="fas fa-trash"></i>
             </button>
         </td>
@@ -897,9 +1001,9 @@
             'nama_merek' => $d->nama_merek,
             'satuan_id' => $d->satuan_id ?? null,
             'nama_satuan' => $d->nama_satuan ?? null,
-            'qty_requested' => $d->qty_requested,
-            'qty_ordered' => $d->qty_ordered,
-            'unit_price' => $d->unit_price,
+            'qty_requested' => (int)$d->qty_requested,
+            'qty_ordered' => (int)$d->qty_ordered,
+            'unit_price' => (float)$d->unit_price,
             'keterangan' => $d->keterangan,
         ];
     });
@@ -908,6 +1012,8 @@ var spareparts = @json($spareparts);
 var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
+
+console.log('Existing details from database:', existingDetails);
 
 let itemCounter = 0;
 
@@ -920,6 +1026,12 @@ function renderItems() {
 }
 
 function addItemRow(detail = null, idx = null) {
+    console.log('addItemRow called with detail:', detail);
+    if (detail && detail.unit_price !== undefined) {
+        console.log('Unit price from database:', detail.unit_price, 'Type:', typeof detail.unit_price);
+        console.log('Formatted unit price:', formatNumber(detail.unit_price));
+    }
+    
     itemCounter++;
     if (idx === null) idx = itemCounter - 1;
     detail = detail || {
@@ -940,19 +1052,30 @@ function addItemRow(detail = null, idx = null) {
     tr.innerHTML = `
         <td class="item-no">${itemCounter}</td>
         <td>
-            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]" required>
+            <!-- Sparepart Dropdown (for non-OTHERS) -->
+            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]">
                 <option value="">Pilih Sparepart</option>
                 ${spareparts.map(sp => `<option value="${sp.id}" ${detail.sparepart_id == sp.id ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`).join('')}
             </select>
             <input type="hidden" name="details[${idx}][nomor_part]" class="nomor-part" value="${detail.nomor_part || ''}">
             <input type="hidden" name="details[${idx}][nama_part]" class="nama-part" value="${detail.nama_part || ''}">
             <input type="hidden" name="details[${idx}][nama_merek]" class="nama-merek" value="${detail.nama_merek || ''}">
+            
+            <!-- Manual Input Fields (for OTHERS) -->
+            <div class="manual-input-fields" style="display: none;">
+                <input type="text" class="form-control" name="details[${idx}][nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}">
+                <input type="text" class="form-control mt-1" name="details[${idx}][nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}">
+            </div>
         </td>
         <td>
-            <select class="form-control merek-select" name="details[${idx}][merek_id]" required>
+            <!-- Merek Dropdown (for non-OTHERS) -->
+            <select class="form-control merek-select" name="details[${idx}][merek_id]">
                 <option value="">Pilih Merek</option>
                 ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.nama_merek}</option>`).join('')}
             </select>
+            
+            <!-- Manual Merek Input (for OTHERS) -->
+            <input type="text" class="form-control manual-merek-input" name="details[${idx}][nama_merek]" placeholder="Nama Merek" value="${detail.nama_merek || ''}" style="display: none;">
         </td>
         <td>
             <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required>
@@ -961,13 +1084,13 @@ function addItemRow(detail = null, idx = null) {
             </select>
         </td>
         <td>
-            <input type="text" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${formatNumber(detail.qty_requested)}" min="1" required>
+            <input type="text" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${formatNumber(detail.qty_requested)}" min="1" required oninput="formatNumberInput(this)">
         </td>
         <td>
-            <input type="text" class="form-control qty-ordered" name="details[${idx}][qty_ordered]" value="${formatNumber(detail.qty_ordered)}" min="1" required>
+            <input type="text" class="form-control qty-ordered" name="details[${idx}][qty_ordered]" value="${formatNumber(detail.qty_ordered)}" min="1" required oninput="formatNumberInput(this)">
         </td>
         <td>
-            <input type="text" class="form-control unit-price" name="details[${idx}][unit_price]" value="${formatNumber(detail.unit_price)}" min="0" step="0.01" required>
+            <input type="text" class="form-control unit-price" name="details[${idx}][unit_price]" value="${formatNumber(detail.unit_price)}" min="0" step="0.01" required oninput="formatNumberInput(this)">
         </td>
         <td>
             <input type="text" class="form-control total-price" value="${(detail.qty_ordered * detail.unit_price).toLocaleString('id-ID')}" readonly>
@@ -995,6 +1118,22 @@ function removeItemRow(btn) {
 
 document.addEventListener('DOMContentLoaded', function() {
     renderItems();
+    
+    // Initialize conditional display based on current jenis barang selection
+    const jenisBarangSelect = document.getElementById('jenis_barang_id');
+    if (jenisBarangSelect && jenisBarangSelect.value) {
+        handleJenisBarangChange();
+    } else {
+        // If no jenis barang selected yet, hide all manual inputs by default
+        const itemRows = document.querySelectorAll('.item-row');
+        itemRows.forEach(row => {
+            const manualInputFields = row.querySelector('.manual-input-fields');
+            const manualMerekInput = row.querySelector('.manual-merek-input');
+            
+            if (manualInputFields) manualInputFields.style.display = 'none';
+            if (manualMerekInput) manualMerekInput.style.display = 'none';
+        });
+    }
 });
 
 // Add item to table
@@ -1013,6 +1152,22 @@ function addItem() {
     itemIndex++;
     updateItemNumbers();
     attachEventListeners();
+    
+    // Apply conditional display based on current jenis barang selection
+    const jenisBarangSelect = document.getElementById('jenis_barang_id');
+    if (jenisBarangSelect && jenisBarangSelect.value) {
+        handleJenisBarangChange();
+    } else {
+        // If no jenis barang selected yet, hide manual inputs for the new row
+        const lastRow = tbody.lastElementChild;
+        if (lastRow) {
+            const manualInputFields = lastRow.querySelector('.manual-input-fields');
+            const manualMerekInput = lastRow.querySelector('.manual-merek-input');
+            
+            if (manualInputFields) manualInputFields.style.display = 'none';
+            if (manualMerekInput) manualMerekInput.style.display = 'none';
+        }
+    }
 }
 
 // Remove item from table
@@ -1227,8 +1382,8 @@ function attachEventListeners() {
 function formatNumber(value) {
     if (!value) return '';
     
-    // Remove existing separators and convert to number
-    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
+    // Convert to number first, then format
+    var num = parseFloat(value);
     if (isNaN(num)) return '';
     
     // Format with thousands separator
@@ -1238,11 +1393,7 @@ function formatNumber(value) {
     });
 }
 
-// Unformat number (remove separators)
-function unformatNumber(value) {
-    if (!value) return '';
-    return value.toString().replace(/[.,]/g, '');
-}
+// Unformat number (remove separators) - REMOVED DUPLICATE
 
 // Calculate item total
 function calculateItemTotal(input) {
@@ -2114,6 +2265,507 @@ document.addEventListener('DOMContentLoaded', function() {
             aggressiveFeatherInitialization();
         }, 1000);
     });
+    
+    // Initialize biaya tambahan
+    initializeBiayaTambahan();
+    
+    // Load existing biaya tambahan data
+    loadExistingBiayaTambahan();
 });
+
+// Number formatting functions
+function formatNumber(value) {
+    if (!value) return '';
+    console.log('formatNumber input:', value, 'Type:', typeof value);
+    
+    // Remove existing separators and convert to number
+    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
+    if (isNaN(num)) return '';
+    
+    // Format with thousands separator (Indonesian format: 1,234.56)
+    const formatted = num.toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    });
+    console.log('formatNumber result:', formatted);
+    return formatted;
+}
+
+function unformatNumber(value) {
+    if (!value) return '';
+    console.log('unformatNumber input:', value, 'Type:', typeof value);
+    
+    // Convert to string
+    let result = value.toString().trim();
+    
+    // Remove ALL separators (commas and dots)
+    // For US format: 500,000 -> 500000
+    result = result.replace(/[,.]/g, ''); // Remove ALL commas and dots
+    
+    // Ensure it's a valid number
+    if (result === '' || isNaN(result)) {
+        console.log('unformatNumber result: invalid number, returning 0');
+        return '0';
+    }
+    
+    console.log('unformatNumber result:', result);
+    return result;
+}
+
+// Input formatting functions for real-time formatting
+function formatNumberInput(input) {
+    var value = input.value;
+    console.log('formatNumberInput called with:', value);
+    
+    if (value) {
+        // Remove all non-numeric characters except decimal point and comma
+        value = value.replace(/[^0-9.,]/g, '');
+        console.log('After cleaning:', value);
+        
+        if (value) {
+            var formatted = formatNumber(value);
+            console.log('Formatted result:', formatted);
+            input.value = formatted;
+        }
+    }
+    calculateTotal();
+}
+
+function unformatNumberInput(input) {
+    var value = input.value;
+    console.log('unformatNumberInput called with:', value);
+    
+    if (value) {
+        var unformatted = unformatNumber(value);
+        console.log('Unformatted result:', unformatted);
+        input.value = unformatted;
+    }
+}
+
+// Biaya Tambahan Functions
+let biayaTambahanIndex = 0;
+
+function addBiayaTambahan() {
+    const template = document.getElementById('biayaTambahanTemplate');
+    const tbody = document.getElementById('biayaTambahanTableBody');
+    const clone = template.content.cloneNode(true);
+    
+    // Replace {index} placeholder
+    const inputs = clone.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.name = input.name.replace('{index}', biayaTambahanIndex);
+    });
+    
+    tbody.appendChild(clone);
+    biayaTambahanIndex++;
+    updateBiayaTambahanNumbers();
+    
+    // Add event listener to nominal input
+    const lastRow = tbody.lastElementChild;
+    const nominalInput = lastRow.querySelector('.nominal-biaya');
+    if (nominalInput) {
+        nominalInput.addEventListener('input', function() {
+            calculateTotal();
+        });
+    }
+    
+    calculateTotal();
+}
+
+function removeBiayaTambahan(button) {
+    button.closest('tr').remove();
+    updateBiayaTambahanNumbers();
+    calculateTotal();
+}
+
+function updateBiayaTambahanNumbers() {
+    const rows = document.querySelectorAll('.biaya-tambahan-row');
+    rows.forEach((row, index) => {
+        row.querySelector('.biaya-no').textContent = index + 1;
+    });
+}
+
+function updateBiayaNama(select) {
+    const row = select.closest('tr');
+    const option = select.options[select.selectedIndex];
+    const namaBiayaInput = row.querySelector('.nama-biaya');
+    
+    if (option.value && option.dataset.nama) {
+        namaBiayaInput.value = option.dataset.nama;
+    } else {
+        namaBiayaInput.value = '';
+    }
+}
+
+function initializeBiayaTambahan() {
+    // Add first biaya tambahan row if table is empty
+    const tbody = document.getElementById('biayaTambahanTableBody');
+    if (tbody && tbody.children.length === 0) {
+        addBiayaTambahan();
+    }
+}
+
+// Handle Jenis Barang Change
+function handleJenisBarangChange() {
+    console.log('handleJenisBarangChange called'); // Debug log
+    
+    const jenisBarangSelect = document.getElementById('jenis_barang_id');
+    if (!jenisBarangSelect) {
+        console.log('jenis_barang_id not found'); // Debug log
+        return;
+    }
+    
+    const selectedOption = jenisBarangSelect.options[jenisBarangSelect.selectedIndex];
+    const isOthers = selectedOption && selectedOption.text === 'OTHERS';
+    
+    console.log('Selected option:', selectedOption ? selectedOption.text : 'none'); // Debug log
+    console.log('Is OTHERS:', isOthers); // Debug log
+    
+    // Get all item rows
+    const itemRows = document.querySelectorAll('.item-row');
+    console.log('Found item rows:', itemRows.length); // Debug log
+    
+    itemRows.forEach((row, index) => {
+        console.log(`Processing row ${index + 1}`); // Debug log
+        
+        const sparepartSelect = row.querySelector('.sparepart-select');
+        const merekSelect = row.querySelector('.merek-select');
+        const manualMerekInput = row.querySelector('.manual-merek-input');
+        const manualInputFields = row.querySelector('.manual-input-fields');
+        
+        console.log('Elements found:', {
+            sparepartSelect: !!sparepartSelect,
+            merekSelect: !!merekSelect,
+            manualMerekInput: !!manualMerekInput,
+            manualInputFields: !!manualInputFields
+        }); // Debug log
+        
+        if (isOthers) {
+            console.log(`Row ${index + 1}: Switching to OTHERS mode`); // Debug log
+            
+            // Hide sparepart dropdown, show manual input fields
+            if (sparepartSelect) {
+                sparepartSelect.style.display = 'none';
+                // Also hide Select2 container if exists
+                const select2Container = sparepartSelect.nextElementSibling;
+                if (select2Container && select2Container.classList.contains('select2-container')) {
+                    select2Container.style.display = 'none';
+                }
+                console.log(`Row ${index + 1}: Hidden sparepart dropdown`); // Debug log
+            }
+            if (manualInputFields) {
+                manualInputFields.style.display = 'block';
+                console.log(`Row ${index + 1}: Shown manual input fields`); // Debug log
+            }
+            
+            // Hide merek dropdown, show manual merek input
+            if (merekSelect) {
+                merekSelect.style.display = 'none';
+                // Also hide Select2 container if exists
+                const select2Container = merekSelect.nextElementSibling;
+                if (select2Container && select2Container.classList.contains('select2-container')) {
+                    select2Container.style.display = 'none';
+                }
+                console.log(`Row ${index + 1}: Hidden merek dropdown`); // Debug log
+            }
+            if (manualMerekInput) {
+                manualMerekInput.style.display = 'block';
+                console.log(`Row ${index + 1}: Shown manual merek input`); // Debug log
+            }
+            
+            // Clear dropdown values
+            if (sparepartSelect) sparepartSelect.value = '';
+            if (merekSelect) merekSelect.value = '';
+            
+            // Remove required attributes from dropdowns
+            if (sparepartSelect) sparepartSelect.removeAttribute('required');
+            if (merekSelect) merekSelect.removeAttribute('required');
+            
+            // Add required attributes to manual inputs
+            if (manualInputFields) {
+                const manualInputs = manualInputFields.querySelectorAll('input');
+                manualInputs.forEach(input => {
+                    input.setAttribute('required', 'required');
+                });
+            }
+            if (manualMerekInput) manualMerekInput.setAttribute('required', 'required');
+        } else {
+            console.log(`Row ${index + 1}: Switching to dropdown mode`); // Debug log
+            
+            // Show sparepart dropdown, hide manual input fields
+            if (sparepartSelect) {
+                sparepartSelect.style.display = 'block';
+                // Also show Select2 container if exists
+                const select2Container = sparepartSelect.nextElementSibling;
+                if (select2Container && select2Container.classList.contains('select2-container')) {
+                    select2Container.style.display = 'block';
+                }
+                console.log(`Row ${index + 1}: Shown sparepart dropdown`); // Debug log
+            }
+            if (manualInputFields) {
+                manualInputFields.style.display = 'none';
+                console.log(`Row ${index + 1}: Hidden manual input fields`); // Debug log
+            }
+            
+            // Show merek dropdown, hide manual merek input
+            if (merekSelect) {
+                merekSelect.style.display = 'block';
+                // Also show Select2 container if exists
+                const select2Container = merekSelect.nextElementSibling;
+                if (select2Container && select2Container.classList.contains('select2-container')) {
+                    select2Container.style.display = 'block';
+                }
+                console.log(`Row ${index + 1}: Shown merek dropdown`); // Debug log
+            }
+            if (manualMerekInput) {
+                manualMerekInput.style.display = 'none';
+                console.log(`Row ${index + 1}: Hidden manual merek input`); // Debug log
+            }
+            
+            // Clear manual input values
+            if (manualInputFields) {
+                const manualInputs = manualInputFields.querySelectorAll('input');
+                manualInputs.forEach(input => {
+                    input.value = '';
+                    input.removeAttribute('required');
+                });
+            }
+            if (manualMerekInput) {
+                manualMerekInput.value = '';
+                manualMerekInput.removeAttribute('required');
+            }
+            
+            // Add required attributes to dropdowns
+            if (sparepartSelect) sparepartSelect.setAttribute('required', 'required');
+            if (merekSelect) merekSelect.setAttribute('required', 'required');
+        }
+    });
+    
+    console.log('handleJenisBarangChange completed'); // Debug log
+}
+
+function loadExistingBiayaTambahan() {
+    console.log('loadExistingBiayaTambahan called');
+    // Load existing biaya tambahan data from PHP
+    @if($purchaseOrder->biayaTambahan->count() > 0)
+        console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} existing biaya tambahan');
+        @foreach($purchaseOrder->biayaTambahan as $biaya)
+            console.log('Loading biaya tambahan - Raw data:', {
+                master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
+                nama_biaya: '{{ $biaya->nama_biaya }}',
+                nominal_raw: '{{ $biaya->nominal }}',
+                nominal_float: {{ (float)$biaya->nominal }},
+                nominal_type: '{{ gettype($biaya->nominal) }}',
+                keterangan: '{{ $biaya->keterangan ?? '' }}'
+            });
+            addBiayaTambahanWithData({
+                master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
+                nama_biaya: '{{ $biaya->nama_biaya }}',
+                nominal: {{ (float)$biaya->nominal }},
+                keterangan: '{{ $biaya->keterangan ?? '' }}'
+            });
+        @endforeach
+    @else
+        console.log('No existing biaya tambahan found');
+    @endif
+}
+
+function addBiayaTambahanWithData(data) {
+    console.log('addBiayaTambahanWithData called with:', data);
+    
+    const template = document.getElementById('biayaTambahanTemplate');
+    const tbody = document.getElementById('biayaTambahanTableBody');
+    const clone = template.content.cloneNode(true);
+    
+    // Replace {index} placeholder
+    const inputs = clone.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.name = input.name.replace('{index}', biayaTambahanIndex);
+    });
+    
+    tbody.appendChild(clone);
+    
+    // Set values
+    const lastRow = tbody.lastElementChild;
+    const select = lastRow.querySelector('.biaya-tambahan-select');
+    const nominalInput = lastRow.querySelector('.nominal-biaya');
+    const namaBiayaInput = lastRow.querySelector('.nama-biaya');
+    const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
+    
+    if (select) select.value = data.master_biaya_tambahan_id;
+    if (nominalInput) {
+        console.log('Setting nominal input:', data.nominal, 'Type:', typeof data.nominal, 'formatted to:', formatNumber(data.nominal));
+        nominalInput.value = formatNumber(data.nominal);
+        
+        // Debug: Check if the formatted value is correct
+        console.log('Nominal input value after setting:', nominalInput.value);
+        console.log('Nominal input value type:', typeof nominalInput.value);
+        console.log('Nominal input is numeric:', !isNaN(nominalInput.value));
+    }
+    if (namaBiayaInput) namaBiayaInput.value = data.nama_biaya;
+    if (keteranganInput) keteranganInput.value = data.keterangan;
+    
+    biayaTambahanIndex++;
+    updateBiayaTambahanNumbers();
+    
+    // Add event listener to nominal input
+    if (nominalInput) {
+        nominalInput.addEventListener('input', function() {
+            calculateTotal();
+        });
+    }
+    
+    calculateTotal();
+}
+
+// Form submit handler to unformat all number inputs before submission
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    if (form) {
+        console.log('Form found, adding submit listener');
+        form.addEventListener('submit', function(e) {
+            console.log('Form submit triggered - unformatting number inputs');
+            
+            try {
+            
+            // Unformat all number inputs before submission
+            const numberInputs = document.querySelectorAll('.nominal-biaya, .qty-ordered, .unit-price, .total-price, #discount_amount, #pph23_amount, .qty-requested');
+            console.log('Found number inputs:', numberInputs.length);
+            
+            // Debug: Log all biaya tambahan inputs specifically
+            const biayaInputs = document.querySelectorAll('.nominal-biaya');
+            console.log('Found biaya tambahan inputs:', biayaInputs.length);
+            biayaInputs.forEach((input, index) => {
+                console.log(`Biaya tambahan ${index + 1}:`, {
+                    name: input.name,
+                    value: input.value,
+                    type: typeof input.value
+                });
+                
+                // CRITICAL: Always unformat biaya tambahan nominal before submit
+                if (input.value && input.value.trim() !== '') {
+                    console.log(`Before unformat biaya ${index + 1}:`, input.value);
+                    const unformatted = unformatNumber(input.value);
+                    console.log(`After unformat biaya ${index + 1}:`, unformatted);
+                    input.value = unformatted;
+                    console.log(`Final value biaya ${index + 1}:`, input.value);
+                } else {
+                    console.log(`Biaya ${index + 1} is empty, setting to 0`);
+                    input.value = '0';
+                }
+            });
+            
+            // Unformat other number inputs (excluding biaya tambahan which is handled above)
+            numberInputs.forEach(input => {
+                if (input.value && !input.classList.contains('nominal-biaya')) {
+                    console.log('Before unformat:', input.name, input.value, 'Type:', typeof input.value);
+                    const unformatted = unformatNumber(input.value);
+                    console.log('Unformat result:', unformatted, 'Type:', typeof unformatted);
+                    input.value = unformatted;
+                    console.log('After unformat:', input.name, input.value, '→', unformatted);
+                }
+            });
+            
+            console.log('Form submit completed successfully');
+            
+            // Final validation check for biaya tambahan
+            console.log('=== FINAL VALIDATION CHECK ===');
+            const finalBiayaInputs = document.querySelectorAll('.nominal-biaya');
+            finalBiayaInputs.forEach((input, index) => {
+                const value = input.value.trim();
+                console.log(`Final check Biaya ${index + 1}:`);
+                console.log(`  - Raw value: "${value}"`);
+                console.log(`  - Is empty: ${value === ''}`);
+                console.log(`  - Is numeric: ${!isNaN(value) && value !== ''}`);
+                console.log(`  - As number: ${parseFloat(value) || 0}`);
+                console.log(`  - Contains comma: ${value.includes(',')}`);
+                console.log(`  - Contains dot: ${value.includes('.')}`);
+                
+                // Ensure it's a valid number
+                if (value === '' || isNaN(value) || value.includes(',') || value.includes('.')) {
+                    console.log(`  - Setting to 0 (was invalid or still formatted)`);
+                    input.value = '0';
+                }
+            });
+            console.log('=== END VALIDATION CHECK ===');
+            
+            // Debug: Log final form data before submission
+            console.log('=== FINAL FORM DATA DEBUG ===');
+            const formData = new FormData(form);
+            for (let [key, value] of formData.entries()) {
+                if (key.includes('nominal') || key.includes('unit_price') || key.includes('qty_')) {
+                    console.log(`${key}: "${value}" (type: ${typeof value})`);
+                }
+            }
+            
+            // Special debug for biaya tambahan
+            console.log('=== BIYA TAMBAHAN SPECIFIC DEBUG ===');
+            const biayaInputsDebug = document.querySelectorAll('.nominal-biaya');
+            biayaInputsDebug.forEach((input, index) => {
+                console.log(`Biaya ${index + 1} - Input value: "${input.value}" (type: ${typeof input.value})`);
+                console.log(`Biaya ${index + 1} - Input name: "${input.name}"`);
+                console.log(`Biaya ${index + 1} - Is numeric: ${!isNaN(input.value)}`);
+                console.log(`Biaya ${index + 1} - Trimmed: "${input.value.trim()}"`);
+            });
+            console.log('=== END BIYA TAMBAHAN DEBUG ===');
+            console.log('=== END FORM DATA DEBUG ===');
+            
+            } catch (error) {
+                console.error('Error during form submit:', error);
+                e.preventDefault();
+                alert('Terjadi kesalahan saat memproses form: ' + error.message);
+            }
+        });
+    } else {
+        console.log('Form not found!');
+    }
+});
+
+// Update calculateTotal function to include biaya tambahan
+function calculateTotal() {
+    let subtotal = 0;
+    
+    // Calculate subtotal from items
+    document.querySelectorAll('.item-row').forEach(row => {
+        const qtyOrdered = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
+        const unitPrice = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
+        subtotal += qtyOrdered * unitPrice;
+    });
+    
+    // Calculate discount
+    const discountPercentage = parseFloat(document.getElementById('discount_percentage').value) || 0;
+    const discountAmount = parseFloat(unformatNumber(document.getElementById('discount_amount').value)) || 0;
+    const discountFromPercentage = (subtotal * discountPercentage) / 100;
+    const totalDiscount = discountFromPercentage + discountAmount;
+    
+    // Calculate subtotal after discount
+    const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
+    
+    // Calculate PPN
+    const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
+    const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
+    
+    // Calculate biaya tambahan
+    let totalBiayaTambahan = 0;
+    document.querySelectorAll('.nominal-biaya').forEach(input => {
+        const nominal = parseFloat(unformatNumber(input.value)) || 0;
+        totalBiayaTambahan += nominal;
+    });
+    
+    // Calculate grand total
+    const grandTotal = subtotalAfterDiscount + ppnAmount + totalBiayaTambahan;
+    
+    // Update displays with proper formatting
+    document.getElementById('subtotalDisplay').textContent = 'Rp ' + formatNumber(subtotal.toString());
+    document.getElementById('discountDisplay').textContent = 'Rp ' + formatNumber(totalDiscount.toString());
+    document.getElementById('subtotalAfterDiscountDisplay').textContent = 'Rp ' + formatNumber(subtotalAfterDiscount.toString());
+    document.getElementById('ppnDisplay').textContent = 'Rp ' + formatNumber(ppnAmount.toString());
+    document.getElementById('biayaTambahanDisplay').textContent = 'Rp ' + formatNumber(totalBiayaTambahan.toString());
+    document.getElementById('grandTotalDisplay').textContent = 'Rp ' + formatNumber(grandTotal.toString());
+    
+    // Update PPH 23 display
+    const pph23Amount = parseFloat(unformatNumber(document.getElementById('pph23_amount').value)) || 0;
+    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
+}
 </script>
 @endpush 

@@ -189,6 +189,46 @@
                     </div>
                 </div>
 
+                <!-- Biaya Tambahan Section -->
+                @if($purchaseOrder->biayaTambahan->count() > 0)
+                <div class="row">
+                    <div class="col-12">
+                        <h5>Biaya Tambahan</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th width="5%">No</th>
+                                        <th width="40%">Jenis Biaya</th>
+                                        <th width="20%">Nominal</th>
+                                        <th width="35%">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($purchaseOrder->biayaTambahan as $index => $biaya)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $biaya->nama_biaya }}</td>
+                                        <td class="text-end">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
+                                        <td>{{ $biaya->keterangan ?: '-' }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="2" class="text-end"><strong>Total Biaya Tambahan:</strong></td>
+                                        <td class="text-end">
+                                            <strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 <!-- Financial Information -->
                 @if($purchaseOrder->calculated_subtotal > 0 || $purchaseOrder->ppn_percentage > 0 || $purchaseOrder->discount_percentage > 0)
                 <div class="row">
@@ -245,6 +285,14 @@
                                             <td><strong>PPH 23:</strong></td>
                                             <td class="text-end">
                                                 <span>Rp {{ number_format($purchaseOrder->pph23_amount, 0, ',', '.') }}</span>
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
+                                        <tr>
+                                            <td><strong>Biaya Tambahan:</strong></td>
+                                            <td class="text-end">
+                                                <span>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
                                         @endif
