@@ -254,10 +254,8 @@ document.addEventListener('DOMContentLoaded', function() {
     window.exportTableData = exportTableData;
     window.printDashboard = printDashboard;
 
-    // Initialize Feather icons
-    if (typeof feather !== 'undefined') {
-        feather.replace();
-    }
+    // Feather icons are initialized in layout admin
+    // No need to initialize here to avoid conflicts
 
 
 });

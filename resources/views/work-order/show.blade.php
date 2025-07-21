@@ -3,10 +3,63 @@
 @section('title', 'Detail Work Order')
 
 @section('content')
+<style>
+    /* Compact styling for detail barang table */
+    .detail-barang-table {
+        font-size: 0.875rem;
+    }
+
+    .detail-barang-table th,
+    .detail-barang-table td {
+        padding: 0.5rem;
+        vertical-align: middle;
+        border: 1px solid #dee2e6;
+    }
+
+    .detail-barang-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .detail-barang-table td {
+        font-size: 0.8rem;
+    }
+
+    /* Responsive table */
+    .table-responsive {
+        margin-bottom: 0;
+    }
+
+    /* Compact card styling */
+    .compact-card .card-body {
+        padding: 1rem;
+    }
+
+    .compact-card h5 {
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .compact-card h6 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Summary section styling */
+    .summary-card {
+        font-size: 0.875rem;
+    }
+
+    .summary-card p {
+        margin-bottom: 0.5rem;
+    }
+</style>
+
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="card">
+            <div class="card compact-card">
                 <div class="card-header">
                     <h4 class="card-title">Detail Permohonan Permintaan Barang</h4>
                     <div class="card-tools">
@@ -129,27 +182,27 @@
                         <div class="col-12">
                             <h5>Detail Barang</h5>
                             <div class="table-responsive">
-                                <table class="table table-bordered">
+                                <table class="table table-bordered detail-barang-table">
                                     <thead>
                                         <tr>
-                                            <th>No</th>
-                                            <th>Nomor Part</th>
-                                            <th>Nama Part</th>
-                                            <th>Satuan</th>
-                                            <th>Sisa Barang</th>
-                                            <th>Jumlah Permintaan</th>
-                                            <th>Keterangan</th>
+                                            <th width="5%">No</th>
+                                            <th width="15%">Nomor Part</th>
+                                            <th width="25%">Nama Part</th>
+                                            <th width="8%">Satuan</th>
+                                            <th width="10%">Stock</th>
+                                            <th width="10%">Qty</th>
+                                            <th width="27%">Keterangan</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse($permohonan->details as $detail)
+                                        @forelse($permohonan->details as $index => $detail)
                                             <tr>
-                                                <td>{{ $detail->no_item ?? '-' }}</td>
+                                                <td class="text-center">{{ $index + 1 }}</td>
                                                 <td>{{ $detail->nomor_part ?? '-' }}</td>
                                                 <td>{{ $detail->nama_part ?? '-' }}</td>
-                                                <td>{{ $detail->satuan->nama_satuan ?? '-' }}</td>
-                                                <td>{{ $detail->sisa_barang ?? '-' }}</td>
-                                                <td>{{ $detail->jumlah_permintaan ?? '-' }}</td>
+                                                <td class="text-center">{{ $detail->satuan->kode_satuan ?? '-' }}</td>
+                                                <td class="text-center">{{ number_format($detail->sisa_barang ?? 0) }}</td>
+                                                <td class="text-center">{{ number_format($detail->jumlah_permintaan ?? 0) }}</td>
                                                 <td>{{ $detail->keterangan ?: '-' }}</td>
                                             </tr>
                                         @empty
@@ -166,11 +219,11 @@
                     <!-- Summary -->
                     <div class="row mt-3">
                         <div class="col-12">
-                            <div class="card bg-light">
+                            <div class="card bg-light summary-card">
                                 <div class="card-body">
                                     <h6>Ringkasan</h6>
                                     <p><strong>Total Items:</strong> {{ $permohonan->details->count() }}</p>
-                                    <p><strong>Total Jumlah Permintaan:</strong> {{ $permohonan->details->sum('jumlah_permintaan') }}</p>
+                                    <p><strong>Total Jumlah Permintaan:</strong> {{ number_format($permohonan->details->sum('jumlah_permintaan')) }}</p>
                                     <p><strong>Dibuat oleh:</strong> {{ $permohonan->creator ? $permohonan->creator->name : '-' }}</p>
                                     <p><strong>Dibuat pada:</strong> {{ $permohonan->created_at->format('d/m/Y H:i') }}</p>
                                     @if($permohonan->updated_at != $permohonan->created_at)

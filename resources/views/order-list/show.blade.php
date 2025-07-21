@@ -255,7 +255,7 @@
                                     @csrf
                                     <div class="row">
                                         <div class="col-md-3">
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <label for="order_list_detail_id" class="form-label">Item <span class="text-danger">*</span></label>
                                                 <select class="form-control" name="order_list_detail_id" required>
                                                     <option value="">Pilih Item</option>
@@ -270,19 +270,19 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <label for="nomor_po" class="form-label">Nomor PO <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" name="nomor_po" required>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <label for="supplier_name" class="form-label">Supplier <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" name="supplier_name" required>
                                             </div>
                                         </div>
                                         <div class="col-md-3">
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <label for="qty_po" class="form-label">Qty PO <span class="text-danger">*</span></label>
                                                 <input type="number" class="form-control" name="qty_po" min="1" required>
                                             </div>
@@ -348,7 +348,7 @@
             <form id="cancelForm" method="POST">
                 @csrf
                 <div class="modal-body">
-                    <div class="mb-3">
+                    <div class="mb-1">
                         <label for="cancelled_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
                         <textarea class="form-control" id="cancelled_reason" name="cancelled_reason" rows="3" required></textarea>
                     </div>

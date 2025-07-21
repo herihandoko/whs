@@ -51,7 +51,13 @@
         }
 
         .text-right {
-            text-align: right;
+            text-align: right !important;
+        }
+        
+        /* Override untuk table cells */
+        .items-table td.text-right,
+        .info-table td.text-right {
+            text-align: right !important;
         }
 
         .signature-table {
@@ -188,6 +194,39 @@
     </table>
     <br>
     <strong style="font-size: 10px;">PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong>
+    
+    @if($purchaseOrder->biayaTambahan->count() > 0)
+    <br>
+    <strong style="font-size: 10px;">BIAYA TAMBAHAN:</strong>
+    <table class="items-table" style="margin-top:8px;">
+        <thead>
+            <tr>
+                <th>NO</th>
+                <th>JENIS BIAYA</th>
+                <th>NOMINAL</th>
+                <th>KETERANGAN</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($purchaseOrder->biayaTambahan as $i => $biaya)
+                <tr>
+                    <td class="text-center">{{ $i + 1 }}</td>
+                    <td>{{ $biaya->nama_biaya }}</td>
+                    <td class="text-right">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
+                    <td class="remarks">{{ $biaya->keterangan ?? '' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="text-right"><strong>Total Biaya Tambahan:</strong></td>
+                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    @endif
+    
     <table class="items-table" style="margin-top:8px;">
         <thead>
             <tr>
@@ -201,6 +240,10 @@
             </tr>
         </thead>
         <tbody>
+            @if($purchaseOrder->details->count() > 0)
+            <tr>
+                <td colspan="7" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
+            </tr>
             @foreach ($purchaseOrder->details as $i => $detail)
                 <tr>
                     <td class="text-center">{{ $i + 1 }}</td>
@@ -215,6 +258,11 @@
                     <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
                 </tr>
             @endforeach
+            @else
+            <tr>
+                <td colspan="7" class="text-center">No data found</td>
+            </tr>
+            @endif
         </tbody>
         <tfoot>
             <tr>
@@ -248,6 +296,13 @@
                 <td></td>
             </tr>
             @endif
+            @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
+            <tr>
+                <td colspan="5" class="text-right"><strong>Biaya Tambahan:</strong></td>
+                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
+                <td></td>
+            </tr>
+            @endif
             <tr style="background-color: #f0f0f0;">
                 <td colspan="5" class="text-right"><strong>GRAND TOTAL:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? $purchaseOrder->details->sum(function($detail) { return $detail->qty_ordered * $detail->unit_price; }), 0, ',', '.') }}</strong></td>
@@ -256,12 +311,11 @@
         </tfoot>
     </table>
     <br>
-    @if($purchaseOrder->keterangan)
-    <div style="margin-top: 10px;">
-        <strong>KETERANGAN:</strong><br>
-        {{ $purchaseOrder->keterangan }}
+    <div style="margin-top: 5px;">
+        - PEMBAYARAN: <strong>{{ $purchaseOrder->payment_remarks ?? '-' }}</strong><br>
+        - MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE<br>
+        - NOTE: {{ $purchaseOrder->remarks ?? '-' }}
     </div>
-    @endif
     <br>
     <table class="signature-table">
         <tr>

@@ -22,13 +22,13 @@
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="nomor_ol" class="form-label">Nomor OL</label>
                                 <input type="text" class="form-control" id="nomor_ol" value="{{ $orderList->nomor_ol }}" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="tanggal_ol" class="form-label">Tanggal OL <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('tanggal_ol') is-invalid @enderror" 
                                        id="tanggal_ol" name="tanggal_ol" value="{{ old('tanggal_ol', $orderList->tanggal_ol->format('Y-m-d')) }}" required>
@@ -41,7 +41,7 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="unit_code" class="form-label">Unit Code <span class="text-danger">*</span></label>
                                 <select class="form-control @error('unit_code') is-invalid @enderror" id="unit_code" name="unit_code" required>
                                     <option value="">Pilih Unit</option>
@@ -60,7 +60,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="unit_name" class="form-label">Unit Name</label>
                                 <input type="text" class="form-control" id="unit_name" name="unit_name" value="{{ old('unit_name', $orderList->unit_name) }}" readonly>
                             </div>
@@ -69,13 +69,13 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="serial_number" class="form-label">Serial Number</label>
                                 <input type="text" class="form-control" id="serial_number" name="serial_number" value="{{ old('serial_number', $orderList->serial_number) }}" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
                                 <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
                                     <option value="">Pilih Category</option>
@@ -91,7 +91,7 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="masa_aktif" class="form-label">Masa Aktif <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('masa_aktif') is-invalid @enderror" 
                                        id="masa_aktif" name="masa_aktif" value="{{ old('masa_aktif', $orderList->masa_aktif->format('Y-m-d')) }}" readonly>
@@ -102,7 +102,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
+                            <div class="mb-1">
                                 <label for="keterangan" class="form-label">Keterangan</label>
                                 <textarea class="form-control @error('keterangan') is-invalid @enderror" 
                                           id="keterangan" name="keterangan" rows="3">{{ old('keterangan', $orderList->keterangan) }}</textarea>
@@ -124,8 +124,34 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <label class="form-label">Work Orders</label>
+                                                
+                                                <!-- Search and Filter Section -->
+                                                <div class="row mb-1">
+                                                    <div class="col-md-6">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">
+                                                                <i data-feather="search"></i>
+                                                            </span>
+                                                            <input type="text" class="form-control" id="work-order-search" 
+                                                                   placeholder="Cari Work Order (nomor, keperluan, priority)...">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="work-order-priority-filter">
+                                                            <option value="">Semua Priority</option>
+                                                            <option value="normal">Normal</option>
+                                                            <option value="urgent">Urgent</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <button type="button" class="btn btn-outline-secondary" id="clear-work-order-search">
+                                                            <i data-feather="refresh-cw"></i> Clear
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
                                                 <div id="work-orders-container" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
                                                     <div class="text-muted text-center py-3">
                                                         <i data-feather="info"></i>
@@ -134,7 +160,7 @@
                                                 </div>
                                                 <small class="form-text text-muted">Work Order akan otomatis terisi berdasarkan unit yang dipilih</small>
                                             </div>
-                                            <div class="mb-3">
+                                            <div class="mb-1">
                                                 <button type="button" class="btn btn-info btn-sm" onclick="clearItemsFromWorkOrders()">
                                                     <i data-feather="refresh-cw"></i> Clear Items from WO
                                                 </button>
@@ -281,6 +307,56 @@
 #work-orders-container .form-check:last-child {
     margin-bottom: 0;
 }
+
+/* Search and Filter Styling for Work Orders */
+.work-order-search-section {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.work-order-search-section .input-group-text {
+    background-color: #e9ecef;
+    border-color: #ced4da;
+}
+
+.work-order-search-section .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.work-order-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.work-order-item:hover {
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+}
+
+.work-order-item[style*="display: none"] {
+    display: none !important;
+}
+
+/* No results styling for Work Orders */
+#no-work-order-results {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 0.375rem;
+    color: #856404;
+}
+
+/* Loading animation */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    animation: spin 1s linear infinite;
+}
 </style>
 @endpush
 
@@ -301,6 +377,36 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize Select2 for existing sparepart selects
     initializeSelect2();
     
+    // Work Order Search and Filter Event Listeners
+    const workOrderSearchInput = document.getElementById('work-order-search');
+    const workOrderPriorityFilter = document.getElementById('work-order-priority-filter');
+    const clearWorkOrderSearchBtn = document.getElementById('clear-work-order-search');
+    
+    // Search input event (with debounce)
+    let workOrderSearchTimeout;
+    if (workOrderSearchInput) {
+        workOrderSearchInput.addEventListener('input', function() {
+            clearTimeout(workOrderSearchTimeout);
+            workOrderSearchTimeout = setTimeout(() => {
+                searchWorkOrders();
+            }, 300);
+        });
+    }
+    
+    // Priority filter change
+    if (workOrderPriorityFilter) {
+        workOrderPriorityFilter.addEventListener('change', function() {
+            searchWorkOrders();
+        });
+    }
+    
+    // Clear search button
+    if (clearWorkOrderSearchBtn) {
+        clearWorkOrderSearchBtn.addEventListener('click', function() {
+            clearWorkOrderSearchAndFilters();
+        });
+    }
+    
     // Load existing work orders if unit is already selected
     var unitCode = document.getElementById('unit_code').value;
     if (unitCode) {
@@ -311,20 +417,36 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 500);
     }
     
-    // Unit change handler
-    document.getElementById('unit_code').addEventListener('change', function() {
-        var selectedOption = this.options[this.selectedIndex];
-        if (selectedOption.value) {
-            document.getElementById('unit_name').value = selectedOption.getAttribute('data-unit-name');
-            document.getElementById('serial_number').value = selectedOption.getAttribute('data-serial-number');
-            
-            // Load work orders for this unit
-            loadWorkOrders(selectedOption.value);
-        } else {
-            document.getElementById('unit_name').value = '';
-            document.getElementById('serial_number').value = '';
-            document.getElementById('work-orders-container').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info"></i> Pilih unit terlebih dahulu untuk melihat Work Order yang tersedia</div>';
+    // Initialize Select2 for unit selection
+    $('#unit_code').select2({
+        placeholder: 'Pilih Unit',
+        allowClear: true,
+        width: '100%'
+    });
+    
+    // Unit change handler for Select2
+    $('#unit_code').on('select2:select', function(e) {
+        var selectedOption = e.params.data;
+        if (selectedOption) {
+            // Get the selected option element to access data attributes
+            var optionElement = this.querySelector(`option[value="${selectedOption.id}"]`);
+            if (optionElement) {
+                var unitName = optionElement.getAttribute('data-unit-name');
+                var serialNumber = optionElement.getAttribute('data-serial-number');
+                
+                document.getElementById('unit_name').value = unitName || '';
+                document.getElementById('serial_number').value = serialNumber || '';
+                
+                // Load work orders for this unit
+                loadWorkOrders(selectedOption.id);
+            }
         }
+    });
+    
+    $('#unit_code').on('select2:clear', function(e) {
+        document.getElementById('unit_name').value = '';
+        document.getElementById('serial_number').value = '';
+        document.getElementById('work-orders-container').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info"></i> Pilih unit terlebih dahulu untuk melihat Work Order yang tersedia</div>';
     });
     
     // Initialize feather icons
@@ -620,12 +742,20 @@ function loadWorkOrders(unitCode) {
             } else {
                 data.forEach(function(wo) {
                     var div = document.createElement('div');
-                    div.className = 'form-check';
+                    div.className = 'form-check work-order-item';
+                    div.setAttribute('data-nomor', wo.nomor_permohonan);
+                    div.setAttribute('data-keperluan', wo.keperluan);
+                    div.setAttribute('data-priority', wo.priority);
                     div.innerHTML = `
                         <input type="checkbox" class="form-check-input work-order-checkbox" id="work-order-${wo.id}" value="${wo.id}" onchange="handleWorkOrderSelection(${wo.id}, this.checked)">
                         <label class="form-check-label" for="work-order-${wo.id}">
                             <i data-feather="file-text" class="me-2"></i>
                             ${wo.nomor_permohonan} - ${wo.keperluan}
+                            <br>
+                            <small class="text-muted">
+                                <span class="badge ${wo.priority === 'urgent' ? 'bg-danger' : 'bg-info'}">${wo.priority === 'urgent' ? 'Urgent' : 'Normal'}</span>
+                                • ${wo.tanggal_periode ? new Date(wo.tanggal_periode).toLocaleDateString('id-ID') : '-'} • ${wo.details ? wo.details.length : 0} items
+                            </small>
                         </label>
                     `;
                     container.appendChild(div);
@@ -639,6 +769,141 @@ function loadWorkOrders(unitCode) {
         })
         .catch(error => {
             console.error('Error loading work orders:', error);
+        });
+}
+
+// Search and Filter Work Orders
+function searchWorkOrders() {
+    const searchTerm = document.getElementById('work-order-search').value.toLowerCase();
+    const priorityFilter = document.getElementById('work-order-priority-filter').value;
+    const workOrderItems = document.querySelectorAll('.work-order-item');
+    
+    workOrderItems.forEach(item => {
+        const nomor = item.getAttribute('data-nomor').toLowerCase();
+        const keperluan = item.getAttribute('data-keperluan').toLowerCase();
+        const priority = item.getAttribute('data-priority');
+        
+        let matchesSearch = true;
+        let matchesPriority = true;
+        
+        // Check search term
+        if (searchTerm) {
+            matchesSearch = nomor.includes(searchTerm) || 
+                           keperluan.includes(searchTerm) || 
+                           priority.includes(searchTerm);
+        }
+        
+        // Check priority filter
+        if (priorityFilter) {
+            matchesPriority = priority === priorityFilter;
+        }
+        
+        // Show/hide item
+        if (matchesSearch && matchesPriority) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Show message if no results
+    const visibleItems = document.querySelectorAll('.work-order-item[style="display: block"], .work-order-item:not([style*="display: none"])');
+    const noResultsDiv = document.getElementById('no-work-order-results');
+    
+    if (visibleItems.length === 0 && (searchTerm || priorityFilter)) {
+        if (!noResultsDiv) {
+            const div = document.createElement('div');
+            div.id = 'no-work-order-results';
+            div.className = 'text-muted text-center py-3';
+            div.innerHTML = '<i data-feather="search" class="me-1"></i> Tidak ada Work Order yang sesuai dengan pencarian';
+            document.getElementById('work-orders-container').appendChild(div);
+        }
+    } else if (noResultsDiv) {
+        noResultsDiv.remove();
+    }
+}
+
+// Clear search and filters for Work Orders
+function clearWorkOrderSearchAndFilters() {
+    document.getElementById('work-order-search').value = '';
+    document.getElementById('work-order-priority-filter').value = '';
+    
+    // Show all items
+    const workOrderItems = document.querySelectorAll('.work-order-item');
+    workOrderItems.forEach(item => {
+        item.style.display = 'block';
+    });
+    
+    // Remove no results message
+    const noResultsDiv = document.getElementById('no-work-order-results');
+    if (noResultsDiv) {
+        noResultsDiv.remove();
+    }
+}
+
+// Advanced search using AJAX (for large datasets)
+function advancedSearchWorkOrders() {
+    const unitCode = document.getElementById('unit_code').value;
+    const searchTerm = document.getElementById('work-order-search').value;
+    const priorityFilter = document.getElementById('work-order-priority-filter').value;
+    
+    if (!unitCode) {
+        return;
+    }
+    
+    // Show loading
+    const checkboxesContainer = document.getElementById('work-orders-container');
+    checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="loader" class="me-1"></i> Mencari Work Order...</div>';
+    
+    // Build query parameters
+    const params = new URLSearchParams();
+    params.append('unit_code', unitCode);
+    if (searchTerm) params.append('search', searchTerm);
+    if (priorityFilter) params.append('priority', priorityFilter);
+    
+    fetch(`{{ route('order-list.search-work-orders') }}?${params.toString()}`)
+        .then(response => response.json())
+        .then(data => {
+            checkboxesContainer.innerHTML = '';
+            
+            if (data.length === 0) {
+                checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="search" class="me-1"></i> Tidak ada Work Order yang sesuai dengan pencarian</div>';
+                return;
+            }
+            
+            data.forEach(wo => {
+                const div = document.createElement('div');
+                div.className = 'form-check work-order-item';
+                div.setAttribute('data-nomor', wo.nomor_permohonan);
+                div.setAttribute('data-keperluan', wo.keperluan);
+                div.setAttribute('data-priority', wo.priority);
+                
+                div.innerHTML = `
+                    <input type="checkbox" class="form-check-input work-order-checkbox" 
+                           id="work-order-${wo.id}" value="${wo.id}" 
+                           onchange="handleWorkOrderSelection(${wo.id}, this.checked)">
+                    <label class="form-check-label" for="work-order-${wo.id}">
+                        <i data-feather="file-text" class="me-2"></i>
+                        ${wo.nomor_permohonan} - ${wo.keperluan}
+                        <br>
+                        <small class="text-muted">
+                            <span class="badge ${wo.priority_class}">${wo.priority_text}</span>
+                            • ${wo.tanggal_periode} • ${wo.item_count} items
+                        </small>
+                    </label>
+                `;
+                
+                checkboxesContainer.appendChild(div);
+            });
+            
+            // Reinitialize feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+        })
+        .catch(error => {
+            console.error('Error searching Work Orders:', error);
+            checkboxesContainer.innerHTML = '<div class="text-danger text-center py-3"><i data-feather="alert-circle" class="me-1"></i> Terjadi kesalahan saat mencari Work Order</div>';
         });
 }
 

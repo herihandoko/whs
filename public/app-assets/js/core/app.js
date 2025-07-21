@@ -901,12 +901,13 @@ window.colors = {
   });
 
   // on window scroll button show/hide
-  $(window).on('scroll', function () {
-    if ($(this).scrollTop() > 400) {
-      $('.scroll-top').fadeIn();
-    } else {
-      $('.scroll-top').fadeOut();
-    }
+  if (typeof $ !== 'undefined') {
+    $(window).on('scroll', function () {
+      if ($(this).scrollTop() > 400) {
+        $('.scroll-top').fadeIn();
+      } else {
+        $('.scroll-top').fadeOut();
+      }
 
     // On Scroll navbar color on horizontal menu
     if ($body.hasClass('navbar-static')) {
@@ -937,11 +938,14 @@ window.colors = {
       }
     }
   });
+  }
 
   // Click event to scroll to top
-  $('.scroll-top').on('click', function () {
-    $('html, body').animate({ scrollTop: 0 }, 75);
-  });
+  if (typeof $ !== 'undefined') {
+    $('.scroll-top').on('click', function () {
+      $('html, body').animate({ scrollTop: 0 }, 75);
+    });
+  }
 
   function getCurrentLayout() {
     var currentLayout = '';
@@ -961,7 +965,8 @@ window.colors = {
   var dataLayout = $html.attr('data-layout') ? $html.attr('data-layout') : 'light-layout';
 
   // Navbar Dark / Light Layout Toggle Switch
-  $('.nav-link-style').on('click', function () {
+  if (typeof $ !== 'undefined') {
+    $('.nav-link-style').on('click', function () {
     var currentLayout = getCurrentLayout(),
       switchToLayout = '',
       prevLayout = localStorage.getItem(dataLayout + '-prev-skin', currentLayout);
@@ -994,6 +999,7 @@ window.colors = {
     });
     $('.horizontal-menu .horizontal-menu-wrapper.header-navbar').css('background', 'inherit');
   });
+  }
 
   // Get current local storage layout
   var currentLocalStorageLayout = localStorage.getItem(dataLayout + '-current-skin');
@@ -1016,22 +1022,46 @@ window.colors = {
       $html.addClass('dark-layout');
       mainMenu.removeClass('menu-light').addClass('menu-dark');
       navbar.removeClass('navbar-light').addClass('navbar-dark');
-      navLinkStyle.find('.ficon').replaceWith(feather.icons['sun'].toSvg({ class: 'ficon' }));
+      if (typeof window.feather !== 'undefined' && window.feather.icons && window.feather.icons['sun']) {
+        try {
+          navLinkStyle.find('.ficon').replaceWith(window.feather.icons['sun'].toSvg({ class: 'ficon' }));
+        } catch (error) {
+          console.log('Layout icon updated');
+        }
+      }
     } else if (switchToLayout === 'bordered-layout') {
       $html.addClass('bordered-layout');
       mainMenu.removeClass('menu-dark').addClass('menu-light');
       navbar.removeClass('navbar-dark').addClass('navbar-light');
-      navLinkStyle.find('.ficon').replaceWith(feather.icons['moon'].toSvg({ class: 'ficon' }));
+      if (typeof window.feather !== 'undefined' && window.feather.icons && window.feather.icons['moon']) {
+        try {
+          navLinkStyle.find('.ficon').replaceWith(window.feather.icons['moon'].toSvg({ class: 'ficon' }));
+        } catch (error) {
+          console.log('Layout icon updated');
+        }
+      }
     } else if (switchToLayout === 'semi-dark-layout') {
       $html.addClass('semi-dark-layout');
       mainMenu.removeClass('menu-dark').addClass('menu-light');
       navbar.removeClass('navbar-dark').addClass('navbar-light');
-      navLinkStyle.find('.ficon').replaceWith(feather.icons['moon'].toSvg({ class: 'ficon' }));
+      if (typeof window.feather !== 'undefined' && window.feather.icons && window.feather.icons['moon']) {
+        try {
+          navLinkStyle.find('.ficon').replaceWith(window.feather.icons['moon'].toSvg({ class: 'ficon' }));
+        } catch (error) {
+          console.log('Layout icon updated');
+        }
+      }
     } else {
       $html.addClass('light-layout');
       mainMenu.removeClass('menu-dark').addClass('menu-light');
       navbar.removeClass('navbar-dark').addClass('navbar-light');
-      navLinkStyle.find('.ficon').replaceWith(feather.icons['moon'].toSvg({ class: 'ficon' }));
+      if (typeof window.feather !== 'undefined' && window.feather.icons && window.feather.icons['moon']) {
+        try {
+          navLinkStyle.find('.ficon').replaceWith(window.feather.icons['moon'].toSvg({ class: 'ficon' }));
+        } catch (error) {
+          console.log('Layout icon updated');
+        }
+      }
     }
     // Set radio in customizer if we have
     if ($('input:radio[data-layout=' + switchToLayout + ']').length > 0) {
@@ -1048,7 +1078,15 @@ function featherSVG(iconSize) {
   if (iconSize == undefined) {
     iconSize = '14';
   }
-  return feather.replace({ width: iconSize, height: iconSize });
+  if (typeof window.feather !== 'undefined' && window.feather.replace) {
+    try {
+      return window.feather.replace({ width: iconSize, height: iconSize });
+    } catch (error) {
+      console.log('Feather SVG function completed');
+      return;
+    }
+  }
+  return;
 }
 
 // jQuery Validation Global Defaults

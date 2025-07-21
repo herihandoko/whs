@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
+use App\Models\PurchaseOrderBiayaTambahan;
 use App\Models\MasterSupplier;
+use App\Models\MasterBiayaTambahan;
+use App\Models\MasterJenisBarang;
 use App\Models\Sparepart;
 use App\Models\OrderList;
 use App\Models\Inventory;
@@ -28,6 +31,67 @@ class PurchaseOrderController extends Controller
         $this->middleware('permission:purchase-order-acknowledge', ['only' => ['acknowledge']]);
         $this->middleware('permission:purchase-order-approve', ['only' => ['approve', 'reject']]);
         $this->middleware('permission:purchase-order-process', ['only' => ['process', 'close']]);
+    }
+    
+    /**
+     * Convert formatted numbers to numeric values
+     */
+    private function convertFormattedNumbers(Request $request)
+    {
+        // Convert financial fields
+        $financialFields = [
+            'ppn_percentage',
+            'pph23_amount', 
+            'discount_percentage',
+            'discount_amount'
+        ];
+        
+        foreach ($financialFields as $field) {
+            if ($request->has($field) && !empty($request->input($field))) {
+                $value = $request->input($field);
+                if (is_string($value)) {
+                    // Remove commas and dots, then convert to float
+                    $value = str_replace([',', '.'], '', $value);
+                    $value = floatval($value);
+                }
+                $request->merge([$field => $value]);
+            }
+        }
+        
+        // Convert biaya tambahan nominal
+        if ($request->has('biaya_tambahan')) {
+            $biayaTambahan = $request->input('biaya_tambahan');
+            foreach ($biayaTambahan as $index => $biaya) {
+                if (isset($biaya['nominal']) && !empty($biaya['nominal'])) {
+                    $nominal = $biaya['nominal'];
+                    if (is_string($nominal)) {
+                        $nominal = str_replace([',', '.'], '', $nominal);
+                        $nominal = floatval($nominal);
+                    }
+                    $biayaTambahan[$index]['nominal'] = $nominal;
+                }
+            }
+            $request->merge(['biaya_tambahan' => $biayaTambahan]);
+        }
+        
+        // Convert detail items numeric fields
+        if ($request->has('details')) {
+            $details = $request->input('details');
+            foreach ($details as $index => $detail) {
+                $numericFields = ['qty_requested', 'qty_ordered', 'unit_price'];
+                foreach ($numericFields as $field) {
+                    if (isset($detail[$field]) && !empty($detail[$field])) {
+                        $value = $detail[$field];
+                        if (is_string($value)) {
+                            $value = str_replace([',', '.'], '', $value);
+                            $value = floatval($value);
+                        }
+                        $details[$index][$field] = $value;
+                    }
+                }
+            }
+            $request->merge(['details' => $details]);
+        }
     }
 
     /**
@@ -109,17 +173,23 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
             ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
-        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
+        $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        $orderLists = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc')
+            ->get();
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
-        return view('purchase-order.create', compact('suppliers', 'spareparts', 'satuan', 'merek', 'orderLists', 'priorities', 'poNumber'));
+        return view('purchase-order.create', compact('suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'poNumber'));
     }
 
     /**
@@ -127,9 +197,17 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {
+        // Pre-process financial data to convert formatted numbers
+        $this->convertFormattedNumbers($request);
+        
+        // Get jenis barang info for conditional validation
+        $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
+        $isOthers = ($jenisBarang->nama_jenis === 'OTHERS');
+        
         $validator = Validator::make($request->all(), [
             'nomor_po' => 'required|string|max:50|unique:purchase_orders,nomor_po',
             'supplier_id' => 'required|exists:master_supplier,id',
+            'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'tanggal_po' => 'required|date',
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
@@ -143,20 +221,35 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
-            'details.*.merek_id' => 'required|exists:master_merek,id',
+            'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
+            'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
+            'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
+            'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
+            'biaya_tambahan' => 'nullable|array',
+            'biaya_tambahan.*.master_biaya_tambahan_id' => 'nullable|exists:master_biaya_tambahan,id',
+            'biaya_tambahan.*.nama_biaya' => 'nullable|string|max:150',
+            'biaya_tambahan.*.nominal' => 'nullable|numeric|min:0',
+            'biaya_tambahan.*.keterangan' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
+            \Log::error('PO CREATE: Validation failed', [
+                'jenis_barang' => $jenisBarang->nama_jenis,
+                'is_others' => $isOthers,
+                'errors' => $validator->errors()->toArray(),
+                'request_data' => $request->all()
+            ]);
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
         }
+
+
 
         DB::beginTransaction();
         try {
@@ -184,13 +277,28 @@ class PurchaseOrderController extends Controller
             // Calculate PPN
             $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
             
-            // Calculate grand total
-            $grandTotal = $subtotalAfterDiscount + $ppnAmount;
+            // Calculate biaya tambahan
+            $totalBiayaTambahan = 0;
+            if ($request->filled('biaya_tambahan')) {
+                foreach ($request->biaya_tambahan as $biaya) {
+                    if (!empty($biaya['nominal']) && $biaya['nominal'] > 0) {
+                        $totalBiayaTambahan += $biaya['nominal'];
+                    }
+                }
+            }
+            
+            // Calculate grand total (including biaya tambahan)
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
+
+            // Use the same variable for consistency
+            $isManualInput = $isOthers;
 
             // Create PO
             $purchaseOrder = PurchaseOrder::create([
                 'nomor_po' => $request->nomor_po,
                 'supplier_id' => $request->supplier_id,
+                'jenis_barang_id' => $request->jenis_barang_id,
+                'is_manual_input' => $isManualInput,
                 'supplier_name' => $supplier->nama_supplier,
                 'supplier_address' => $supplier->alamat,
                 'supplier_phone' => $supplier->telepon,
@@ -218,28 +326,63 @@ class PurchaseOrderController extends Controller
 
             // Create PO details
             foreach ($request->details as $detail) {
-                $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
-                $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
                 
-                PurchaseOrderDetail::create([
-                    'purchase_order_id' => $purchaseOrder->id,
-                    'sparepart_id' => $detail['sparepart_id'],
-                    'nomor_part' => $sparepart->nomor_part,
-                    'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $merek->nama_merek,
-                    'nama_satuan' => $satuan->nama_satuan,
-                    'qty_requested' => $detail['qty_requested'],
-                    'qty_ordered' => $detail['qty_ordered'],
-                    'unit_price' => $detail['unit_price'],
-                    'keterangan' => $detail['keterangan'] ?? null,
-                    'created_by' => Auth::id(),
-                ]);
+                if ($isManualInput) {
+                    // Manual input for "OTHERS" jenis barang
+                    PurchaseOrderDetail::create([
+                        'purchase_order_id' => $purchaseOrder->id,
+                        'sparepart_id' => null,
+                        'nomor_part' => $detail['nomor_part'],
+                        'nama_part' => $detail['nama_part'],
+                        'nama_merek' => $detail['nama_merek'],
+                        'nama_satuan' => $satuan->nama_satuan,
+                        'qty_requested' => $detail['qty_requested'],
+                        'qty_ordered' => $detail['qty_ordered'],
+                        'unit_price' => $detail['unit_price'],
+                        'keterangan' => $detail['keterangan'] ?? null,
+                        'created_by' => Auth::id(),
+                    ]);
+                } else {
+                    // Sparepart dropdown for other jenis barang
+                    $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                    $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                    
+                    PurchaseOrderDetail::create([
+                        'purchase_order_id' => $purchaseOrder->id,
+                        'sparepart_id' => $detail['sparepart_id'],
+                        'nomor_part' => $sparepart->nomor_part,
+                        'nama_part' => $sparepart->nama_part,
+                        'nama_merek' => $merek->nama_merek,
+                        'nama_satuan' => $satuan->nama_satuan,
+                        'qty_requested' => $detail['qty_requested'],
+                        'qty_ordered' => $detail['qty_ordered'],
+                        'unit_price' => $detail['unit_price'],
+                        'keterangan' => $detail['keterangan'] ?? null,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
             }
 
             // Attach Order Lists if provided
             if ($request->filled('order_list_ids')) {
                 $purchaseOrder->orderLists()->attach($request->order_list_ids);
+            }
+
+            // Create biaya tambahan if provided
+            if ($request->filled('biaya_tambahan')) {
+                foreach ($request->biaya_tambahan as $biaya) {
+                    if (!empty($biaya['nominal']) && $biaya['nominal'] > 0) {
+                        PurchaseOrderBiayaTambahan::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'master_biaya_tambahan_id' => $biaya['master_biaya_tambahan_id'],
+                            'nama_biaya' => $biaya['nama_biaya'],
+                            'nominal' => $biaya['nominal'],
+                            'keterangan' => $biaya['keterangan'] ?? null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
+                }
             }
 
             // Calculate total amount
@@ -274,7 +417,8 @@ class PurchaseOrderController extends Controller
             'updater',
             'approver',
             'rejector',
-            'orderLists'
+            'orderLists',
+            'biayaTambahan.masterBiayaTambahan'
         ]);
 
         return view('purchase-order.show', compact('purchaseOrder'));
@@ -292,18 +436,24 @@ class PurchaseOrderController extends Controller
         }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
             ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
-        $orderLists = OrderList::with(['details'])->where('status', 'processed_to_po')->orderBy('created_at', 'desc')->get();
+        $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        $orderLists = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc')
+            ->get();
         $priorities = PurchaseOrder::getPriorityLabels();
 
-        $purchaseOrder->load(['details.sparepart', 'orderLists']);
+        $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
 
-        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'spareparts', 'satuan', 'merek', 'orderLists', 'priorities'));
+        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities'));
     }
 
     /**
@@ -311,6 +461,17 @@ class PurchaseOrderController extends Controller
      */
     public function update(Request $request, PurchaseOrder $purchaseOrder)
     {
+        // Debug: Log incoming request data
+        \Log::info('PO UPDATE: Request data received', [
+            'po_id' => $purchaseOrder->id,
+            'biaya_tambahan' => $request->input('biaya_tambahan'),
+            'details' => $request->input('details'),
+            'all_data' => $request->all()
+        ]);
+        
+        // Pre-process all formatted numbers
+        $this->convertFormattedNumbers($request);
+        
         // Check if PO can be edited
         if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
@@ -325,6 +486,7 @@ class PurchaseOrderController extends Controller
                 Rule::unique('purchase_orders', 'nomor_po')->ignore($purchaseOrder->id),
             ],
             'supplier_id' => 'required|exists:master_supplier,id',
+            'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'tanggal_po' => 'required|date',
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
@@ -338,16 +500,27 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
-            'details.*.merek_id' => 'required|exists:master_merek,id',
+            'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
+            'details.*.nomor_part' => 'nullable|string|max:50',
+            'details.*.nama_part' => 'nullable|string|max:255',
+            'details.*.nama_merek' => 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
+            'biaya_tambahan' => 'nullable|array',
+            'biaya_tambahan.*.master_biaya_tambahan_id' => 'nullable|exists:master_biaya_tambahan,id',
+            'biaya_tambahan.*.nama_biaya' => 'nullable|string|max:150',
+            'biaya_tambahan.*.nominal' => 'nullable|numeric|min:0',
+            'biaya_tambahan.*.keterangan' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
+            \Log::error('PO UPDATE: Validation failed', [
+                'errors' => $validator->errors(),
+                'input' => $request->all()
+            ]);
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
@@ -379,13 +552,29 @@ class PurchaseOrderController extends Controller
             // Calculate PPN
             $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
             
-            // Calculate grand total
-            $grandTotal = $subtotalAfterDiscount + $ppnAmount;
+            // Calculate biaya tambahan
+            $totalBiayaTambahan = 0;
+            if ($request->filled('biaya_tambahan')) {
+                foreach ($request->biaya_tambahan as $biaya) {
+                    if (!empty($biaya['nominal']) && $biaya['nominal'] > 0) {
+                        $totalBiayaTambahan += $biaya['nominal'];
+                    }
+                }
+            }
+            
+            // Calculate grand total (including biaya tambahan)
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
+
+            // Check if jenis barang is "OTHERS" (manual input)
+            $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
+            $isManualInput = ($jenisBarang->nama_jenis === 'OTHERS');
 
             // Update PO
             $purchaseOrder->update([
                 'nomor_po' => $request->nomor_po,
                 'supplier_id' => $request->supplier_id,
+                'jenis_barang_id' => $request->jenis_barang_id,
+                'is_manual_input' => $isManualInput,
                 'supplier_name' => $supplier->nama_supplier,
                 'supplier_address' => $supplier->alamat,
                 'supplier_phone' => $supplier->telepon,
@@ -413,27 +602,65 @@ class PurchaseOrderController extends Controller
 
             // Create new PO details
             foreach ($request->details as $detail) {
-                $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
-                $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
                 
-                PurchaseOrderDetail::create([
-                    'purchase_order_id' => $purchaseOrder->id,
-                    'sparepart_id' => $detail['sparepart_id'],
-                    'nomor_part' => $sparepart->nomor_part,
-                    'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => $merek->nama_merek,
-                    'nama_satuan' => $satuan->nama_satuan,
-                    'qty_requested' => $detail['qty_requested'],
-                    'qty_ordered' => $detail['qty_ordered'],
-                    'unit_price' => $detail['unit_price'],
-                    'keterangan' => $detail['keterangan'] ?? null,
-                    'created_by' => Auth::id(),
-                ]);
+                if ($isManualInput) {
+                    // Manual input for "OTHERS" jenis barang
+                    PurchaseOrderDetail::create([
+                        'purchase_order_id' => $purchaseOrder->id,
+                        'sparepart_id' => null,
+                        'nomor_part' => $detail['nomor_part'],
+                        'nama_part' => $detail['nama_part'],
+                        'nama_merek' => $detail['nama_merek'],
+                        'nama_satuan' => $satuan->nama_satuan,
+                        'qty_requested' => $detail['qty_requested'],
+                        'qty_ordered' => $detail['qty_ordered'],
+                        'unit_price' => $detail['unit_price'],
+                        'keterangan' => $detail['keterangan'] ?? null,
+                        'created_by' => Auth::id(),
+                    ]);
+                } else {
+                    // Sparepart dropdown for other jenis barang
+                    $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                    $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                    
+                    PurchaseOrderDetail::create([
+                        'purchase_order_id' => $purchaseOrder->id,
+                        'sparepart_id' => $detail['sparepart_id'],
+                        'nomor_part' => $sparepart->nomor_part,
+                        'nama_part' => $sparepart->nama_part,
+                        'nama_merek' => $merek->nama_merek,
+                        'nama_satuan' => $satuan->nama_satuan,
+                        'qty_requested' => $detail['qty_requested'],
+                        'qty_ordered' => $detail['qty_ordered'],
+                        'unit_price' => $detail['unit_price'],
+                        'keterangan' => $detail['keterangan'] ?? null,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
             }
 
             // Sync Order Lists
             $purchaseOrder->orderLists()->sync($request->order_list_ids ?? []);
+
+            // Delete existing biaya tambahan
+            $purchaseOrder->biayaTambahan()->delete();
+
+            // Create new biaya tambahan if provided
+            if ($request->filled('biaya_tambahan')) {
+                foreach ($request->biaya_tambahan as $biaya) {
+                    if (!empty($biaya['nominal']) && $biaya['nominal'] > 0) {
+                        PurchaseOrderBiayaTambahan::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'master_biaya_tambahan_id' => $biaya['master_biaya_tambahan_id'],
+                            'nama_biaya' => $biaya['nama_biaya'],
+                            'nominal' => $biaya['nominal'],
+                            'keterangan' => $biaya['keterangan'] ?? null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
+                }
+            }
 
             // Calculate total amount
             $purchaseOrder->calculateTotalAmount();
@@ -800,30 +1027,77 @@ class PurchaseOrderController extends Controller
     }
 
     /**
-     * Get Order List items for AJAX
+     * Get Order List items for a specific Order List
      */
     public function getOrderListItems($id)
     {
-        $orderList = OrderList::with(['details.sparepart.satuan'])->findOrFail($id);
+        $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
-        $items = [];
-        foreach ($orderList->details as $detail) {
-            $sparepart = $detail->sparepart;
-            $items[] = [
-                'sparepart_id' => $sparepart ? $sparepart->id : $detail->sparepart_id,
-                'nomor_part' => $sparepart ? $sparepart->nomor_part : $detail->nomor_part,
-                'nama_part' => $sparepart ? $sparepart->nama_part : $detail->nama_part,
-                'nama_merek' => '-', // Since merek field has been removed
-                'merek_id' => null, // Will be selected by user
-                'satuan_id' => $sparepart && $sparepart->satuan ? $sparepart->satuan->id : null,
+        $items = $orderList->details->map(function($detail) {
+            return [
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'merek_id' => $detail->merek_id,
+                'satuan_id' => $detail->satuan_id,
+                'nama_satuan' => $detail->nama_satuan,
                 'qty_requested' => $detail->jumlah_permintaan,
-                'qty_ordered' => $detail->jumlah_permintaan,
-                'unit_price' => 0,
+                'qty_ordered' => $detail->jumlah_permintaan, // Default to requested qty
+                'unit_price' => 0, // Default to 0, user can fill later
                 'keterangan' => $detail->keterangan,
             ];
-        }
+        });
         
         return response()->json($items);
+    }
+
+    /**
+     * Search Order Lists for dropdown/autocomplete
+     */
+    public function searchOrderLists(Request $request)
+    {
+        $query = OrderList::with(['details'])
+            ->where('status', OrderList::STATUS_DRAFT)
+            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->orderBy('created_at', 'desc');
+
+        // Search by nomor_ol, unit_name, or category
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_ol', 'like', '%' . $search . '%')
+                  ->orWhere('unit_name', 'like', '%' . $search . '%')
+                  ->orWhere('category', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Filter by category if provided
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        // Limit results for performance
+        $orderLists = $query->limit(50)->get();
+
+        $formattedOrderLists = $orderLists->map(function($ol) {
+            $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
+            $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+            
+            return [
+                'id' => $ol->id,
+                'nomor_ol' => $ol->nomor_ol,
+                'unit_name' => $ol->unit_name,
+                'category' => $ol->category,
+                'category_class' => $categoryClass,
+                'category_text' => $categoryText,
+                'tanggal_ol' => $ol->tanggal_ol->format('d/m/Y'),
+                'item_count' => $ol->details->count(),
+                'display_text' => $ol->nomor_ol . ' - ' . $ol->unit_name . ' (' . $categoryText . ') - ' . $ol->details->count() . ' items'
+            ];
+        });
+
+        return response()->json($formattedOrderLists);
     }
 
     /**

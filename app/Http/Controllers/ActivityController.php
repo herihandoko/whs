@@ -20,4 +20,5 @@ class ActivityController extends Controller
         $activities = $activities->paginate(10);
         return view('activities.index', compact('activities'));
     }
-} 
+
+}

@@ -3,6 +3,48 @@
 @section('title', 'Detail Inquiry')
 
 @section('content')
+@push('css')
+<style>
+/* Compact styling for items table */
+.table-striped {
+    font-size: 0.875rem;
+}
+
+.table-striped th,
+.table-striped td {
+    vertical-align: middle;
+    padding: 0.5rem;
+}
+
+.table-striped th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.table-striped td {
+    font-size: 0.8rem;
+}
+
+/* Compact table styling */
+.table-striped {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 0.8rem;
+}
+
+.table-striped th,
+.table-striped td {
+    padding: 6px 8px;
+    vertical-align: middle;
+    border: 1px solid #dee2e6;
+}
+
+.table-striped .text-center {
+    text-align: center;
+}
+</style>
+@endpush
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -151,20 +193,20 @@
                     <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th>No</th>
-                                <th>Sparepart</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
-                                <th>Keterangan</th>
+                                <th width="8%">No</th>
+                                <th width="45%">Sparepart</th>
+                                <th width="12%">Qty</th>
+                                <th width="12%">Satuan</th>
+                                <th width="23%">Keterangan</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($inquiry->details as $i => $detail)
                             <tr>
-                                <td>{{ $i+1 }}</td>
+                                <td class="text-center">{{ $i+1 }}</td>
                                 <td>{{ $detail->sparepart->nama_part ?? '-' }}</td>
-                                <td>{{ $detail->qty }}</td>
-                                <td>{{ $detail->satuan->nama_satuan ?? '-' }}</td>
+                                <td class="text-center">{{ number_format($detail->qty, 0, ',', '.') }}</td>
+                                <td class="text-center">{{ $detail->satuan->kode_satuan ?? '-' }}</td>
                                 <td>{{ $detail->keterangan ?: '-' }}</td>
                             </tr>
                             @endforeach
