@@ -55,8 +55,8 @@
             @endcan
 
             <!-- Order Management -->
-            @canany(['view_order_list', 'purchase-order-list'])
-            <li class="nav-item has-sub {{ request()->is('order-list*', 'purchase-order*') ? 'open' : '' }}">
+            @canany(['view_order_list', 'purchase-order-list', 'delivery-order-list'])
+            <li class="nav-item has-sub {{ request()->is('order-list*', 'purchase-order*', 'delivery-order*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="shopping-bag"></i>
                     <span class="menu-title text-truncate">Order Management</span>
@@ -75,6 +75,14 @@
                         <a class="d-flex align-items-center" href="{{ route('purchase-order.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Purchase Order</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('delivery-order-list')
+                    <li class="nav-item {{ request()->is('delivery-order*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('delivery-order.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Delivery Order</span>
                         </a>
                     </li>
                     @endcan
@@ -132,6 +140,14 @@
                         <a class="d-flex align-items-center" href="{{ route('sparepart.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Sparepart</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('goods-receipt-list')
+                    <li class="nav-item {{ request()->is('goods-receipt*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('goods-receipt.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Barang Masuk</span>
                         </a>
                     </li>
                     @endcan

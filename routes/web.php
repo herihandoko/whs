@@ -39,6 +39,8 @@ use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\ItemGroupController;
 use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\DeliveryOrderController;
+use App\Http\Controllers\GoodsReceiptController;
 
 /*
 |--------------------------------------------------------------------------
@@ -153,6 +155,31 @@ Route::middleware('auth')->group(function () {
     Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');
     Route::get('purchase-order/search-order-lists', [PurchaseOrderController::class, 'searchOrderLists'])->name('purchase-order.search-order-lists');
     Route::resource('purchase-order', PurchaseOrderController::class);
+
+    // Delivery Order Routes
+    Route::post('delivery-order/{delivery_order}/submit', [DeliveryOrderController::class, 'submit'])->name('delivery-order.submit');
+    Route::post('delivery-order/{delivery_order}/acknowledge', [DeliveryOrderController::class, 'acknowledge'])->name('delivery-order.acknowledge');
+    Route::post('delivery-order/{delivery_order}/approve', [DeliveryOrderController::class, 'approve'])->name('delivery-order.approve');
+    Route::post('delivery-order/{delivery_order}/reject', [DeliveryOrderController::class, 'reject'])->name('delivery-order.reject');
+    Route::post('delivery-order/{delivery_order}/in-transit', [DeliveryOrderController::class, 'inTransit'])->name('delivery-order.in-transit');
+    Route::post('delivery-order/{delivery_order}/deliver', [DeliveryOrderController::class, 'deliver'])->name('delivery-order.deliver');
+    Route::post('delivery-order/{delivery_order}/receive', [DeliveryOrderController::class, 'receive'])->name('delivery-order.receive');
+    Route::post('delivery-order/{delivery_order}/close', [DeliveryOrderController::class, 'close'])->name('delivery-order.close');
+    Route::post('delivery-order/{delivery_order}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery-order.cancel');
+    Route::get('delivery-order/po/{id}/details', [DeliveryOrderController::class, 'getPODetails'])->name('delivery-order.po.details');
+    Route::resource('delivery-order', DeliveryOrderController::class);
+
+    // Goods Receipt Routes
+    Route::post('goods-receipt/{goods_receipt}/submit', [GoodsReceiptController::class, 'submit'])->name('goods-receipt.submit');
+    Route::post('goods-receipt/{goods_receipt}/acknowledge', [GoodsReceiptController::class, 'acknowledge'])->name('goods-receipt.acknowledge');
+    Route::post('goods-receipt/{goods_receipt}/approve', [GoodsReceiptController::class, 'approve'])->name('goods-receipt.approve');
+    Route::post('goods-receipt/{goods_receipt}/reject', [GoodsReceiptController::class, 'reject'])->name('goods-receipt.reject');
+    Route::post('goods-receipt/{goods_receipt}/inspect', [GoodsReceiptController::class, 'inspect'])->name('goods-receipt.inspect');
+    Route::post('goods-receipt/{goods_receipt}/receive', [GoodsReceiptController::class, 'receive'])->name('goods-receipt.receive');
+    Route::post('goods-receipt/{goods_receipt}/close', [GoodsReceiptController::class, 'close'])->name('goods-receipt.close');
+    Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
+    Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
+    Route::resource('goods-receipt', GoodsReceiptController::class);
 
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');

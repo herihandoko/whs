@@ -193,6 +193,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderBiayaTambahan::class, 'purchase_order_id');
     }
 
+    public function deliveryOrders()
+    {
+        return $this->hasMany(DeliveryOrder::class, 'purchase_order_id');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
