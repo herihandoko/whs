@@ -3,6 +3,22 @@
 @section('title', 'Edit Order List')
 
 @section('content')
+<style>
+    /* Hide default select dropdown arrow for Unit Code */
+    #unit_code {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: none !important;
+    }
+    /* Hide dropdown arrow for Unit Code Select2 agar sama dengan create OL */
+    #unit_code + .select2-container .select2-selection__arrow {
+        display: none !important;
+    }
+    #unit_code + .select2-container .select2-selection--single {
+        padding-right: 0.75rem !important;
+    }
+</style>
 <div class="row">
     <div class="col-12">
         <div class="card">

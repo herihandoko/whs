@@ -1,0 +1,239 @@
+@extends('layouts.admin')
+
+@section('title', 'Edit Goods Receipt')
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="head-label">
+                    <h4 class="mb-0">Edit Goods Receipt - {{ $goodsReceipt->nomor_gr }}</h4>
+                </div>
+                <div class="dt-action-buttons text-end">
+                    <a href="{{ route('goods-receipt.show', $goodsReceipt) }}" class="btn btn-warning">
+                        <i data-feather="arrow-left"></i> Kembali
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <div class="alert-body">
+                            {{ session('success') }}
+                        </div>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">
+                        <div class="alert-body">
+                            {{ session('error') }}
+                        </div>
+                    </div>
+                @endif
+
+                <form action="{{ route('goods-receipt.update', $goodsReceipt) }}" method="POST" id="gr-form">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="_debug" value="1">
+                    
+                    <!-- Header Information -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="nomor_gr" class="form-label">Nomor GR <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nomor_gr" name="nomor_gr" value="{{ old('nomor_gr', $goodsReceipt->nomor_gr) }}" required readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tanggal_gr" class="form-label">Tanggal GR <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tanggal_gr" name="tanggal_gr" value="{{ old('tanggal_gr', $goodsReceipt->tanggal_gr ? $goodsReceipt->tanggal_gr->format('Y-m-d') : '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="delivery_order_id" class="form-label">Delivery Order <span class="text-danger">*</span></label>
+                                <select class="form-control" id="delivery_order_id" name="delivery_order_id" required readonly>
+                                    <option value="">Pilih Delivery Order</option>
+                                    @if($goodsReceipt->deliveryOrder)
+                                        <option value="{{ $goodsReceipt->deliveryOrder->id }}" selected>
+                                            {{ $goodsReceipt->deliveryOrder->nomor_do }}
+                                        </option>
+                                    @endif
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="supplier_id" class="form-label">Supplier <span class="text-danger">*</span></label>
+                                <select class="form-control select2" id="supplier_id" name="supplier_id" required>
+                                    <option value="">Pilih Supplier</option>
+                                    @foreach($suppliers as $supplier)
+                                        <option value="{{ $supplier->id }}" {{ old('supplier_id', $goodsReceipt->supplier_id) == $supplier->id ? 'selected' : '' }}>
+                                            {{ $supplier->nama_supplier }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tanggal_penerimaan" class="form-label">Tanggal Penerimaan</label>
+                                <input type="date" class="form-control" id="tanggal_penerimaan" name="tanggal_penerimaan" value="{{ old('tanggal_penerimaan', $goodsReceipt->tanggal_penerimaan ? $goodsReceipt->tanggal_penerimaan->format('Y-m-d') : '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                <select class="form-control" id="priority" name="priority" required>
+                                    <option value="">Pilih Priority</option>
+                                    @foreach($priorities as $key => $label)
+                                        <option value="{{ $key }}" {{ old('priority', $goodsReceipt->priority) == $key ? 'selected' : '' }}>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="keterangan" class="form-label">Keterangan</label>
+                                <textarea class="form-control" id="keterangan" name="keterangan" rows="3">{{ old('keterangan', $goodsReceipt->keterangan) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Detail Items</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="items-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th width="5%">No</th>
+                                            <th width="15%">Nomor Part</th>
+                                            <th width="25%">Nama Part</th>
+                                            <th width="10%">Merek</th>
+                                            <th width="8%">Satuan</th>
+                                            <th width="10%">Qty Ordered</th>
+                                            <th width="10%">Qty Received</th>
+                                            <th width="10%">Qty Accepted</th>
+                                            <th width="7%">Unit Price</th>
+                                            <th width="10%">Total Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($goodsReceipt->details as $index => $detail)
+                                        <tr>
+                                            <td class="text-center">{{ $index + 1 }}</td>
+                                            <td>{{ $detail->nomor_part }}</td>
+                                            <td>{{ $detail->nama_part }}</td>
+                                            <td>{{ $detail->nama_merek }}</td>
+                                            <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
+                                            <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center" 
+                                                       name="details[{{ $detail->id }}][qty_received]" 
+                                                       value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}" 
+                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center" 
+                                                       name="details[{{ $detail->id }}][qty_accepted]" 
+                                                       value="{{ old('details.' . $detail->id . '.qty_accepted', $detail->qty_accepted) }}" 
+                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
+                                            </td>
+                                            <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
+                                            <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="remarks" class="form-label">Remarks</label>
+                                <textarea class="form-control" id="remarks" name="remarks" rows="3">{{ old('remarks', $goodsReceipt->remarks) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-left">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update GR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Select2
+        $('.select2').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: function() {
+                return $(this).data('placeholder') || 'Pilih opsi...';
+            }
+        });
+
+        // Debug form submission
+        $('#gr-form').on('submit', function(e) {
+            console.log('Form submitting...');
+            console.log('Form data:', $(this).serialize());
+            
+            // Check if all required fields are filled
+            var requiredFields = $(this).find('[required]');
+            var missingFields = [];
+            
+            requiredFields.each(function() {
+                if (!$(this).val()) {
+                    missingFields.push($(this).attr('name'));
+                }
+            });
+            
+            if (missingFields.length > 0) {
+                console.error('Missing required fields:', missingFields);
+                alert('Please fill all required fields: ' + missingFields.join(', '));
+                e.preventDefault();
+                return false;
+            }
+            
+            console.log('Form validation passed, submitting...');
+        });
+    });
+</script>
+@endpush 

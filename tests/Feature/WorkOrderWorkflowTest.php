@@ -158,4 +158,53 @@ class WorkOrderWorkflowTest extends TestCase
         
         $this->assertAuthenticatedAs($this->requester);
     }
+
+    public function test_work_order_end_to_end_workflow()
+    {
+        // Skip test if users don't exist
+        if (!$this->requester || !$this->acknowledger || !$this->approver) {
+            $this->markTestSkipped('Required test users not found');
+        }
+
+        // 1. Requester create WO (status draft)
+        $this->actingAs($this->requester);
+        $woData = [
+            'nomor_permohonan' => 'WO-' . uniqid(),
+            'tanggal_periode' => now()->toDateString(),
+            'unit_code' => 'UNIT-01',
+            'unit_name' => 'Unit Test',
+            'serial_number' => 'SN-123',
+            'keperluan' => 'Test WO',
+            'status' => 'draft',
+            'lokasi_id' => 1,
+        ];
+        $response = $this->post('/work-order', $woData);
+        $response->assertStatus(302); // redirect after create
+        $this->assertDatabaseHas('permohonan_barang', [
+            'nomor_permohonan' => $woData['nomor_permohonan'],
+            'status' => 'draft',
+        ]);
+        $wo = \App\Models\PermohonanBarang::where('nomor_permohonan', $woData['nomor_permohonan'])->first();
+        $this->assertNotNull($wo);
+
+        // 2. Requester submit WO (status submitted)
+        $submitResponse = $this->post('/work-order/' . $wo->id . '/submit');
+        $submitResponse->assertStatus(302);
+        $wo->refresh();
+        $this->assertEquals('submitted', $wo->status);
+
+        // 3. Acknowledger acknowledge WO (status acknowledged)
+        $this->actingAs($this->acknowledger);
+        $ackResponse = $this->post('/work-order/' . $wo->id . '/acknowledge');
+        $ackResponse->assertStatus(302);
+        $wo->refresh();
+        $this->assertEquals('acknowledged', $wo->status);
+
+        // 4. Approver approve WO (status approved)
+        $this->actingAs($this->approver);
+        $approveResponse = $this->post('/work-order/' . $wo->id . '/approve');
+        $approveResponse->assertStatus(302);
+        $wo->refresh();
+        $this->assertEquals('approved', $wo->status);
+    }
 }

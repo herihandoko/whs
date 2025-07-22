@@ -143,6 +143,13 @@
                 <div class="head-label">
                     <h4 class="mb-0">Buat Inquiry Baru</h4>
                 </div>
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('inquiry.index') }}" class="dt-button btn btn-warning">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <form action="{{ route('inquiry.store') }}" method="POST" id="form-inquiry">
@@ -379,8 +386,9 @@
 
                     <div class="row mt-1">
                         <div class="col-12">
-                            <button type="submit" class="btn btn-success">Simpan Inquiry</button>
-                            <a href="{{ route('inquiry.index') }}" class="btn btn-secondary">Batal</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Simpan Inquiry
+                            </button>
                         </div>
                     </div>
                 </form>

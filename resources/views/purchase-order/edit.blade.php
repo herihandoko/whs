@@ -766,7 +766,7 @@
             <select class="form-control merek-select" name="details[{index}][merek_id]">
                 <option value="">Pilih Merek</option>
                 @foreach($merek as $m)
-                    <option value="{{ $m->id }}">{{ $m->nama_merek }}</option>
+                    <option value="{{ $m->id }}">{{ $m->kode_merek }}</option>
                 @endforeach
             </select>
             
@@ -1071,7 +1071,7 @@ function addItemRow(detail = null, idx = null) {
             <!-- Merek Dropdown (for non-OTHERS) -->
             <select class="form-control merek-select" name="details[${idx}][merek_id]">
                 <option value="">Pilih Merek</option>
-                ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.nama_merek}</option>`).join('')}
+                ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.kode_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek}</option>`).join('')}
             </select>
             
             <!-- Manual Merek Input (for OTHERS) -->

@@ -415,7 +415,9 @@
 
                     <div class="row mt-1">
                         <div class="col-12">
-                            <button type="submit" class="btn btn-success">Update Inquiry</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Inquiry
+                            </button>
                         </div>
                     </div>
                 </form>
