@@ -64,7 +64,6 @@ class NotificationController extends Controller
             ];
         });
 
-        // return response()->json($formattedNotifications);
         return $formattedNotifications;
     }
 }
