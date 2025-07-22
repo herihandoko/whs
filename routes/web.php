@@ -187,6 +187,18 @@ Route::middleware('auth')->group(function () {
     Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
     Route::resource('goods-receipt', GoodsReceiptController::class);
 
+    // Purchase Invoice Routes
+    Route::post('purchase-invoice/{purchase_invoice}/submit', [App\Http\Controllers\PurchaseInvoiceController::class, 'submit'])->name('purchase-invoice.submit');
+    Route::post('purchase-invoice/{purchase_invoice}/acknowledge', [App\Http\Controllers\PurchaseInvoiceController::class, 'acknowledge'])->name('purchase-invoice.acknowledge');
+    Route::post('purchase-invoice/{purchase_invoice}/approve', [App\Http\Controllers\PurchaseInvoiceController::class, 'approve'])->name('purchase-invoice.approve');
+    Route::post('purchase-invoice/{purchase_invoice}/reject', [App\Http\Controllers\PurchaseInvoiceController::class, 'reject'])->name('purchase-invoice.reject');
+    Route::post('purchase-invoice/{purchase_invoice}/pay', [App\Http\Controllers\PurchaseInvoiceController::class, 'pay'])->name('purchase-invoice.pay');
+    Route::post('purchase-invoice/{purchase_invoice}/cancel', [App\Http\Controllers\PurchaseInvoiceController::class, 'cancel'])->name('purchase-invoice.cancel');
+    Route::get('purchase-invoice/{purchase_invoice}/print', [App\Http\Controllers\PurchaseInvoiceController::class, 'print'])->name('purchase-invoice.print');
+    Route::get('purchase-invoice/{purchase_invoice}/print-browser', [App\Http\Controllers\PurchaseInvoiceController::class, 'printBrowser'])->name('purchase-invoice.print-browser');
+    Route::get('purchase-invoice/get-gr-details/{id}', [App\Http\Controllers\PurchaseInvoiceController::class, 'getGRDetails'])->name('purchase-invoice.get-gr-details');
+    Route::resource('purchase-invoice', App\Http\Controllers\PurchaseInvoiceController::class);
+
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');
     Route::get('documentation/{filename}', [DocumentationController::class, 'show'])->name('documentation.show');

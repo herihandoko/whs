@@ -153,6 +153,11 @@ class GoodsReceipt extends Model
         return $this->belongsTo(DeliveryOrder::class, 'delivery_order_id');
     }
 
+    public function purchaseInvoices()
+    {
+        return $this->hasMany(PurchaseInvoice::class, 'goods_receipt_id');
+    }
+
     public function purchaseOrder()
     {
         return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id');
