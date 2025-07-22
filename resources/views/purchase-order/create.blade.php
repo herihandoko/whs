@@ -764,7 +764,7 @@
             <select class="form-control merek-select" name="details[{index}][merek_id]">
                 <option value="">Pilih Merek</option>
                 @foreach($merek as $m)
-                    <option value="{{ $m->id }}">{{ $m->nama_merek }}</option>
+                    <option value="{{ $m->id }}">{{ $m->kode_merek }}</option>
                 @endforeach
             </select>
             

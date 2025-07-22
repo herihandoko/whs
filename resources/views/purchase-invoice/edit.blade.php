@@ -1,0 +1,544 @@
+@extends('layouts.admin')
+
+@section('title', 'Edit Purchase Invoice')
+
+@section('content')
+<style>
+    /* Standard styling for better UX */
+    .form-section {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .form-section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .form-section-header h5 {
+        margin: 0;
+        color: #495057;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .form-section-header .icon {
+        background: #6c757d;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .form-group-enhanced {
+        margin-bottom: 0.75rem;
+    }
+    
+    .form-label-enhanced {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        font-size: 0.875rem;
+    }
+    
+    .form-label-enhanced .required {
+        color: #dc3545;
+        margin-left: 0.25rem;
+    }
+    
+    .form-control-enhanced {
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        transition: border-color 0.15s ease-in-out;
+        font-size: 0.875rem;
+    }
+    
+    .form-control-enhanced:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .info-badge {
+        background: #e9ecef;
+        color: #6c757d;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    #invoiceDetailsTable {
+        font-size: 0.75rem;
+        background: white;
+        border: 1px solid #dee2e6;
+    }
+    
+    #invoiceDetailsTable th {
+        background: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+        color: #495057;
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    #invoiceDetailsTable td {
+        vertical-align: middle;
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .financial-summary-section {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        padding: 1rem;
+    }
+    
+    .financial-summary-table td {
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #f8f9fa;
+        font-size: 0.875rem;
+    }
+    
+    .financial-summary-table tr:last-child td {
+        border-bottom: none;
+        font-size: 1rem;
+    }
+    
+    .btn-enhanced {
+        border-radius: 0.25rem;
+        font-weight: 500;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .table-responsive {
+        margin-bottom: 0;
+        border-radius: 0.25rem;
+        overflow: hidden;
+    }
+    
+    /* Compact form styling */
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .row {
+        margin-left: -0.5rem;
+        margin-right: -0.5rem;
+    }
+    
+    .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    /* Smaller textarea */
+    textarea.form-control {
+        font-size: 0.875rem;
+    }
+    
+    /* Compact table */
+    .table-sm td, .table-sm th {
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="head-label">
+                    <h4 class="mb-0">
+                        <i data-feather="edit" class="me-2"></i>
+                        Edit Purchase Invoice
+                    </h4>
+                </div>
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('purchase-invoice.show', $purchaseInvoice->id) }}" class="dt-button create-new btn btn-warning">
+                            <i data-feather="arrow-left"></i> Kembali
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ route('purchase-invoice.update', $purchaseInvoice->id) }}" id="purchaseInvoiceForm">
+                    @csrf
+                    @method('PUT')
+                    
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="info"></i>
+                            </div>
+                            <h5>Informasi Dasar Invoice</h5>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="nomor_invoice" class="form-label-enhanced">
+                                        <i data-feather="hash" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Nomor Invoice
+                                    </label>
+                                    <input type="text" name="nomor_invoice" id="nomor_invoice" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->nomor_invoice }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="status" class="form-label-enhanced">
+                                        <i data-feather="activity" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Status
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->status_label }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="supplier_id" class="form-label-enhanced">
+                                        <i data-feather="truck" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Supplier
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select name="supplier_id" id="supplier_id" class="form-control form-control-enhanced select2 @error('supplier_id') is-invalid @enderror" required>
+                                        <option value="">Pilih Supplier</option>
+                                        @foreach($suppliers as $supplier)
+                                            <option value="{{ $supplier->id }}" {{ $purchaseInvoice->supplier_id == $supplier->id ? 'selected' : '' }}>
+                                                {{ $supplier->nama_supplier }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('supplier_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="priority" class="form-label-enhanced">
+                                        <i data-feather="flag" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Priority
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select name="priority" id="priority" class="form-control form-control-enhanced select2 @error('priority') is-invalid @enderror" required>
+                                        <option value="">Pilih Priority</option>
+                                        @foreach($priorities as $key => $priority)
+                                            <option value="{{ $key }}" {{ $purchaseInvoice->priority == $key ? 'selected' : '' }}>
+                                                {{ $priority }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('priority')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="tanggal_invoice" class="form-label-enhanced">
+                                        <i data-feather="calendar" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tanggal Invoice
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="date" name="tanggal_invoice" id="tanggal_invoice" class="form-control form-control-enhanced @error('tanggal_invoice') is-invalid @enderror" value="{{ $purchaseInvoice->tanggal_invoice ? $purchaseInvoice->tanggal_invoice->format('Y-m-d') : '' }}" required>
+                                    @error('tanggal_invoice')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="tanggal_jatuh_tempo" class="form-label-enhanced">
+                                        <i data-feather="clock" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tanggal Jatuh Tempo
+                                        <span class="required">*</span>
+                                    </label>
+                                    <input type="date" name="tanggal_jatuh_tempo" id="tanggal_jatuh_tempo" class="form-control form-control-enhanced @error('tanggal_jatuh_tempo') is-invalid @enderror" value="{{ $purchaseInvoice->tanggal_jatuh_tempo ? $purchaseInvoice->tanggal_jatuh_tempo->format('Y-m-d') : '' }}" required>
+                                    @error('tanggal_jatuh_tempo')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="discount_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Discount Percentage (%)
+                                    </label>
+                                    <input type="number" name="discount_percentage" id="discount_percentage" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" value="{{ $purchaseInvoice->discount_percentage }}" min="0" max="100" step="0.01">
+                                    @error('discount_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="tax_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tax Percentage (%)
+                                    </label>
+                                    <input type="number" name="tax_percentage" id="tax_percentage" class="form-control form-control-enhanced @error('tax_percentage') is-invalid @enderror" value="{{ $purchaseInvoice->tax_percentage }}" min="0" max="100" step="0.01">
+                                    @error('tax_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group-enhanced">
+                                    <label for="keterangan" class="form-label-enhanced">
+                                        <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Keterangan
+                                    </label>
+                                    <textarea name="keterangan" id="keterangan" class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" rows="3" placeholder="Tambahkan keterangan jika diperlukan">{{ $purchaseInvoice->keterangan }}</textarea>
+                                    @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Documents Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="file-text"></i>
+                            </div>
+                            <h5>Dokumen Terkait</h5>
+                        </div>
+                        <div class="row">
+                            @if($purchaseInvoice->purchaseOrder)
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label class="form-label-enhanced">
+                                        <i data-feather="file" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Purchase Order
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->purchaseOrder->nomor_po }}" readonly>
+                                </div>
+                            </div>
+                            @endif
+                            
+                            @if($purchaseInvoice->deliveryOrder)
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label class="form-label-enhanced">
+                                        <i data-feather="truck" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Delivery Order
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->deliveryOrder->nomor_do }}" readonly>
+                                </div>
+                            </div>
+                            @endif
+                            
+                            @if($purchaseInvoice->goodsReceipt)
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label class="form-label-enhanced">
+                                        <i data-feather="package" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Goods Receipt
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->goodsReceipt->nomor_gr }}" readonly>
+                                </div>
+                            </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Invoice Details Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="list"></i>
+                            </div>
+                            <h5>Detail Invoice</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="invoiceDetailsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="5%">No</th>
+                                        <th width="15%">Nomor Part</th>
+                                        <th width="20%">Nama Part</th>
+                                        <th width="10%">Merek</th>
+                                        <th width="10%">Qty Invoiced</th>
+                                        <th width="10%">Qty Received</th>
+                                        <th width="15%">Unit Price</th>
+                                        <th width="15%">Total Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($purchaseInvoice->details as $index => $detail)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $detail->nomor_part ?? '-' }}</td>
+                                        <td>{{ $detail->nama_part ?? '-' }}</td>
+                                        <td>{{ $detail->nama_merek ?? '-' }}</td>
+                                        <td>{{ $detail->qty_invoiced }}</td>
+                                        <td>{{ $detail->qty_received }}</td>
+                                        <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                                        <td class="text-end">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                    </tr>
+                                    @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center">No details found</td>
+                                    </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Financial Summary Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="dollar-sign"></i>
+                            </div>
+                            <h5>Ringkasan Keuangan</h5>
+                        </div>
+                        <div class="financial-summary-section">
+                            <div class="row">
+                                <div class="col-md-6 offset-md-6">
+                                    <table class="table table-borderless financial-summary-table">
+                                        <tr>
+                                            <td><strong>Subtotal:</strong></td>
+                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Tax ({{ $purchaseInvoice->tax_percentage }}%):</strong></td>
+                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->tax, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Discount ({{ $purchaseInvoice->discount_percentage }}%):</strong></td>
+                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->discount, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr class="table-active">
+                                            <td><strong>Total:</strong></td>
+                                            <td class="text-end"><strong>Rp {{ number_format($purchaseInvoice->total, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Paid:</strong></td>
+                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->paid, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr class="table-warning">
+                                            <td><strong>Remaining:</strong></td>
+                                            <td class="text-end"><strong>Rp {{ number_format($purchaseInvoice->remaining, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between mt-3">
+                        <a href="{{ route('purchase-invoice.show', $purchaseInvoice->id) }}" class="btn btn-secondary btn-enhanced">
+                            <i data-feather="arrow-left"></i> Kembali
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-enhanced">
+                            <i data-feather="save"></i> Update Invoice
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
+@push('styles')
+<style>
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    display: none;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih',
+        allowClear: true
+    });
+    
+    // Form validation
+    $('#purchaseInvoiceForm').on('submit', function(e) {
+        const supplierId = $('#supplier_id').val();
+        const priority = $('#priority').val();
+        const tanggalInvoice = $('#tanggal_invoice').val();
+        const tanggalJatuhTempo = $('#tanggal_jatuh_tempo').val();
+        
+        if (!supplierId || !priority || !tanggalInvoice || !tanggalJatuhTempo) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            return false;
+        }
+        
+        if (new Date(tanggalJatuhTempo) < new Date(tanggalInvoice)) {
+            e.preventDefault();
+            alert('Due date must be after or equal to invoice date.');
+            return false;
+        }
+    });
+});
+
+// Number formatting
+$('#discount_percentage, #tax_percentage').on('input', function() {
+    let value = parseFloat($(this).val());
+    if (value < 0) $(this).val(0);
+    if (value > 100) $(this).val(100);
+});
+</script>
+@endpush 

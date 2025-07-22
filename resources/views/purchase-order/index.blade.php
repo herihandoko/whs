@@ -103,7 +103,8 @@
                                                 </form>
                                             </li>
                                             @endif
-                                            @if($po->status == 'submitted')
+                                            @if(in_array($po->status, ['submitted', 'acknowledged']))
+                                            @can('purchase-order-approve')
                                             <li>
                                                 <form method="POST" action="{{ route('purchase-order.approve', $po->id) }}" 
                                                       style="display: inline;" onsubmit="return confirm('Yakin ingin approve PO ini?')">
@@ -122,6 +123,7 @@
                                                     </button>
                                                 </form>
                                             </li>
+                                            @endcan
                                             @can('purchase-order-acknowledge')
                                             <li>
                                                 <form method="POST" action="{{ route('purchase-order.acknowledge', $po->id) }}" 

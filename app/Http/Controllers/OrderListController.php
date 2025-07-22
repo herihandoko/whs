@@ -97,15 +97,18 @@ class OrderListController extends Controller
         $currentDate = Carbon::now()->format('d F Y');
         $olNumber = OrderList::generateOLNumber();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
-        
-        // Get masa aktif from config
-        $masaAktifDays = config_app('order_list_masa_aktif_days', 30);
+
+        // Get masa aktif from config (default 30 hari)
+        $masaAktifDays = config('app.order_list_masa_aktif_days', 30);
         $masaAktif = Carbon::now()->addDays($masaAktifDays)->format('Y-m-d');
-        
-        // Get approved work orders for the same unit
-        $workOrders = collect(); // Will be populated based on selected unit
-        
-        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'workOrders', 'satuan', 'masaAktif'));
+
+        // Ambil WO yang belum pernah dipakai di OL lain
+        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
+        $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+            ->whereNotIn('id', $usedWOIds)
+            ->get();
+
+        return view('order-list.create', compact('spareparts', 'units', 'users', 'currentDate', 'olNumber', 'satuan', 'workOrders', 'masaAktif'));
     }
 
     /**
@@ -210,20 +213,21 @@ class OrderListController extends Controller
             return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
-        // Pastikan $spareparts mengandung SEMUA sparepart yang pernah dipakai di order list ini
         $spareparts = Sparepart::whereIn('id', $orderList->details->pluck('sparepart_id'))
             ->orWhere('lokasi_id', Auth::user()->id_lokasi)
             ->get();
         $units = MasterUnit::all();
         $users = User::all();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
-        
-        // Get approved work orders for the same unit
+
+        // Ambil WO yang belum pernah dipakai di OL lain, atau sudah terhubung ke OL ini
+        $usedWOIds = DB::table('order_list_work_order')
+            ->where('order_list_id', '!=', $orderList->id)
+            ->pluck('permohonan_barang_id')->toArray();
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->where('unit_code', $orderList->unit_code)
+            ->whereNotIn('id', $usedWOIds)
             ->get();
-        
-        // Mapping details agar field lengkap
+
         $details = $orderList->details->map(function($d) {
             return [
                 'sparepart_id' => $d->sparepart_id,
@@ -236,7 +240,7 @@ class OrderListController extends Controller
                 'work_order_id' => $d->work_order_id ?? null,
             ];
         });
-        
+
         return view('order-list.edit', compact('orderList', 'spareparts', 'units', 'users', 'workOrders', 'details', 'satuan'));
     }
 
@@ -422,9 +426,11 @@ class OrderListController extends Controller
             ]);
         }
         
-        // Return work orders list (existing functionality)
+        // Filter WO yang sudah pernah dipakai di OL lain
+        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
+            ->whereNotIn('id', $usedWOIds)
             ->get();
         
         return response()->json($workOrders);
@@ -471,8 +477,11 @@ class OrderListController extends Controller
             return response()->json([]);
         }
         
+        // Filter WO yang sudah pernah dipakai di OL lain
+        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
         $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->where('unit_code', $unitCode);
+            ->where('unit_code', $unitCode)
+            ->whereNotIn('id', $usedWOIds);
         
         // Search by nomor_permohonan, keperluan, or status
         if ($request->filled('search')) {

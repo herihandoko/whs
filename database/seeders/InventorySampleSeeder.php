@@ -46,7 +46,7 @@ class InventorySampleSeeder extends Seeder
                         'min_stock' => $minStock,
                         'max_stock' => $maxStock,
                         'unit' => 'PCS',
-                        'keterangan' => "Sample inventory for {$sparepart->nama_part} at {$location->nama_lokasi}",
+                        'keterangan' => "Sample inventory for {$sparepart->nama_part} at {$location->lokasi_nama}",
                         'created_by' => 1 // Assuming user ID 1 exists
                     ]
                 );

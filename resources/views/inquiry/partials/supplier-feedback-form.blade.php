@@ -69,7 +69,11 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @php $rows = $feedbacks[$detail->id] ?? collect([null]); @endphp
+                                                    @php 
+                                                        // Tampilkan feedback yang sudah ada, atau 1 row kosong jika belum ada
+                                                        $existingFeedbacks = $feedbacks[$detail->id] ?? collect();
+                                                        $rows = $existingFeedbacks->count() > 0 ? $existingFeedbacks : collect([null]);
+                                                    @endphp
                                                     @foreach($rows as $j => $fb)
                                                     <tr class="brand-row">
                                                         <td>
@@ -83,35 +87,34 @@
                                                         <td>
                                                             <div class="input-group input-group-sm">
                                                                 <span class="input-group-text">Rp</span>
-                                                                <input type="number"
+                                                                <input type="text"
                                                                        name="feedback[{{ $detail->id }}][{{ $j }}][price]"
-                                                                       class="form-control"
-                                                                       value="{{ $fb->price ?? '' }}"
+                                                                       class="form-control number-format"
+                                                                       value="{{ $fb && $fb->price ? number_format($fb->price, 0, ',', '.') : '' }}"
                                                                        placeholder="0"
                                                                        required>
                                                             </div>
                                                         </td>
                                                         <td>
-                                                            <input type="number"
+                                                            <input type="text"
                                                                    name="feedback[{{ $detail->id }}][{{ $j }}][stock]"
-                                                                   class="form-control form-control-sm"
-                                                                   value="{{ $fb->stock ?? '' }}"
+                                                                   class="form-control form-control-sm number-format"
+                                                                   value="{{ $fb && $fb->stock ? number_format($fb->stock, 0, ',', '.') : '' }}"
                                                                    placeholder="0"
                                                                    required>
                                                         </td>
                                                         <td>
-                                                            <input type="number"
-                                                                   step="0.01"
+                                                            <input type="text"
                                                                    name="feedback[{{ $detail->id }}][{{ $j }}][weight]"
-                                                                   class="form-control form-control-sm"
-                                                                   value="{{ $fb->weight ?? '' }}"
-                                                                   placeholder="0.00">
+                                                                   class="form-control form-control-sm number-format"
+                                                                   value="{{ $fb && $fb->weight ? number_format($fb->weight, 2, ',', '.') : '' }}"
+                                                                   placeholder="0,00">
                                                         </td>
                                                         <td>
                                                             <input type="text"
                                                                    name="feedback[{{ $detail->id }}][{{ $j }}][location]"
                                                                    class="form-control form-control-sm"
-                                                                   value="{{ $fb->location ?? '' }}"
+                                                                   value="{{ $fb ? $fb->location : '' }}"
                                                                    placeholder="Lokasi...">
                                                         </td>
                                                         <td class="text-center">
@@ -156,91 +159,198 @@
 
 @push('scripts')
 <script>
-$(document).ready(function() {
-    // Initialize tooltips
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
+// Script hanya dijalankan sekali untuk semua supplier feedback forms
+if (typeof window.supplierFeedbackInitialized === 'undefined') {
+    window.supplierFeedbackInitialized = true;
+    
+    console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
+    
+    $(document).ready(function() {
+        console.log('=== DOCUMENT READY ===');
+        // Flag untuk mencegah multiple execution
+        var isAddingRow = false;
+        
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
 
-    // Tambah brand row
-    $('.btn-add-brand').on('click', function() {
-        var detailId = $(this).data('detail-id');
-        var table = $('.brand-feedback-table[data-detail-id="' + detailId + '"] tbody');
-        var rowCount = table.find('tr').length;
-        var newRow = `<tr class="brand-row">
-            <td>
-                <input type="text"
-                       name="feedback[${detailId}][${rowCount}][brand]"
-                       class="form-control form-control-sm"
-                       placeholder="Nama brand..."
-                       required>
-            </td>
-            <td>
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text">Rp</span>
-                    <input type="number"
-                           name="feedback[${detailId}][${rowCount}][price]"
-                           class="form-control"
+        // Format number function
+        function formatNumber(input, decimals = 0) {
+            let value = input.value.replace(/[^\d,]/g, '').replace(',', '.');
+            if (value === '') return;
+            
+            let num = parseFloat(value);
+            if (isNaN(num)) return;
+            
+            if (decimals === 0) {
+                input.value = num.toLocaleString('id-ID');
+            } else {
+                input.value = num.toLocaleString('id-ID', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            }
+        }
+
+        // Format number on input
+        $(document).on('input', '.number-format', function() {
+            let decimals = 0;
+            if ($(this).attr('name').includes('[weight]')) {
+                decimals = 2;
+            }
+            formatNumber(this, decimals);
+        });
+
+        // Format number on focus
+        $(document).on('focus', '.number-format', function() {
+            let value = $(this).val().replace(/\./g, '').replace(',', '.');
+            $(this).val(value);
+        });
+
+        // Format number on blur
+        $(document).on('blur', '.number-format', function() {
+            let decimals = 0;
+            if ($(this).attr('name').includes('[weight]')) {
+                decimals = 2;
+            }
+            formatNumber(this, decimals);
+        });
+
+        // Tambah brand row - event handler yang spesifik per supplier
+        $(document).off('click', '.btn-add-brand').on('click', '.btn-add-brand', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('=== ADD BRAND CLICKED ===');
+            console.log('Event target:', e.target);
+            console.log('Current target:', e.currentTarget);
+            console.log('Button element:', this);
+            
+            // Mencegah multiple execution
+            if (isAddingRow) {
+                console.log('Already adding row, skipping...');
+                return;
+            }
+            
+            isAddingRow = true;
+            
+            var detailId = $(this).data('detail-id');
+            var clickedButton = $(this);
+            var supplierContainer = clickedButton.closest('.brand-feedback-container');
+            var table = supplierContainer.find('.brand-feedback-table[data-detail-id="' + detailId + '"] tbody');
+            var rowCount = table.find('tr').length;
+            
+            console.log('Adding brand row for detail:', detailId, 'current rows:', rowCount);
+            console.log('Supplier container:', supplierContainer);
+            
+            // Pastikan hanya menambahkan 1 row
+            if (rowCount >= 10) {
+                alert('Maksimal 10 brand per item');
+                isAddingRow = false;
+                return;
+            }
+            
+            var newRow = `<tr class="brand-row">
+                <td>
+                    <input type="text"
+                           name="feedback[${detailId}][${rowCount}][brand]"
+                           class="form-control form-control-sm"
+                           placeholder="Nama brand..."
+                           required>
+                </td>
+                <td>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">Rp</span>
+                        <input type="text"
+                               name="feedback[${detailId}][${rowCount}][price]"
+                               class="form-control number-format"
+                               placeholder="0"
+                               required>
+                    </div>
+                </td>
+                <td>
+                    <input type="text"
+                           name="feedback[${detailId}][${rowCount}][stock]"
+                           class="form-control form-control-sm number-format"
                            placeholder="0"
                            required>
-                </div>
-            </td>
-            <td>
-                <input type="number"
-                       name="feedback[${detailId}][${rowCount}][stock]"
-                       class="form-control form-control-sm"
-                       placeholder="0"
-                       required>
-            </td>
-            <td>
-                <input type="number"
-                       step="0.01"
-                       name="feedback[${detailId}][${rowCount}][weight]"
-                       class="form-control form-control-sm"
-                       placeholder="0.00">
-            </td>
-            <td>
-                <input type="text"
-                       name="feedback[${detailId}][${rowCount}][location]"
-                       class="form-control form-control-sm"
-                       placeholder="Lokasi...">
-            </td>
-            <td class="text-center">
-                <button type="button"
-                        class="btn btn-outline-danger btn-sm btn-remove-brand"
-                        title="Hapus Brand"
-                        data-bs-toggle="tooltip">
-                    <i data-feather="trash-2" class="feather-sm"></i>
-                </button>
-            </td>
-        </tr>`;
-        table.append(newRow);
+                </td>
+                <td>
+                    <input type="text"
+                           name="feedback[${detailId}][${rowCount}][weight]"
+                           class="form-control form-control-sm number-format"
+                           placeholder="0,00">
+                </td>
+                <td>
+                    <input type="text"
+                           name="feedback[${detailId}][${rowCount}][location]"
+                           class="form-control form-control-sm"
+                           placeholder="Lokasi...">
+                </td>
+                <td class="text-center">
+                    <button type="button"
+                            class="btn btn-outline-danger btn-sm btn-remove-brand"
+                            title="Hapus Brand"
+                            data-bs-toggle="tooltip">
+                        <i data-feather="trash-2" class="feather-sm"></i>
+                    </button>
+                </td>
+            </tr>`;
+            
+            table.append(newRow);
 
-        // Reinitialize tooltips for new elements
-        feather.replace();
-        var newTooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        newTooltipTriggerList.forEach(function (tooltipTriggerEl) {
-            if (!tooltipTriggerEl._tooltip) {
-                new bootstrap.Tooltip(tooltipTriggerEl);
+            // Reinitialize tooltips for new elements
+            feather.replace();
+            var newTooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            newTooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                if (!tooltipTriggerEl._tooltip) {
+                    new bootstrap.Tooltip(tooltipTriggerEl);
+                }
+            });
+            
+            // Reset flag setelah selesai
+            setTimeout(function() {
+                isAddingRow = false;
+            }, 100);
+        });
+
+        // Hapus brand row - event handler yang spesifik per supplier
+        $(document).on('click', '.btn-remove-brand', function() {
+            var clickedButton = $(this);
+            var supplierContainer = clickedButton.closest('.brand-feedback-container');
+            var table = supplierContainer.find('tbody');
+            
+            console.log('=== REMOVE BRAND CLICKED ===');
+            console.log('Supplier container:', supplierContainer);
+            console.log('Table rows:', table.find('tr').length);
+            
+            if (table.find('tr').length > 1) {
+                clickedButton.closest('tr').fadeOut(300, function() {
+                    $(this).remove();
+                });
+            } else {
+                // Jika hanya satu baris, kosongkan saja
+                clickedButton.closest('tr').find('input').val('');
+                clickedButton.closest('tr').find('input').first().focus();
             }
         });
-    });
 
-    // Hapus brand row
-    $(document).on('click', '.btn-remove-brand', function() {
-        var table = $(this).closest('tbody');
-        if (table.find('tr').length > 1) {
-            $(this).closest('tr').fadeOut(300, function() {
-                $(this).remove();
+        // Convert number format before submit
+        $('form').on('submit', function(e) {
+            // Convert all number-format inputs to pure numbers
+            $('.number-format').each(function() {
+                let value = $(this).val();
+                if (value) {
+                    // Remove all dots and replace comma with dot for decimal
+                    let cleanValue = value.replace(/\./g, '').replace(',', '.');
+                    $(this).val(cleanValue);
+                }
             });
-        } else {
-            // Jika hanya satu baris, kosongkan saja
-            $(this).closest('tr').find('input').val('');
-            $(this).closest('tr').find('input').first().focus();
-        }
+        });
     });
-});
+}
 </script>
 
 <style>

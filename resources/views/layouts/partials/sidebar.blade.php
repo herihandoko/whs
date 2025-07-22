@@ -55,8 +55,8 @@
             @endcan
 
             <!-- Order Management -->
-            @canany(['view_order_list', 'purchase-order-list'])
-            <li class="nav-item has-sub {{ request()->is('order-list*', 'purchase-order*') ? 'open' : '' }}">
+            @canany(['view_order_list', 'purchase-order-list', 'delivery-order-list'])
+            <li class="nav-item has-sub {{ request()->is('order-list*', 'purchase-order*', 'delivery-order*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="shopping-bag"></i>
                     <span class="menu-title text-truncate">Order Management</span>
@@ -75,6 +75,22 @@
                         <a class="d-flex align-items-center" href="{{ route('purchase-order.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Purchase Order</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('delivery-order-list')
+                    <li class="nav-item {{ request()->is('delivery-order*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('delivery-order.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Delivery Order</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('purchase-invoice-list')
+                    <li class="nav-item {{ request()->is('purchase-invoice*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('purchase-invoice.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Purchase Invoice</span>
                         </a>
                     </li>
                     @endcan
@@ -132,6 +148,14 @@
                         <a class="d-flex align-items-center" href="{{ route('sparepart.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Sparepart</span>
+                        </a>
+                    </li>
+                    @endcan
+                    @can('goods-receipt-list')
+                    <li class="nav-item {{ request()->is('goods-receipt*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('goods-receipt.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Barang Masuk</span>
                         </a>
                     </li>
                     @endcan
@@ -280,6 +304,24 @@
             @endcanany
 
             @endcanany
+
+            <!-- Navigation Header: Analytics -->
+            <li class="navigation-header">
+                <span data-i18n="Analytics">Analytics</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
+                    <circle cx="12" cy="12" r="1"></circle>
+                    <circle cx="19" cy="12" r="1"></circle>
+                    <circle cx="5" cy="12" r="1"></circle>
+                </svg>
+            </li>
+
+            <!-- Cross-Location Analytics -->
+            <li class="nav-item {{ request()->is('dashboard-analytics*') ? 'active' : '' }}">
+                <a class="d-flex align-items-center" href="{{ route('dashboard-analytics.index') }}">
+                    <i data-feather="bar-chart-2"></i>
+                    <span class="menu-title text-truncate">Cross-Location Analytics</span>
+                </a>
+            </li>
 
             <!-- Navigation Header: System -->
             @canany(['view_activities', 'manage_configs', 'view_users', 'view_roles', 'view_permissions'])

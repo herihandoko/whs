@@ -118,6 +118,12 @@
             font-size: 9px;
             color: #666;
         }
+        .signature-table td {
+            height: 60px;
+            vertical-align: bottom;
+            text-align: center;
+            font-size: 10px;
+        }
     </style>
 </head>
 
@@ -223,6 +229,24 @@
     </div>
     @endif
     <br>
+    <table class="signature-table">
+        <tr>
+            <td align="center" width="33%">CREATED BY</td>
+            <td align="center" width="33%"> </td>
+            <td align="center" width="33%"> </td>
+        </tr>
+        <tr>
+            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
+                @if ($orderList->creator)
+                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    <div style="font-size: 10px; margin-top: 5px;">
+                        {{ $orderList->creator->name ?? '' }}<br><span
+                            style="font-size:10px;">{{ $orderList->created_at ? $orderList->created_at->format('d M Y H:i') : '' }}</span>
+                    </div>
+                @endif
+            </td>
+        </tr>
+    </table>
     <div class="footer">
         Dicetak pada: {{ now()->format('d M Y H:i:s') }}
     </div>
