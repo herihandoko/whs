@@ -58,6 +58,7 @@
                                 <th width="10%">Status</th>
                                 <th width="8%">Priority</th>
                                 <th width="12%">Total Items</th>
+                                <th width="15%">Cross-Location</th>
                                 <th width="15%">Action</th>
                             </tr>
                         </thead>
@@ -93,6 +94,17 @@
                                     </span>
                                 </td>
                                 <td class="text-center">{{ $goodsReceipt->details_count ?? 0 }}</td>
+                                <td>
+                                    @if($goodsReceipt->sending_lokasi_id && $goodsReceipt->receiving_lokasi_id)
+                                        <span class="badge bg-info">
+                                            {{ $goodsReceipt->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
+                                            <i class="fas fa-arrow-right"></i> 
+                                            {{ $goodsReceipt->receivingLokasi->lokasi_nama ?? 'Unknown' }}
+                                        </span>
+                                    @else
+                                        <span class="badge bg-secondary">Same Location</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="dropdown">
                                         <button class="btn btn-sm dropdown-toggle" type="button" 
@@ -133,7 +145,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="10" class="text-center">Tidak ada data Goods Receipt</td>
+                                <td colspan="11" class="text-center">Tidak ada data Goods Receipt</td>
                             </tr>
                             @endforelse
                         </tbody>

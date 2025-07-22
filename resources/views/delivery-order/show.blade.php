@@ -199,6 +199,18 @@
                                                 <td><strong>Currency</strong></td>
                                                 <td>: {{ $deliveryOrder->currency }}</td>
                                             </tr>
+                                            @if($deliveryOrder->sending_lokasi_id && $deliveryOrder->receiving_lokasi_id)
+                                            <tr>
+                                                <td><strong>Cross-Location</strong></td>
+                                                <td>: 
+                                                    <span class="badge bg-info">
+                                                        {{ $deliveryOrder->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
+                                                        <i class="fas fa-arrow-right"></i> 
+                                                        {{ $deliveryOrder->receivingLokasi->lokasi_nama ?? 'Unknown' }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            @endif
                                         </table>
                                     </div>
                                 </div>

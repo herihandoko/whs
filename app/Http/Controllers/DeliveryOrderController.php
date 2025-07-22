@@ -85,18 +85,24 @@ class DeliveryOrderController extends Controller
      */
     public function create()
     {
-        // Get approved PO that don't have DO yet
+        // Get approved PO that don't have DO yet (same location + cross-location)
         $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('deliveryOrders')
-            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->where(function($query) {
+                $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
+                      ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
+            })
             ->orderBy('created_at', 'desc')
             ->get();
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $priorities = DeliveryOrder::getPriorityLabels();
         $doNumber = DeliveryOrder::generateDONumber();
+        
+        // Get all locations for cross-location selection
+        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'suppliers', 'priorities', 'doNumber'));
+        return view('delivery-order.create', compact('purchaseOrders', 'suppliers', 'priorities', 'doNumber', 'locations'));
     }
 
     /**
@@ -149,6 +155,8 @@ class DeliveryOrderController extends Controller
                 'remarks' => $request->remarks,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
+                'sending_lokasi_id' => $purchaseOrder->lokasi_id, // PO location
+                'receiving_lokasi_id' => Auth::user()->id_lokasi, // Current user location
                 'created_by' => Auth::id(),
             ]);
 
@@ -543,10 +551,12 @@ class DeliveryOrderController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            // Update inventory for each item
+            // Update inventory for each item (use receiving location)
             foreach ($deliveryOrder->details as $detail) {
+                $receivingLokasiId = $deliveryOrder->receiving_lokasi_id ?? Auth::user()->id_lokasi;
+                
                 $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
-                    ->where('lokasi_id', Auth::user()->id_lokasi)
+                    ->where('lokasi_id', $receivingLokasiId)
                     ->first();
 
                 if ($inventory) {
@@ -555,7 +565,7 @@ class DeliveryOrderController extends Controller
                     // Create new inventory record if doesn't exist
                     Inventory::create([
                         'sparepart_id' => $detail->sparepart_id,
-                        'lokasi_id' => Auth::user()->id_lokasi,
+                        'lokasi_id' => $receivingLokasiId,
                         'quantity' => $detail->qty_received,
                         'min_stock' => 0,
                         'unit' => $detail->satuan->nama_satuan ?? 'PCS',

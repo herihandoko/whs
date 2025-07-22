@@ -171,6 +171,10 @@ Route::middleware('auth')->group(function () {
     Route::get('delivery-order/{id}/print-browser', [DeliveryOrderController::class, 'printBrowser'])->name('delivery-order.print-browser');
     Route::resource('delivery-order', DeliveryOrderController::class);
 
+    // Dashboard Analytics routes
+    Route::get('dashboard-analytics', [App\Http\Controllers\DashboardAnalyticsController::class, 'index'])->name('dashboard-analytics.index');
+    Route::get('dashboard-analytics/chart-data', [App\Http\Controllers\DashboardAnalyticsController::class, 'getChartData'])->name('dashboard-analytics.chart-data');
+
     // Goods Receipt Routes
     Route::post('goods-receipt/{goods_receipt}/submit', [GoodsReceiptController::class, 'submit'])->name('goods-receipt.submit');
     Route::post('goods-receipt/{goods_receipt}/acknowledge', [GoodsReceiptController::class, 'acknowledge'])->name('goods-receipt.acknowledge');

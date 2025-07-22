@@ -87,10 +87,13 @@ class GoodsReceiptController extends Controller
      */
     public function create()
     {
-        // Get delivered DOs that don't have GR yet
+        // Get delivered DOs that don't have GR yet (same location + cross-location)
         $deliveryOrders = DeliveryOrder::where('status', DeliveryOrder::STATUS_DELIVERED)
             ->whereDoesntHave('goodsReceipts')
-            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->where(function($query) {
+                $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
+                      ->orWhere('receiving_lokasi_id', Auth::user()->id_lokasi); // Cross-location
+            })
             ->with(['purchaseOrder', 'supplier'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -143,6 +146,8 @@ class GoodsReceiptController extends Controller
                 'total_amount' => 0,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
+                'sending_lokasi_id' => $deliveryOrder->sending_lokasi_id,
+                'receiving_lokasi_id' => $deliveryOrder->receiving_lokasi_id,
                 'created_by' => Auth::id(),
             ]);
 
@@ -527,11 +532,13 @@ class GoodsReceiptController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            // Update inventory for each accepted item
+            // Update inventory for each accepted item (use receiving location)
             foreach ($goodsReceipt->details as $detail) {
                 if ($detail->qty_accepted > 0) {
+                    $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
+                    
                     $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
-                        ->where('lokasi_id', Auth::user()->id_lokasi)
+                        ->where('lokasi_id', $receivingLokasiId)
                         ->first();
 
                     if ($inventory) {
@@ -540,7 +547,7 @@ class GoodsReceiptController extends Controller
                         // Create new inventory record if doesn't exist
                         Inventory::create([
                             'sparepart_id' => $detail->sparepart_id,
-                            'lokasi_id' => Auth::user()->id_lokasi,
+                            'lokasi_id' => $receivingLokasiId,
                             'quantity' => $detail->qty_accepted,
                             'min_stock' => 0,
                             'unit' => $detail->satuan->nama_satuan ?? 'PCS',

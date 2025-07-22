@@ -35,6 +35,8 @@ class GoodsReceipt extends Model
         'total_amount',
         'currency',
         'lokasi_id',
+        'sending_lokasi_id',
+        'receiving_lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by',
@@ -318,6 +320,17 @@ class GoodsReceipt extends Model
         $total = $this->details()->sum('total_price');
         $this->update(['total_amount' => $total]);
         return $total;
+    }
+
+    // Relationships for cross-location
+    public function sendingLokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'sending_lokasi_id');
+    }
+
+    public function receivingLokasi()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'receiving_lokasi_id');
     }
 
     // Scopes

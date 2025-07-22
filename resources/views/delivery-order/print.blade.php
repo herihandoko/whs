@@ -154,7 +154,7 @@
             <td width="15%">JOB SITE</td>
             <td width="2%">:</td>
             <td width="33%">
-                {{ $deliveryOrder->lokasi ? $deliveryOrder->lokasi->nama_lokasi : '-' }}</td>
+                {{ $deliveryOrder->lokasi ? $deliveryOrder->lokasi->lokasi_nama : '-' }}</td>
             <td width="15%">SUPPLIER</td>
             <td width="2%">:</td>
             <td width="33%">{{ $deliveryOrder->supplier_name ?? '-' }}</td>

@@ -173,8 +173,21 @@
                             <tr>
                                 <td><strong>Lokasi</strong></td>
                                 <td>:</td>
-                                <td>{{ $goodsReceipt->lokasi ? $goodsReceipt->lokasi->nama_lokasi : '-' }}</td>
+                                <td>{{ $goodsReceipt->lokasi ? $goodsReceipt->lokasi->lokasi_nama : '-' }}</td>
                             </tr>
+                            @if($goodsReceipt->sending_lokasi_id && $goodsReceipt->receiving_lokasi_id)
+                            <tr>
+                                <td><strong>Cross-Location</strong></td>
+                                <td>:</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ $goodsReceipt->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
+                                        <i class="fas fa-arrow-right"></i> 
+                                        {{ $goodsReceipt->receivingLokasi->lokasi_nama ?? 'Unknown' }}
+                                    </span>
+                                </td>
+                            </tr>
+                            @endif
                             <tr>
                                 <td><strong>Keterangan</strong></td>
                                 <td>:</td>
