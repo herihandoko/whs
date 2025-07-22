@@ -172,6 +172,11 @@ class DeliveryOrder extends Model
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
     }
 
+    public function goodsReceipts()
+    {
+        return $this->hasMany(GoodsReceipt::class, 'delivery_order_id');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

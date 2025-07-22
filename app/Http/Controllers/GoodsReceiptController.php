@@ -38,6 +38,7 @@ class GoodsReceiptController extends Controller
     public function index(Request $request)
     {
         $query = GoodsReceipt::with(['deliveryOrder', 'purchaseOrder', 'supplier', 'creator'])
+            ->withCount('details')
             ->byLokasi();
 
         // Apply filters

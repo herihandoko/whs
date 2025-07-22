@@ -9,21 +9,22 @@
             <div class="card-header">
                 <div class="head-label">
                     <h4 class="mb-0">Detail Delivery Order - {{ $deliveryOrder->nomor_do }}</h4>
-                    <div class="dt-buttons d-inline-flex">
-                        <a href="{{ route('delivery-order.index') }}" class="dt-button create-new btn btn-warning">
-                            <i data-feather="arrow-left"></i> Kembali
-                        </a>
-                    </div>
                 </div>
                 <div class="dt-action-buttons text-end">
+                    <a href="{{ route('delivery-order.print', $deliveryOrder->id) }}" class="btn btn-info" target="_blank">
+                        <i data-feather="file-text"></i> Cetak PDF
+                    </a>
+                    <a href="{{ route('delivery-order.print-browser', $deliveryOrder->id) }}" class="btn btn-secondary" target="_blank">
+                        <i data-feather="printer"></i> Print
+                    </a>
                     <div class="dt-buttons d-inline-flex">
                         @if($deliveryOrder->canBeSubmitted())
                             @can('delivery-order-submit')
                             <form action="{{ route('delivery-order.submit', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-info">
+                                <button type="submit" class="btn btn-info mr-1">
                                     <i class="fas fa-paper-plane"></i> Submit
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -32,9 +33,9 @@
                             @can('delivery-order-acknowledge')
                             <form action="{{ route('delivery-order.acknowledge', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary mr-1">
                                     <i class="fas fa-check"></i> Acknowledge
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -43,9 +44,9 @@
                             @can('delivery-order-approve')
                             <form action="{{ route('delivery-order.approve', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-success">
+                                <button type="submit" class="btn btn-success mr-1">
                                     <i class="fas fa-check-circle"></i> Approve
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -54,9 +55,9 @@
                             @can('delivery-order-process')
                             <form action="{{ route('delivery-order.in-transit', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-warning">
+                                <button type="submit" class="btn btn-warning mr-1">
                                     <i class="fas fa-truck"></i> In Transit
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -65,9 +66,9 @@
                             @can('delivery-order-process')
                             <form action="{{ route('delivery-order.deliver', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-info">
+                                <button type="submit" class="btn btn-info mr-1">
                                     <i class="fas fa-box"></i> Delivered
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -78,7 +79,7 @@
                                 @csrf
                                 <button type="submit" class="btn btn-success">
                                     <i class="fas fa-download"></i> Receive
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -89,7 +90,7 @@
                                 @csrf
                                 <button type="submit" class="btn btn-dark">
                                     <i class="fas fa-lock"></i> Close
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -98,9 +99,9 @@
                             @can('delivery-order-submit')
                             <form action="{{ route('delivery-order.cancel', $deliveryOrder) }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin ingin membatalkan DO ini?')">
+                                <button type="submit" class="btn btn-danger mr-1" onclick="return confirm('Yakin ingin membatalkan DO ini?')">
                                     <i class="fas fa-times"></i> Cancel
-                                </button>
+                                </button>&nbsp;
                             </form>
                             @endcan
                         @endif
@@ -398,17 +399,16 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body">
-                            @if(in_array($deliveryOrder->status, [DeliveryOrder::STATUS_DRAFT, DeliveryOrder::STATUS_REJECTED]))
+                            <a href="{{ route('delivery-order.index') }}" class="btn btn-warning">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            @if(in_array($deliveryOrder->status, ['draft', 'rejected']))
                                 @can('delivery-order-edit')
-                                <a href="{{ route('delivery-order.edit', $deliveryOrder) }}" class="btn btn-warning">
+                                <a href="{{ route('delivery-order.edit', $deliveryOrder) }}" class="btn btn-primary">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>
                                 @endcan
                             @endif
-                            
-                            <a href="{{ route('delivery-order.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Kembali
-                            </a>
                         </div>
                     </div>
                 </div>

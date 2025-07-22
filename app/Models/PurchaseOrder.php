@@ -272,13 +272,13 @@ class PurchaseOrder extends Model
     // Check if PO can be approved
     public function canBeApproved()
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
     }
 
     // Check if PO can be rejected
     public function canBeRejected()
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
     }
 
     // Check if PO can be processed

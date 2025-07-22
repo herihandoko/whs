@@ -2,6 +2,20 @@
 
 @section('title', 'Buat Delivery Order')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+/* Hide dropdown arrow for Select2 */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--default .select2-selection--single {
+    padding-right: 0.75rem !important;
+}
+</style>
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -29,6 +43,7 @@
 
                 <form action="{{ route('delivery-order.store') }}" method="POST" id="do-form">
                     @csrf
+                    <input type="hidden" name="_debug" value="1">
                             
                             <!-- Header Information -->
                             <div class="row">
@@ -41,7 +56,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="purchase_order_id">Purchase Order <span class="text-danger">*</span></label>
-                                        <select class="form-control" id="purchase_order_id" name="purchase_order_id" required>
+                                        <select class="form-control select2" id="purchase_order_id" name="purchase_order_id" required>
                                             <option value="">Pilih Purchase Order</option>
                                             @foreach($purchaseOrders as $po)
                                                 <option value="{{ $po->id }}" data-supplier-id="{{ $po->supplier_id }}" data-supplier-name="{{ $po->supplier_name }}">
@@ -53,11 +68,11 @@
                                 </div>
                             </div>
 
-                            <div class="row">
+                            <div class="row mt-1">
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                        <select class="form-control" id="supplier_id" name="supplier_id" required>
+                                        <select class="form-control select2" id="supplier_id" name="supplier_id" required>
                                             <option value="">Pilih Supplier</option>
                                             @foreach($suppliers as $supplier)
                                                 <option value="{{ $supplier->id }}">{{ $supplier->nama_supplier }}</option>
@@ -78,7 +93,7 @@
                                 </div>
                             </div>
 
-                            <div class="row">
+                            <div class="row mt-1">
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="tanggal_do">Tanggal DO <span class="text-danger">*</span></label>
@@ -93,7 +108,7 @@
                                 </div>
                             </div>
 
-                            <div class="row">
+                            <div class="row mt-1">
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="keterangan">Keterangan</label>
@@ -141,31 +156,62 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Auto-fill supplier when PO is selected
-    $('#purchase_order_id').change(function() {
-        var selectedOption = $(this).find('option:selected');
-        var supplierId = selectedOption.data('supplier-id');
-        var supplierName = selectedOption.data('supplier-name');
+    // Initialize Select2
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: function() {
+            return $(this).data('placeholder') || 'Pilih opsi...';
+        }
+    });
+
+    // Auto-fill supplier when PO is selected (compatible with Select2)
+    $('#purchase_order_id').on('select2:select', function(e) {
+        var data = e.params.data;
+        var supplierId = $(this).find('option[value="' + data.id + '"]').data('supplier-id');
+        var supplierName = $(this).find('option[value="' + data.id + '"]').data('supplier-name');
+        
+        console.log('PO selected:', data.id, 'Supplier ID:', supplierId);
         
         if (supplierId) {
-            $('#supplier_id').val(supplierId);
-            loadPODetails($(this).val());
+            $('#supplier_id').val(supplierId).trigger('change');
+            loadPODetails(data.id);
         } else {
-            $('#supplier_id').val('');
+            $('#supplier_id').val('').trigger('change');
             $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
         }
     });
 
+    // Handle PO clear selection
+    $('#purchase_order_id').on('select2:clear', function(e) {
+        $('#supplier_id').val('').trigger('change');
+        $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
+    });
+
     function loadPODetails(poId) {
-        if (!poId) return;
+        if (!poId) {
+            $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
+            return;
+        }
+        
+        console.log('Loading PO details for ID:', poId);
+        
+        // Show loading indicator
+        $('#po-details-preview').html('<p class="text-muted"><i class="fas fa-spinner fa-spin"></i> Loading PO details...</p>');
         
         $.ajax({
             url: '{{ route("delivery-order.po.details", ":id") }}'.replace(':id', poId),
             type: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             success: function(response) {
-                if (response.po && response.details) {
+                console.log('PO details response:', response);
+                
+                if (response.po && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-striped">';
                     html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
@@ -190,11 +236,12 @@ $(document).ready(function() {
                     
                     $('#po-details-preview').html(html);
                 } else {
-                    $('#po-details-preview').html('<p class="text-muted">Tidak ada detail items</p>');
+                    $('#po-details-preview').html('<p class="text-muted">Tidak ada detail items untuk PO ini</p>');
                 }
             },
-            error: function() {
-                $('#po-details-preview').html('<p class="text-danger">Error loading PO details</p>');
+            error: function(xhr, status, error) {
+                console.error('Error loading PO details:', error);
+                $('#po-details-preview').html('<p class="text-danger">Error loading PO details: ' + error + '</p>');
             }
         });
     }
@@ -205,6 +252,31 @@ $(document).ready(function() {
             currency: 'IDR'
         }).format(amount);
     }
+
+    // Debug form submission
+    $('#do-form').on('submit', function(e) {
+        console.log('Form submitting...');
+        console.log('Form data:', $(this).serialize());
+        
+        // Check if all required fields are filled
+        var requiredFields = $(this).find('[required]');
+        var missingFields = [];
+        
+        requiredFields.each(function() {
+            if (!$(this).val()) {
+                missingFields.push($(this).attr('name'));
+            }
+        });
+        
+        if (missingFields.length > 0) {
+            console.error('Missing required fields:', missingFields);
+            alert('Please fill all required fields: ' + missingFields.join(', '));
+            e.preventDefault();
+            return false;
+        }
+        
+        console.log('Form validation passed, submitting...');
+    });
 });
 </script>
 @endpush 

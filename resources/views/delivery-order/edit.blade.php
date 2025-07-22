@@ -2,6 +2,20 @@
 
 @section('title', 'Edit Delivery Order')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+/* Hide dropdown arrow for Select2 */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--default .select2-selection--single {
+    padding-right: 0.75rem !important;
+}
+</style>
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -32,7 +46,7 @@
                     @method('PUT')
                     
                     <!-- Header Information -->
-                    <div class="row">
+                    <div class="row mt-1">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="nomor_do">Nomor DO <span class="text-danger">*</span></label>
@@ -48,11 +62,11 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-1">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                <select class="form-control" id="supplier_id" name="supplier_id" required>
+                                <select class="form-control select2" id="supplier_id" name="supplier_id" required>
                                     <option value="">Pilih Supplier</option>
                                     @foreach($suppliers as $supplier)
                                         <option value="{{ $supplier->id }}" {{ $deliveryOrder->supplier_id == $supplier->id ? 'selected' : '' }}>
@@ -77,7 +91,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-1">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="tanggal_do">Tanggal DO <span class="text-danger">*</span></label>
@@ -92,7 +106,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-1">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="keterangan">Keterangan</label>
@@ -169,8 +183,18 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Initialize Select2
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: function() {
+            return $(this).data('placeholder') || 'Pilih opsi...';
+        }
+    });
+
     // Form validation
     $('#do-form').submit(function() {
         var tanggalDO = $('#tanggal_do').val();

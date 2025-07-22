@@ -22,7 +22,7 @@ class DeliveryOrderController extends Controller
     public function __construct()
     {
         $this->middleware('permission:delivery-order-list', ['only' => ['index', 'show']]);
-        $this->middleware('permission:delivery-order-create', ['only' => ['create', 'store']]);
+        $this->middleware('permission:delivery-order-create', ['only' => ['create', 'store', 'getPODetails']]);
         $this->middleware('permission:delivery-order-edit', ['only' => ['edit', 'update']]);
         $this->middleware('permission:delivery-order-delete', ['only' => ['destroy']]);
         $this->middleware('permission:delivery-order-submit', ['only' => ['submit', 'cancel']]);
@@ -104,6 +104,11 @@ class DeliveryOrderController extends Controller
      */
     public function store(Request $request)
     {
+        Log::info('DO Store: Request received', [
+            'request_data' => $request->all(),
+            'user_id' => Auth::id()
+        ]);
+        
         $validator = Validator::make($request->all(), [
             'nomor_do' => 'required|string|max:50|unique:delivery_orders,nomor_do',
             'purchase_order_id' => 'required|exists:purchase_orders,id',
@@ -123,8 +128,8 @@ class DeliveryOrderController extends Controller
 
         DB::beginTransaction();
         try {
-            // Get PO and supplier info
-            $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier'])->findOrFail($request->purchase_order_id);
+                    // Get PO and supplier info
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
             // Create DO
@@ -156,7 +161,7 @@ class DeliveryOrderController extends Controller
                     'nomor_part' => $poDetail->nomor_part,
                     'nama_part' => $poDetail->nama_part,
                     'nama_merek' => $poDetail->nama_merek,
-                    'satuan_id' => $poDetail->satuan_id,
+                    'satuan_id' => $poDetail->sparepart->satuan_id ?? 1, // Default to first satuan if null
                     'qty_ordered' => $poDetail->qty_ordered,
                     'qty_delivered' => 0,
                     'qty_received' => 0,
@@ -637,20 +642,30 @@ class DeliveryOrderController extends Controller
     /**
      * Get PO details for AJAX
      */
-    public function getPODetails(Request $request)
+    public function getPODetails($id)
     {
-        $poId = $request->po_id;
+        $poId = $id;
+        
+        Log::info('DO getPODetails called', ['po_id' => $poId]);
         
         if (!$poId) {
+            Log::warning('DO getPODetails: No PO ID provided');
             return response()->json([]);
         }
         
-        $po = PurchaseOrder::with(['details.sparepart', 'details.satuan'])
+        $po = PurchaseOrder::with(['details.sparepart'])
             ->find($poId);
         
         if (!$po) {
+            Log::warning('DO getPODetails: PO not found', ['po_id' => $poId]);
             return response()->json([]);
         }
+        
+        Log::info('DO getPODetails: PO found', [
+            'po_id' => $po->id,
+            'po_number' => $po->nomor_po,
+            'details_count' => $po->details->count()
+        ]);
         
         $details = $po->details->map(function($detail) {
             return [
@@ -659,8 +674,7 @@ class DeliveryOrderController extends Controller
                 'nomor_part' => $detail->nomor_part,
                 'nama_part' => $detail->nama_part,
                 'nama_merek' => $detail->nama_merek,
-                'satuan_id' => $detail->satuan_id,
-                'satuan_name' => $detail->satuan->nama_satuan ?? '-',
+                'satuan_name' => $detail->nama_satuan ?? '-',
                 'qty_ordered' => $detail->qty_ordered,
                 'unit_price' => $detail->unit_price,
                 'total_price' => $detail->total_price,
@@ -668,7 +682,7 @@ class DeliveryOrderController extends Controller
             ];
         });
         
-        return response()->json([
+        $response = [
             'po' => [
                 'id' => $po->id,
                 'nomor_po' => $po->nomor_po,
@@ -677,6 +691,63 @@ class DeliveryOrderController extends Controller
                 'total_amount' => $po->total_amount,
             ],
             'details' => $details
+        ];
+        
+        Log::info('DO getPODetails: Response prepared', [
+            'po_id' => $po->id,
+            'details_count' => $details->count(),
+            'response_keys' => array_keys($response)
         ]);
+        
+        return response()->json($response);
+    }
+
+    /**
+     * Print the specified Delivery Order as PDF
+     */
+    public function print($id)
+    {
+        $deliveryOrder = DeliveryOrder::with([
+            'details.sparepart', 
+            'details.satuan',
+            'purchaseOrder.details',
+            'supplier',
+            'creator',
+            'updater',
+            'approver',
+            'acknowledger',
+            'rejector',
+            'deliverer',
+            'receiver',
+            'lokasi'
+        ])->findOrFail($id);
+        
+        $nomor = preg_replace('/[\/\\\\]/', '-', $deliveryOrder->nomor_do ?? $deliveryOrder->id);
+        $filename = 'delivery-order-' . $nomor . '.pdf';
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('delivery-order.print', compact('deliveryOrder'));
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Print the specified Delivery Order for browser
+     */
+    public function printBrowser($id)
+    {
+        $deliveryOrder = DeliveryOrder::with([
+            'details.sparepart', 
+            'details.satuan',
+            'purchaseOrder.details',
+            'supplier',
+            'creator',
+            'updater',
+            'approver',
+            'acknowledger',
+            'rejector',
+            'deliverer',
+            'receiver',
+            'lokasi'
+        ])->findOrFail($id);
+        
+        return view('delivery-order.print-browser', compact('deliveryOrder'));
     }
 }

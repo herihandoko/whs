@@ -167,6 +167,8 @@ Route::middleware('auth')->group(function () {
     Route::post('delivery-order/{delivery_order}/close', [DeliveryOrderController::class, 'close'])->name('delivery-order.close');
     Route::post('delivery-order/{delivery_order}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery-order.cancel');
     Route::get('delivery-order/po/{id}/details', [DeliveryOrderController::class, 'getPODetails'])->name('delivery-order.po.details');
+    Route::get('delivery-order/{id}/print', [DeliveryOrderController::class, 'print'])->name('delivery-order.print');
+    Route::get('delivery-order/{id}/print-browser', [DeliveryOrderController::class, 'printBrowser'])->name('delivery-order.print-browser');
     Route::resource('delivery-order', DeliveryOrderController::class);
 
     // Goods Receipt Routes

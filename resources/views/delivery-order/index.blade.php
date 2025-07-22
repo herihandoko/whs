@@ -2,6 +2,11 @@
 
 @section('title', 'Delivery Order')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -98,14 +103,28 @@
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('delivery-order.show', $deliveryOrder) }}">
-                                                    <i class="fas fa-eye me-1"></i> Detail
+                                                    <i data-feather="eye" class="me-50"></i>
+                                                    <span>View</span>
                                                 </a>
                                             </li>
-                                            @if(in_array($deliveryOrder->status, [DeliveryOrder::STATUS_DRAFT, DeliveryOrder::STATUS_REJECTED]))
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('delivery-order.print', $deliveryOrder->id) }}" target="_blank">
+                                                    <i data-feather="file-text" class="me-50"></i>
+                                                    <span>Cetak PDF</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('delivery-order.print-browser', $deliveryOrder->id) }}" target="_blank">
+                                                    <i data-feather="printer" class="me-50"></i>
+                                                    <span>Print</span>
+                                                </a>
+                                            </li>
+                                            @if(in_array($deliveryOrder->status, ['draft', 'rejected']))
                                                 @can('delivery-order-edit')
                                                 <li>
                                                     <a class="dropdown-item" href="{{ route('delivery-order.edit', $deliveryOrder) }}">
-                                                        <i class="fas fa-edit me-1"></i> Edit
+                                                        <i data-feather="edit-2" class="me-50"></i>
+                                                        <span>Edit</span>
                                                     </a>
                                                 </li>
                                                 @endcan
@@ -116,7 +135,8 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="dropdown-item">
-                                                            <i class="fas fa-trash me-1"></i> Hapus
+                                                            <i data-feather="trash" class="me-50"></i>
+                                                            <span>Delete</span>
                                                         </button>
                                                     </form>
                                                 </li>
@@ -145,12 +165,16 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    $(document).ready(function() {
-        // Auto submit filter form when select changes
-        $('.filter-select').change(function() {
-            $('#filter-form').submit();
-        });
+    document.addEventListener('DOMContentLoaded', function() {
+        // Pastikan jQuery tersedia
+        if (typeof jQuery !== 'undefined') {
+            // Auto submit filter form when select changes (kecuali yang sudah pakai Select2)
+            jQuery('.filter-select:not(.select2-hidden-accessible)').change(function() {
+                jQuery('#filter-form').submit();
+            });
+        }
     });
 </script>
 @endpush 

@@ -2,6 +2,11 @@
 
 @section('title', 'Goods Receipt')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -101,7 +106,7 @@
                                                     <i class="fas fa-eye me-1"></i> Detail
                                                 </a>
                                             </li>
-                                            @if(in_array($goodsReceipt->status, [GoodsReceipt::STATUS_DRAFT, GoodsReceipt::STATUS_REJECTED]))
+                                            @if(in_array($goodsReceipt->status, ['draft', 'rejected']))
                                                 @can('goods-receipt-edit')
                                                 <li>
                                                     <a class="dropdown-item" href="{{ route('goods-receipt.edit', $goodsReceipt) }}">
@@ -145,12 +150,16 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    $(document).ready(function() {
-        // Auto submit filter form when select changes
-        $('.filter-select').change(function() {
-            $('#filter-form').submit();
-        });
+    document.addEventListener('DOMContentLoaded', function() {
+        // Pastikan jQuery tersedia
+        if (typeof jQuery !== 'undefined') {
+            // Auto submit filter form when select changes (kecuali yang sudah pakai Select2)
+            jQuery('.filter-select:not(.select2-hidden-accessible)').change(function() {
+                jQuery('#filter-form').submit();
+            });
+        }
     });
 </script>
 @endpush 
