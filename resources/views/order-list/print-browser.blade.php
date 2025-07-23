@@ -228,7 +228,7 @@
             <tr>
                 <td>ATTN</td>
                 <td>:</td>
-                <td>{{ $orderList->requested_by ?? '-' }}</td>
+                <td>{{ $orderList->attender->name ?? '-' }}</td>
                 <td>SERIAL NUMBER</td>
                 <td>:</td>
                 <td>{{ $orderList->serial_number ?? '-' }}</td>
@@ -260,7 +260,7 @@
                         <td class="text-center">{{ $i + 1 }}</td>
                         <td class="text-center">
                             {{ $detail->jumlah_permintaan }}
-                            {{ $detail->satuan ? $detail->satuan->nama_satuan : ($detail->satuan_id ? '' : 'PCS') }}
+                            {{ $detail->satuan ? $detail->satuan->kode_satuan : ($detail->satuan_id ? '' : 'PCS') }}
                         </td>
                         <td>{{ $detail->nomor_part }}</td>
                         <td>{{ $detail->nama_part }}</td>
@@ -272,6 +272,7 @@
         <br>
         @if($orderList->workOrders && $orderList->workOrders->count() > 0)
         <div style="margin-top: 2px;">
+            <div style="margin-bottom: 8px; font-size: 10px;"><strong>Keterangan :</strong> {{ $orderList->keterangan ?? '' }}</div>
             <strong style="font-size: 10px;">Work Order :</strong>
             <div style="margin-top: 8px; display: flex; flex-wrap: wrap;">
                 @foreach($orderList->workOrders->chunk(5) as $chunk)

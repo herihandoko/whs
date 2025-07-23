@@ -139,6 +139,11 @@ class OrderList extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function attender()
+    {
+        return $this->belongsTo(User::class, 'created_by')->select('id', 'name')->where('is_attn', 1);
+    }
+
     public function updater()
     {
         return $this->belongsTo(User::class, 'updated_by');

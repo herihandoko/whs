@@ -373,6 +373,11 @@
 .loading-spinner {
     animation: spin 1s linear infinite;
 }
+
+.readonly-select {
+  pointer-events: none;  /* Tidak bisa diklik */
+  background-color: #eee; /* Agar tampak seperti non-editable */
+}
 </style>
 @endpush
 
@@ -585,6 +590,8 @@ function addItem(existingDetail = null) {
     
     // Render select dengan semua option sparepart jika existingDetail (item manual lama)
     var selectHtml = '';
+    var readonly = '';
+    var readonly_select = '';
     if (existingDetail) {
         selectHtml = `<select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
             <option value="">Pilih Sparepart</option>
@@ -592,10 +599,14 @@ function addItem(existingDetail = null) {
                 return `<option value="${String(sp.id)}" data-nomor_part="${sp.nomor_part}" data-nama_part="${sp.nama_part}" data-nama_merek="-" ${String(selectedSparepart) == String(sp.id) ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`;
             }).join('')}
         </select>`;
+        readonly = 'readonly';
+        readonly_select = 'readonly-select';
     } else {
         selectHtml = `<select class="form-control sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
             <option value="">Pilih Sparepart</option>
         </select>`;
+        readonly = '';
+        readonly_select = '';
     }
     
     row.innerHTML = `
@@ -610,15 +621,15 @@ function addItem(existingDetail = null) {
             <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${namaPart}" readonly>
         </td>
         <td>
-            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+            <select class="form-select ${readonly_select}" name="details[${itemCounter}][satuan_id]" required ${readonly}>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
-                    <option value="{{ $s->id }}" ${satuanId == '{{ $s->id }}' ? 'selected' : ''}>{{ $s->nama_satuan }}</option>
+                    <option value="{{ $s->id }}" ${satuanId == '{{ $s->id }}' ? 'selected' : ''}>{{ $s->kode_satuan }}</option>
                 @endforeach
             </select>
         </td>
         <td>
-            <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" min="1" value="${jumlahPermintaan}" required>
+            <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" min="1" value="${jumlahPermintaan}" required ${readonly}>
         </td>
         <td>
             <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${keterangan}">
