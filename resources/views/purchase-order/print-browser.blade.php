@@ -234,7 +234,7 @@
             <tr>
                 <td>ATTN</td>
                 <td>:</td>
-                <td>{{ $purchaseOrder->supplier_name ?? '-' }}</td>
+                <td>{{ $purchaseOrder->attendance ?? '-' }}</td>
                 <td>PHONE</td>
                 <td>:</td>
                 <td>{{ $purchaseOrder->supplier_phone ?? '-' }}</td>
@@ -378,11 +378,11 @@
             </tfoot>
         </table>
         <br>
-        <div style="margin-top: 5px;">
-            - PEMBAYARAN: <strong>{{ $purchaseOrder->payment_remarks ?? '-' }}</strong><br>
-            - MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE<br>
-            - NOTE: {{ $purchaseOrder->remarks ?? '-' }}
-        </div>
+            <div style="margin-top: 5px;">
+        - PEMBAYARAN: <strong>{{ $purchaseOrder->payment_remarks ?? '-' }}</strong><br>
+        - MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE<br>
+        - NOTE: {{ $purchaseOrder->remarks ?? '-' }}
+    </div>
         <br>
         <table class="signature-table">
             <tr>

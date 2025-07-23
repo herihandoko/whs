@@ -170,7 +170,7 @@
         <tr>
             <td>ATTN</td>
             <td>:</td>
-            <td>{{ $purchaseOrder->supplier_name ?? '-' }}</td>
+            <td>{{ $purchaseOrder->attendance ?? '-' }}</td>
             <td>PHONE</td>
             <td>:</td>
             <td>{{ $purchaseOrder->supplier_phone ?? '-' }}</td>

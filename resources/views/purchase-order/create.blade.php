@@ -379,6 +379,23 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="attendance" class="form-label-enhanced">
+                                        <i data-feather="users" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Attendance
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced @error('attendance') is-invalid @enderror" 
+                                           id="attendance" name="attendance" value="{{ old('attendance') }}" 
+                                           placeholder="Informasi attendance terkait PO">
+                                    @error('attendance')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Financial Information Section -->
@@ -420,6 +437,8 @@
                                 </div>
                             </div>
                         </div>
+
+
 
                         <div class="row">
                             <div class="col-md-3">

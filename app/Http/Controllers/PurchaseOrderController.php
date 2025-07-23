@@ -158,7 +158,63 @@ class PurchaseOrderController extends Controller
             $query->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
         }
 
+        // Filter by attendance
+        if ($request->filled('attendance')) {
+            $query->where('attendance', 'like', '%' . $request->attendance . '%');
+        }
+
+        // Filter by due date
+        if ($request->filled('due_date_filter')) {
+            $today = Carbon::today();
+            
+            switch ($request->due_date_filter) {
+                case 'overdue':
+                    $query->where('tanggal_dibutuhkan', '<', $today)
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_soon':
+                    $query->where('tanggal_dibutuhkan', '>=', $today)
+                          ->where('tanggal_dibutuhkan', '<=', $today->copy()->addDays(3))
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_this_week':
+                    $query->whereBetween('tanggal_dibutuhkan', [$today, $today->copy()->endOfWeek()])
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_this_month':
+                    $query->whereBetween('tanggal_dibutuhkan', [$today, $today->copy()->endOfMonth()])
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+            }
+        }
+
+        // Filter by completion status (this will be applied after pagination)
+        $completionStatus = $request->input('completion_status');
+
         $purchaseOrders = $query->paginate(10);
+
+        // Apply completion status filter after pagination
+        if ($completionStatus) {
+            $purchaseOrders->getCollection()->transform(function ($po) {
+                $po->completion_percentage = $po->getCompletionPercentage();
+                return $po;
+            });
+
+            $filtered = $purchaseOrders->getCollection()->filter(function ($po) use ($completionStatus) {
+                switch ($completionStatus) {
+                    case 'not_started':
+                        return $po->completion_percentage == 0;
+                    case 'in_progress':
+                        return $po->completion_percentage > 0 && $po->completion_percentage < 100;
+                    case 'completed':
+                        return $po->completion_percentage == 100;
+                    default:
+                        return true;
+                }
+            });
+
+            $purchaseOrders->setCollection($filtered);
+        }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseOrder::getStatusLabels();
@@ -214,6 +270,7 @@ class PurchaseOrderController extends Controller
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
+            'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
             'pph23_amount' => 'nullable|numeric|min:0',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
@@ -310,6 +367,7 @@ class PurchaseOrderController extends Controller
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'payment_remarks' => $request->payment_remarks,
+                'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
                 'pph23_amount' => $pph23Amount,
                 'discount_percentage' => $discountPercentage,
@@ -493,6 +551,7 @@ class PurchaseOrderController extends Controller
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
+            'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
             'pph23_amount' => 'nullable|numeric|min:0',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
@@ -585,6 +644,7 @@ class PurchaseOrderController extends Controller
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'payment_remarks' => $request->payment_remarks,
+                'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
                 'pph23_amount' => $pph23Amount,
                 'discount_percentage' => $discountPercentage,
@@ -973,6 +1033,114 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Show PO dashboard with analytics
+     */
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $lokasiId = $user->id_lokasi;
+
+        // Get current month and year
+        $currentMonth = Carbon::now()->month;
+        $currentYear = Carbon::now()->year;
+
+        // PO Statistics
+        $totalPO = PurchaseOrder::byLokasi()->count();
+        $draftPO = PurchaseOrder::byLokasi()->draft()->count();
+        $submittedPO = PurchaseOrder::byLokasi()->submitted()->count();
+        $approvedPO = PurchaseOrder::byLokasi()->approved()->count();
+        $rejectedPO = PurchaseOrder::byLokasi()->rejected()->count();
+        $processedPO = PurchaseOrder::byLokasi()->processed()->count();
+        $closedPO = PurchaseOrder::byLokasi()->closed()->count();
+
+        // Monthly PO Count
+        $monthlyPO = PurchaseOrder::byLokasi()
+            ->whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->count();
+
+        // Total PO Value
+        $totalPOValue = PurchaseOrder::byLokasi()->sum('total_amount');
+        $monthlyPOValue = PurchaseOrder::byLokasi()
+            ->whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->sum('total_amount');
+
+        // Urgent PO Count
+        $urgentPO = PurchaseOrder::byLokasi()->urgent()->count();
+
+        // Recent PO (last 10)
+        $recentPO = PurchaseOrder::with(['supplier', 'creator'])
+            ->byLokasi()
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        // PO by Status Chart Data
+        $poByStatus = [
+            'Draft' => $draftPO,
+            'Submitted' => $submittedPO,
+            'Approved' => $approvedPO,
+            'Rejected' => $rejectedPO,
+            'Processed' => $processedPO,
+            'Closed' => $closedPO,
+        ];
+
+        // PO by Priority Chart Data
+        $poByPriority = [
+            'Low' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_LOW)->count(),
+            'Normal' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_NORMAL)->count(),
+            'High' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_HIGH)->count(),
+            'Urgent' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_URGENT)->count(),
+        ];
+
+        // Monthly PO Trend (last 6 months)
+        $monthlyTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = Carbon::now()->subMonths($i);
+            $monthlyTrend[] = [
+                'month' => $date->format('M Y'),
+                'count' => PurchaseOrder::byLokasi()
+                    ->whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->count(),
+                'value' => PurchaseOrder::byLokasi()
+                    ->whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->sum('total_amount'),
+            ];
+        }
+
+        // Top Suppliers by PO Count
+        $topSuppliers = PurchaseOrder::byLokasi()
+            ->with('supplier')
+            ->selectRaw('supplier_id, COUNT(*) as po_count, SUM(total_amount) as total_value')
+            ->groupBy('supplier_id')
+            ->orderBy('po_count', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('purchase-order.dashboard', compact(
+            'totalPO',
+            'draftPO',
+            'submittedPO',
+            'approvedPO',
+            'rejectedPO',
+            'processedPO',
+            'closedPO',
+            'monthlyPO',
+            'totalPOValue',
+            'monthlyPOValue',
+            'urgentPO',
+            'recentPO',
+            'poByStatus',
+            'poByPriority',
+            'monthlyTrend',
+            'topSuppliers'
+        ));
+    }
+
+    /**
      * Get sparepart info for AJAX
      */
     public function getSparepartInfo($id)
@@ -1137,4 +1305,115 @@ class PurchaseOrderController extends Controller
         
         return view('purchase-order.print-browser', compact('purchaseOrder'));
     }
+
+    /**
+     * Bulk submit PO
+     */
+    public function bulkSubmit(Request $request)
+    {
+        $poIds = json_decode($request->po_ids, true);
+        
+        if (!$poIds || !is_array($poIds)) {
+            return redirect()->back()->with('error', 'Invalid PO IDs format.');
+        }
+
+        $request->validate([
+            'po_ids' => 'required|string'
+        ]);
+
+        $successCount = 0;
+        $errorCount = 0;
+        $errors = [];
+
+        foreach ($poIds as $poId) {
+            try {
+                $po = PurchaseOrder::findOrFail($poId);
+                
+                if ($po->canBeSubmitted()) {
+                    $po->update([
+                        'status' => PurchaseOrder::STATUS_SUBMITTED,
+                        'updated_by' => Auth::id(),
+                    ]);
+
+                    activity()
+                        ->performedOn($po)
+                        ->log('Purchase Order submitted for approval');
+
+                    $successCount++;
+                } else {
+                    $errorCount++;
+                    $errors[] = "PO {$po->nomor_po} tidak dapat disubmit dalam status ini.";
+                }
+            } catch (\Exception $e) {
+                $errorCount++;
+                $errors[] = "Error pada PO ID {$poId}: " . $e->getMessage();
+            }
+        }
+
+        $message = "Berhasil submit {$successCount} PO.";
+        if ($errorCount > 0) {
+            $message .= " Gagal submit {$errorCount} PO.";
+        }
+
+        return redirect()->back()
+            ->with('success', $message)
+            ->with('errors', $errors);
+    }
+
+    /**
+     * Bulk approve PO
+     */
+    public function bulkApprove(Request $request)
+    {
+        $poIds = json_decode($request->po_ids, true);
+        
+        if (!$poIds || !is_array($poIds)) {
+            return redirect()->back()->with('error', 'Invalid PO IDs format.');
+        }
+
+        $request->validate([
+            'po_ids' => 'required|string'
+        ]);
+
+        $successCount = 0;
+        $errorCount = 0;
+        $errors = [];
+
+        foreach ($poIds as $poId) {
+            try {
+                $po = PurchaseOrder::findOrFail($poId);
+                
+                if ($po->canBeApproved()) {
+                    $po->update([
+                        'status' => PurchaseOrder::STATUS_APPROVED,
+                        'approved_by' => Auth::id(),
+                        'approved_at' => now(),
+                        'updated_by' => Auth::id(),
+                    ]);
+
+                    activity()
+                        ->performedOn($po)
+                        ->log('Purchase Order approved');
+
+                    $successCount++;
+                } else {
+                    $errorCount++;
+                    $errors[] = "PO {$po->nomor_po} tidak dapat diapprove dalam status ini.";
+                }
+            } catch (\Exception $e) {
+                $errorCount++;
+                $errors[] = "Error pada PO ID {$poId}: " . $e->getMessage();
+            }
+        }
+
+        $message = "Berhasil approve {$successCount} PO.";
+        if ($errorCount > 0) {
+            $message .= " Gagal approve {$errorCount} PO.";
+        }
+
+        return redirect()->back()
+            ->with('success', $message)
+            ->with('errors', $errors);
+    }
+
 } 

@@ -5,6 +5,29 @@
 @section('content')
 <div class="row" style="font-size: 12px;">
     <div class="col-12">
+        <!-- Progress Bar -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Progress PO</h6>
+                    <span class="badge bg-primary">{{ $purchaseOrder->getProgressPercentage() }}%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" 
+                         style="width: {{ $purchaseOrder->getProgressPercentage() }}%" 
+                         aria-valuenow="{{ $purchaseOrder->getProgressPercentage() }}" 
+                         aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1">
+                    <small class="text-muted">Draft</small>
+                    <small class="text-muted">Submitted</small>
+                    <small class="text-muted">Approved</small>
+                    <small class="text-muted">Processed</small>
+                    <small class="text-muted">Closed</small>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
@@ -12,6 +35,11 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
+                        @if($purchaseOrder->canCreateDeliveryOrder())
+                        <a href="{{ route('delivery-order.create', ['po_id' => $purchaseOrder->id]) }}" class="dt-button btn btn-success me-1">
+                            <i class="fas fa-truck"></i> Buat DO
+                        </a>
+                        @endif
                         <a href="{{ route('purchase-order.print', $purchaseOrder->id) }}" class="dt-button create-new btn btn-info me-1" target="_blank">
                             <i class="fas fa-file-pdf"></i> Cetak PDF
                         </a>
@@ -22,9 +50,11 @@
                             <i class="fas fa-arrow-left"></i> Kembali
                         </a>
                         @can('purchase-order-edit')
+                        @if(in_array($purchaseOrder->status, ['draft', 'rejected']))
                         <a href="{{ route('purchase-order.edit', $purchaseOrder->id) }}" class="dt-button create-new btn btn-primary">
                             <i class="fas fa-edit"></i> Edit
                         </a>
+                        @endif
                         @endcan
                     </div>
                 </div>
@@ -77,6 +107,10 @@
                             <tr>
                                 <td><strong>Created:</strong></td>
                                 <td>{{ $purchaseOrder->created_at->format('d/m/Y H:i') }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Attendance:</strong></td>
+                                <td>{{ $purchaseOrder->attendance ?? '-' }}</td>
                             </tr>
                         </table>
                     </div>
@@ -248,6 +282,12 @@
                                     <p class="mb-0">{{ $purchaseOrder->payment_remarks }}</p>
                                 </div>
                                 @endif
+                                @if($purchaseOrder->attendance)
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Attendance:</strong></label>
+                                    <p class="mb-0">{{ $purchaseOrder->attendance }}</p>
+                                </div>
+                                @endif
                             </div>
                             <div class="col-md-6">
                                 <div class="financial-summary-section">
@@ -414,6 +454,113 @@
                                     </button>
                                 </form>
                             </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- Delivery Tracking Section -->
+                @if($purchaseOrder->deliveryOrders->count() > 0)
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Delivery Tracking</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="mb-0">Completion Progress</h6>
+                                            <span class="badge bg-success">{{ $purchaseOrder->getCompletionPercentage() }}%</span>
+                                        </div>
+                                        <div class="progress mb-3" style="height: 10px;">
+                                            <div class="progress-bar bg-success" role="progressbar" 
+                                                 style="width: {{ $purchaseOrder->getCompletionPercentage() }}%" 
+                                                 aria-valuenow="{{ $purchaseOrder->getCompletionPercentage() }}" 
+                                                 aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <div class="row text-center">
+                                            <div class="col-4">
+                                                <div class="border rounded p-2">
+                                                    <h6 class="mb-0 text-primary">{{ $purchaseOrder->details->sum('qty_ordered') }}</h6>
+                                                    <small class="text-muted">Ordered</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="border rounded p-2">
+                                                    <h6 class="mb-0 text-success">{{ $purchaseOrder->getTotalDeliveredQuantity() }}</h6>
+                                                    <small class="text-muted">Delivered</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="border rounded p-2">
+                                                    <h6 class="mb-0 text-warning">{{ $purchaseOrder->getRemainingQuantity() }}</h6>
+                                                    <small class="text-muted">Remaining</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Delivery Orders</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>No DO</th>
+                                                        <th>Status</th>
+                                                        <th>Est. Arrival</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($purchaseOrder->deliveryOrders as $do)
+                                                    <tr>
+                                                        <td>
+                                                            <a href="{{ route('delivery-order.show', $do->id) }}" class="text-primary">
+                                                                {{ $do->nomor_do }}
+                                                            </a>
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge rounded-pill {{ $do->status_badge_class }}">
+                                                                {{ $do->status_label }}
+                                                            </span>
+                                                        </td>
+                                                        <td>{{ $do->tanggal_estimasi_tiba ? $do->tanggal_estimasi_tiba->format('d/m/Y') : 'N/A' }}</td>
+                                                        <td>
+                                                            <a href="{{ route('delivery-order.show', $do->id) }}" class="btn btn-sm btn-outline-primary">
+                                                                <i class="fas fa-eye"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- Due Date Alert -->
+                @if($purchaseOrder->isOverdue())
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Overdue!</strong> PO ini sudah melewati tanggal dibutuhkan sebanyak {{ abs($purchaseOrder->getDaysUntilDue()) }} hari.
+                        </div>
+                    </div>
+                </div>
+                @elseif($purchaseOrder->getDaysUntilDue() <= 3 && $purchaseOrder->getDaysUntilDue() > 0)
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-clock me-2"></i>
+                            <strong>Due Soon!</strong> PO ini akan jatuh tempo dalam {{ $purchaseOrder->getDaysUntilDue() }} hari.
                         </div>
                     </div>
                 </div>

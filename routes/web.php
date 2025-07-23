@@ -141,6 +141,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('order-list', OrderListController::class);
 
     // Purchase Order Routes
+    Route::get('purchase-order/dashboard', [PurchaseOrderController::class, 'dashboard'])->name('purchase-order.dashboard');
+    Route::post('purchase-order/bulk-submit', [PurchaseOrderController::class, 'bulkSubmit'])->name('purchase-order.bulk-submit');
+    Route::post('purchase-order/bulk-approve', [PurchaseOrderController::class, 'bulkApprove'])->name('purchase-order.bulk-approve');
     Route::post('purchase-order/{purchase_order}/submit', [PurchaseOrderController::class, 'submit'])->name('purchase-order.submit');
     Route::post('purchase-order/{purchase_order}/acknowledge', [PurchaseOrderController::class, 'acknowledge'])->name('purchase-order.acknowledge');
     Route::post('purchase-order/{purchase_order}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-order.approve');
