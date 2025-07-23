@@ -423,7 +423,7 @@
                                                     </div>
                                                 </div>
                                                 
-                                                <div class="work-order-checkboxes border rounded p-3" id="work-order-checkboxes" style="max-height: 200px; overflow-y: auto;">
+                                                <div class="work-order-checkboxes border rounded p-1" id="work-order-checkboxes" style="max-height: 200px; overflow-y: auto;">
                                                     <!-- Will be populated via AJAX based on selected unit -->
                                                     <div class="text-muted text-center py-3">
                                                         <i data-feather="info" class="me-1"></i>
@@ -1029,7 +1029,7 @@ function loadWorkOrders(unitCode) {
                     div.setAttribute('data-keperluan', wo.keperluan);
                     div.setAttribute('data-priority', wo.priority);
                     div.innerHTML = `
-                        <input type="checkbox" class="form-check-input work-order-checkbox" id="work-order-${wo.id}" value="${wo.id}" onchange="handleWorkOrderSelection(${wo.id}, this.checked)">
+                        <input type="checkbox" class="form-check-input work-order-checkbox" id="work-order-${wo.id}" value="${wo.id}" onchange="handleWorkOrderSelection(${wo.id}, this.checked)" style="margin-left: 1px;">
                         <label class="form-check-label" for="work-order-${wo.id}">
                             <i data-feather="file-text" class="me-2"></i>
                             ${wo.nomor_permohonan} - ${wo.keperluan}
@@ -1163,7 +1163,8 @@ function advancedSearchWorkOrders() {
                 div.innerHTML = `
                     <input type="checkbox" class="form-check-input work-order-checkbox" 
                            id="work-order-${wo.id}" value="${wo.id}" 
-                           onchange="handleWorkOrderSelection(${wo.id}, this.checked)">
+                           onchange="handleWorkOrderSelection(${wo.id}, this.checked)"
+                           style="margin-left: 1px;">
                     <label class="form-check-label" for="work-order-${wo.id}">
                         <i data-feather="file-text" class="me-2"></i>
                         ${wo.nomor_permohonan} - ${wo.keperluan}

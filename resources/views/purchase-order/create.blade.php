@@ -428,10 +428,16 @@
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPN (%)
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
-                                           id="ppn_percentage" name="ppn_percentage" 
-                                           value="{{ old('ppn_percentage', 0) }}" placeholder="0" 
-                                           oninput="formatNumberInput(this)">
+                                    <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
+                                            id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
+                                        <option value="">Pilih PPN</option>
+                                        @for($i = 1; $i <= 12; $i++)
+                                            <option value="{{ $i }}" 
+                                                    {{ old('ppn_percentage') == $i ? 'selected' : '' }}>
+                                                {{ $i }}%
+                                            </option>
+                                        @endfor
+                                    </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
