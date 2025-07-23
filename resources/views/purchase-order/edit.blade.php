@@ -430,10 +430,16 @@
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPN (%)
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
-                                           id="ppn_percentage" name="ppn_percentage" 
-                                           value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage) }}" placeholder="0" 
-                                           oninput="formatNumberInput(this)">
+                                    <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
+                                            id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
+                                        <option value="">Pilih PPN</option>
+                                        @for($i = 1; $i <= 12; $i++)
+                                            <option value="{{ $i }}" 
+                                                    {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == $i ? 'selected' : '' }}>
+                                                {{ $i }}%
+                                            </option>
+                                        @endfor
+                                    </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -540,7 +546,7 @@
                             </div>
                         </div>
                         
-                        <div class="order-list-checkboxes p-2" id="order-list-checkboxes">
+                        <div class="order-list-checkboxes p-1" id="order-list-checkboxes">
                             @if($orderLists->count() > 0)
                                 @foreach($orderLists as $ol)
                                     @php
@@ -548,7 +554,8 @@
                                         $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
                                         $isSelected = in_array($ol->id, $purchaseOrder->orderLists->pluck('id')->toArray());
                                     @endphp
-                                    <div class="form-check mb-1 order-list-item" 
+                                    <div class="form-check mb-1 order-list-item"
+                                         style="padding-left: 15px;"
                                          data-nomor="{{ $ol->nomor_ol }}" 
                                          data-unit="{{ $ol->unit_name }}" 
                                          data-category="{{ $ol->category }}">
@@ -1013,8 +1020,6 @@ var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
 
-console.log('Existing details from database:', existingDetails);
-
 let itemCounter = 0;
 
 function renderItems() {
@@ -1026,12 +1031,6 @@ function renderItems() {
 }
 
 function addItemRow(detail = null, idx = null) {
-    console.log('addItemRow called with detail:', detail);
-    if (detail && detail.unit_price !== undefined) {
-        console.log('Unit price from database:', detail.unit_price, 'Type:', typeof detail.unit_price);
-        console.log('Formatted unit price:', formatNumber(detail.unit_price));
-    }
-    
     itemCounter++;
     if (idx === null) idx = itemCounter - 1;
     detail = detail || {
@@ -1071,7 +1070,7 @@ function addItemRow(detail = null, idx = null) {
             <!-- Merek Dropdown (for non-OTHERS) -->
             <select class="form-control merek-select" name="details[${idx}][merek_id]">
                 <option value="">Pilih Merek</option>
-                ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.kode_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek}</option>`).join('')}
+                ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek}</option>`).join('')}
             </select>
             
             <!-- Manual Merek Input (for OTHERS) -->
@@ -1382,15 +1381,16 @@ function attachEventListeners() {
 function formatNumber(value) {
     if (!value) return '';
     
-    // Convert to number first, then format
-    var num = parseFloat(value);
+    // Remove existing separators and convert to number
+    var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
     
-    // Format with thousands separator
-    return num.toLocaleString('id-ID', {
+    // Format with thousands separator (Indonesian format: 1,234.56)
+    const formatted = num.toLocaleString('en-US', {
         minimumFractionDigits: 0,
-        maximumFractionDigits: 0
+        maximumFractionDigits: 2
     });
+    return formatted;
 }
 
 // Unformat number (remove separators) - REMOVED DUPLICATE
@@ -2276,7 +2276,6 @@ document.addEventListener('DOMContentLoaded', function() {
 // Number formatting functions
 function formatNumber(value) {
     if (!value) return '';
-    console.log('formatNumber input:', value, 'Type:', typeof value);
     
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
@@ -2287,13 +2286,11 @@ function formatNumber(value) {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
     });
-    console.log('formatNumber result:', formatted);
     return formatted;
 }
 
 function unformatNumber(value) {
     if (!value) return '';
-    console.log('unformatNumber input:', value, 'Type:', typeof value);
     
     // Convert to string
     let result = value.toString().trim();
@@ -2304,27 +2301,22 @@ function unformatNumber(value) {
     
     // Ensure it's a valid number
     if (result === '' || isNaN(result)) {
-        console.log('unformatNumber result: invalid number, returning 0');
         return '0';
     }
     
-    console.log('unformatNumber result:', result);
     return result;
 }
 
 // Input formatting functions for real-time formatting
 function formatNumberInput(input) {
     var value = input.value;
-    console.log('formatNumberInput called with:', value);
     
     if (value) {
         // Remove all non-numeric characters except decimal point and comma
         value = value.replace(/[^0-9.,]/g, '');
-        console.log('After cleaning:', value);
         
         if (value) {
             var formatted = formatNumber(value);
-            console.log('Formatted result:', formatted);
             input.value = formatted;
         }
     }
@@ -2333,11 +2325,9 @@ function formatNumberInput(input) {
 
 function unformatNumberInput(input) {
     var value = input.value;
-    console.log('unformatNumberInput called with:', value);
     
     if (value) {
         var unformatted = unformatNumber(value);
-        console.log('Unformatted result:', unformatted);
         input.value = unformatted;
     }
 }
@@ -2407,157 +2397,44 @@ function initializeBiayaTambahan() {
 
 // Handle Jenis Barang Change
 function handleJenisBarangChange() {
-    console.log('handleJenisBarangChange called'); // Debug log
-    
     const jenisBarangSelect = document.getElementById('jenis_barang_id');
     if (!jenisBarangSelect) {
-        console.log('jenis_barang_id not found'); // Debug log
         return;
     }
     
     const selectedOption = jenisBarangSelect.options[jenisBarangSelect.selectedIndex];
-    const isOthers = selectedOption && selectedOption.text === 'OTHERS';
+    const isOthers = selectedOption && selectedOption.text.toLowerCase().includes('others');
     
-    console.log('Selected option:', selectedOption ? selectedOption.text : 'none'); // Debug log
-    console.log('Is OTHERS:', isOthers); // Debug log
-    
-    // Get all item rows
     const itemRows = document.querySelectorAll('.item-row');
-    console.log('Found item rows:', itemRows.length); // Debug log
     
     itemRows.forEach((row, index) => {
-        console.log(`Processing row ${index + 1}`); // Debug log
-        
         const sparepartSelect = row.querySelector('.sparepart-select');
+        const manualInputFields = row.querySelector('.manual-input-fields');
         const merekSelect = row.querySelector('.merek-select');
         const manualMerekInput = row.querySelector('.manual-merek-input');
-        const manualInputFields = row.querySelector('.manual-input-fields');
-        
-        console.log('Elements found:', {
-            sparepartSelect: !!sparepartSelect,
-            merekSelect: !!merekSelect,
-            manualMerekInput: !!manualMerekInput,
-            manualInputFields: !!manualInputFields
-        }); // Debug log
         
         if (isOthers) {
-            console.log(`Row ${index + 1}: Switching to OTHERS mode`); // Debug log
+            // Show manual input fields for OTHERS
+            if (sparepartSelect) sparepartSelect.style.display = 'none';
+            if (manualInputFields) manualInputFields.style.display = 'block';
             
-            // Hide sparepart dropdown, show manual input fields
-            if (sparepartSelect) {
-                sparepartSelect.style.display = 'none';
-                // Also hide Select2 container if exists
-                const select2Container = sparepartSelect.nextElementSibling;
-                if (select2Container && select2Container.classList.contains('select2-container')) {
-                    select2Container.style.display = 'none';
-                }
-                console.log(`Row ${index + 1}: Hidden sparepart dropdown`); // Debug log
-            }
-            if (manualInputFields) {
-                manualInputFields.style.display = 'block';
-                console.log(`Row ${index + 1}: Shown manual input fields`); // Debug log
-            }
-            
-            // Hide merek dropdown, show manual merek input
-            if (merekSelect) {
-                merekSelect.style.display = 'none';
-                // Also hide Select2 container if exists
-                const select2Container = merekSelect.nextElementSibling;
-                if (select2Container && select2Container.classList.contains('select2-container')) {
-                    select2Container.style.display = 'none';
-                }
-                console.log(`Row ${index + 1}: Hidden merek dropdown`); // Debug log
-            }
-            if (manualMerekInput) {
-                manualMerekInput.style.display = 'block';
-                console.log(`Row ${index + 1}: Shown manual merek input`); // Debug log
-            }
-            
-            // Clear dropdown values
-            if (sparepartSelect) sparepartSelect.value = '';
-            if (merekSelect) merekSelect.value = '';
-            
-            // Remove required attributes from dropdowns
-            if (sparepartSelect) sparepartSelect.removeAttribute('required');
-            if (merekSelect) merekSelect.removeAttribute('required');
-            
-            // Add required attributes to manual inputs
-            if (manualInputFields) {
-                const manualInputs = manualInputFields.querySelectorAll('input');
-                manualInputs.forEach(input => {
-                    input.setAttribute('required', 'required');
-                });
-            }
-            if (manualMerekInput) manualMerekInput.setAttribute('required', 'required');
+            if (merekSelect) merekSelect.style.display = 'none';
+            if (manualMerekInput) manualMerekInput.style.display = 'block';
         } else {
-            console.log(`Row ${index + 1}: Switching to dropdown mode`); // Debug log
+            // Show dropdown fields for non-OTHERS
+            if (sparepartSelect) sparepartSelect.style.display = 'block';
+            if (manualInputFields) manualInputFields.style.display = 'none';
             
-            // Show sparepart dropdown, hide manual input fields
-            if (sparepartSelect) {
-                sparepartSelect.style.display = 'block';
-                // Also show Select2 container if exists
-                const select2Container = sparepartSelect.nextElementSibling;
-                if (select2Container && select2Container.classList.contains('select2-container')) {
-                    select2Container.style.display = 'block';
-                }
-                console.log(`Row ${index + 1}: Shown sparepart dropdown`); // Debug log
-            }
-            if (manualInputFields) {
-                manualInputFields.style.display = 'none';
-                console.log(`Row ${index + 1}: Hidden manual input fields`); // Debug log
-            }
-            
-            // Show merek dropdown, hide manual merek input
-            if (merekSelect) {
-                merekSelect.style.display = 'block';
-                // Also show Select2 container if exists
-                const select2Container = merekSelect.nextElementSibling;
-                if (select2Container && select2Container.classList.contains('select2-container')) {
-                    select2Container.style.display = 'block';
-                }
-                console.log(`Row ${index + 1}: Shown merek dropdown`); // Debug log
-            }
-            if (manualMerekInput) {
-                manualMerekInput.style.display = 'none';
-                console.log(`Row ${index + 1}: Hidden manual merek input`); // Debug log
-            }
-            
-            // Clear manual input values
-            if (manualInputFields) {
-                const manualInputs = manualInputFields.querySelectorAll('input');
-                manualInputs.forEach(input => {
-                    input.value = '';
-                    input.removeAttribute('required');
-                });
-            }
-            if (manualMerekInput) {
-                manualMerekInput.value = '';
-                manualMerekInput.removeAttribute('required');
-            }
-            
-            // Add required attributes to dropdowns
-            if (sparepartSelect) sparepartSelect.setAttribute('required', 'required');
-            if (merekSelect) merekSelect.setAttribute('required', 'required');
+            if (merekSelect) merekSelect.style.display = 'block';
+            if (manualMerekInput) manualMerekInput.style.display = 'none';
         }
     });
-    
-    console.log('handleJenisBarangChange completed'); // Debug log
 }
 
 function loadExistingBiayaTambahan() {
-    console.log('loadExistingBiayaTambahan called');
     // Load existing biaya tambahan data from PHP
     @if($purchaseOrder->biayaTambahan->count() > 0)
-        console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} existing biaya tambahan');
         @foreach($purchaseOrder->biayaTambahan as $biaya)
-            console.log('Loading biaya tambahan - Raw data:', {
-                master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
-                nama_biaya: '{{ $biaya->nama_biaya }}',
-                nominal_raw: '{{ $biaya->nominal }}',
-                nominal_float: {{ (float)$biaya->nominal }},
-                nominal_type: '{{ gettype($biaya->nominal) }}',
-                keterangan: '{{ $biaya->keterangan ?? '' }}'
-            });
             addBiayaTambahanWithData({
                 master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
                 nama_biaya: '{{ $biaya->nama_biaya }}',
@@ -2565,14 +2442,10 @@ function loadExistingBiayaTambahan() {
                 keterangan: '{{ $biaya->keterangan ?? '' }}'
             });
         @endforeach
-    @else
-        console.log('No existing biaya tambahan found');
     @endif
 }
 
 function addBiayaTambahanWithData(data) {
-    console.log('addBiayaTambahanWithData called with:', data);
-    
     const template = document.getElementById('biayaTambahanTemplate');
     const tbody = document.getElementById('biayaTambahanTableBody');
     const clone = template.content.cloneNode(true);
@@ -2594,13 +2467,7 @@ function addBiayaTambahanWithData(data) {
     
     if (select) select.value = data.master_biaya_tambahan_id;
     if (nominalInput) {
-        console.log('Setting nominal input:', data.nominal, 'Type:', typeof data.nominal, 'formatted to:', formatNumber(data.nominal));
         nominalInput.value = formatNumber(data.nominal);
-        
-        // Debug: Check if the formatted value is correct
-        console.log('Nominal input value after setting:', nominalInput.value);
-        console.log('Nominal input value type:', typeof nominalInput.value);
-        console.log('Nominal input is numeric:', !isNaN(nominalInput.value));
     }
     if (namaBiayaInput) namaBiayaInput.value = data.nama_biaya;
     if (keteranganInput) keteranganInput.value = data.keterangan;
@@ -2618,154 +2485,37 @@ function addBiayaTambahanWithData(data) {
     calculateTotal();
 }
 
-// Form submit handler to unformat all number inputs before submission
+// Form validation and submission
 document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('form');
+    const form = document.getElementById('poForm');
     if (form) {
-        console.log('Form found, adding submit listener');
         form.addEventListener('submit', function(e) {
-            console.log('Form submit triggered - unformatting number inputs');
-            
             try {
-            
-            // Unformat all number inputs before submission
-            const numberInputs = document.querySelectorAll('.nominal-biaya, .qty-ordered, .unit-price, .total-price, #discount_amount, #pph23_amount, .qty-requested');
-            console.log('Found number inputs:', numberInputs.length);
-            
-            // Debug: Log all biaya tambahan inputs specifically
-            const biayaInputs = document.querySelectorAll('.nominal-biaya');
-            console.log('Found biaya tambahan inputs:', biayaInputs.length);
-            biayaInputs.forEach((input, index) => {
-                console.log(`Biaya tambahan ${index + 1}:`, {
-                    name: input.name,
-                    value: input.value,
-                    type: typeof input.value
+                // Unformat all number inputs before submission
+                const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya');
+                numberInputs.forEach(input => {
+                    if (input.value) {
+                        const unformatted = unformatNumber(input.value);
+                        input.value = unformatted;
+                    }
                 });
                 
-                // CRITICAL: Always unformat biaya tambahan nominal before submit
-                if (input.value && input.value.trim() !== '') {
-                    console.log(`Before unformat biaya ${index + 1}:`, input.value);
-                    const unformatted = unformatNumber(input.value);
-                    console.log(`After unformat biaya ${index + 1}:`, unformatted);
-                    input.value = unformatted;
-                    console.log(`Final value biaya ${index + 1}:`, input.value);
-                } else {
-                    console.log(`Biaya ${index + 1} is empty, setting to 0`);
-                    input.value = '0';
-                }
-            });
-            
-            // Unformat other number inputs (excluding biaya tambahan which is handled above)
-            numberInputs.forEach(input => {
-                if (input.value && !input.classList.contains('nominal-biaya')) {
-                    console.log('Before unformat:', input.name, input.value, 'Type:', typeof input.value);
-                    const unformatted = unformatNumber(input.value);
-                    console.log('Unformat result:', unformatted, 'Type:', typeof unformatted);
-                    input.value = unformatted;
-                    console.log('After unformat:', input.name, input.value, '→', unformatted);
-                }
-            });
-            
-            console.log('Form submit completed successfully');
-            
-            // Final validation check for biaya tambahan
-            console.log('=== FINAL VALIDATION CHECK ===');
-            const finalBiayaInputs = document.querySelectorAll('.nominal-biaya');
-            finalBiayaInputs.forEach((input, index) => {
-                const value = input.value.trim();
-                console.log(`Final check Biaya ${index + 1}:`);
-                console.log(`  - Raw value: "${value}"`);
-                console.log(`  - Is empty: ${value === ''}`);
-                console.log(`  - Is numeric: ${!isNaN(value) && value !== ''}`);
-                console.log(`  - As number: ${parseFloat(value) || 0}`);
-                console.log(`  - Contains comma: ${value.includes(',')}`);
-                console.log(`  - Contains dot: ${value.includes('.')}`);
+                // Ensure all biaya tambahan inputs are valid numbers
+                const biayaInputs = form.querySelectorAll('.nominal-biaya');
+                biayaInputs.forEach((input, index) => {
+                    const value = input.value.trim();
+                    if (value === '' || isNaN(value) || value.includes(',') || value.includes('.')) {
+                        input.value = '0';
+                    }
+                });
                 
-                // Ensure it's a valid number
-                if (value === '' || isNaN(value) || value.includes(',') || value.includes('.')) {
-                    console.log(`  - Setting to 0 (was invalid or still formatted)`);
-                    input.value = '0';
-                }
-            });
-            console.log('=== END VALIDATION CHECK ===');
-            
-            // Debug: Log final form data before submission
-            console.log('=== FINAL FORM DATA DEBUG ===');
-            const formData = new FormData(form);
-            for (let [key, value] of formData.entries()) {
-                if (key.includes('nominal') || key.includes('unit_price') || key.includes('qty_')) {
-                    console.log(`${key}: "${value}" (type: ${typeof value})`);
-                }
-            }
-            
-            // Special debug for biaya tambahan
-            console.log('=== BIYA TAMBAHAN SPECIFIC DEBUG ===');
-            const biayaInputsDebug = document.querySelectorAll('.nominal-biaya');
-            biayaInputsDebug.forEach((input, index) => {
-                console.log(`Biaya ${index + 1} - Input value: "${input.value}" (type: ${typeof input.value})`);
-                console.log(`Biaya ${index + 1} - Input name: "${input.name}"`);
-                console.log(`Biaya ${index + 1} - Is numeric: ${!isNaN(input.value)}`);
-                console.log(`Biaya ${index + 1} - Trimmed: "${input.value.trim()}"`);
-            });
-            console.log('=== END BIYA TAMBAHAN DEBUG ===');
-            console.log('=== END FORM DATA DEBUG ===');
-            
             } catch (error) {
                 console.error('Error during form submit:', error);
                 e.preventDefault();
                 alert('Terjadi kesalahan saat memproses form: ' + error.message);
             }
         });
-    } else {
-        console.log('Form not found!');
     }
 });
-
-// Update calculateTotal function to include biaya tambahan
-function calculateTotal() {
-    let subtotal = 0;
-    
-    // Calculate subtotal from items
-    document.querySelectorAll('.item-row').forEach(row => {
-        const qtyOrdered = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
-        const unitPrice = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
-        subtotal += qtyOrdered * unitPrice;
-    });
-    
-    // Calculate discount
-    const discountPercentage = parseFloat(document.getElementById('discount_percentage').value) || 0;
-    const discountAmount = parseFloat(unformatNumber(document.getElementById('discount_amount').value)) || 0;
-    const discountFromPercentage = (subtotal * discountPercentage) / 100;
-    const totalDiscount = discountFromPercentage + discountAmount;
-    
-    // Calculate subtotal after discount
-    const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
-    
-    // Calculate PPN
-    const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
-    const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
-    
-    // Calculate biaya tambahan
-    let totalBiayaTambahan = 0;
-    document.querySelectorAll('.nominal-biaya').forEach(input => {
-        const nominal = parseFloat(unformatNumber(input.value)) || 0;
-        totalBiayaTambahan += nominal;
-    });
-    
-    // Calculate grand total
-    const grandTotal = subtotalAfterDiscount + ppnAmount + totalBiayaTambahan;
-    
-    // Update displays with proper formatting
-    document.getElementById('subtotalDisplay').textContent = 'Rp ' + formatNumber(subtotal.toString());
-    document.getElementById('discountDisplay').textContent = 'Rp ' + formatNumber(totalDiscount.toString());
-    document.getElementById('subtotalAfterDiscountDisplay').textContent = 'Rp ' + formatNumber(subtotalAfterDiscount.toString());
-    document.getElementById('ppnDisplay').textContent = 'Rp ' + formatNumber(ppnAmount.toString());
-    document.getElementById('biayaTambahanDisplay').textContent = 'Rp ' + formatNumber(totalBiayaTambahan.toString());
-    document.getElementById('grandTotalDisplay').textContent = 'Rp ' + formatNumber(grandTotal.toString());
-    
-    // Update PPH 23 display
-    const pph23Amount = parseFloat(unformatNumber(document.getElementById('pph23_amount').value)) || 0;
-    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
-}
 </script>
 @endpush 

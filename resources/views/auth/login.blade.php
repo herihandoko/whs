@@ -17,7 +17,7 @@
                     @csrf
                     <div class="mb-1">
                         <label for="email" class="form-label">Email</label>
-                        <input type="text" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="john@example.com" aria-describedby="email" tabindex="1" autofocus />
+                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="john@example.com" aria-describedby="email" tabindex="1" autofocus autocomplete="username" />
                         @error('email')
                         <span class="error invalid-feedback" style="display: block;">{{ $message }}</span>
                         @enderror
@@ -33,7 +33,7 @@
                             @endif
                         </div>
                         <div class="input-group input-group-merge form-password-toggle @error('password') is-invalid @enderror">
-                            <input type="password" class="form-control form-control-merge @error('password') is-invalid @enderror" id="password" name="password" tabindex="2" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" />
+                            <input type="password" class="form-control form-control-merge @error('password') is-invalid @enderror" id="password" name="password" tabindex="2" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" autocomplete="current-password" />
                             <span class="input-group-text cursor-pointer"><i data-feather="eye"></i></span>
                         </div>
                         @error('password')

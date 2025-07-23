@@ -3,7 +3,7 @@
 @section('title', 'Detail Purchase Order')
 
 @section('content')
-<div class="row">
+<div class="row" style="font-size: 12px;">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
@@ -83,9 +83,9 @@
                 </div>
 
                 @if($purchaseOrder->keterangan)
-                <div class="row">
+                <div class="row mt-2">
                     <div class="col-12">
-                        <div class="mb-3">
+                        <div class="mb-1">
                             <label class="form-label"><strong>Keterangan:</strong></label>
                             <p class="mb-0">{{ $purchaseOrder->keterangan }}</p>
                         </div>
@@ -191,7 +191,7 @@
 
                 <!-- Biaya Tambahan Section -->
                 @if($purchaseOrder->biayaTambahan->count() > 0)
-                <div class="row">
+                <div class="row mt-1">
                     <div class="col-12">
                         <h5>Biaya Tambahan</h5>
                         <div class="table-responsive">
@@ -231,7 +231,7 @@
 
                 <!-- Financial Information -->
                 @if($purchaseOrder->calculated_subtotal > 0 || $purchaseOrder->ppn_percentage > 0 || $purchaseOrder->discount_percentage > 0)
-                <div class="row">
+                <div class="row mt-1">
                     <div class="col-12">
                         <h5>Informasi Financial</h5>
                         <div class="row">

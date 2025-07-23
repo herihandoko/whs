@@ -234,6 +234,7 @@
                 <th>QTY</th>
                 <th>PART NUMBER</th>
                 <th>PART NAME</th>
+                <th>MEREK</th>
                 <th>UNIT PRICE</th>
                 <th>TOTAL PRICE</th>
                 <th>REMARKS</th>
@@ -253,6 +254,7 @@
                     </td>
                     <td>{{ $detail->nomor_part }}</td>
                     <td>{{ $detail->nama_part }}</td>
+                    <td>{{ $detail->nama_merek ?? '-' }}</td>
                     <td class="text-right">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
                     <td class="text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
                     <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
