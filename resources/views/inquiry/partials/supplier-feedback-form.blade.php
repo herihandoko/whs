@@ -69,7 +69,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    @php 
+                                                    @php
                                                         // Tampilkan feedback yang sudah ada, atau 1 row kosong jika belum ada
                                                         $existingFeedbacks = $feedbacks[$detail->id] ?? collect();
                                                         $rows = $existingFeedbacks->count() > 0 ? $existingFeedbacks : collect([null]);
@@ -162,14 +162,14 @@
 // Script hanya dijalankan sekali untuk semua supplier feedback forms
 if (typeof window.supplierFeedbackInitialized === 'undefined') {
     window.supplierFeedbackInitialized = true;
-    
+
     console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
-    
+
     $(document).ready(function() {
         console.log('=== DOCUMENT READY ===');
         // Flag untuk mencegah multiple execution
         var isAddingRow = false;
-        
+
         // Initialize tooltips
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
@@ -180,10 +180,10 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
         function formatNumber(input, decimals = 0) {
             let value = input.value.replace(/[^\d,]/g, '').replace(',', '.');
             if (value === '') return;
-            
+
             let num = parseFloat(value);
             if (isNaN(num)) return;
-            
+
             if (decimals === 0) {
                 input.value = num.toLocaleString('id-ID');
             } else {
@@ -222,36 +222,36 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
         $(document).off('click', '.btn-add-brand').on('click', '.btn-add-brand', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            
+
             console.log('=== ADD BRAND CLICKED ===');
             console.log('Event target:', e.target);
             console.log('Current target:', e.currentTarget);
             console.log('Button element:', this);
-            
+
             // Mencegah multiple execution
             if (isAddingRow) {
                 console.log('Already adding row, skipping...');
                 return;
             }
-            
+
             isAddingRow = true;
-            
+
             var detailId = $(this).data('detail-id');
             var clickedButton = $(this);
             var supplierContainer = clickedButton.closest('.brand-feedback-container');
             var table = supplierContainer.find('.brand-feedback-table[data-detail-id="' + detailId + '"] tbody');
             var rowCount = table.find('tr').length;
-            
+
             console.log('Adding brand row for detail:', detailId, 'current rows:', rowCount);
             console.log('Supplier container:', supplierContainer);
-            
+
             // Pastikan hanya menambahkan 1 row
             if (rowCount >= 10) {
                 alert('Maksimal 10 brand per item');
                 isAddingRow = false;
                 return;
             }
-            
+
             var newRow = `<tr class="brand-row">
                 <td>
                     <input type="text"
@@ -298,7 +298,7 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
                     </button>
                 </td>
             </tr>`;
-            
+
             table.append(newRow);
 
             // Reinitialize tooltips for new elements
@@ -309,7 +309,7 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
                     new bootstrap.Tooltip(tooltipTriggerEl);
                 }
             });
-            
+
             // Reset flag setelah selesai
             setTimeout(function() {
                 isAddingRow = false;
@@ -321,11 +321,11 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
             var clickedButton = $(this);
             var supplierContainer = clickedButton.closest('.brand-feedback-container');
             var table = supplierContainer.find('tbody');
-            
+
             console.log('=== REMOVE BRAND CLICKED ===');
             console.log('Supplier container:', supplierContainer);
             console.log('Table rows:', table.find('tr').length);
-            
+
             if (table.find('tr').length > 1) {
                 clickedButton.closest('tr').fadeOut(300, function() {
                     $(this).remove();
@@ -367,7 +367,7 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
 .brand-feedback-table th {
     background-color: #f8f9fa;
     border-bottom: 1px solid #dee2e6;
-    font-size: 0.875rem;
+    font-size: 0.874rem;
     font-weight: 600;
 }
 
