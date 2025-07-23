@@ -128,6 +128,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('work-order', PermohonanBarangController::class);
 
     // Order List Routes
+    Route::get('order-list/dashboard', [OrderListController::class, 'dashboard'])->name('order-list.dashboard');
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
     Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');

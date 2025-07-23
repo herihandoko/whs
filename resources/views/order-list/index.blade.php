@@ -11,17 +11,24 @@
                 <div class="head-label">
                     <h4 class="mb-0">Order List</h4>
                 </div>
-                @can('create_order_list')
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
+                        @can('view_order_list')
+                        <a href="{{ route('order-list.dashboard') }}" class="dt-button btn btn-info me-1">
+                            <span>
+                                <i data-feather="bar-chart-2"></i> Dashboard
+                            </span>
+                        </a>
+                        @endcan
+                        @can('create_order_list')
                         <a href="{{ route('order-list.create') }}" class="dt-button create-new btn btn-primary">
                             <span>
                                 <i data-feather="plus"></i> Buat Order List
                             </span>
                         </a>
+                        @endcan
                     </div>
                 </div>
-                @endcan
             </div>
             <div class="card-body">
                 <br/>
