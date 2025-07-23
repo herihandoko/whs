@@ -253,4 +253,42 @@ class OrderList extends Model
         }
         return $query;
     }
+
+    // Check if OL can be used for PO creation
+    public function canBeUsedForPO()
+    {
+        // Check if OL is not expired
+        if ($this->isExpired()) {
+            return false;
+        }
+
+        // Check if OL has valid status
+        if (!in_array($this->status, [
+            self::STATUS_DRAFT,
+            self::STATUS_PROCESSED_TO_PO,
+            self::STATUS_OUTSTANDING_PO
+        ])) {
+            return false;
+        }
+
+        // Check if OL has remaining quantity
+        return $this->details->some(function($detail) {
+            return $detail->getRemainingQtyAttribute() > 0;
+        });
+    }
+
+    // Get remaining quantity for specific sparepart
+    public function getRemainingQtyForSparepart($sparepartId)
+    {
+        $detail = $this->details->where('sparepart_id', $sparepartId)->first();
+        return $detail ? $detail->getRemainingQtyAttribute() : 0;
+    }
+
+    // Get all items with remaining quantity
+    public function getItemsWithRemainingQty()
+    {
+        return $this->details->filter(function($detail) {
+            return $detail->getRemainingQtyAttribute() > 0;
+        });
+    }
 } 

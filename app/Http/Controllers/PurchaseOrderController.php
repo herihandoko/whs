@@ -237,11 +237,22 @@ class PurchaseOrderController extends Controller
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        
+        // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
-            ->where('status', OrderList::STATUS_DRAFT)
+            ->whereIn('status', [
+                OrderList::STATUS_DRAFT,
+                OrderList::STATUS_PROCESSED_TO_PO,
+                OrderList::STATUS_OUTSTANDING_PO
+            ])
+            ->where('masa_aktif', '>=', now()) // Belum expired
             ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($ol) {
+                return $ol->canBeUsedForPO();
+            });
+        
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
@@ -304,6 +315,19 @@ class PurchaseOrderController extends Controller
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // Validate Order Lists if provided
+        if ($request->filled('order_list_ids')) {
+            $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
+            
+            foreach ($orderLists as $ol) {
+                if (!$ol->canBeUsedForPO()) {
+                    return redirect()->back()
+                        ->withErrors(['order_list_ids' => "Order List {$ol->nomor_ol} tidak dapat digunakan karena sudah expired atau tidak memiliki quantity yang tersisa."])
+                        ->withInput();
+                }
+            }
         }
 
 
@@ -422,9 +446,26 @@ class PurchaseOrderController extends Controller
                 }
             }
 
-            // Attach Order Lists if provided
+            // Attach Order Lists if provided and update OL quantities
             if ($request->filled('order_list_ids')) {
                 $purchaseOrder->orderLists()->attach($request->order_list_ids);
+                
+                // Update OL quantities for items that came from OL
+                foreach ($request->details as $detail) {
+                    if (isset($detail['sparepart_id']) && $detail['sparepart_id']) {
+                        foreach ($request->order_list_ids as $olId) {
+                            $ol = OrderList::with(['details'])->find($olId);
+                            if ($ol) {
+                                $olDetail = $ol->details->where('sparepart_id', $detail['sparepart_id'])->first();
+                                if ($olDetail) {
+                                    $olDetail->update([
+                                        'qty_po' => $olDetail->qty_po + $detail['qty_ordered']
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // Create biaya tambahan if provided
@@ -502,11 +543,20 @@ class PurchaseOrderController extends Controller
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
-            ->where('status', OrderList::STATUS_DRAFT)
+            ->whereIn('status', [
+                OrderList::STATUS_DRAFT,
+                OrderList::STATUS_PROCESSED_TO_PO,
+                OrderList::STATUS_OUTSTANDING_PO
+            ])
+            ->where('masa_aktif', '>=', now()) // Belum expired
             ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($ol) {
+                return $ol->canBeUsedForPO();
+            });
         $priorities = PurchaseOrder::getPriorityLabels();
 
         $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
@@ -583,6 +633,19 @@ class PurchaseOrderController extends Controller
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // Validate Order Lists if provided
+        if ($request->filled('order_list_ids')) {
+            $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
+            
+            foreach ($orderLists as $ol) {
+                if (!$ol->canBeUsedForPO()) {
+                    return redirect()->back()
+                        ->withErrors(['order_list_ids' => "Order List {$ol->nomor_ol} tidak dapat digunakan karena sudah expired atau tidak memiliki quantity yang tersisa."])
+                        ->withInput();
+                }
+            }
         }
 
         DB::beginTransaction();

@@ -536,7 +536,7 @@
                             <h5>Pilih Order List (Opsional)</h5>
                             <span class="info-badge ms-auto">
                                 <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
-                                Hanya Order List aktif (Draft) yang belum diproses
+                                Order List yang belum expired dan masih ada quantity tersisa
                             </span>
                         </div>
                         
@@ -588,7 +588,15 @@
                                                     <br>
                                                     <small class="text-muted">
                                                         <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
+                                                        <span class="badge badge-light-secondary">{{ $ol->status_label }}</span>
                                                         • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
+                                                        @php
+                                                            $itemsWithRemaining = $ol->getItemsWithRemainingQty();
+                                                            $totalRemaining = $itemsWithRemaining->sum('remaining_qty');
+                                                        @endphp
+                                                        @if($totalRemaining > 0)
+                                                            <span class="badge badge-light-success">{{ $totalRemaining }} qty tersisa</span>
+                                                        @endif
                                                     </small>
                                                 </div>
                                             </div>
@@ -598,9 +606,9 @@
                             @else
                                 <div class="text-muted text-center py-2">
                                     <i data-feather="info" class="me-1"></i>
-                                    Tidak ada Order List yang aktif (Draft) yang tersedia
+                                    Tidak ada Order List yang dapat digunakan
                                     <br>
-                                    <small>Semua Order List sudah diproses atau dalam status lain</small>
+                                    <small>Semua Order List sudah expired, tidak memiliki quantity tersisa, atau dalam status yang tidak dapat diproses</small>
                                 </div>
                             @endif
                         </div>
