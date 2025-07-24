@@ -447,15 +447,18 @@
                                 <div class="form-group-enhanced">
                                     <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPN (%)
+                                        PPN Factor (1-12)
                                     </label>
                                     <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
                                             id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
                                         <option value="">Pilih PPN</option>
                                         @for($i = 1; $i <= 12; $i++)
+                                            @php
+                                                $ppnRate = ($i / 12) * 12;
+                                            @endphp
                                             <option value="{{ $i }}" 
                                                     {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == $i ? 'selected' : '' }}>
-                                                {{ $i }}%
+                                                {{ $i }} ({{ number_format($ppnRate, 1) }}%)
                                             </option>
                                         @endfor
                                     </select>
@@ -1471,7 +1474,8 @@ function calculateFinancialComponents(subtotal) {
     const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
     const totalDiscount = discountFromPercentage + validatedDiscountAmount;
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
-    const ppnAmount = (subtotalAfterDiscount * validatedPpnPercentage) / 100;
+    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
+    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 12)) * 0.12;
     const grandTotal = subtotalAfterDiscount + ppnAmount;
     updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, validatedPph23Amount, grandTotal);
 }

@@ -581,6 +581,8 @@ class OrderListController extends Controller
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
             ->whereNotIn('id', $usedWOIds)
+            ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
+            ->with(['details'])
             ->get();
         
         return response()->json($workOrders);

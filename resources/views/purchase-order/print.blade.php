@@ -286,7 +286,10 @@
             @endif
             @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
             <tr>
-                <td colspan="5" class="text-right"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
+                                                @php
+                                    $ppnRate = (($purchaseOrder->ppn_percentage ?? 0) / 12) * 12;
+                                @endphp
+                                <td colspan="5" class="text-right"><strong>PPN (Factor: {{ $purchaseOrder->ppn_percentage ?? 0 }}, Rate: {{ number_format($ppnRate, 1) }}%):</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>

@@ -62,6 +62,7 @@
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
+                                <th>Processing Status</th>
                                 <th>Created At</th>
                                 <th>Aksi</th>
                             </tr>
@@ -83,6 +84,23 @@
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->details_count ?? 0 }}</td>
+                                <td>
+                                    @php
+                                        $totalItems = $orderList->details->count();
+                                        $fullyProcessed = $orderList->details->where('qty_po', '>=', DB::raw('jumlah_permintaan'))->count();
+                                        $partiallyProcessed = $orderList->details->where('qty_po', '>', 0)->where('qty_po', '<', DB::raw('jumlah_permintaan'))->count();
+                                        $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
+                                    @endphp
+                                    @if($fullyProcessed == $totalItems)
+                                        <span class="badge bg-success" title="Semua items sudah diproses">Fully Processed</span>
+                                    @elseif($fullyProcessed > 0 || $partiallyProcessed > 0)
+                                        <span class="badge bg-warning" title="{{ $fullyProcessed }} fully, {{ $partiallyProcessed }} partial, {{ $notProcessed }} not processed">
+                                            Partially Processed
+                                        </span>
+                                    @else
+                                        <span class="badge bg-secondary" title="Belum ada items yang diproses">Not Processed</span>
+                                    @endif
+                                </td>
                                 <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -152,7 +170,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="11" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

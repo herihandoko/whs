@@ -1265,6 +1265,10 @@ class PurchaseOrderController extends Controller
         $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
         $items = $orderList->details->map(function($detail) {
+            $remainingQty = $detail->remaining_qty;
+            $isFullyProcessed = $detail->isFullyProcessed();
+            $isPartiallyProcessed = $detail->isPartiallyProcessed();
+            
             return [
                 'sparepart_id' => $detail->sparepart_id,
                 'nomor_part' => $detail->nomor_part,
@@ -1274,7 +1278,12 @@ class PurchaseOrderController extends Controller
                 'satuan_id' => $detail->satuan_id,
                 'nama_satuan' => $detail->nama_satuan,
                 'qty_requested' => $detail->jumlah_permintaan,
-                'qty_ordered' => $detail->jumlah_permintaan, // Default to requested qty
+                'qty_ordered' => $remainingQty > 0 ? $remainingQty : 0, // Use remaining qty if available
+                'qty_po' => $detail->qty_po,
+                'remaining_qty' => $remainingQty,
+                'is_fully_processed' => $isFullyProcessed,
+                'is_partially_processed' => $isPartiallyProcessed,
+                'processing_status' => $isFullyProcessed ? 'fully_processed' : ($isPartiallyProcessed ? 'partially_processed' : 'not_processed'),
                 'unit_price' => 0, // Default to 0, user can fill later
                 'keterangan' => $detail->keterangan,
             ];

@@ -177,6 +177,14 @@
             <td>:</td>
             <td>{{ $permohonan->keperluan ?? '-' }}</td>
         </tr>
+        <tr>
+            <td>PRIORITY</td>
+            <td>:</td>
+            <td>{{ strtoupper($permohonan->priority_label ?? 'NORMAL') }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
     </table>
     <br>
     <strong style="font-size: 10px;">WORK ORDER: {{ $permohonan->nomor_permohonan }}</strong>

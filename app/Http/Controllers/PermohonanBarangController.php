@@ -86,6 +86,10 @@ class PermohonanBarangController extends Controller
             $query->where('requested_by', 'like', '%' . $request->requested_by . '%');
         }
 
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
         if ($request->filled('created_at')) {
             $query->whereDate('created_at', $request->created_at);
         }
@@ -202,6 +206,8 @@ class PermohonanBarangController extends Controller
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
+            'priority' => 'required|in:low,normal,high,urgent',
+            'keperluan' => 'nullable|string',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
@@ -216,7 +222,8 @@ class PermohonanBarangController extends Controller
 
             $permohonanData = [
                 'tanggal_periode' => $request->tanggal_periode,
-                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'keperluan' => $request->keperluan ?? 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'priority' => $request->priority,
                 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
@@ -317,6 +324,8 @@ class PermohonanBarangController extends Controller
         $request->validate([
             'tanggal_periode' => 'required|date',
             'unit_code' => 'required|exists:master_unit,kode_unit',
+            'priority' => 'required|in:low,normal,high,urgent',
+            'keperluan' => 'nullable|string',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
@@ -329,7 +338,8 @@ class PermohonanBarangController extends Controller
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
             $permohonan->update([
                 'tanggal_periode' => $request->tanggal_periode,
-                'keperluan' => 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'keperluan' => $request->keperluan ?? 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
+                'priority' => $request->priority,
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
                 'updated_by' => $currentUser->id

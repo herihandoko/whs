@@ -50,6 +50,7 @@
                                 <th>Tanggal Periode</th>
                                 <th>Unit Info</th>
                                 <th>Requested By</th>
+                                <th>Priority</th>
                                 <th>Status</th>
                                 <th>Total Items</th>
                                 <th>Created At</th>
@@ -78,6 +79,9 @@
                                     @endif
                                 </td>
                                 <td>{{ $workOrder->requested_by ?? '-' }}</td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $workOrder->priority_badge_class }} me-1">{{ $workOrder->priority_label }}</span>
+                                </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
                                 </td>
