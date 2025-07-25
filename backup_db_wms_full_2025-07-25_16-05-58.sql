@@ -1,7 +1,6 @@
-mysqldump: [Warning] Using a password on the command line interface can be insecure.
 -- MySQL dump 10.13  Distrib 8.0.23, for macos10.15 (x86_64)
 --
--- Host: 127.0.0.1    Database: db_wms
+-- Host: localhost    Database: db_wms
 -- ------------------------------------------------------
 -- Server version	8.0.23
 
@@ -2316,14 +2315,6 @@ LOCK TABLES `users` WRITE;
 INSERT INTO `users` VALUES (1,'Super Admin','admin@admin.com',NULL,NULL,'2025-06-10 08:16:26','$2y$10$upt6XiT97BZa6zjfRR6VWeDF2CVrpM0p23t.7YRK2GCdZzM2cAUIy','FrQZBbXKskJ43wU5rcn3opVnCQPMQK41u5xyzla8dWzlF3TbO8A8NQMZUINC',NULL,NULL,NULL,'2025-06-10 08:16:26','2025-07-06 00:55:24','SPV',3,13,1,'signatures/mOjrf8B4pwpUGd72yg0N8Z6PqxgNuAbWAYkVTjda.png','avatars/brvOm9jMIA3BXxrsAR5BmLcQKpn98PTbTNoS6vml.png',NULL),(5,'John Requester','requester@test.com',NULL,NULL,NULL,'$2y$10$kOIB9byAUKx0MJvLyPPgB.54tDIgKFWFZqez6eVmNj0aZNoeqAT5y',NULL,NULL,NULL,NULL,'2025-06-28 16:28:27','2025-07-21 18:00:47',NULL,4,13,1,'signatures/1751402772_John Requester.png',NULL,NULL),(6,'Sarah Acknowledger','acknowledger@test.com',NULL,NULL,NULL,'$2y$10$3VWsNQiPCD5wl/BRgLfdT.xpkm83YRIHLHoqoyC5drX4Dx2bOG.Jq',NULL,NULL,NULL,NULL,'2025-06-28 16:28:27','2025-07-21 18:01:01',NULL,3,13,1,'signatures/1751402839_Sarah Acknowledger.png',NULL,NULL),(7,'Mike Approver','approver@test.com',NULL,NULL,NULL,'$2y$10$v7s5f1waG2UNXAt0BzSuZeAOH2i9UQcR44Mk4.p4o8SJdpii2G36i',NULL,NULL,NULL,NULL,'2025-06-28 16:28:27','2025-07-01 20:47:28',NULL,2,13,0,'signatures/1751402848_Mike Approver.png',NULL,NULL),(8,'Admin User','admin@test.com',NULL,NULL,NULL,'$2y$10$KJK2EO72FP6FfkzcSl3NdO9j2SZDDvxY5d6JZoXtyXkFSuA5GCaR2',NULL,NULL,NULL,NULL,'2025-06-28 16:28:27','2025-07-01 20:47:38',NULL,4,13,0,'signatures/1751402858_Admin User.png',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping events for database 'db_wms'
---
-
---
--- Dumping routines for database 'db_wms'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -2334,4 +2325,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-07-25  7:35:27
+-- Dump completed on 2025-07-25 16:06:01
