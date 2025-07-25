@@ -188,7 +188,9 @@ Route::middleware('auth')->group(function () {
     Route::post('goods-receipt/{goods_receipt}/receive', [GoodsReceiptController::class, 'receive'])->name('goods-receipt.receive');
     Route::post('goods-receipt/{goods_receipt}/close', [GoodsReceiptController::class, 'close'])->name('goods-receipt.close');
     Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
-    Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
+    Route::post('goods-receipt/{goods_receipt}/confirm-receipt-to-pusat', [GoodsReceiptController::class, 'confirmReceiptToPusat'])->name('goods-receipt.confirm-receipt-to-pusat');
+    Route::get('goods-receipt/po/{id}/details', [GoodsReceiptController::class, 'getPODetails'])->name('goods-receipt.po.details');
+    Route::get('goods-receipt/search-po', [GoodsReceiptController::class, 'searchPO'])->name('goods-receipt.search-po');
     Route::resource('goods-receipt', GoodsReceiptController::class);
 
     // Purchase Invoice Routes

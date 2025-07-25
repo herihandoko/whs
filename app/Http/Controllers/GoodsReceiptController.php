@@ -87,20 +87,18 @@ class GoodsReceiptController extends Controller
      */
     public function create()
     {
-        // Get delivered DOs that don't have GR yet (same location + cross-location)
-        $deliveryOrders = DeliveryOrder::where('status', DeliveryOrder::STATUS_DELIVERED)
+        // Get approved POs that don't have GR yet (same location + cross-location)
+        $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('goodsReceipts')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
-                      ->orWhere('receiving_lokasi_id', Auth::user()->id_lokasi); // Cross-location
+                      ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
             })
-            ->with(['purchaseOrder', 'supplier'])
+            ->with(['supplier', 'details.sparepart.satuan'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $priorities = GoodsReceipt::getPriorityLabels();
-
-        return view('goods-receipt.create', compact('deliveryOrders', 'priorities'));
+        return view('goods-receipt.create', compact('purchaseOrders'));
     }
 
     /**
@@ -109,13 +107,14 @@ class GoodsReceiptController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'delivery_order_id' => 'required|exists:delivery_orders,id',
+            'purchase_order_id' => 'required|exists:purchase_orders,id',
             'tanggal_gr' => 'required|date',
             'tanggal_penerimaan' => 'required|date|after_or_equal:tanggal_gr',
-            'priority' => 'required|in:low,normal,high,urgent',
+            'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
         ]);
+        // dd($request->all());
 
         if ($validator->fails()) {
             return redirect()->back()
@@ -125,18 +124,18 @@ class GoodsReceiptController extends Controller
 
         DB::beginTransaction();
         try {
-            $deliveryOrder = DeliveryOrder::findOrFail($request->delivery_order_id);
+            $purchaseOrder = PurchaseOrder::with(['supplier', 'details.sparepart.satuan'])->findOrFail($request->purchase_order_id);
             
             // Create GR
             $goodsReceipt = GoodsReceipt::create([
                 'nomor_gr' => GoodsReceipt::generateGRNumber(),
-                'delivery_order_id' => $deliveryOrder->id,
-                'purchase_order_id' => $deliveryOrder->purchase_order_id,
-                'supplier_id' => $deliveryOrder->supplier_id,
-                'supplier_name' => $deliveryOrder->supplier_name,
-                'supplier_address' => $deliveryOrder->supplier_address,
-                'supplier_phone' => $deliveryOrder->supplier_phone,
-                'supplier_email' => $deliveryOrder->supplier_email,
+                'delivery_order_id' => null, // GR tidak berdasarkan DO
+                'purchase_order_id' => $purchaseOrder->id,
+                'supplier_id' => $purchaseOrder->supplier_id,
+                'supplier_name' => $purchaseOrder->supplier_name,
+                'supplier_address' => $purchaseOrder->supplier_address,
+                'supplier_phone' => $purchaseOrder->supplier_phone,
+                'supplier_email' => $purchaseOrder->supplier_email,
                 'tanggal_gr' => $request->tanggal_gr,
                 'tanggal_penerimaan' => $request->tanggal_penerimaan,
                 'status' => GoodsReceipt::STATUS_DRAFT,
@@ -146,29 +145,29 @@ class GoodsReceiptController extends Controller
                 'total_amount' => 0,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
-                'sending_lokasi_id' => $deliveryOrder->sending_lokasi_id,
-                'receiving_lokasi_id' => $deliveryOrder->receiving_lokasi_id,
+                'sending_lokasi_id' => $purchaseOrder->lokasi_id, // PO location
+                'receiving_lokasi_id' => Auth::user()->id_lokasi, // Current user location
                 'created_by' => Auth::id(),
             ]);
 
-            // Create GR details from DO details
-            foreach ($deliveryOrder->details as $doDetail) {
+            // Create GR details from PO details
+            foreach ($purchaseOrder->details as $poDetail) {
                 GoodsReceiptDetail::create([
                     'goods_receipt_id' => $goodsReceipt->id,
-                    'delivery_order_detail_id' => $doDetail->id,
-                    'purchase_order_detail_id' => $doDetail->purchase_order_detail_id,
-                    'sparepart_id' => $doDetail->sparepart_id,
-                    'nomor_part' => $doDetail->nomor_part,
-                    'nama_part' => $doDetail->nama_part,
-                    'nama_merek' => $doDetail->nama_merek,
-                    'satuan_id' => $doDetail->satuan_id,
-                    'qty_ordered' => $doDetail->qty_ordered,
-                    'qty_delivered' => $doDetail->qty_delivered,
-                    'qty_received' => $doDetail->qty_received,
+                    'delivery_order_detail_id' => null, // Tidak ada DO detail
+                    'purchase_order_detail_id' => $poDetail->id,
+                    'sparepart_id' => $poDetail->sparepart_id,
+                    'nomor_part' => $poDetail->nomor_part,
+                    'nama_part' => $poDetail->nama_part,
+                    'nama_merek' => $poDetail->nama_merek,
+                    'satuan_id' => $poDetail->sparepart->satuan_id ?? 1,
+                    'qty_ordered' => $poDetail->qty_ordered,
+                    'qty_delivered' => 0,
+                    'qty_received' => 0,
                     'qty_inspected' => 0,
                     'qty_accepted' => 0,
                     'qty_rejected' => 0,
-                    'unit_price' => $doDetail->unit_price,
+                    'unit_price' => $poDetail->unit_price,
                     'total_price' => 0,
                     'inspection_status' => GoodsReceiptDetail::INSPECTION_STATUS_PENDING,
                     'created_by' => Auth::id(),
@@ -181,10 +180,10 @@ class GoodsReceiptController extends Controller
 
             activity()
                 ->performedOn($goodsReceipt)
-                ->log('Goods Receipt created');
+                ->log('Goods Receipt created from PO');
 
             return redirect()->route('goods-receipt.show', $goodsReceipt)
-                ->with('success', 'Goods Receipt berhasil dibuat.');
+                ->with('success', 'Goods Receipt berhasil dibuat dari Purchase Order.');
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -229,9 +228,8 @@ class GoodsReceiptController extends Controller
 
         $goodsReceipt->load(['details.sparepart', 'details.satuan']);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $priorities = GoodsReceipt::getPriorityLabels();
 
-        return view('goods-receipt.edit', compact('goodsReceipt', 'suppliers', 'priorities'));
+        return view('goods-receipt.edit', compact('goodsReceipt', 'suppliers'));
     }
 
     /**
@@ -248,7 +246,7 @@ class GoodsReceiptController extends Controller
             'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_gr' => 'required|date',
             'tanggal_penerimaan' => 'required|date|after_or_equal:tanggal_gr',
-            'priority' => 'required|in:low,normal,high,urgent',
+            'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
         ]);
@@ -454,9 +452,9 @@ class GoodsReceiptController extends Controller
             'inspection_notes' => 'nullable|string|max:1000',
             'details' => 'required|array',
             'details.*.id' => 'required|exists:goods_receipt_details,id',
-            'details.*.qty_inspected' => 'required|integer|min:0',
-            'details.*.qty_accepted' => 'required|integer|min:0',
-            'details.*.qty_rejected' => 'required|integer|min:0',
+            'details.*.qty_inspected' => 'nullable|integer|min:0',
+            'details.*.qty_accepted' => 'nullable|integer|min:0',
+            'details.*.qty_rejected' => 'nullable|integer|min:0',
             'details.*.inspection_notes' => 'nullable|string',
         ]);
 
@@ -478,11 +476,12 @@ class GoodsReceiptController extends Controller
             // Update details
             foreach ($request->details as $detailData) {
                 $detail = GoodsReceiptDetail::findOrFail($detailData['id']);
-                
+                $qty_accepted = isset($detailData['qty_accepted']) && $detailData['qty_accepted'] !== '' ? $detailData['qty_accepted'] : 0;
                 $detail->update([
-                    'qty_inspected' => $detailData['qty_inspected'],
-                    'qty_accepted' => $detailData['qty_accepted'],
-                    'qty_rejected' => $detailData['qty_rejected'],
+                    'qty_inspected' => isset($detailData['qty_inspected']) && $detailData['qty_inspected'] !== '' ? $detailData['qty_inspected'] : 0,
+                    'qty_accepted' => $qty_accepted,
+                    'qty_received' => $qty_accepted, // Set qty_received = qty_accepted
+                    'qty_rejected' => isset($detailData['qty_rejected']) && $detailData['qty_rejected'] !== '' ? $detailData['qty_rejected'] : 0,
                     'inspection_notes' => $detailData['inspection_notes'] ?? null,
                     'updated_by' => Auth::id(),
                 ]);
@@ -558,14 +557,55 @@ class GoodsReceiptController extends Controller
                 }
             }
 
+            // Handle PO closing logic based on location
+            $purchaseOrder = $goodsReceipt->purchaseOrder;
+            if ($purchaseOrder) {
+                // Check if GR is received at the same location as PO (Pusat)
+                if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                    // Scenario 1: Supplier → Pusat
+                    // Close PO directly
+                    $purchaseOrder->update([
+                        'status' => PurchaseOrder::STATUS_CLOSED,
+                        'updated_by' => Auth::id(),
+                    ]);
+                    
+                    activity()
+                        ->performedOn($purchaseOrder)
+                        ->log('Purchase Order closed after GR received at Pusat');
+                        
+                } else {
+                    // Scenario 2: Supplier → Cabang
+                    // Set PO to pending confirmation
+                    $purchaseOrder->update([
+                        'status' => 'pending_confirmation',
+                        'updated_by' => Auth::id(),
+                    ]);
+                    
+                    activity()
+                        ->performedOn($purchaseOrder)
+                        ->log('Purchase Order pending confirmation from Cabang');
+                }
+            }
+
             DB::commit();
 
             activity()
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt received and inventory updated');
 
+            $message = 'Goods Receipt berhasil diset ke Received dan inventory telah diupdate.';
+            
+            // Add message based on PO status
+            if ($purchaseOrder) {
+                if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                    $message .= ' Purchase Order telah ditutup.';
+                } else {
+                    $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
+                }
+            }
+
             return redirect()->back()
-                ->with('success', 'Goods Receipt berhasil diset ke Received dan inventory telah diupdate.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -622,6 +662,52 @@ class GoodsReceiptController extends Controller
             ->with('success', 'Goods Receipt berhasil dibatalkan.');
     }
 
+    /**
+     * Confirm receipt to Pusat (for Cabang scenario)
+     */
+    public function confirmReceiptToPusat(GoodsReceipt $goodsReceipt)
+    {
+        $purchaseOrder = $goodsReceipt->purchaseOrder;
+        
+        if (!$purchaseOrder) {
+            return redirect()->back()
+                ->with('error', 'Purchase Order tidak ditemukan.');
+        }
+
+        if ($purchaseOrder->status !== 'pending_confirmation') {
+            return redirect()->back()
+                ->with('error', 'Purchase Order tidak dalam status pending confirmation.');
+        }
+
+        // Check if user is from Cabang (receiving location)
+        if ($goodsReceipt->receiving_lokasi_id !== Auth::user()->id_lokasi) {
+            return redirect()->back()
+                ->with('error', 'Anda hanya dapat mengkonfirmasi receipt dari lokasi penerimaan.');
+        }
+
+        try {
+            $purchaseOrder->update([
+                'status' => PurchaseOrder::STATUS_CLOSED,
+                'confirmed_by' => Auth::id(),
+                'confirmed_at' => now(),
+                'updated_by' => Auth::id(),
+            ]);
+
+            activity()
+                ->performedOn($purchaseOrder)
+                ->log('Purchase Order confirmed and closed by Cabang');
+
+            return redirect()->back()
+                ->with('success', 'Purchase Order berhasil dikonfirmasi dan ditutup.');
+
+        } catch (\Exception $e) {
+            Log::error('Error confirming PO: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat mengkonfirmasi Purchase Order.');
+        }
+    }
+
     // AJAX Endpoints
 
     /**
@@ -636,5 +722,101 @@ class GoodsReceiptController extends Controller
             'success' => true,
             'data' => $deliveryOrder
         ]);
+    }
+
+    /**
+     * Get PO details for AJAX
+     */
+    public function getPODetails($id)
+    {
+        try {
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])
+                ->findOrFail($id);
+
+            $details = $purchaseOrder->details->map(function($detail) {
+                return [
+                    'id' => $detail->id,
+                    'sparepart_id' => $detail->sparepart_id,
+                    'nomor_part' => $detail->nomor_part,
+                    'nama_part' => $detail->nama_part,
+                    'nama_merek' => $detail->nama_merek,
+                    'satuan_id' => $detail->sparepart->satuan_id ?? 1,
+                    'satuan_nama' => $detail->sparepart->satuan->nama_satuan ?? 'PCS',
+                    'qty_ordered' => $detail->qty_ordered,
+                    'unit_price' => $detail->unit_price,
+                    'total_price' => $detail->total_price,
+                    'keterangan' => $detail->keterangan,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'purchase_order' => [
+                        'id' => $purchaseOrder->id,
+                        'nomor_po' => $purchaseOrder->nomor_po,
+                        'supplier_id' => $purchaseOrder->supplier_id,
+                        'supplier_name' => $purchaseOrder->supplier_name,
+                        'supplier_address' => $purchaseOrder->supplier_address,
+                        'tanggal_po' => $purchaseOrder->tanggal_po,
+                        'status' => $purchaseOrder->status,
+                        'total_amount' => $purchaseOrder->total_amount,
+                    ],
+                    'details' => $details
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error loading PO details: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Search PO by keyword for AJAX
+     */
+    public function searchPO(Request $request)
+    {
+        try {
+            $keyword = $request->get('q', '');
+            
+            if (empty($keyword)) {
+                return response()->json(['results' => []]);
+            }
+
+            $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
+                ->whereDoesntHave('goodsReceipts')
+                ->where(function($query) use ($keyword) {
+                    $query->where('nomor_po', 'like', '%' . $keyword . '%')
+                          ->orWhere('supplier_name', 'like', '%' . $keyword . '%')
+                          ->orWhereHas('supplier', function($q) use ($keyword) {
+                              $q->where('nama_supplier', 'like', '%' . $keyword . '%');
+                          });
+                })
+                ->with(['supplier'])
+                ->limit(20)
+                ->get();
+
+            $results = $purchaseOrders->map(function($po) {
+                return [
+                    'id' => $po->id,
+                    'text' => $po->nomor_po . ' - ' . $po->supplier_name,
+                    'nomor_po' => $po->nomor_po,
+                    'supplier_name' => $po->supplier_name,
+                    'supplier_address' => $po->supplier_address ?? ($po->supplier->alamat ?? 'Alamat tidak tersedia'),
+                    'tanggal_po' => $po->tanggal_po,
+                    'total_amount' => $po->total_amount,
+                ];
+            });
+
+            return response()->json(['results' => $results]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Error searching PO: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

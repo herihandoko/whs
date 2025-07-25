@@ -121,12 +121,12 @@
                                 <td>{{ $goodsReceipt->nomor_gr }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Nomor DO</strong></td>
+                                <td><strong>Nomor PO</strong></td>
                                 <td>:</td>
                                 <td>
-                                    @if($goodsReceipt->deliveryOrder)
-                                        <a href="{{ route('delivery-order.show', $goodsReceipt->deliveryOrder) }}" class="text-info">
-                                            {{ $goodsReceipt->deliveryOrder->nomor_do }}
+                                    @if($goodsReceipt->purchaseOrder)
+                                        <a href="{{ route('purchase-order.show', $goodsReceipt->purchaseOrder) }}" class="text-info">
+                                            {{ $goodsReceipt->purchaseOrder->nomor_po }}
                                         </a>
                                     @else
                                         -
@@ -202,6 +202,61 @@
                     </div>
                 </div>
 
+                <!-- Inline Inspect Form -->
+                @if($goodsReceipt->canBeInspected())
+                    <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" class="mb-4">
+                        @csrf
+                        <div class="alert alert-warning mb-2">
+                            <i class="fas fa-search"></i> <strong>Proses Inspeksi Barang:</strong> Silakan isi Qty Inspected, Qty Accepted, dan Qty Rejected untuk setiap item.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nomor Part</th>
+                                        <th>Nama Part</th>
+                                        <th>Merek</th>
+                                        <th>Satuan</th>
+                                        <th>Qty Ordered</th>
+                                        <th>Qty Inspected</th>
+                                        <th>Qty Accepted</th>
+                                        <th>Qty Rejected</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($goodsReceipt->details as $index => $detail)
+                                    <tr>
+                                        <td class="text-center">{{ $index + 1 }}</td>
+                                        <td>{{ $detail->nomor_part }}</td>
+                                        <td>{{ $detail->nama_part }}</td>
+                                        <td>{{ $detail->nama_merek }}</td>
+                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
+                                        <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
+                                        <td class="text-center">
+                                            <input type="hidden" name="details[{{ $detail->id }}][id]" value="{{ $detail->id }}">
+                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_inspected]" value="{{ $detail->qty_inspected ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Inspected">
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_accepted]" value="{{ $detail->qty_accepted ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Accepted">
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_rejected]" value="{{ $detail->qty_rejected ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Rejected">
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mt-1">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-search"></i> Simpan Inspeksi
+                            </button>
+                        </div>
+                    </form>
+                @endif
+                <!-- End Inline Inspect Form -->
+
                 <!-- Items Table -->
                 <div class="row mt-4">
                     <div class="col-12">
@@ -234,7 +289,7 @@
                                         <td class="text-center">{{ number_format($detail->qty_received, 0) }}</td>
                                         <td class="text-center">{{ number_format($detail->qty_accepted, 0) }}</td>
                                         <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
-                                        <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
+                                        <td class="text-end">{{ number_format($detail->total_price, 0) }} <!-- debug: total_price from DB --></td>
                                     </tr>
                                     @empty
                                     <tr>
@@ -302,3 +357,26 @@
     </div>
 </div>
 @endsection 
+
+@push('scripts')
+<script>
+document.querySelectorAll('.qty-input').forEach(function(input) {
+    input.addEventListener('input', function(e) {
+        // Remove leading zero
+        if (this.value.length > 1 && this.value.startsWith('0')) {
+            this.value = this.value.replace(/^0+/, '');
+        }
+        // Prevent negative
+        if (parseInt(this.value) < 0) {
+            this.value = 0;
+        }
+    });
+    // On blur, if empty, set to 0
+    input.addEventListener('blur', function(e) {
+        if (this.value === '') {
+            this.value = 0;
+        }
+    });
+});
+</script>
+@endpush 

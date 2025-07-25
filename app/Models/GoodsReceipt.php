@@ -97,9 +97,7 @@ class GoodsReceipt extends Model
     public static function getPriorityLabels()
     {
         return [
-            self::PRIORITY_LOW => 'Low',
             self::PRIORITY_NORMAL => 'Normal',
-            self::PRIORITY_HIGH => 'High',
             self::PRIORITY_URGENT => 'Urgent',
         ];
     }

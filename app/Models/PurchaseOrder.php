@@ -53,7 +53,9 @@ class PurchaseOrder extends Model
         'acknowledged_by',
         'acknowledged_at',
         'rejected_by',
-        'rejected_at'
+        'rejected_at',
+        'confirmed_by',
+        'confirmed_at'
     ];
 
     protected $casts = [
@@ -74,6 +76,7 @@ class PurchaseOrder extends Model
         'approved_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'rejected_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
 
     // Status Constants
@@ -84,6 +87,7 @@ class PurchaseOrder extends Model
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
     const STATUS_PROCESSED = 'processed';
+    const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
 
@@ -104,6 +108,7 @@ class PurchaseOrder extends Model
             self::STATUS_APPROVED => 'Approved',
             self::STATUS_REJECTED => 'Rejected',
             self::STATUS_PROCESSED => 'Processed',
+            self::STATUS_PENDING_CONFIRMATION => 'Pending Confirmation',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
         ];
@@ -143,6 +148,7 @@ class PurchaseOrder extends Model
             self::STATUS_APPROVED => 'badge-light-success',
             self::STATUS_REJECTED => 'badge-light-danger',
             self::STATUS_PROCESSED => 'badge-light-primary',
+            self::STATUS_PENDING_CONFIRMATION => 'badge-light-warning',
             self::STATUS_CLOSED => 'badge-light-dark',
             self::STATUS_CANCELLED => 'badge-light-danger',
         ];
@@ -227,6 +233,11 @@ class PurchaseOrder extends Model
     public function rejector()
     {
         return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    public function confirmer()
+    {
+        return $this->belongsTo(User::class, 'confirmed_by');
     }
 
     // Activity Log
@@ -475,5 +486,10 @@ class PurchaseOrder extends Model
     public function purchaseInvoices()
     {
         return $this->hasMany(PurchaseInvoice::class, 'purchase_order_id');
+    }
+
+    public function goodsReceipts()
+    {
+        return $this->hasMany(GoodsReceipt::class, 'purchase_order_id');
     }
 } 

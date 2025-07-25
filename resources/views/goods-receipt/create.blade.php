@@ -2,6 +2,127 @@
 
 @section('title', 'Buat Goods Receipt')
 
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+    .select2-container--bootstrap-5 .select2-selection {
+        height: 38px;
+        border: 1px solid #dce7f1;
+        border-radius: 0.375rem;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        line-height: 36px;
+        padding-left: 12px;
+        color: #6e6b7b;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+    .select2-dropdown {
+        border: 1px solid #dce7f1;
+        border-radius: 0.375rem;
+        box-shadow: 0 0.5rem 1.5rem 0.5rem rgba(0, 0, 0, 0.075);
+    }
+    .select2-results__option {
+        padding: 8px 12px;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    .select2-results__option:last-child {
+        border-bottom: none;
+    }
+    .select2-results__option--highlighted[aria-selected] {
+        background-color: #7367f0;
+        color: white;
+    }
+    .select2-results__option[aria-selected=true] {
+        background-color: #f8f9fa;
+    }
+    .select2-search__field {
+        border: 1px solid #dce7f1 !important;
+        border-radius: 0.375rem !important;
+        padding: 8px 12px !important;
+    }
+    .select2-search__field:focus {
+        border-color: #7367f0 !important;
+        box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25) !important;
+    }
+    
+    /* Custom styling for PO info card */
+    .po-info-card {
+        background: #f8f9fa;
+        color: #212529;
+        border: 1px solid #dce7f1;
+        border-radius: 0.5rem;
+    }
+    .po-info-card .alert-info {
+        background: transparent;
+        border: none;
+        color: #212529;
+    }
+    .po-info-card strong {
+        color: #495057;
+    }
+    
+    /* Loading indicator */
+    .select2-loading {
+        position: relative;
+    }
+    .select2-loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 16px;
+        height: 16px;
+        margin-top: -8px;
+        border: 2px solid #7367f0;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Priority dropdown styling */
+    #priority option.priority-normal {
+        background-color: #e3f2fd;
+        color: #1976d2;
+        font-weight: 500;
+    }
+    
+    #priority option.priority-urgent {
+        background-color: #ffebee;
+        color: #d32f2f;
+        font-weight: 500;
+    }
+    
+    #priority:focus {
+        border-color: #7367f0;
+        box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25);
+    }
+    
+    /* Priority badge styling */
+    .priority-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .priority-badge.normal {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .priority-badge.urgent {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -17,6 +138,13 @@
                 </div>
             </div>
             <div class="card-body">
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <ul class="mb-0">
@@ -34,19 +162,23 @@
                     <div class="row mt-1">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="delivery_order_id">Delivery Order <span class="text-danger">*</span></label>
-                                <select class="form-control" id="delivery_order_id" name="delivery_order_id" required>
-                                    <option value="">Pilih Delivery Order</option>
-                                    @foreach($deliveryOrders as $do)
-                                        <option value="{{ $do->id }}" 
-                                                data-po="{{ $do->purchaseOrder->nomor_po ?? '-' }}"
-                                                data-supplier="{{ $do->supplier_name }}"
-                                                data-supplier-id="{{ $do->supplier_id }}">
-                                            {{ $do->nomor_do }} - {{ $do->supplier_name }}
+                                <label for="purchase_order_id">Purchase Order <span class="text-danger">*</span></label>
+                                <select class="form-control select2-purchase-order" id="purchase_order_id" name="purchase_order_id" required>
+                                    <option value="">Cari Purchase Order...</option>
+                                    @foreach($purchaseOrders as $po)
+                                        <option value="{{ $po->id }}" 
+                                                data-supplier="{{ $po->supplier_name }}"
+                                                data-supplier-id="{{ $po->supplier_id }}"
+                                                data-po-number="{{ $po->nomor_po }}"
+                                                data-supplier-info="{{ $po->supplier_name }} - {{ $po->supplier_address ?? 'Alamat tidak tersedia' }}">
+                                            {{ $po->nomor_po }} - {{ $po->supplier_name }}
                                         </option>
                                     @endforeach
                                 </select>
-                                <small class="form-text text-muted">Pilih DO yang sudah delivered dan belum memiliki GR</small>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-search"></i> Ketik untuk mencari PO berdasarkan nomor PO atau nama supplier
+                                    <br><span class="text-info" id="po-counter">Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih</span>
+                                </small>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -54,10 +186,32 @@
                                 <label for="priority">Priority <span class="text-danger">*</span></label>
                                 <select class="form-control" id="priority" name="priority" required>
                                     <option value="">Pilih Priority</option>
-                                    @foreach($priorities as $key => $priority)
-                                        <option value="{{ $key }}">{{ $priority }}</option>
-                                    @endforeach
+                                    <option value="normal" class="priority-normal">📋 Normal</option>
+                                    <option value="urgent" class="priority-urgent">🚨 Urgent</option>
                                 </select>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle"></i> Pilih prioritas berdasarkan urgensi kebutuhan
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected PO Information -->
+                    <div class="row mt-2" id="selected-po-info" style="display: none;">
+                        <div class="col-12">
+                            <div class="alert alert-info po-info-card">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong><i class="fas fa-file-invoice"></i> Nomor PO:</strong> 
+                                        <span id="selected-po-number"></span><br>
+                                        <strong><i class="fas fa-building"></i> Supplier:</strong> 
+                                        <span id="selected-supplier-name"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong><i class="fas fa-map-marker-alt"></i> Alamat Supplier:</strong><br>
+                                        <span id="selected-supplier-address"></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -92,28 +246,30 @@
                         </div>
                     </div>
 
-                    <!-- DO Details Preview -->
+                    <!-- PO Details Preview -->
                     <div class="row mt-2">
                         <div class="col-12">
                             <div class="card">
                                 <div class="card-header">
-                                    <h5 class="card-title">Detail Items dari DO (akan otomatis terisi)</h5>
+                                    <h5 class="card-title">
+                                        <i class="fas fa-list"></i> Detail Items dari PO 
+                                        <span class="badge bg-primary" id="items-count" style="display: none;">0 items</span>
+                                    </h5>
                                 </div>
-                                <div class="card-body">
-                                    <div id="do-details-container">
-                                        <div class="text-center text-muted">
-                                            <i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items
-                                        </div>
+                                <div class="card-body" id="po-details-container">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-info-circle"></i> Pilih Purchase Order untuk melihat detail items
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="row mt-2">
-                        <div class="col-12">
+
+                    <!-- Submit Button -->
+                    <div class="row mt-3">
+                        <div class="col-12 text-left">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Simpan GR
+                                <i class="fas fa-save"></i> Buat Goods Receipt
                             </button>
                         </div>
                     </div>
@@ -124,88 +280,409 @@
 </div>
 @endsection
 
-@push('scripts')
+@push('js')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Load DO details when DO is selected
-    $('#delivery_order_id').change(function() {
-        var doId = $(this).val();
-        if (doId) {
-            loadDODetails(doId);
-        } else {
-            $('#do-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items</div>');
+    console.log('Document ready, initializing form...');
+    
+    // Check form configuration
+    var $form = $('#gr-form');
+    console.log('Form action:', $form.attr('action'));
+    console.log('Form method:', $form.attr('method'));
+    console.log('CSRF token exists:', $form.find('input[name="_token"]').length > 0);
+    
+    // Global error handler
+    window.addEventListener('error', function(e) {
+        console.error('JavaScript error:', e.error);
+        alert('Terjadi error JavaScript: ' + e.error.message);
+    });
+    
+    // Initialize Select2 for Purchase Order
+    try {
+        $('.select2-purchase-order').select2({
+            theme: 'bootstrap-5',
+            placeholder: 'Cari Purchase Order...',
+            allowClear: true,
+            width: '100%',
+            ajax: {
+                url: '{{ route("goods-receipt.search-po") }}',
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term, // search term
+                        page: params.page
+                    };
+                },
+                processResults: function (data, params) {
+                    params.page = params.page || 1;
+                    
+                    // Update counter
+                    $('#po-counter').text(`Ditemukan ${data.results.length} PO yang sesuai`);
+                    
+                    return {
+                        results: data.results,
+                        pagination: {
+                            more: false
+                        }
+                    };
+                },
+                cache: true
+            },
+            language: {
+                noResults: function() {
+                    $('#po-counter').text('Tidak ada PO yang ditemukan');
+                    return "Tidak ada PO yang ditemukan";
+                },
+                searching: function() {
+                    $('#po-counter').text('Mencari...');
+                    return "Mencari...";
+                },
+                inputTooShort: function() {
+                    $('#po-counter').text('Ketik minimal 2 karakter untuk mencari');
+                    return "Ketik minimal 2 karakter untuk mencari";
+                }
+            },
+            templateResult: formatPOOption,
+            templateSelection: formatPOSelection,
+            minimumInputLength: 2
+        });
+        console.log('Select2 initialized successfully');
+        
+        // Check if Select2 is properly initialized
+        var $select2 = $('.select2-purchase-order');
+        console.log('Select2 element exists:', $select2.length > 0);
+        console.log('Select2 data:', $select2.select2('data'));
+        
+    } catch (error) {
+        console.error('Error initializing Select2:', error);
+    }
+
+    // Load PO details when PO is selected
+    $('.select2-purchase-order').on('change', function() {
+        var poId = $(this).val();
+        var selectedData = $(this).select2('data')[0];
+
+        // Fallback: if selectedData is missing supplier info, fetch details via AJAX
+        function updatePOInfo(data) {
+            $('#selected-po-number').text(data.nomor_po || 'N/A');
+            $('#selected-supplier-name').text(data.supplier_name || 'N/A');
+            $('#selected-supplier-address').text(data.supplier_address || 'Alamat tidak tersedia');
+            $('#selected-po-info').show();
         }
+
+        if (poId && selectedData) {
+            // If all info is present, update directly
+            if (selectedData.nomor_po && selectedData.supplier_name && selectedData.supplier_address) {
+                updatePOInfo(selectedData);
+            } else {
+                // Fallback: fetch PO details via AJAX
+                $.ajax({
+                    url: '{{ route("goods-receipt.po.details", ":id") }}'.replace(':id', poId),
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success && response.data && response.data.purchase_order) {
+                            updatePOInfo({
+                                nomor_po: response.data.purchase_order.nomor_po,
+                                supplier_name: response.data.purchase_order.supplier_name,
+                                supplier_address: response.data.purchase_order.supplier_address
+                            });
+                        }
+                    }
+                });
+            }
+            // Load PO details
+            loadPODetails(poId);
+        } else {
+            // Hide selected PO info
+            $('#selected-po-info').hide();
+            $('#po-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Purchase Order untuk melihat detail items</div>');
+            $('#items-count').hide();
+            // Reset counter
+            $('#po-counter').text('Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih');
+        }
+    });
+
+    // Reset counter when clearing selection
+    $('.select2-purchase-order').on('clear', function() {
+        console.log('PO selection cleared');
+        $('#po-counter').text('Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih');
     });
 
     // Form validation
-    $('#gr-form').submit(function() {
-        var tanggalGR = $('#tanggal_gr').val();
-        var tanggalPenerimaan = $('#tanggal_penerimaan').val();
+    $('#gr-form').submit(function(e) {
+        console.log('Form submission started...');
         
-        if (tanggalGR && tanggalPenerimaan && tanggalPenerimaan < tanggalGR) {
-            alert('Tanggal penerimaan tidak boleh lebih awal dari tanggal GR');
+        // Debug all form fields
+        console.log('All form fields:');
+        $('#gr-form').find('input, select, textarea').each(function() {
+            var $field = $(this);
+            console.log($field.attr('name') + ':', $field.val(), 'required:', $field.prop('required'));
+        });
+        
+        // Check if PO is selected
+        var poId = $('#purchase_order_id').val();
+        console.log('PO ID value:', poId);
+        if (!poId) {
+            alert('Pilih Purchase Order terlebih dahulu!');
+            $('#purchase_order_id').focus();
+            e.preventDefault();
             return false;
         }
         
+        // Check if priority is selected
+        var priority = $('#priority').val();
+        console.log('Priority value:', priority);
+        if (!priority) {
+            alert('Pilih Priority terlebih dahulu!');
+            $('#priority').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        // Check dates
+        var tanggalGR = $('#tanggal_gr').val();
+        var tanggalPenerimaan = $('#tanggal_penerimaan').val();
+        
+        console.log('Tanggal GR:', tanggalGR);
+        console.log('Tanggal Penerimaan:', tanggalPenerimaan);
+        
+        if (!tanggalGR) {
+            alert('Tanggal GR harus diisi!');
+            $('#tanggal_gr').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!tanggalPenerimaan) {
+            alert('Tanggal Penerimaan harus diisi!');
+            $('#tanggal_penerimaan').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        if (tanggalPenerimaan < tanggalGR) {
+            alert('Tanggal penerimaan tidak boleh lebih awal dari tanggal GR');
+            $('#tanggal_penerimaan').focus();
+            e.preventDefault();
+            return false;
+        }
+        
+        console.log('Form validation passed, submitting...');
+        console.log('PO ID:', poId);
+        console.log('Priority:', priority);
+        console.log('Tanggal GR:', tanggalGR);
+        console.log('Tanggal Penerimaan:', tanggalPenerimaan);
+        
+        // Show loading state
+        $('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
+        
         return true;
+    });
+
+    // Fallback submit handler
+    $('button[type="submit"]').click(function(e) {
+        console.log('Submit button clicked');
+        var $form = $('#gr-form');
+        
+        if (!$form.length) {
+            console.error('Form not found!');
+            return;
+        }
+        
+        console.log('Form found, triggering submit...');
+        $form.submit();
+    });
+
+    // Priority selection handler
+    $('#priority').change(function() {
+        console.log('Priority changed:', $(this).val());
+        var selectedPriority = $(this).val();
+        var $priorityContainer = $(this).closest('.form-group');
+        
+        // Remove existing badge
+        $priorityContainer.find('.priority-display').remove();
+        
+        if (selectedPriority) {
+            var badgeClass = selectedPriority === 'urgent' ? 'urgent' : 'normal';
+            var badgeText = selectedPriority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
+            
+            var $badge = $('<div class="priority-display mt-2">' +
+                '<span class="priority-badge ' + badgeClass + '">' + badgeText + '</span>' +
+            '</div>');
+            
+            $priorityContainer.append($badge);
+            console.log('Priority badge added:', badgeText);
+        }
     });
 });
 
-function loadDODetails(doId) {
+// Format PO option in dropdown
+function formatPOOption(po) {
+    try {
+        if (!po.id) return po.text;
+        
+        // Handle both static options and AJAX results
+        var poNumber = po.nomor_po || $(po.element).data('po-number');
+        var supplierName = po.supplier_name || $(po.element).data('supplier');
+        var totalAmount = po.total_amount || 0;
+        var tanggalPO = po.tanggal_po || '';
+        
+        var $result = $('<div class="d-flex justify-content-between align-items-center">' +
+            '<div class="flex-grow-1">' +
+                '<strong>' + poNumber + '</strong><br>' +
+                '<small class="text-muted">' + supplierName + '</small><br>' +
+                '<small class="text-info">' + (tanggalPO ? new Date(tanggalPO).toLocaleDateString('id-ID') : '') + '</small>' +
+            '</div>' +
+            '<div class="text-end ms-2">' +
+                '<span class="badge bg-success">Approved</span><br>' +
+                '<small class="text-muted">' + formatNumber(totalAmount) + '</small>' +
+            '</div>' +
+        '</div>');
+        
+        return $result;
+    } catch (error) {
+        console.error('Error formatting PO option:', error);
+        return po.text || 'Error';
+    }
+}
+
+// Format selected PO
+function formatPOSelection(po) {
+    try {
+        if (!po.id) return po.text;
+        
+        // Handle both static options and AJAX results
+        var poNumber = po.nomor_po || $(po.element).data('po-number');
+        var supplierName = po.supplier_name || $(po.element).data('supplier');
+        
+        return poNumber + ' - ' + supplierName;
+    } catch (error) {
+        console.error('Error formatting PO selection:', error);
+        return po.text || 'Error';
+    }
+}
+
+function loadPODetails(poId) {
+    console.log('Loading PO details for ID:', poId);
+    
+    // Show loading state
+    $('#po-details-container').html(`
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Memuat detail PO...</p>
+        </div>
+    `);
+    
     $.ajax({
-        url: '{{ route("goods-receipt.do.details", ":id") }}'.replace(':id', doId),
+        url: '{{ route("goods-receipt.po.details", ":id") }}'.replace(':id', poId),
         type: 'GET',
         dataType: 'json',
+        timeout: 10000, // 10 seconds timeout
         success: function(response) {
+            console.log('PO details loaded successfully:', response);
             if (response.success) {
-                displayDODetails(response.data);
+                displayPODetails(response.data);
+            } else {
+                $('#po-details-container').html(`
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Error: ${response.message || 'Terjadi kesalahan saat memuat data'}
+                    </div>
+                `);
             }
         },
-        error: function() {
-            $('#do-details-container').html('<div class="text-center text-danger"><i class="fas fa-exclamation-triangle"></i> Error loading DO details</div>');
+        error: function(xhr, status, error) {
+            console.error('Error loading PO details:', {xhr, status, error});
+            let errorMessage = 'Terjadi kesalahan saat memuat detail PO';
+            
+            if (xhr.status === 404) {
+                errorMessage = 'Purchase Order tidak ditemukan';
+            } else if (xhr.status === 500) {
+                errorMessage = 'Server error - silakan coba lagi';
+            } else if (status === 'timeout') {
+                errorMessage = 'Request timeout - silakan coba lagi';
+            }
+            
+            $('#po-details-container').html(`
+                <div class="text-center text-danger">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    ${errorMessage}
+                    <br><small class="text-muted">Status: ${status}</small>
+                </div>
+            `);
         }
     });
 }
 
-function displayDODetails(doData) {
-    var html = '<div class="table-responsive">';
-    html += '<table class="table table-striped">';
-    html += '<thead><tr>';
-    html += '<th>No</th>';
-    html += '<th>Part Number</th>';
-    html += '<th>Nama Part</th>';
-    html += '<th>Merek</th>';
-    html += '<th>Satuan</th>';
-    html += '<th>Qty Ordered</th>';
-    html += '<th>Qty Delivered</th>';
-    html += '<th>Qty Received</th>';
-    html += '<th>Unit Price</th>';
-    html += '<th>Total Price</th>';
-    html += '</tr></thead>';
-    html += '<tbody>';
+function displayPODetails(data) {
+    console.log('Displaying PO details:', data);
+    let html = `
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>Nomor PO:</strong> ${data.purchase_order.nomor_po}<br>
+                <strong>Supplier:</strong> ${data.purchase_order.supplier_name}<br>
+                <strong>Status:</strong> <span class="badge bg-success">${data.purchase_order.status}</span>
+            </div>
+            <div class="col-md-6">
+                <strong>Tanggal PO:</strong> ${new Date(data.purchase_order.tanggal_po).toLocaleDateString('id-ID')}<br>
+                <strong>Total Items:</strong> ${data.details.length} item(s)
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nomor Part</th>
+                        <th>Nama Part</th>
+                        <th>Merek</th>
+                        <th>Qty Ordered</th>
+                        <th>Satuan</th>
+                        <th>Unit Price</th>
+                        <th>Total Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
     
-    if (doData.details && doData.details.length > 0) {
-        doData.details.forEach(function(detail, index) {
-            html += '<tr>';
-            html += '<td>' + (index + 1) + '</td>';
-            html += '<td>' + (detail.nomor_part || '-') + '</td>';
-            html += '<td>' + (detail.nama_part || '-') + '</td>';
-            html += '<td>' + (detail.nama_merek || '-') + '</td>';
-            html += '<td>' + (detail.satuan ? detail.satuan.nama_satuan : '-') + '</td>';
-            html += '<td>' + (detail.qty_ordered || 0) + '</td>';
-            html += '<td>' + (detail.qty_delivered || 0) + '</td>';
-            html += '<td>' + (detail.qty_received || 0) + '</td>';
-            html += '<td>Rp ' + (detail.unit_price ? detail.unit_price.toLocaleString('id-ID') : '0') + '</td>';
-            html += '<td>Rp ' + (detail.total_price ? detail.total_price.toLocaleString('id-ID') : '0') + '</td>';
-            html += '</tr>';
-        });
-    } else {
-        html += '<tr><td colspan="10" class="text-center">Tidak ada detail items</td></tr>';
+    data.details.forEach(function(detail, index) {
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${detail.nomor_part}</td>
+                <td>${detail.nama_part}</td>
+                <td>${detail.nama_merek || '-'}</td>
+                <td>${detail.qty_ordered}</td>
+                <td>${detail.satuan_nama}</td>
+                <td>${formatNumber(detail.unit_price)}</td>
+                <td>${formatNumber(detail.total_price)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#po-details-container').html(html);
+    $('#items-count').text(data.details.length + ' items').show();
+    console.log('PO details displayed successfully');
+}
+
+function formatNumber(num) {
+    try {
+        return new Intl.NumberFormat('id-ID').format(num);
+    } catch (error) {
+        console.error('Error formatting number:', error, 'Value:', num);
+        return num || '0';
     }
-    
-    html += '</tbody></table></div>';
-    
-    $('#do-details-container').html(html);
 }
 </script>
 @endpush 

@@ -2,6 +2,46 @@
 
 @section('title', 'Edit Goods Receipt')
 
+@push('css')
+<style>
+    /* Priority dropdown styling */
+    #priority option.priority-normal {
+        background-color: #e3f2fd;
+        color: #1976d2;
+        font-weight: 500;
+    }
+    
+    #priority option.priority-urgent {
+        background-color: #ffebee;
+        color: #d32f2f;
+        font-weight: 500;
+    }
+    
+    #priority:focus {
+        border-color: #7367f0;
+        box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25);
+    }
+    
+    /* Priority badge styling */
+    .priority-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .priority-badge.normal {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .priority-badge.urgent {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -27,9 +67,18 @@
 
                 @if (session('error'))
                     <div class="alert alert-danger" role="alert">
-                        <div class="alert-body">
-                            {{ session('error') }}
-                        </div>
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
 
@@ -57,15 +106,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="delivery_order_id" class="form-label">Delivery Order <span class="text-danger">*</span></label>
-                                <select class="form-control" id="delivery_order_id" name="delivery_order_id" required readonly>
-                                    <option value="">Pilih Delivery Order</option>
-                                    @if($goodsReceipt->deliveryOrder)
-                                        <option value="{{ $goodsReceipt->deliveryOrder->id }}" selected>
-                                            {{ $goodsReceipt->deliveryOrder->nomor_do }}
-                                        </option>
-                                    @endif
-                                </select>
+                                <label for="purchase_order_id" class="form-label">Purchase Order <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" value="{{ $goodsReceipt->purchaseOrder->nomor_po ?? '-' }}" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -95,12 +137,16 @@
                                 <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
                                 <select class="form-control" id="priority" name="priority" required>
                                     <option value="">Pilih Priority</option>
-                                    @foreach($priorities as $key => $label)
-                                        <option value="{{ $key }}" {{ old('priority', $goodsReceipt->priority) == $key ? 'selected' : '' }}>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
+                                    <option value="normal" class="priority-normal" {{ old('priority', $goodsReceipt->priority) == 'normal' ? 'selected' : '' }}>
+                                        📋 Normal
+                                    </option>
+                                    <option value="urgent" class="priority-urgent" {{ old('priority', $goodsReceipt->priority) == 'urgent' ? 'selected' : '' }}>
+                                        🚨 Urgent
+                                    </option>
                                 </select>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle"></i> Pilih prioritas berdasarkan urgensi kebutuhan
+                                </small>
                             </div>
                         </div>
                     </div>
@@ -195,6 +241,7 @@
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 @endpush
 
 @push('scripts')
@@ -233,6 +280,34 @@
             }
             
             console.log('Form validation passed, submitting...');
+        });
+
+        // Priority selection handler
+        $('#priority').change(function() {
+            var selectedPriority = $(this).val();
+            var $priorityContainer = $(this).closest('.mb-3');
+            
+            // Remove existing badge
+            $priorityContainer.find('.priority-display').remove();
+            
+            if (selectedPriority) {
+                var badgeClass = selectedPriority === 'urgent' ? 'urgent' : 'normal';
+                var badgeText = selectedPriority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
+                
+                var $badge = $('<div class="priority-display mt-2">' +
+                    '<span class="priority-badge ' + badgeClass + '">' + badgeText + '</span>' +
+                '</div>');
+                
+                $priorityContainer.append($badge);
+            }
+        });
+
+        // Show priority badge on page load if priority is already selected
+        $(document).ready(function() {
+            var currentPriority = $('#priority').val();
+            if (currentPriority) {
+                $('#priority').trigger('change');
+            }
         });
     });
 </script>
