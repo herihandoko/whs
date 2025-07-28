@@ -130,12 +130,6 @@
                                             @endif
 
                                             @if($workOrder->status == 'submitted')
-                                                @can('acknowledge_work_order')
-                                                <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
-                                                    <i data-feather="check" class="me-50"></i>
-                                                    <span>Acknowledge</span>
-                                                </a>
-                                                @endcan
                                                 @can('approve_work_order')
                                                 <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
                                                     <i data-feather="check-square" class="me-50"></i>
@@ -146,6 +140,15 @@
                                                     <i data-feather="x-circle" class="me-50"></i>
                                                     <span>Cancel</span>
                                                 </a>
+                                            @endif
+
+                                            @if($workOrder->acknowledged_at != null && $workOrder->status != 'draft')
+                                                @can('acknowledge_work_order')
+                                                    <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
+                                                        <i data-feather="check" class="me-50"></i>
+                                                        <span>Acknowledge</span>
+                                                    </a>
+                                                @endcan
                                             @endif
 
                                             @if($workOrder->status == 'acknowledged')

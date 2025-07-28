@@ -156,10 +156,10 @@
                                                 <span>Cetak PDF</span>
                                             </a>
                                             
-                                                                    <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
-                            <i data-feather="printer" class="me-50"></i>
-                            <span>Print</span>
-                        </a>
+                                            <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
+                                                <i data-feather="printer" class="me-50"></i>
+                                                <span>Print</span>
+                                            </a>
 
                                             @if(in_array($orderList->status, ['draft', 'processed_to_po']))
                                                 @can('edit_order_list')

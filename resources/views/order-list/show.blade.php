@@ -182,13 +182,39 @@
                                                 <td>{{ $detail->qty_po }}</td>
                                                 <td>{{ $detail->remaining_qty }}</td>
                                                 <td>
-                                                    @if($detail->isFullyProcessed())
-                                                        <span class="badge rounded-pill bg-light-success me-1">Fully Processed</span>
-                                                    @elseif($detail->isPartiallyProcessed())
-                                                        <span class="badge rounded-pill bg-light-warning me-1">Partially Processed</span>
-                                                    @else
-                                                        <span class="badge rounded-pill bg-light-secondary me-1">Not Processed</span>
-                                                    @endif
+                                                    @php
+                                                        // Check if this OL has been processed via DO workflow
+                                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
+                                                        $hasGR = false;
+                                                        if ($hasDO) {
+                                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
+                                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
+                                                        }
+                                                        
+                                                        // For DO workflow, use status-based logic
+                                                        if ($hasDO) {
+                                                            if ($hasGR) {
+                                                                $status = 'Fully Processed';
+                                                                $badgeClass = 'bg-light-success';
+                                                            } else {
+                                                                $status = 'Processed to DO';
+                                                                $badgeClass = 'bg-light-info';
+                                                            }
+                                                        } else {
+                                                            // For PO workflow, use quantity-based logic
+                                                            if($detail->isFullyProcessed()) {
+                                                                $status = 'Fully Processed';
+                                                                $badgeClass = 'bg-light-success';
+                                                            } elseif($detail->isPartiallyProcessed()) {
+                                                                $status = 'Partially Processed';
+                                                                $badgeClass = 'bg-light-warning';
+                                                            } else {
+                                                                $status = 'Not Processed';
+                                                                $badgeClass = 'bg-light-secondary';
+                                                            }
+                                                        }
+                                                    @endphp
+                                                    <span class="badge rounded-pill {{ $badgeClass }} me-1">{{ $status }}</span>
                                                 </td>
                                                 <td>{{ $detail->keterangan ?: '-' }}</td>
                                             </tr>
