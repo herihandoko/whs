@@ -94,11 +94,7 @@ class ItemGroupController extends Controller
         $itemGroups = $query->orderBy('created_at', 'desc')->paginate(15);
 
         // Get spareparts for autocomplete
-        $sparepartsQuery = Sparepart::select('nomor_part', 'nama_part');
-        if (!$user->roles->contains('name', 'super-admin')) {
-            $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
-        }
-        $spareparts = $sparepartsQuery->distinct()->get();
+        $spareparts = Sparepart::select('nomor_part', 'nama_part')->distinct()->get();
 
         // Get jenis barang for filter
         $jenisBarangQuery = \App\Models\MasterJenisBarang::select('id', 'nama_jenis');
@@ -114,12 +110,8 @@ class ItemGroupController extends Controller
     {
         $user = Auth::user();
 
-        // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
-        if (!$user->roles->contains('name', 'super-admin')) {
-            $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
-        }
-        $spareparts = $sparepartsQuery->get();
+        // Get spareparts (now global)
+        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
         return view('item-groups.create', compact('spareparts'));
     }

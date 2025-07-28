@@ -11,6 +11,7 @@ use App\Models\MasterUnit;
 use App\Models\MasterSatuan;
 use App\Models\User;
 use App\Notifications\OrderListNotification;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -240,8 +241,7 @@ class OrderListController extends Controller
      */
     public function create()
     {
-        $userLocationId = Auth::user()->id_lokasi;
-        $spareparts = Sparepart::where('lokasi_id', $userLocationId)->get();
+        $spareparts = Sparepart::all(); // Now all spareparts are global
         $units = MasterUnit::all();
         $users = User::all();
         $currentDate = Carbon::now()->format('d F Y');
@@ -363,9 +363,7 @@ class OrderListController extends Controller
             return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
-        $spareparts = Sparepart::whereIn('id', $orderList->details->pluck('sparepart_id'))
-            ->orWhere('lokasi_id', Auth::user()->id_lokasi)
-            ->get();
+        $spareparts = Sparepart::all(); // Now all spareparts are global
         $units = MasterUnit::all();
         $users = User::all();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
@@ -517,6 +515,40 @@ class OrderListController extends Controller
         ]);
 
         return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil dibatalkan!');
+    }
+
+    /**
+     * Submit Order List to HO
+     */
+    public function submit(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if (!$orderList->canBeSubmitted()) {
+            return back()->with('error', 'Order List tidak dapat di-submit!');
+        }
+
+        // Check stock availability in HO
+        $inventoryService = app(InventoryService::class);
+        $stockAvailable = $inventoryService->checkOrderListStockInHO($orderList);
+        
+        if ($orderList->submit()) {
+            activity()
+                ->performedOn($orderList)
+                ->log('Order List submitted to HO');
+            
+            $message = 'Order List berhasil di-submit ke HO.';
+            if ($stockAvailable) {
+                $message .= ' Stok tersedia di HO - dapat langsung diproses menjadi DO.';
+            } else {
+                $message .= ' Stok tidak tersedia di HO - akan diproses menjadi Inquiry & PO.';
+            }
+            
+            return redirect()->route('order-list.index')
+                ->with('success', $message);
+        }
+        
+        return back()->with('error', 'Gagal submit Order List.');
     }
 
     /**
@@ -678,9 +710,7 @@ class OrderListController extends Controller
      */
     public function getSparepartData(Request $request)
     {
-        $userLocationId = Auth::user()->id_lokasi;
-        
-        $query = Sparepart::where('lokasi_id', $userLocationId);
+        $query = Sparepart::query();
         
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {

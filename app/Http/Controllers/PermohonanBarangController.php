@@ -285,9 +285,7 @@ class PermohonanBarangController extends Controller
         }
 
         $currentUser = Auth::user();
-        $spareparts = Sparepart::where('lokasi_id', $currentUser->id_lokasi)
-            ->orWhereIn('id', $permohonan->details->pluck('sparepart_id'))
-            ->get();
+        $spareparts = Sparepart::all();
         $units = MasterUnit::all();
 
         // Get users by location
@@ -661,11 +659,6 @@ class PermohonanBarangController extends Controller
 
         $query = Sparepart::with(['jenisBarang']);
 
-        // Filter by user location
-        if (!$currentUser->hasRole('super-admin')) {
-            $query->where('lokasi_id', $currentUser->id_lokasi);
-        }
-
         // Apply search
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -679,7 +672,8 @@ class PermohonanBarangController extends Controller
         // Convert to array and add current stock data
         $result = [];
         foreach ($spareparts as $sparepart) {
-            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $inventoryService = app(\App\Services\InventoryService::class);
+            $stock = $inventoryService->getCurrentStock($sparepart->id, $currentUser->id_lokasi);
             $sparepartArray = $sparepart->toArray();
             $sparepartArray['current_stock'] = $stock;
             $result[] = $sparepartArray;
@@ -694,7 +688,8 @@ class PermohonanBarangController extends Controller
     public function getSparepartStock($id)
     {
         $currentUser = Auth::user();
-        $stock = Inventory::getCurrentStock($id, $currentUser->id_lokasi);
+        $inventoryService = app(\App\Services\InventoryService::class);
+        $stock = $inventoryService->getCurrentStock($id, $currentUser->id_lokasi);
 
         return response()->json(['stock' => $stock]);
     }

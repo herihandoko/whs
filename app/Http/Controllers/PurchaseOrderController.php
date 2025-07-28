@@ -231,7 +231,6 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
@@ -242,21 +241,24 @@ class PurchaseOrderController extends Controller
         $orderLists = OrderList::with(['details'])
             ->whereIn('status', [
                 OrderList::STATUS_DRAFT,
+                OrderList::STATUS_SUBMITTED,
                 OrderList::STATUS_PROCESSED_TO_PO,
                 OrderList::STATUS_OUTSTANDING_PO
             ])
             ->where('masa_aktif', '>=', now()) // Belum expired
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($ol) {
                 return $ol->canBeUsedForPO();
             });
         
+        // Get all locations for delivery location selection
+        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
+        
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
-        return view('purchase-order.create', compact('suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'poNumber'));
+        return view('purchase-order.create', compact('suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'poNumber', 'locations'));
     }
 
     /**
@@ -278,6 +280,7 @@ class PurchaseOrderController extends Controller
             'tanggal_po' => 'required|date',
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
+            'delivery_location_id' => 'required|exists:master_data_lokasi,id',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
@@ -403,6 +406,7 @@ class PurchaseOrderController extends Controller
                 'calculated_grand_total' => $grandTotal,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
+                'delivery_location_id' => $request->delivery_location_id,
                 'created_by' => Auth::id(),
             ]);
 
@@ -537,7 +541,6 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
@@ -551,7 +554,6 @@ class PurchaseOrderController extends Controller
                 OrderList::STATUS_OUTSTANDING_PO
             ])
             ->where('masa_aktif', '>=', now()) // Belum expired
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($ol) {
@@ -1228,11 +1230,6 @@ class PurchaseOrderController extends Controller
 
         $query = Sparepart::with(['jenisBarang']);
 
-        // Filter by user location
-        if ($currentUser->id_lokasi) {
-            $query->where('lokasi_id', $currentUser->id_lokasi);
-        }
-
         // Apply search
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -1246,7 +1243,8 @@ class PurchaseOrderController extends Controller
         // Convert to array and add current stock data
         $result = [];
         foreach ($spareparts as $sparepart) {
-            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $inventoryService = app(\App\Services\InventoryService::class);
+            $stock = $inventoryService->getCurrentStock($sparepart->id, $currentUser->id_lokasi);
             $sparepartArray = $sparepart->toArray();
             $sparepartArray['current_stock'] = $stock;
             $sparepartArray['nama_merek'] = '-'; // Since merek field has been removed

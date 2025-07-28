@@ -7,6 +7,40 @@
             </ul>
         </div>
         <ul class="nav navbar-nav align-items-center ms-auto">
+            <li class="nav-item dropdown dropdown-location">
+                <a class="nav-link dropdown-toggle" id="dropdown-location" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i data-feather="map-pin" style="width: 16px; height: 16px;"></i>
+                    <span class="selected-location">
+                        @if(Auth::user()->lokasi)
+                            {{ Auth::user()->lokasi->lokasi_nama }}
+                        @else
+                            Lokasi
+                        @endif
+                    </span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-location">
+                    @if(Auth::user()->lokasi)
+                        <div class="dropdown-item">
+                            <i data-feather="map-pin" style="width: 14px; height: 14px; margin-right: 8px;"></i>
+                            <strong>{{ Auth::user()->lokasi->lokasi_nama }}</strong>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item text-muted" style="font-size: 11px;">
+                            <i data-feather="map-pin" style="width: 10px; height: 10px; margin-right: 6px;"></i>
+                            {{ Auth::user()->lokasi->lokasi_kota }}, {{ Auth::user()->lokasi->lokasi_provinsi }}
+                        </div>
+                        <div class="dropdown-item text-muted" style="font-size: 11px;">
+                            <i data-feather="info" style="width: 10px; height: 10px; margin-right: 6px;"></i>
+                            Lokasi saat ini
+                        </div>
+                    @else
+                        <div class="dropdown-item text-muted">
+                            <i data-feather="alert-circle" style="width: 14px; height: 14px; margin-right: 8px;"></i>
+                            Lokasi tidak tersedia
+                        </div>
+                    @endif
+                </div>
+            </li>
             <!-- Notification Dropdown -->
             <li class="nav-item dropdown dropdown-notification me-25">
                 <a class="nav-link" href="#" data-bs-toggle="dropdown" aria-expanded="false">

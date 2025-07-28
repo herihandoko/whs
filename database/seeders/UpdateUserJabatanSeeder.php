@@ -16,16 +16,12 @@ class UpdateUserJabatanSeeder extends Seeder
     {
         // Mapping old jabatan text to jabatan_id
         $jabatanMapping = [
-            'Staff Request' => 'STF',
-            'Supervisor' => 'SPV',
-            'Manager' => 'MGR',
-            'Admin' => 'ADM',
-            'Direktur' => 'DIR',
-            'Operator' => 'OPR',
-            'Teknisi' => 'TKN',
-            'Warehouse' => 'WHR',
-            'Purchasing' => 'PUR',
-            'Accounting' => 'ACC'
+            'Manager HO' => 'MGR',
+            'Supervisor Site' => 'SPV',
+            'Staff PO' => 'PUR',
+            'Staff Inquiry' => 'STF',
+            'Staff WO' => 'STF',
+            'Staff OL' => 'STF',
         ];
 
         $updatedCount = 0;
@@ -55,9 +51,9 @@ class UpdateUserJabatanSeeder extends Seeder
                              ->get();
 
         foreach ($remainingUsers as $user) {
-            $this->command->warn("User {$user->name} ({$user->email}) has jabatan '{$user->jabatan}' but no matching jabatan_id found");
+            $this->command->warn("User '{$user->name}' has jabatan '{$user->jabatan}' but no jabatan_id found");
         }
 
-        $this->command->info("Update completed! Total updated: {$updatedCount}, Not found: {$notFoundCount}");
+        $this->command->info("Update completed: {$updatedCount} users updated, {$notFoundCount} jabatan not found");
     }
 } 

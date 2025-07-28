@@ -45,6 +45,7 @@ class PurchaseOrder extends Model
         'total_amount',
         'currency',
         'lokasi_id',
+        'delivery_location_id',
         'created_by',
         'updated_by',
         'deleted_by',
@@ -178,6 +179,11 @@ class PurchaseOrder extends Model
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
+
+    public function deliveryLocation()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'delivery_location_id');
     }
 
     public function supplier()

@@ -243,7 +243,7 @@
         <tbody>
             @if($purchaseOrder->details->count() > 0)
             <tr>
-                <td colspan="7" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
+                <td colspan="8" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
             </tr>
             @foreach ($purchaseOrder->details as $i => $detail)
                 <tr>
@@ -262,24 +262,24 @@
             @endforeach
             @else
             <tr>
-                <td colspan="7" class="text-center">No data found</td>
+                <td colspan="8" class="text-center">No data found</td>
             </tr>
             @endif
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="5" class="text-right"><strong>Subtotal:</strong></td>
+                <td colspan="6" class="text-right"><strong>Subtotal:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? $purchaseOrder->details->sum(function($detail) { return $detail->qty_ordered * $detail->unit_price; }), 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
             <tr>
-                <td colspan="5" class="text-right"><strong>Discount:</strong></td>
+                <td colspan="6" class="text-right"><strong>Discount:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             <tr>
-                <td colspan="5" class="text-right"><strong>Subtotal setelah Discount:</strong></td>
+                <td colspan="6" class="text-right"><strong>Subtotal setelah Discount:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
@@ -289,27 +289,27 @@
                                                 @php
                                     $ppnRate = (($purchaseOrder->ppn_percentage ?? 0) / 12) * 12;
                                 @endphp
-                                <td colspan="5" class="text-right"><strong>PPN (Factor: {{ $purchaseOrder->ppn_percentage ?? 0 }}, Rate: {{ number_format($ppnRate, 1) }}%):</strong></td>
+                                <td colspan="6" class="text-right"><strong>PPN (Factor: {{ $purchaseOrder->ppn_percentage ?? 0 }}, Rate: {{ number_format($ppnRate, 1) }}%):</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             @endif
             @if(($purchaseOrder->pph23_amount ?? 0) > 0)
             <tr>
-                <td colspan="5" class="text-right"><strong>PPH 23:</strong></td>
+                <td colspan="6" class="text-right"><strong>PPH 23:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             @endif
             @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
             <tr>
-                <td colspan="5" class="text-right"><strong>Biaya Tambahan:</strong></td>
+                <td colspan="6" class="text-right"><strong>Biaya Tambahan:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             @endif
             <tr style="background-color: #f0f0f0;">
-                <td colspan="5" class="text-right"><strong>GRAND TOTAL:</strong></td>
+                <td colspan="6" class="text-right"><strong>GRAND TOTAL:</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? $purchaseOrder->details->sum(function($detail) { return $detail->qty_ordered * $detail->unit_price; }), 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>

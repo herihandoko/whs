@@ -130,6 +130,7 @@ Route::middleware('auth')->group(function () {
     // Order List Routes
     Route::get('order-list/dashboard', [OrderListController::class, 'dashboard'])->name('order-list.dashboard');
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
+    Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
     Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
@@ -171,6 +172,7 @@ Route::middleware('auth')->group(function () {
     Route::post('delivery-order/{delivery_order}/close', [DeliveryOrderController::class, 'close'])->name('delivery-order.close');
     Route::post('delivery-order/{delivery_order}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery-order.cancel');
     Route::get('delivery-order/po/{id}/details', [DeliveryOrderController::class, 'getPODetails'])->name('delivery-order.po.details');
+Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'getOLDetails'])->name('delivery-order.ol.details');
     Route::get('delivery-order/{id}/print', [DeliveryOrderController::class, 'print'])->name('delivery-order.print');
     Route::get('delivery-order/{id}/print-browser', [DeliveryOrderController::class, 'printBrowser'])->name('delivery-order.print-browser');
     Route::resource('delivery-order', DeliveryOrderController::class);
@@ -190,6 +192,7 @@ Route::middleware('auth')->group(function () {
     Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
     Route::post('goods-receipt/{goods_receipt}/confirm-receipt-to-pusat', [GoodsReceiptController::class, 'confirmReceiptToPusat'])->name('goods-receipt.confirm-receipt-to-pusat');
     Route::get('goods-receipt/po/{id}/details', [GoodsReceiptController::class, 'getPODetails'])->name('goods-receipt.po.details');
+Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
     Route::get('goods-receipt/search-po', [GoodsReceiptController::class, 'searchPO'])->name('goods-receipt.search-po');
     Route::resource('goods-receipt', GoodsReceiptController::class);
 

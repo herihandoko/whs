@@ -58,11 +58,10 @@
                                 <th>Unit Name</th>
                                 <th>Serial Number</th>
                                 <th>Category</th>
-                                {{-- <th>Status</th> --}}
+                                <th>Processing Status</th>
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
-                                <th>Processing Status</th>
                                 <th>Created At</th>
                                 <th>Aksi</th>
                             </tr>
@@ -78,29 +77,66 @@
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }} me-1">{{ $orderList->category_label }}</span>
                                 </td>
-                                {{-- <td>
-                                    <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>
-                                </td> --}}
+                                <td>
+                                    @php
+                                        // Check if this OL has been processed via DO workflow
+                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
+                                        $hasGR = false;
+                                        if ($hasDO) {
+                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
+                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
+                                        }
+                                        
+                                        // For DO workflow, use status-based logic
+                                        if ($hasDO) {
+                                            if ($hasGR) {
+                                                $processingStatus = 'Fully Processed';
+                                                $badgeClass = 'bg-success';
+                                                $title = 'Order List sudah diproses menjadi DO dan GR';
+                                            } else {
+                                                $processingStatus = 'Processed to DO';
+                                                $badgeClass = 'bg-info';
+                                                $title = 'Order List sudah diproses menjadi DO';
+                                            }
+                                        } else {
+                                            // For PO workflow, use quantity-based logic
+                                            $totalItems = $orderList->details->count();
+                                            $fullyProcessed = 0;
+                                            $partiallyProcessed = 0;
+                                            
+                                            foreach($orderList->details as $detail) {
+                                                $qtyPo = $detail->qty_po ?? 0;
+                                                $qtyRequested = $detail->jumlah_permintaan;
+                                                
+                                                if($qtyPo >= $qtyRequested) {
+                                                    $fullyProcessed++;
+                                                } elseif($qtyPo > 0) {
+                                                    $partiallyProcessed++;
+                                                }
+                                            }
+                                            
+                                            $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
+                                            
+                                            if($fullyProcessed == $totalItems) {
+                                                $processingStatus = 'Fully Processed';
+                                                $badgeClass = 'bg-success';
+                                                $title = 'Semua items sudah diproses via PO';
+                                            } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {
+                                                $processingStatus = 'Partially Processed';
+                                                $badgeClass = 'bg-warning';
+                                                $title = "$fullyProcessed fully, $partiallyProcessed partial, $notProcessed not processed via PO";
+                                            } else {
+                                                $processingStatus = 'Not Processed';
+                                                $badgeClass = 'bg-secondary';
+                                                $title = 'Belum ada items yang diproses';
+                                            }
+                                        }
+                                    @endphp
+                                    <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
+                                </td>
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->details_count ?? 0 }}</td>
-                                <td>
-                                    @php
-                                        $totalItems = $orderList->details->count();
-                                        $fullyProcessed = $orderList->details->where('qty_po', '>=', DB::raw('jumlah_permintaan'))->count();
-                                        $partiallyProcessed = $orderList->details->where('qty_po', '>', 0)->where('qty_po', '<', DB::raw('jumlah_permintaan'))->count();
-                                        $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
-                                    @endphp
-                                    @if($fullyProcessed == $totalItems)
-                                        <span class="badge bg-success" title="Semua items sudah diproses">Fully Processed</span>
-                                    @elseif($fullyProcessed > 0 || $partiallyProcessed > 0)
-                                        <span class="badge bg-warning" title="{{ $fullyProcessed }} fully, {{ $partiallyProcessed }} partial, {{ $notProcessed }} not processed">
-                                            Partially Processed
-                                        </span>
-                                    @else
-                                        <span class="badge bg-secondary" title="Belum ada items yang diproses">Not Processed</span>
-                                    @endif
-                                </td>
                                 <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
                                 <td>
                                     <div class="dropdown">
@@ -135,6 +171,12 @@
                                             @endif
                                             
                                             @if($orderList->status == 'draft')
+                                                @can('submit_order_list')
+                                                <a class="dropdown-item" href="{{ route('order-list.submit', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini ke HO?')">
+                                                    <i data-feather="send" class="me-50"></i>
+                                                    <span>Submit ke HO</span>
+                                                </a>
+                                                @endcan
                                                 @can('cancel_order_list')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
                                                     <i data-feather="x-circle" class="me-50"></i>

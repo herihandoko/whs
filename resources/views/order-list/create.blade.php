@@ -840,6 +840,37 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
+    
+    // Add event listener for tanggal_ol to calculate masa_aktif
+    const tanggalOlInput = document.getElementById('tanggal_ol');
+    const masaAktifInput = document.getElementById('masa_aktif');
+    const configDays = {{ config_app('order_list_masa_aktif_days', 30) }};
+    
+    if (tanggalOlInput && masaAktifInput) {
+        tanggalOlInput.addEventListener('change', function() {
+            calculateMasaAktif();
+        });
+        
+        // Calculate masa aktif on page load
+        calculateMasaAktif();
+    }
+    
+    function calculateMasaAktif() {
+        const tanggalOl = tanggalOlInput.value;
+        if (tanggalOl) {
+            const tanggalOlDate = new Date(tanggalOl);
+            const masaAktifDate = new Date(tanggalOlDate);
+            masaAktifDate.setDate(masaAktifDate.getDate() + configDays);
+            
+            // Format date to YYYY-MM-DD
+            const year = masaAktifDate.getFullYear();
+            const month = String(masaAktifDate.getMonth() + 1).padStart(2, '0');
+            const day = String(masaAktifDate.getDate()).padStart(2, '0');
+            const masaAktifFormatted = `${year}-${month}-${day}`;
+            
+            masaAktifInput.value = masaAktifFormatted;
+        }
+    }
 });
 
 function addItem() {

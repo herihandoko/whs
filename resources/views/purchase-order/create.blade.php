@@ -424,6 +424,28 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group-enhanced">
+                                    <label for="delivery_location_id" class="form-label-enhanced">
+                                        <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Lokasi Pengiriman
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
+                                            id="delivery_location_id" name="delivery_location_id" required>
+                                        <option value="">Pilih Lokasi Pengiriman</option>
+                                        @foreach($locations as $location)
+                                            <option value="{{ $location->id }}" 
+                                                    {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}>
+                                                {{ $location->lokasi_nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('delivery_location_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
                                     <label for="attendance" class="form-label-enhanced">
                                         <i data-feather="users" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Attendance
@@ -490,16 +512,12 @@
                                     </label>
                                     <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
                                             id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
-                                        <option value="">Pilih PPN</option>
-                                        @for($i = 1; $i <= 12; $i++)
-                                            @php
-                                                $ppnRate = ($i / 12) * 12;
-                                            @endphp
-                                            <option value="{{ $i }}" 
-                                                    {{ old('ppn_percentage') == $i ? 'selected' : '' }}>
-                                                {{ $i }} ({{ number_format($ppnRate, 1) }}%)
-                                            </option>
-                                        @endfor
+                                        <option value="0" {{ old('ppn_percentage', 0) == 0 ? 'selected' : '' }}>
+                                            0%
+                                        </option>
+                                        <option value="12" {{ old('ppn_percentage') == 12 ? 'selected' : '' }}>
+                                            12%
+                                        </option>
                                     </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>

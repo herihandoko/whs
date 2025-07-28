@@ -451,16 +451,12 @@
                                     </label>
                                     <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
                                             id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
-                                        <option value="">Pilih PPN</option>
-                                        @for($i = 1; $i <= 12; $i++)
-                                            @php
-                                                $ppnRate = ($i / 12) * 12;
-                                            @endphp
-                                            <option value="{{ $i }}" 
-                                                    {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == $i ? 'selected' : '' }}>
-                                                {{ $i }} ({{ number_format($ppnRate, 1) }}%)
-                                            </option>
-                                        @endfor
+                                        <option value="0" {{ old('ppn_percentage', $purchaseOrder->ppn_percentage ?? 0) == 0 ? 'selected' : '' }}>
+                                            0%
+                                        </option>
+                                        <option value="12" {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == 12 ? 'selected' : '' }}>
+                                            12%
+                                        </option>
                                     </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
