@@ -45,133 +45,230 @@
                     @csrf
                     @method('PUT')
                     
-                    <!-- Header Information -->
-                    <div class="row mt-1">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="nomor_do">Nomor DO <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="nomor_do" name="nomor_do" value="{{ $deliveryOrder->nomor_do }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="purchase_order_id">Purchase Order</label>
-                                <input type="text" class="form-control" value="{{ $deliveryOrder->purchaseOrder->nomor_po ?? '-' }}" readonly>
-                                <small class="form-text text-muted">PO tidak dapat diubah setelah DO dibuat</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-1">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                <select class="form-control select2" id="supplier_id" name="supplier_id" required>
-                                    <option value="">Pilih Supplier</option>
-                                    @foreach($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}" {{ $deliveryOrder->supplier_id == $supplier->id ? 'selected' : '' }}>
-                                            {{ $supplier->nama_supplier }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="priority">Priority <span class="text-danger">*</span></label>
-                                <select class="form-control" id="priority" name="priority" required>
-                                    <option value="">Pilih Priority</option>
-                                    @foreach($priorities as $key => $priority)
-                                        <option value="{{ $key }}" {{ $deliveryOrder->priority == $key ? 'selected' : '' }}>
-                                            {{ $priority }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-1">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="tanggal_do">Tanggal DO <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ $deliveryOrder->tanggal_do ? $deliveryOrder->tanggal_do->format('Y-m-d') : '' }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="tanggal_estimasi_tiba">Estimasi Tiba <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ $deliveryOrder->tanggal_estimasi_tiba ? $deliveryOrder->tanggal_estimasi_tiba->format('Y-m-d') : '' }}" required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-1">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="keterangan">Keterangan</label>
-                                <textarea class="form-control" id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan">{{ $deliveryOrder->keterangan }}</textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="remarks">Remarks</label>
-                                <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Catatan khusus">{{ $deliveryOrder->remarks }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Items Details Preview -->
-                    <div class="row mt-2">
+                    <!-- Workflow Information (Read-only) -->
+                    <div class="row mb-3">
                         <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Detail Items (tidak dapat diubah)</h5>
+                            <h6 class="mb-2">
+                                <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Sumber Delivery Order
+                            </h6>
+                            <div class="alert alert-info">
+                                @if($deliveryOrder->order_list_id)
+                                    <strong>Sumber: Order List</strong><br>
+                                    <small>Order List: {{ $deliveryOrder->orderList->nomor_ol ?? 'N/A' }} - {{ $deliveryOrder->orderList->unit_name ?? 'N/A' }}</small>
+                                @elseif($deliveryOrder->purchase_order_id)
+                                    <strong>Sumber: Purchase Order</strong><br>
+                                    <small>Purchase Order: {{ $deliveryOrder->purchaseOrder->nomor_po ?? 'N/A' }} - {{ $deliveryOrder->purchaseOrder->supplier_name ?? 'N/A' }}</small>
+                                @else
+                                    <strong>Sumber: Tidak diketahui</strong>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Header Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="file" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Delivery Order
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="nomor_do" class="form-label">
+                                            Nomor DO <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="nomor_do" name="nomor_do" value="{{ $deliveryOrder->nomor_do }}" required>
+                                    </div>
                                 </div>
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>No</th>
-                                                    <th>Part Number</th>
-                                                    <th>Nama Part</th>
-                                                    <th>Merek</th>
-                                                    <th>Satuan</th>
-                                                    <th>Qty Ordered</th>
-                                                    <th>Unit Price</th>
-                                                    <th>Total Price</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @forelse ($deliveryOrder->details as $detail)
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $detail->nomor_part }}</td>
-                                                    <td>{{ $detail->nama_part }}</td>
-                                                    <td>{{ $detail->nama_merek }}</td>
-                                                    <td>{{ $detail->satuan->nama_satuan ?? '-' }}</td>
-                                                    <td>{{ $detail->qty_ordered }}</td>
-                                                    <td>{{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                                    <td>{{ number_format($detail->total_price, 0, ',', '.') }}</td>
-                                                </tr>
-                                                @empty
-                                                <tr>
-                                                    <td colspan="8" class="text-center">Tidak ada detail items</td>
-                                                </tr>
-                                                @endforelse
-                                            </tbody>
-                                        </table>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="supplier_id" class="form-label">
+                                            Supplier <span class="text-danger" id="supplier_required">*</span>
+                                        </label>
+                                        <select class="form-control select2" id="supplier_id" name="supplier_id" required>
+                                            <option value="">Pilih Supplier</option>
+                                            @foreach($suppliers as $supplier)
+                                                <option value="{{ $supplier->id }}" {{ $deliveryOrder->supplier_id == $supplier->id ? 'selected' : '' }}>
+                                                    {{ $supplier->nama_supplier }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <small class="text-muted" id="supplier_note">
+                                            @if($deliveryOrder->order_list_id)
+                                                *Tidak diperlukan untuk DO dari Order List
+                                            @else
+                                                *Hanya diperlukan untuk DO dari Purchase Order
+                                            @endif
+                                        </small>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <!-- Priority and Dates -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="calendar" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Priority & Tanggal
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="priority" class="form-label">
+                                            Priority <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-control" id="priority" name="priority" required>
+                                            <option value="">Pilih Priority</option>
+                                            @foreach($priorities as $key => $priority)
+                                                <option value="{{ $key }}" {{ $deliveryOrder->priority == $key ? 'selected' : '' }}>
+                                                    {{ $priority }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="tanggal_do" class="form-label">
+                                            Tanggal DO <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ $deliveryOrder->tanggal_do ? $deliveryOrder->tanggal_do->format('Y-m-d') : '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="tanggal_estimasi_tiba" class="form-label">
+                                            Estimasi Tiba <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ $deliveryOrder->tanggal_estimasi_tiba ? $deliveryOrder->tanggal_estimasi_tiba->format('Y-m-d') : '' }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan and Remarks -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="edit-3" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Keterangan & Remarks
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="keterangan" class="form-label">
+                                            Keterangan
+                                        </label>
+                                        <textarea class="form-control" id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan">{{ $deliveryOrder->keterangan }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="remarks" class="form-label">
+                                            Remarks
+                                        </label>
+                                        <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Catatan khusus">{{ $deliveryOrder->remarks }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="map" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Lokasi
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="sending_lokasi_id" class="form-label">
+                                            Lokasi Pengirim <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-control select2" id="sending_lokasi_id" name="sending_lokasi_id" required>
+                                            <option value="">Pilih Lokasi Pengirim</option>
+                                            @foreach($locations ?? [] as $location)
+                                                <option value="{{ $location->id }}" {{ $deliveryOrder->sending_lokasi_id == $location->id ? 'selected' : '' }}>
+                                                    {{ $location->lokasi_nama }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="receiving_lokasi_id" class="form-label">
+                                            Lokasi Tujuan <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-control select2" id="receiving_lokasi_id" name="receiving_lokasi_id" required>
+                                            <option value="">Pilih Lokasi Tujuan</option>
+                                            @foreach($locations ?? [] as $location)
+                                                <option value="{{ $location->id }}" {{ $deliveryOrder->receiving_lokasi_id == $location->id ? 'selected' : '' }}>
+                                                    {{ $location->lokasi_nama }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Details Preview -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Detail Items (tidak dapat diubah)
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Part Number</th>
+                                            <th>Nama Part</th>
+                                            <th>Merek</th>
+                                            <th>Satuan</th>
+                                            <th>Qty Ordered</th>
+                                            <th>Unit Price</th>
+                                            <th>Total Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($deliveryOrder->details as $detail)
+                                        <tr>
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td>{{ $detail->nomor_part }}</td>
+                                            <td>{{ $detail->nama_part }}</td>
+                                            <td>{{ $detail->nama_merek }}</td>
+                                            <td>{{ $detail->satuan->nama_satuan ?? '-' }}</td>
+                                            <td>{{ $detail->qty_ordered }}</td>
+                                            <td>{{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                                            <td>{{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                        </tr>
+                                        @empty
+                                        <tr>
+                                            <td colspan="8" class="text-center">Tidak ada detail items</td>
+                                        </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Update DO
+                                <i data-feather="save"></i> Update DO
                             </button>
                         </div>
                     </div>
@@ -194,6 +291,18 @@ $(document).ready(function() {
             return $(this).data('placeholder') || 'Pilih opsi...';
         }
     });
+
+    // Set supplier field based on DO source
+    var doSource = '{{ $deliveryOrder->order_list_id ? "ol" : "po" }}';
+    if (doSource === 'ol') {
+        $('#supplier_id').prop('required', false);
+        $('#supplier_required').hide();
+        $('#supplier_note').text('*Tidak diperlukan untuk DO dari Order List');
+    } else {
+        $('#supplier_id').prop('required', true);
+        $('#supplier_required').show();
+        $('#supplier_note').text('*Hanya diperlukan untuk DO dari Purchase Order');
+    }
 
     // Form validation
     $('#do-form').submit(function() {

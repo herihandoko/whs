@@ -113,11 +113,8 @@ class InquiryController extends Controller
         try {
             $user = Auth::user();
             
-            // Get spareparts filtered by user location
+            // Get spareparts (now global, no location filter needed)
             $sparepartsQuery = Sparepart::with(['jenisBarang', 'satuan']);
-            if (!$user->hasRole('super-admin')) {
-                $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
-            }
             
             // Add search filter if provided
             if ($request->filled('search')) {
@@ -207,9 +204,9 @@ class InquiryController extends Controller
                 return response()->json(['error' => 'User not authenticated'], 401);
             }
 
-            // Get Order Lists that are available for inquiry (draft, processed_to_po, outstanding_po)
-            $orderLists = OrderList::whereIn('status', ['draft', 'processed_to_po', 'outstanding_po'])
-                                  ->where('lokasi_id', $user->id_lokasi)
+            // Get Order Lists that are available for inquiry (submitted, draft, processed_to_po, outstanding_po)
+            // HO can see Order Lists from all Site locations
+            $orderLists = OrderList::whereIn('status', ['submitted', 'draft', 'processed_to_po', 'outstanding_po'])
                                   ->with(['lokasi', 'details.sparepart.supplier'])
                                   ->orderByDesc('created_at')
                                   ->get();

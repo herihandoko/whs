@@ -11,17 +11,24 @@
                 <div class="head-label">
                     <h4 class="mb-0">Order List</h4>
                 </div>
-                @can('create_order_list')
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
+                        @can('view_order_list')
+                        <a href="{{ route('order-list.dashboard') }}" class="dt-button btn btn-info me-1">
+                            <span>
+                                <i data-feather="bar-chart-2"></i> Dashboard
+                            </span>
+                        </a>
+                        @endcan
+                        @can('create_order_list')
                         <a href="{{ route('order-list.create') }}" class="dt-button create-new btn btn-primary">
                             <span>
                                 <i data-feather="plus"></i> Buat Order List
                             </span>
                         </a>
+                        @endcan
                     </div>
                 </div>
-                @endcan
             </div>
             <div class="card-body">
                 <br/>
@@ -51,7 +58,7 @@
                                 <th>Unit Name</th>
                                 <th>Serial Number</th>
                                 <th>Category</th>
-                                {{-- <th>Status</th> --}}
+                                <th>Processing Status</th>
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
@@ -70,9 +77,63 @@
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }} me-1">{{ $orderList->category_label }}</span>
                                 </td>
-                                {{-- <td>
-                                    <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>
-                                </td> --}}
+                                <td>
+                                    @php
+                                        // Check if this OL has been processed via DO workflow
+                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
+                                        $hasGR = false;
+                                        if ($hasDO) {
+                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
+                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
+                                        }
+                                        
+                                        // For DO workflow, use status-based logic
+                                        if ($hasDO) {
+                                            if ($hasGR) {
+                                                $processingStatus = 'Fully Processed';
+                                                $badgeClass = 'bg-success';
+                                                $title = 'Order List sudah diproses menjadi DO dan GR';
+                                            } else {
+                                                $processingStatus = 'Processed to DO';
+                                                $badgeClass = 'bg-info';
+                                                $title = 'Order List sudah diproses menjadi DO';
+                                            }
+                                        } else {
+                                            // For PO workflow, use quantity-based logic
+                                            $totalItems = $orderList->details->count();
+                                            $fullyProcessed = 0;
+                                            $partiallyProcessed = 0;
+                                            
+                                            foreach($orderList->details as $detail) {
+                                                $qtyPo = $detail->qty_po ?? 0;
+                                                $qtyRequested = $detail->jumlah_permintaan;
+                                                
+                                                if($qtyPo >= $qtyRequested) {
+                                                    $fullyProcessed++;
+                                                } elseif($qtyPo > 0) {
+                                                    $partiallyProcessed++;
+                                                }
+                                            }
+                                            
+                                            $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
+                                            
+                                            if($fullyProcessed == $totalItems) {
+                                                $processingStatus = 'Fully Processed';
+                                                $badgeClass = 'bg-success';
+                                                $title = 'Semua items sudah diproses via PO';
+                                            } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {
+                                                $processingStatus = 'Partially Processed';
+                                                $badgeClass = 'bg-warning';
+                                                $title = "$fullyProcessed fully, $partiallyProcessed partial, $notProcessed not processed via PO";
+                                            } else {
+                                                $processingStatus = 'Not Processed';
+                                                $badgeClass = 'bg-secondary';
+                                                $title = 'Belum ada items yang diproses';
+                                            }
+                                        }
+                                    @endphp
+                                    <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
+                                </td>
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->details_count ?? 0 }}</td>
@@ -95,10 +156,10 @@
                                                 <span>Cetak PDF</span>
                                             </a>
                                             
-                                                                    <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
-                            <i data-feather="printer" class="me-50"></i>
-                            <span>Print</span>
-                        </a>
+                                            <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
+                                                <i data-feather="printer" class="me-50"></i>
+                                                <span>Print</span>
+                                            </a>
 
                                             @if(in_array($orderList->status, ['draft', 'processed_to_po']))
                                                 @can('edit_order_list')
@@ -110,6 +171,12 @@
                                             @endif
                                             
                                             @if($orderList->status == 'draft')
+                                                @can('submit_order_list')
+                                                <a class="dropdown-item" href="{{ route('order-list.submit', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini ke HO?')">
+                                                    <i data-feather="send" class="me-50"></i>
+                                                    <span>Submit ke HO</span>
+                                                </a>
+                                                @endcan
                                                 @can('cancel_order_list')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
                                                     <i data-feather="x-circle" class="me-50"></i>
@@ -145,7 +212,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="11" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

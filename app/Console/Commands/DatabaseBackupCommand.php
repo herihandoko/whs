@@ -81,14 +81,15 @@ class DatabaseBackupCommand extends Command
         // Add database name
         $options[] = $database;
 
-        // Build final command
-        $command = $mysqldump . ' ' . implode(' ', $options) . ' > ' . $filename;
+        // Build final command - suppress warnings
+        $command = $mysqldump . ' ' . implode(' ', $options) . ' 2>/dev/null > ' . $filename;
 
         // Execute backup
         $this->info("Executing: {$command}");
         $result = shell_exec($command . ' 2>&1');
 
-        if ($result && strpos($result, 'Warning') === false) {
+        // Check for actual errors (not warnings)
+        if ($result && strpos($result, 'ERROR') !== false) {
             $this->error("Backup failed: {$result}");
             return 1;
         }

@@ -26,6 +26,14 @@
                     <input type="text" class="form-control" name="serial_number" value="{{ request('serial_number') }}" placeholder="Cari serial number...">
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-control">
+                        <option value="">Semua Priority</option>
+                        <option value="normal" {{ request('priority') == 'normal' ? 'selected' : '' }}>Normal</option>
+                        <option value="urgent" {{ request('priority') == 'urgent' ? 'selected' : '' }}>Urgent</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-control">
                         <option value="">Semua Status</option>

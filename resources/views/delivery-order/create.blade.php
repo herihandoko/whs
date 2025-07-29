@@ -45,104 +45,265 @@
                     @csrf
                     <input type="hidden" name="_debug" value="1">
                             
-                            <!-- Header Information -->
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="nomor_do">Nomor DO <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" id="nomor_do" name="nomor_do" value="{{ $doNumber }}" readonly>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="purchase_order_id">Purchase Order <span class="text-danger">*</span></label>
-                                        <select class="form-control select2" id="purchase_order_id" name="purchase_order_id" required>
-                                            <option value="">Pilih Purchase Order</option>
-                                            @foreach($purchaseOrders as $po)
-                                                <option value="{{ $po->id }}" data-supplier-id="{{ $po->supplier_id }}" data-supplier-name="{{ $po->supplier_name }}">
-                                                    {{ $po->nomor_po }} - {{ $po->supplier_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row mt-1">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="supplier_id">Supplier <span class="text-danger">*</span></label>
-                                        <select class="form-control select2" id="supplier_id" name="supplier_id" required>
-                                            <option value="">Pilih Supplier</option>
-                                            @foreach($suppliers as $supplier)
-                                                <option value="{{ $supplier->id }}">{{ $supplier->nama_supplier }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="priority">Priority <span class="text-danger">*</span></label>
-                                        <select class="form-control" id="priority" name="priority" required>
-                                            <option value="">Pilih Priority</option>
-                                            @foreach($priorities as $key => $priority)
-                                                <option value="{{ $key }}">{{ $priority }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row mt-1">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="tanggal_do">Tanggal DO <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ date('Y-m-d') }}" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="tanggal_estimasi_tiba">Estimasi Tiba <span class="text-danger">*</span></label>
-                                        <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ date('Y-m-d', strtotime('+7 days')) }}" required>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row mt-1">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="keterangan">Keterangan</label>
-                                        <textarea class="form-control" id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan"></textarea>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="remarks">Remarks</label>
-                                        <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Catatan khusus"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- PO Details Preview -->
-                            <div class="row mt-2">
+                            <!-- Workflow Selection -->
+                            <div class="row mb-3">
                                 <div class="col-12">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h5 class="card-title">Detail Items (akan diisi otomatis dari PO)</h5>
+                                    <h6 class="mb-3">
+                                        <i data-feather="settings" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Pilih Sumber Delivery Order
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check p-3 border rounded h-100">
+                                                <input class="form-check-input" type="radio" name="do_source" id="do_source_ol" value="ol" checked>
+                                                <label class="form-check-label" for="do_source_ol">
+                                                    <strong>Order List (Stok HO Tersedia)</strong>
+                                                    <br>
+                                                    <small class="text-muted">Site buat OL → Submit ke HO → HO cek stok → ADA → Buat DO</small>
+                                                </label>
+                                            </div>
                                         </div>
-                                        <div class="card-body">
-                                            <div id="po-details-preview">
-                                                <p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>
+                                        <div class="col-md-6">
+                                            <div class="form-check p-3 border rounded h-100">
+                                                <input class="form-check-input" type="radio" name="do_source" id="do_source_po" value="po">
+                                                <label class="form-check-label" for="do_source_po">
+                                                    <strong>Purchase Order (Stok HO Tidak Ada)</strong>
+                                                    <br>
+                                                    <small class="text-muted">Site buat OL → Submit ke HO → HO cek stok → TIDAK ADA → Buat PO → Buat DO</small>
+                                                </label>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="row mt-2">
+                            <!-- OL Source Section -->
+                            <div id="ol-source-section" class="do-source-section">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h6 class="mb-2">
+                                            <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
+                                            Sumber: Order List
+                                        </h6>
+                                        <div class="form-group">
+                                            <label for="order_list_id" class="form-label">
+                                                Order List <span class="text-danger">*</span>
+                                            </label>
+                                            <select class="form-control select2" id="order_list_id" name="order_list_id" required>
+                                                <option value="">Pilih Order List</option>
+                                                @foreach($orderLists ?? [] as $ol)
+                                                    <option value="{{ $ol->id }}" 
+                                                            data-site-lokasi-id="{{ $ol->lokasi_id }}"
+                                                            data-site-lokasi-nama="{{ $ol->lokasi->lokasi_nama ?? 'Unknown' }}">
+                                                        {{ $ol->nomor_ol }} - {{ $ol->unit_name }} ({{ $ol->lokasi->lokasi_nama ?? 'Unknown' }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PO Source Section -->
+                            <div id="po-source-section" class="do-source-section" style="display: none;">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h6 class="mb-2">
+                                            <i data-feather="file-text" class="me-1" style="width: 16px; height: 16px;"></i>
+                                            Sumber: Purchase Order
+                                        </h6>
+                                        <div class="form-group">
+                                            <label for="purchase_order_id" class="form-label">
+                                                Purchase Order <span class="text-danger">*</span>
+                                            </label>
+                                            <select class="form-control select2" id="purchase_order_id" name="purchase_order_id" required>
+                                                <option value="">Pilih Purchase Order</option>
+                                                @foreach($purchaseOrders as $po)
+                                                    <option value="{{ $po->id }}" 
+                                                            data-supplier-id="{{ $po->supplier_id }}" 
+                                                            data-supplier-name="{{ $po->supplier_name }}"
+                                                            data-po-lokasi-id="{{ $po->lokasi_id }}">
+                                                        {{ $po->nomor_po }} - {{ $po->supplier_name }} ({{ $po->lokasi->lokasi_nama ?? 'Unknown' }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Header Information -->
+                            <div class="row mb-3">
                                 <div class="col-12">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-save"></i> Simpan DO
+                                    <h6 class="mb-2">
+                                        <i data-feather="file" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Informasi Delivery Order
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="nomor_do" class="form-label">
+                                                    Nomor DO <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" class="form-control" id="nomor_do" name="nomor_do" value="{{ $doNumber }}" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="supplier_id" class="form-label">
+                                                    Supplier <span class="text-danger" id="supplier_required">*</span>
+                                                </label>
+                                                <select class="form-control select2" id="supplier_id" name="supplier_id" required>
+                                                    <option value="">Pilih Supplier</option>
+                                                    @foreach($suppliers as $supplier)
+                                                        <option value="{{ $supplier->id }}">{{ $supplier->nama_supplier }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <small class="text-muted" id="supplier_note">*Hanya diperlukan untuk DO dari Purchase Order</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Priority and Dates -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">
+                                        <i data-feather="calendar" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Priority & Tanggal
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="priority" class="form-label">
+                                                    Priority <span class="text-danger">*</span>
+                                                </label>
+                                                <select class="form-control" id="priority" name="priority" required>
+                                                    <option value="">Pilih Priority</option>
+                                                    @foreach($priorities as $key => $priority)
+                                                        <option value="{{ $key }}">{{ $priority }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="tanggal_do" class="form-label">
+                                                    Tanggal DO <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ date('Y-m-d') }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="tanggal_estimasi_tiba" class="form-label">
+                                                    Estimasi Tiba <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ date('Y-m-d', strtotime('+7 days')) }}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keterangan and Remarks -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">
+                                        <i data-feather="edit-3" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Keterangan & Remarks
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="keterangan" class="form-label">
+                                                    Keterangan
+                                                </label>
+                                                <textarea class="form-control" id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="remarks" class="form-label">
+                                                    Remarks
+                                                </label>
+                                                <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Catatan khusus"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Details Preview -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">
+                                        <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        <span id="details-title-ol" class="details-title">Detail Items (akan diisi otomatis dari OL)</span>
+                                        <span id="details-title-po" class="details-title" style="display: none;">Detail Items (akan diisi otomatis dari PO)</span>
+                                    </h6>
+                                    <div id="ol-details-preview">
+                                        <p class="text-muted">Pilih Order List untuk melihat detail items</p>
+                                    </div>
+                                    <div id="po-details-preview" style="display: none;">
+                                        <p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Location Information -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">
+                                        <i data-feather="map" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Informasi Lokasi
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="sending_lokasi_id" class="form-label">
+                                                    Lokasi Pengirim <span class="text-danger">*</span>
+                                                </label>
+                                                <select class="form-control select2" id="sending_lokasi_id" name="sending_lokasi_id" required>
+                                                    <option value="">Pilih Lokasi Pengirim</option>
+                                                    @foreach($locations as $location)
+                                                        <option value="{{ $location->id }}" 
+                                                                {{ old('sending_lokasi_id') == $location->id ? 'selected' : '' }}>
+                                                            {{ $location->lokasi_nama }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="receiving_lokasi_id" class="form-label">
+                                                    Lokasi Tujuan <span class="text-danger">*</span>
+                                                </label>
+                                                <select class="form-control select2" id="receiving_lokasi_id" name="receiving_lokasi_id" required>
+                                                    <option value="">Pilih Lokasi Tujuan</option>
+                                                    @foreach($locations as $location)
+                                                        <option value="{{ $location->id }}" 
+                                                                {{ old('receiving_lokasi_id') == $location->id ? 'selected' : '' }}>
+                                                            {{ $location->lokasi_nama }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <!-- Action Buttons -->
+                            <div class="row mb-3">
+                                <div class="col-12 text-left">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i data-feather="save" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Simpan Delivery Order
                                     </button>
                                 </div>
                             </div>
@@ -168,7 +329,60 @@ $(document).ready(function() {
         }
     });
 
-    // Auto-fill supplier when PO is selected (compatible with Select2)
+    // Handle workflow selection
+    $('input[name="do_source"]').on('change', function() {
+        var source = $(this).val();
+        
+        // Hide all source sections
+        $('.do-source-section').hide();
+        
+        // Show selected source section
+        if (source === 'ol') {
+            $('#ol-source-section').show();
+            $('#order_list_id').prop('required', true);
+            $('#purchase_order_id').prop('required', false);
+            
+
+            
+            // Update details preview
+            $('#details-title-ol').show();
+            $('#details-title-po').hide();
+            $('#ol-details-preview').show();
+            $('#po-details-preview').hide();
+            
+            // Update supplier field
+            $('#supplier_id').prop('required', false);
+            $('#supplier_required').hide();
+            $('#supplier_note').text('*Tidak diperlukan untuk DO dari Order List');
+            
+        } else if (source === 'po') {
+            $('#po-source-section').show();
+            $('#purchase_order_id').prop('required', true);
+            $('#order_list_id').prop('required', false);
+            
+
+            
+            // Update details preview
+            $('#details-title-po').show();
+            $('#details-title-ol').hide();
+            $('#po-details-preview').show();
+            $('#ol-details-preview').hide();
+            
+            // Update supplier field
+            $('#supplier_id').prop('required', true);
+            $('#supplier_required').show();
+            $('#supplier_note').text('*Hanya diperlukan untuk DO dari Purchase Order');
+        }
+        
+        // Clear selections when switching
+        $('#order_list_id, #purchase_order_id').val('').trigger('change');
+        $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
+        $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
+        $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
+        $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
+    });
+
+    // Auto-fill supplier and location when PO is selected (compatible with Select2)
     $('#purchase_order_id').on('select2:select', function(e) {
         var data = e.params.data;
         var supplierId = $(this).find('option[value="' + data.id + '"]').data('supplier-id');
@@ -179,6 +393,18 @@ $(document).ready(function() {
         if (supplierId) {
             $('#supplier_id').val(supplierId).trigger('change');
             loadPODetails(data.id);
+            
+            // Auto-fill sending location based on PO location
+            var poLocationId = $(this).find('option[value="' + data.id + '"]').data('po-lokasi-id');
+            if (poLocationId) {
+                $('#sending_lokasi_id').val(poLocationId).trigger('change');
+            }
+            
+            // Auto-fill receiving location as current user location
+            var currentUserLocationId = '{{ Auth::user()->id_lokasi }}';
+            if (currentUserLocationId) {
+                $('#receiving_lokasi_id').val(currentUserLocationId).trigger('change');
+            }
         } else {
             $('#supplier_id').val('').trigger('change');
             $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
@@ -190,6 +416,84 @@ $(document).ready(function() {
         $('#supplier_id').val('').trigger('change');
         $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
     });
+
+    // Handle OL selection
+    $('#order_list_id').on('select2:select', function(e) {
+        var data = e.params.data;
+        var siteLokasiId = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-id');
+        var siteLokasiNama = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-nama');
+        
+        console.log('OL selected:', data.id, 'Site Lokasi:', siteLokasiNama);
+        
+        // Auto-fill receiving location as site location
+        if (siteLokasiId) {
+            $('#receiving_lokasi_id').val(siteLokasiId).trigger('change');
+        }
+        
+        // Auto-fill sending location as HO location
+        var hoLokasiId = '{{ Auth::user()->id_lokasi }}';
+        if (hoLokasiId) {
+            $('#sending_lokasi_id').val(hoLokasiId).trigger('change');
+        }
+        
+        loadOLDetails(data.id);
+    });
+
+    // Handle OL clear selection
+    $('#order_list_id').on('select2:clear', function(e) {
+        $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
+    });
+
+    function loadOLDetails(olId) {
+        if (!olId) {
+            $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
+            return;
+        }
+        
+        console.log('Loading OL details for ID:', olId);
+        
+        // Show loading indicator
+        $('#ol-details-preview').html('<p class="text-muted"><i class="fas fa-spinner fa-spin"></i> Loading OL details...</p>');
+        
+        $.ajax({
+            url: '{{ route("delivery-order.ol.details", ":id") }}'.replace(':id', olId),
+            type: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function(response) {
+                console.log('OL details response:', response);
+                
+                if (response.ol && response.details && response.details.length > 0) {
+                    var html = '<div class="table-responsive">';
+                    html += '<table class="table table-sm">';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th></tr></thead>';
+                    html += '<tbody>';
+                    
+                    response.details.forEach(function(detail, index) {
+                        html += '<tr>';
+                        html += '<td>' + (index + 1) + '</td>';
+                        html += '<td>' + (detail.nomor_part || '-') + '</td>';
+                        html += '<td>' + (detail.nama_part || '-') + '</td>';
+                        html += '<td>' + (detail.satuan_name || '-') + '</td>';
+                        html += '<td>' + detail.jumlah_permintaan + '</td>';
+                        html += '</tr>';
+                    });
+                    
+                    html += '</tbody></table>';
+                    html += '</div>';
+                    
+                    $('#ol-details-preview').html(html);
+                } else {
+                    $('#ol-details-preview').html('<p class="text-muted">Tidak ada detail items untuk OL ini</p>');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading OL details:', error);
+                $('#ol-details-preview').html('<p class="text-danger">Error loading OL details: ' + error + '</p>');
+            }
+        });
+    }
 
     function loadPODetails(poId) {
         if (!poId) {
@@ -258,15 +562,32 @@ $(document).ready(function() {
         console.log('Form submitting...');
         console.log('Form data:', $(this).serialize());
         
-        // Check if all required fields are filled
-        var requiredFields = $(this).find('[required]');
+        var selectedSource = $('input[name="do_source"]:checked').val();
         var missingFields = [];
         
-        requiredFields.each(function() {
-            if (!$(this).val()) {
-                missingFields.push($(this).attr('name'));
+        // Common required fields
+        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'tanggal_estimasi_tiba', 'sending_lokasi_id', 'receiving_lokasi_id'];
+        
+        commonRequiredFields.forEach(function(fieldName) {
+            var field = $('#' + fieldName);
+            if (field.length && field.prop('required') && !field.val()) {
+                missingFields.push(fieldName);
             }
         });
+        
+        // Workflow-specific validation
+        if (selectedSource === 'ol') {
+            if (!$('#order_list_id').val()) {
+                missingFields.push('order_list_id');
+            }
+        } else if (selectedSource === 'po') {
+            if (!$('#purchase_order_id').val()) {
+                missingFields.push('purchase_order_id');
+            }
+            if (!$('#supplier_id').val()) {
+                missingFields.push('supplier_id');
+            }
+        }
         
         if (missingFields.length > 0) {
             console.error('Missing required fields:', missingFields);
@@ -277,6 +598,13 @@ $(document).ready(function() {
         
         console.log('Form validation passed, submitting...');
     });
+    
+    // Initialize supplier field based on default selection (OL)
+    $('#supplier_id').prop('required', false);
+    $('#supplier_required').hide();
+    
+    // Initialize required fields based on default selection (OL)
+    $('#purchase_order_id').prop('required', false);
 });
 </script>
 @endpush 

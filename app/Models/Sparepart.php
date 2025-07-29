@@ -21,7 +21,6 @@ class Sparepart extends Model
         'description_sparepart',
         'jenis_barang_id',
         'peringatan_stock',
-        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -29,10 +28,7 @@ class Sparepart extends Model
 
     protected $appends = ['current_stock'];
 
-    public function lokasi()
-    {
-        return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
-    }
+    // Removed lokasi relationship since spareparts are now global
 
     public function jenisBarang()
     {
@@ -62,10 +58,7 @@ class Sparepart extends Model
             ->useLogName('master_sparepart');
     }
 
-    public function scopeByLokasi($query)
-    {
-        return $query->where('lokasi_id', auth()->user()->id_lokasi);
-    }
+    // Removed scopeByLokasi since spareparts are now global
 
     // Inventory relationship
     public function inventory()
@@ -83,12 +76,14 @@ class Sparepart extends Model
     // Get current stock quantity
     public function getCurrentStockAttribute()
     {
-        return \App\Models\Inventory::getCurrentStock($this->id, $this->lokasi_id);
+        $inventoryService = app(\App\Services\InventoryService::class);
+        return $inventoryService->getCurrentStock($this->id, $this->lokasi_id);
     }
 
     public function getCurrentStockByLocation($lokasiId)
     {
-        return Inventory::getCurrentStock($this->id, $lokasiId);
+        $inventoryService = app(\App\Services\InventoryService::class);
+        return $inventoryService->getCurrentStock($this->id, $lokasiId);
     }
 
     // Check if sparepart is low stock

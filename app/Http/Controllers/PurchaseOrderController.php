@@ -158,7 +158,63 @@ class PurchaseOrderController extends Controller
             $query->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
         }
 
+        // Filter by attendance
+        if ($request->filled('attendance')) {
+            $query->where('attendance', 'like', '%' . $request->attendance . '%');
+        }
+
+        // Filter by due date
+        if ($request->filled('due_date_filter')) {
+            $today = Carbon::today();
+            
+            switch ($request->due_date_filter) {
+                case 'overdue':
+                    $query->where('tanggal_dibutuhkan', '<', $today)
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_soon':
+                    $query->where('tanggal_dibutuhkan', '>=', $today)
+                          ->where('tanggal_dibutuhkan', '<=', $today->copy()->addDays(3))
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_this_week':
+                    $query->whereBetween('tanggal_dibutuhkan', [$today, $today->copy()->endOfWeek()])
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+                case 'due_this_month':
+                    $query->whereBetween('tanggal_dibutuhkan', [$today, $today->copy()->endOfMonth()])
+                          ->whereNotIn('status', ['closed', 'cancelled']);
+                    break;
+            }
+        }
+
+        // Filter by completion status (this will be applied after pagination)
+        $completionStatus = $request->input('completion_status');
+
         $purchaseOrders = $query->paginate(10);
+
+        // Apply completion status filter after pagination
+        if ($completionStatus) {
+            $purchaseOrders->getCollection()->transform(function ($po) {
+                $po->completion_percentage = $po->getCompletionPercentage();
+                return $po;
+            });
+
+            $filtered = $purchaseOrders->getCollection()->filter(function ($po) use ($completionStatus) {
+                switch ($completionStatus) {
+                    case 'not_started':
+                        return $po->completion_percentage == 0;
+                    case 'in_progress':
+                        return $po->completion_percentage > 0 && $po->completion_percentage < 100;
+                    case 'completed':
+                        return $po->completion_percentage == 100;
+                    default:
+                        return true;
+                }
+            });
+
+            $purchaseOrders->setCollection($filtered);
+        }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseOrder::getStatusLabels();
@@ -175,21 +231,34 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        
+        // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
-            ->where('status', OrderList::STATUS_DRAFT)
-            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->whereIn('status', [
+                OrderList::STATUS_DRAFT,
+                OrderList::STATUS_SUBMITTED,
+                OrderList::STATUS_PROCESSED_TO_PO,
+                OrderList::STATUS_OUTSTANDING_PO
+            ])
+            ->where('masa_aktif', '>=', now()) // Belum expired
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($ol) {
+                return $ol->canBeUsedForPO();
+            });
+        
+        // Get all locations for delivery location selection
+        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
+        
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
-        return view('purchase-order.create', compact('suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'poNumber'));
+        return view('purchase-order.create', compact('suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'poNumber', 'locations'));
     }
 
     /**
@@ -211,9 +280,11 @@ class PurchaseOrderController extends Controller
             'tanggal_po' => 'required|date',
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
+            'delivery_location_id' => 'required|exists:master_data_lokasi,id',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
+            'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
             'pph23_amount' => 'nullable|numeric|min:0',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
@@ -247,6 +318,19 @@ class PurchaseOrderController extends Controller
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // Validate Order Lists if provided
+        if ($request->filled('order_list_ids')) {
+            $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
+            
+            foreach ($orderLists as $ol) {
+                if (!$ol->canBeUsedForPO()) {
+                    return redirect()->back()
+                        ->withErrors(['order_list_ids' => "Order List {$ol->nomor_ol} tidak dapat digunakan karena sudah expired atau tidak memiliki quantity yang tersisa."])
+                        ->withInput();
+                }
+            }
         }
 
 
@@ -310,6 +394,7 @@ class PurchaseOrderController extends Controller
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'payment_remarks' => $request->payment_remarks,
+                'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
                 'pph23_amount' => $pph23Amount,
                 'discount_percentage' => $discountPercentage,
@@ -321,6 +406,7 @@ class PurchaseOrderController extends Controller
                 'calculated_grand_total' => $grandTotal,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
+                'delivery_location_id' => $request->delivery_location_id,
                 'created_by' => Auth::id(),
             ]);
 
@@ -364,9 +450,26 @@ class PurchaseOrderController extends Controller
                 }
             }
 
-            // Attach Order Lists if provided
+            // Attach Order Lists if provided and update OL quantities
             if ($request->filled('order_list_ids')) {
                 $purchaseOrder->orderLists()->attach($request->order_list_ids);
+                
+                // Update OL quantities for items that came from OL
+                foreach ($request->details as $detail) {
+                    if (isset($detail['sparepart_id']) && $detail['sparepart_id']) {
+                        foreach ($request->order_list_ids as $olId) {
+                            $ol = OrderList::with(['details'])->find($olId);
+                            if ($ol) {
+                                $olDetail = $ol->details->where('sparepart_id', $detail['sparepart_id'])->first();
+                                if ($olDetail) {
+                                    $olDetail->update([
+                                        'qty_po' => $olDetail->qty_po + $detail['qty_ordered']
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // Create biaya tambahan if provided
@@ -438,17 +541,24 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $jenisBarang = MasterJenisBarang::orderBy('nama_jenis')->get();
         $spareparts = Sparepart::with(['satuan'])
-            ->where('lokasi_id', Auth::user()->id_lokasi)
             ->orderBy('nama_part')
             ->get();
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
+        // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
-            ->where('status', OrderList::STATUS_DRAFT)
-            ->where('lokasi_id', Auth::user()->id_lokasi)
+            ->whereIn('status', [
+                OrderList::STATUS_DRAFT,
+                OrderList::STATUS_PROCESSED_TO_PO,
+                OrderList::STATUS_OUTSTANDING_PO
+            ])
+            ->where('masa_aktif', '>=', now()) // Belum expired
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($ol) {
+                return $ol->canBeUsedForPO();
+            });
         $priorities = PurchaseOrder::getPriorityLabels();
 
         $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
@@ -493,6 +603,7 @@ class PurchaseOrderController extends Controller
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
+            'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
             'pph23_amount' => 'nullable|numeric|min:0',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
@@ -524,6 +635,19 @@ class PurchaseOrderController extends Controller
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // Validate Order Lists if provided
+        if ($request->filled('order_list_ids')) {
+            $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
+            
+            foreach ($orderLists as $ol) {
+                if (!$ol->canBeUsedForPO()) {
+                    return redirect()->back()
+                        ->withErrors(['order_list_ids' => "Order List {$ol->nomor_ol} tidak dapat digunakan karena sudah expired atau tidak memiliki quantity yang tersisa."])
+                        ->withInput();
+                }
+            }
         }
 
         DB::beginTransaction();
@@ -585,6 +709,7 @@ class PurchaseOrderController extends Controller
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'payment_remarks' => $request->payment_remarks,
+                'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
                 'pph23_amount' => $pph23Amount,
                 'discount_percentage' => $discountPercentage,
@@ -973,6 +1098,114 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Show PO dashboard with analytics
+     */
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $lokasiId = $user->id_lokasi;
+
+        // Get current month and year
+        $currentMonth = Carbon::now()->month;
+        $currentYear = Carbon::now()->year;
+
+        // PO Statistics
+        $totalPO = PurchaseOrder::byLokasi()->count();
+        $draftPO = PurchaseOrder::byLokasi()->draft()->count();
+        $submittedPO = PurchaseOrder::byLokasi()->submitted()->count();
+        $approvedPO = PurchaseOrder::byLokasi()->approved()->count();
+        $rejectedPO = PurchaseOrder::byLokasi()->rejected()->count();
+        $processedPO = PurchaseOrder::byLokasi()->processed()->count();
+        $closedPO = PurchaseOrder::byLokasi()->closed()->count();
+
+        // Monthly PO Count
+        $monthlyPO = PurchaseOrder::byLokasi()
+            ->whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->count();
+
+        // Total PO Value
+        $totalPOValue = PurchaseOrder::byLokasi()->sum('total_amount');
+        $monthlyPOValue = PurchaseOrder::byLokasi()
+            ->whereYear('created_at', $currentYear)
+            ->whereMonth('created_at', $currentMonth)
+            ->sum('total_amount');
+
+        // Urgent PO Count
+        $urgentPO = PurchaseOrder::byLokasi()->urgent()->count();
+
+        // Recent PO (last 10)
+        $recentPO = PurchaseOrder::with(['supplier', 'creator'])
+            ->byLokasi()
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        // PO by Status Chart Data
+        $poByStatus = [
+            'Draft' => $draftPO,
+            'Submitted' => $submittedPO,
+            'Approved' => $approvedPO,
+            'Rejected' => $rejectedPO,
+            'Processed' => $processedPO,
+            'Closed' => $closedPO,
+        ];
+
+        // PO by Priority Chart Data
+        $poByPriority = [
+            'Low' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_LOW)->count(),
+            'Normal' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_NORMAL)->count(),
+            'High' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_HIGH)->count(),
+            'Urgent' => PurchaseOrder::byLokasi()->byPriority(PurchaseOrder::PRIORITY_URGENT)->count(),
+        ];
+
+        // Monthly PO Trend (last 6 months)
+        $monthlyTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = Carbon::now()->subMonths($i);
+            $monthlyTrend[] = [
+                'month' => $date->format('M Y'),
+                'count' => PurchaseOrder::byLokasi()
+                    ->whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->count(),
+                'value' => PurchaseOrder::byLokasi()
+                    ->whereYear('created_at', $date->year)
+                    ->whereMonth('created_at', $date->month)
+                    ->sum('total_amount'),
+            ];
+        }
+
+        // Top Suppliers by PO Count
+        $topSuppliers = PurchaseOrder::byLokasi()
+            ->with('supplier')
+            ->selectRaw('supplier_id, COUNT(*) as po_count, SUM(total_amount) as total_value')
+            ->groupBy('supplier_id')
+            ->orderBy('po_count', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('purchase-order.dashboard', compact(
+            'totalPO',
+            'draftPO',
+            'submittedPO',
+            'approvedPO',
+            'rejectedPO',
+            'processedPO',
+            'closedPO',
+            'monthlyPO',
+            'totalPOValue',
+            'monthlyPOValue',
+            'urgentPO',
+            'recentPO',
+            'poByStatus',
+            'poByPriority',
+            'monthlyTrend',
+            'topSuppliers'
+        ));
+    }
+
+    /**
      * Get sparepart info for AJAX
      */
     public function getSparepartInfo($id)
@@ -997,11 +1230,6 @@ class PurchaseOrderController extends Controller
 
         $query = Sparepart::with(['jenisBarang']);
 
-        // Filter by user location
-        if ($currentUser->id_lokasi) {
-            $query->where('lokasi_id', $currentUser->id_lokasi);
-        }
-
         // Apply search
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -1015,7 +1243,8 @@ class PurchaseOrderController extends Controller
         // Convert to array and add current stock data
         $result = [];
         foreach ($spareparts as $sparepart) {
-            $stock = Inventory::getCurrentStock($sparepart->id, $currentUser->id_lokasi);
+            $inventoryService = app(\App\Services\InventoryService::class);
+            $stock = $inventoryService->getCurrentStock($sparepart->id, $currentUser->id_lokasi);
             $sparepartArray = $sparepart->toArray();
             $sparepartArray['current_stock'] = $stock;
             $sparepartArray['nama_merek'] = '-'; // Since merek field has been removed
@@ -1034,6 +1263,10 @@ class PurchaseOrderController extends Controller
         $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
         
         $items = $orderList->details->map(function($detail) {
+            $remainingQty = $detail->remaining_qty;
+            $isFullyProcessed = $detail->isFullyProcessed();
+            $isPartiallyProcessed = $detail->isPartiallyProcessed();
+            
             return [
                 'sparepart_id' => $detail->sparepart_id,
                 'nomor_part' => $detail->nomor_part,
@@ -1043,7 +1276,12 @@ class PurchaseOrderController extends Controller
                 'satuan_id' => $detail->satuan_id,
                 'nama_satuan' => $detail->nama_satuan,
                 'qty_requested' => $detail->jumlah_permintaan,
-                'qty_ordered' => $detail->jumlah_permintaan, // Default to requested qty
+                'qty_ordered' => $remainingQty > 0 ? $remainingQty : 0, // Use remaining qty if available
+                'qty_po' => $detail->qty_po,
+                'remaining_qty' => $remainingQty,
+                'is_fully_processed' => $isFullyProcessed,
+                'is_partially_processed' => $isPartiallyProcessed,
+                'processing_status' => $isFullyProcessed ? 'fully_processed' : ($isPartiallyProcessed ? 'partially_processed' : 'not_processed'),
                 'unit_price' => 0, // Default to 0, user can fill later
                 'keterangan' => $detail->keterangan,
             ];
@@ -1137,4 +1375,115 @@ class PurchaseOrderController extends Controller
         
         return view('purchase-order.print-browser', compact('purchaseOrder'));
     }
+
+    /**
+     * Bulk submit PO
+     */
+    public function bulkSubmit(Request $request)
+    {
+        $poIds = json_decode($request->po_ids, true);
+        
+        if (!$poIds || !is_array($poIds)) {
+            return redirect()->back()->with('error', 'Invalid PO IDs format.');
+        }
+
+        $request->validate([
+            'po_ids' => 'required|string'
+        ]);
+
+        $successCount = 0;
+        $errorCount = 0;
+        $errors = [];
+
+        foreach ($poIds as $poId) {
+            try {
+                $po = PurchaseOrder::findOrFail($poId);
+                
+                if ($po->canBeSubmitted()) {
+                    $po->update([
+                        'status' => PurchaseOrder::STATUS_SUBMITTED,
+                        'updated_by' => Auth::id(),
+                    ]);
+
+                    activity()
+                        ->performedOn($po)
+                        ->log('Purchase Order submitted for approval');
+
+                    $successCount++;
+                } else {
+                    $errorCount++;
+                    $errors[] = "PO {$po->nomor_po} tidak dapat disubmit dalam status ini.";
+                }
+            } catch (\Exception $e) {
+                $errorCount++;
+                $errors[] = "Error pada PO ID {$poId}: " . $e->getMessage();
+            }
+        }
+
+        $message = "Berhasil submit {$successCount} PO.";
+        if ($errorCount > 0) {
+            $message .= " Gagal submit {$errorCount} PO.";
+        }
+
+        return redirect()->back()
+            ->with('success', $message)
+            ->with('errors', $errors);
+    }
+
+    /**
+     * Bulk approve PO
+     */
+    public function bulkApprove(Request $request)
+    {
+        $poIds = json_decode($request->po_ids, true);
+        
+        if (!$poIds || !is_array($poIds)) {
+            return redirect()->back()->with('error', 'Invalid PO IDs format.');
+        }
+
+        $request->validate([
+            'po_ids' => 'required|string'
+        ]);
+
+        $successCount = 0;
+        $errorCount = 0;
+        $errors = [];
+
+        foreach ($poIds as $poId) {
+            try {
+                $po = PurchaseOrder::findOrFail($poId);
+                
+                if ($po->canBeApproved()) {
+                    $po->update([
+                        'status' => PurchaseOrder::STATUS_APPROVED,
+                        'approved_by' => Auth::id(),
+                        'approved_at' => now(),
+                        'updated_by' => Auth::id(),
+                    ]);
+
+                    activity()
+                        ->performedOn($po)
+                        ->log('Purchase Order approved');
+
+                    $successCount++;
+                } else {
+                    $errorCount++;
+                    $errors[] = "PO {$po->nomor_po} tidak dapat diapprove dalam status ini.";
+                }
+            } catch (\Exception $e) {
+                $errorCount++;
+                $errors[] = "Error pada PO ID {$poId}: " . $e->getMessage();
+            }
+        }
+
+        $message = "Berhasil approve {$successCount} PO.";
+        if ($errorCount > 0) {
+            $message .= " Gagal approve {$errorCount} PO.";
+        }
+
+        return redirect()->back()
+            ->with('success', $message)
+            ->with('errors', $errors);
+    }
+
 } 

@@ -263,6 +263,25 @@
     .loading-spinner {
         animation: spin 1s linear infinite;
     }
+
+    /* Auto-select category styling */
+    .auto-selected-urgent {
+        background-color: #fff3cd !important;
+        border-color: #ffc107 !important;
+        color: #856404 !important;
+    }
+
+    .auto-selected-normal {
+        background-color: #d1ecf1 !important;
+        border-color: #bee5eb !important;
+        color: #0c5460 !important;
+    }
+
+    .alert-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
 </style>
 
 <div class="row">
@@ -412,7 +431,9 @@
                                                     <div class="col-md-3">
                                                         <select class="form-control" id="work-order-priority-filter">
                                                             <option value="">Semua Priority</option>
+                                                            <option value="low">Low</option>
                                                             <option value="normal">Normal</option>
+                                                            <option value="high">High</option>
                                                             <option value="urgent">Urgent</option>
                                                         </select>
                                                     </div>
@@ -819,6 +840,37 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
+    
+    // Add event listener for tanggal_ol to calculate masa_aktif
+    const tanggalOlInput = document.getElementById('tanggal_ol');
+    const masaAktifInput = document.getElementById('masa_aktif');
+    const configDays = {{ config_app('order_list_masa_aktif_days', 30) }};
+    
+    if (tanggalOlInput && masaAktifInput) {
+        tanggalOlInput.addEventListener('change', function() {
+            calculateMasaAktif();
+        });
+        
+        // Calculate masa aktif on page load
+        calculateMasaAktif();
+    }
+    
+    function calculateMasaAktif() {
+        const tanggalOl = tanggalOlInput.value;
+        if (tanggalOl) {
+            const tanggalOlDate = new Date(tanggalOl);
+            const masaAktifDate = new Date(tanggalOlDate);
+            masaAktifDate.setDate(masaAktifDate.getDate() + configDays);
+            
+            // Format date to YYYY-MM-DD
+            const year = masaAktifDate.getFullYear();
+            const month = String(masaAktifDate.getMonth() + 1).padStart(2, '0');
+            const day = String(masaAktifDate.getDate()).padStart(2, '0');
+            const masaAktifFormatted = `${year}-${month}-${day}`;
+            
+            masaAktifInput.value = masaAktifFormatted;
+        }
+    }
 });
 
 function addItem() {
@@ -1035,7 +1087,7 @@ function loadWorkOrders(unitCode) {
                             ${wo.nomor_permohonan} - ${wo.keperluan}
                             <br>
                             <small class="text-muted">
-                                <span class="badge ${wo.priority === 'urgent' ? 'bg-danger' : 'bg-info'}">${wo.priority === 'urgent' ? 'Urgent' : 'Normal'}</span>
+                                <span class="badge ${wo.priority === 'urgent' ? 'bg-danger' : wo.priority === 'high' ? 'bg-warning' : wo.priority === 'low' ? 'bg-secondary' : 'bg-info'}">${wo.priority.charAt(0).toUpperCase() + wo.priority.slice(1)}</span>
                                 • ${wo.tanggal_periode ? new Date(wo.tanggal_periode).toLocaleDateString('id-ID') : '-'} • ${wo.details ? wo.details.length : 0} items
                             </small>
                         </label>
@@ -1204,12 +1256,110 @@ function updateHiddenInputs() {
     });
 }
 
+function autoSelectCategoryBasedOnWorkOrders(selectedWOs) {
+    if (selectedWOs.length === 0) {
+        // If no WO selected, set to normal
+        setCategoryToNormal();
+        return;
+    }
+    
+    // Check if any selected WO has urgent priority
+    var hasUrgentWO = false;
+    selectedWOs.forEach(function(woId) {
+        var woCheckbox = document.getElementById('work-order-' + woId);
+        if (woCheckbox) {
+            var woElement = woCheckbox.closest('.work-order-item');
+            if (woElement) {
+                var woPriority = woElement.getAttribute('data-priority');
+                // Consider WO as urgent if priority is urgent or high
+                if (woPriority === 'urgent' || woPriority === 'high') {
+                    hasUrgentWO = true;
+                }
+            }
+        }
+    });
+    
+    if (hasUrgentWO) {
+        setCategoryToUrgent();
+    } else {
+        setCategoryToNormal();
+    }
+}
+
+function setCategoryToUrgent() {
+    var categorySelect = document.getElementById('category');
+    if (categorySelect) {
+        categorySelect.value = 'urgent';
+        categorySelect.classList.add('auto-selected-urgent');
+        categorySelect.classList.remove('auto-selected-normal');
+        
+        // Show auto-select message
+        showAutoSelectMessage('Category set to Urgent based on selected Work Orders');
+    }
+}
+
+function setCategoryToNormal() {
+    var categorySelect = document.getElementById('category');
+    if (categorySelect) {
+        categorySelect.value = 'normal';
+        categorySelect.classList.add('auto-selected-normal');
+        categorySelect.classList.remove('auto-selected-urgent');
+        
+        // Clear auto-select message
+        clearAutoSelectMessage();
+    }
+}
+
+function showAutoSelectMessage(message) {
+    // Remove existing message
+    clearAutoSelectMessage();
+    
+    // Create message element
+    var messageDiv = document.createElement('div');
+    messageDiv.id = 'auto-select-message';
+    messageDiv.className = 'alert alert-info alert-sm mt-2';
+    messageDiv.innerHTML = '<i data-feather="info" class="me-1"></i>' + message;
+    
+    // Insert after category select
+    var categorySelect = document.getElementById('category');
+    if (categorySelect && categorySelect.parentNode) {
+        categorySelect.parentNode.appendChild(messageDiv);
+    }
+    
+    // Reinitialize feather icons
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+function clearAutoSelectMessage() {
+    var existingMessage = document.getElementById('auto-select-message');
+    if (existingMessage) {
+        existingMessage.remove();
+    }
+}
+
+// Add event listener for category select to allow manual override
+document.addEventListener('DOMContentLoaded', function() {
+    var categorySelect = document.getElementById('category');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            // Remove auto-select styling when user manually changes
+            this.classList.remove('auto-selected-urgent', 'auto-selected-normal');
+            clearAutoSelectMessage();
+        });
+    }
+});
+
 function handleWorkOrderSelection() {
     var selectedWOs = Array.from(document.querySelectorAll('#work-order-checkboxes input[type="checkbox"]:checked')).map(checkbox => checkbox.value);
     var allWOs = Array.from(document.querySelectorAll('#work-order-checkboxes input[type="checkbox"]')).map(checkbox => checkbox.value);
     
     // Update hidden inputs for form submission
     updateHiddenInputs();
+    
+    // Auto-select category based on selected work orders
+    autoSelectCategoryBasedOnWorkOrders(selectedWOs);
     
     if (selectedWOs.length === 0) {
         // If no WO selected, clear all WO items

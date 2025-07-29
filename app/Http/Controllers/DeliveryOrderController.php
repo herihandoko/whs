@@ -86,7 +86,8 @@ class DeliveryOrderController extends Controller
     public function create()
     {
         // Get approved PO that don't have DO yet (same location + cross-location)
-        $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
+        $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier'])
+            ->where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('deliveryOrders')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
@@ -99,10 +100,25 @@ class DeliveryOrderController extends Controller
         $priorities = DeliveryOrder::getPriorityLabels();
         $doNumber = DeliveryOrder::generateDONumber();
         
+        // Get Order Lists that can be used for DO creation (submitted OLs with available stock in HO)
+        $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart.satuan'])
+            ->where('status', \App\Models\OrderList::STATUS_SUBMITTED)
+            ->where('lokasi_id', '!=', Auth::user()->id_lokasi) // Only OLs from other locations
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->filter(function($ol) {
+                // Check if all items in OL have stock in HO
+                $inventoryService = app(\App\Services\InventoryService::class);
+                return $ol->details->every(function($detail) use ($inventoryService) {
+                    $hoStock = $inventoryService->getStockInLocation($detail->sparepart_id, Auth::user()->id_lokasi);
+                    return $hoStock && $hoStock->quantity > 0;
+                });
+            });
+        
         // Get all locations for cross-location selection
         $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'suppliers', 'priorities', 'doNumber', 'locations'));
+        return view('delivery-order.create', compact('purchaseOrders', 'suppliers', 'priorities', 'doNumber', 'locations', 'orderLists'));
     }
 
     /**
@@ -115,16 +131,28 @@ class DeliveryOrderController extends Controller
             'user_id' => Auth::id()
         ]);
         
-        $validator = Validator::make($request->all(), [
+        // Determine validation rules based on workflow
+        $validationRules = [
             'nomor_do' => 'required|string|max:50|unique:delivery_orders,nomor_do',
-            'purchase_order_id' => 'required|exists:purchase_orders,id',
-            'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_do' => 'required|date',
             'tanggal_estimasi_tiba' => 'required|date|after_or_equal:tanggal_do',
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
+            'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'receiving_lokasi_id' => 'required|exists:master_data_lokasi,id',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
-        ]);
+        ];
+
+        // Add workflow-specific validation rules
+        if ($request->do_source === 'ol') {
+            $validationRules['order_list_id'] = 'required|exists:order_list,id';
+            // supplier_id not required for OL workflow
+        } else if ($request->do_source === 'po') {
+            $validationRules['purchase_order_id'] = 'required|exists:purchase_orders,id';
+            $validationRules['supplier_id'] = 'required|exists:master_supplier,id';
+        }
+
+        $validator = Validator::make($request->all(), $validationRules);
 
         if ($validator->fails()) {
             return redirect()->back()
@@ -134,56 +162,185 @@ class DeliveryOrderController extends Controller
 
         DB::beginTransaction();
         try {
-                    // Get PO and supplier info
-        $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
-            $supplier = MasterSupplier::findOrFail($request->supplier_id);
-
-            // Create DO
-            $deliveryOrder = DeliveryOrder::create([
-                'nomor_do' => $request->nomor_do,
-                'purchase_order_id' => $request->purchase_order_id,
-                'supplier_id' => $request->supplier_id,
-                'supplier_name' => $supplier->nama_supplier,
-                'supplier_address' => $supplier->alamat,
-                'supplier_phone' => $supplier->telepon,
-                'supplier_email' => $supplier->email,
-                'tanggal_do' => $request->tanggal_do,
-                'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
-                'status' => DeliveryOrder::STATUS_DRAFT,
-                'priority' => $request->priority,
-                'keterangan' => $request->keterangan,
-                'remarks' => $request->remarks,
-                'currency' => 'IDR',
-                'lokasi_id' => Auth::user()->id_lokasi,
-                'sending_lokasi_id' => $purchaseOrder->lokasi_id, // PO location
-                'receiving_lokasi_id' => Auth::user()->id_lokasi, // Current user location
-                'created_by' => Auth::id(),
+            Log::info('DO Store: Starting transaction', [
+                'do_source' => $request->do_source,
+                'order_list_id' => $request->order_list_id,
+                'purchase_order_id' => $request->purchase_order_id
             ]);
+            
+            // Initialize variables
+            $purchaseOrder = null;
+            $supplier = null;
+            $orderList = null;
 
-            // Create DO details from PO details
-            foreach ($purchaseOrder->details as $poDetail) {
-                DeliveryOrderDetail::create([
-                    'delivery_order_id' => $deliveryOrder->id,
-                    'purchase_order_detail_id' => $poDetail->id,
-                    'sparepart_id' => $poDetail->sparepart_id,
-                    'nomor_part' => $poDetail->nomor_part,
-                    'nama_part' => $poDetail->nama_part,
-                    'nama_merek' => $poDetail->nama_merek,
-                    'satuan_id' => $poDetail->sparepart->satuan_id ?? 1, // Default to first satuan if null
-                    'qty_ordered' => $poDetail->qty_ordered,
-                    'qty_delivered' => 0,
-                    'qty_received' => 0,
-                    'unit_price' => $poDetail->unit_price,
-                    'total_price' => $poDetail->total_price,
-                    'keterangan' => $poDetail->keterangan,
+            // Handle different workflows
+            if ($request->do_source === 'ol') {
+                Log::info('DO Store: Processing OL workflow', ['order_list_id' => $request->order_list_id]);
+                
+                try {
+                    // OL workflow: Get Order List info
+                    $orderList = \App\Models\OrderList::with(['details.sparepart.satuan'])->findOrFail($request->order_list_id);
+                    Log::info('DO Store: OrderList found', ['order_list_id' => $orderList->id, 'details_count' => $orderList->details->count()]);
+                } catch (\Exception $e) {
+                    Log::error('DO Store: Error finding OrderList', ['error' => $e->getMessage(), 'order_list_id' => $request->order_list_id]);
+                    throw $e;
+                }
+                
+                // Create DO for OL workflow
+                try {
+                    Log::info('DO Store: Creating DeliveryOrder for OL', [
+                        'nomor_do' => $request->nomor_do,
+                        'order_list_id' => $request->order_list_id,
+                        'sending_lokasi_id' => $request->sending_lokasi_id,
+                        'receiving_lokasi_id' => $request->receiving_lokasi_id
+                    ]);
+                    
+                    $deliveryOrder = DeliveryOrder::create([
+                        'nomor_do' => $request->nomor_do,
+                        'order_list_id' => $request->order_list_id,
+                        'purchase_order_id' => null,
+                        'supplier_id' => null,
+                        'supplier_name' => null,
+                        'supplier_address' => null,
+                        'supplier_phone' => null,
+                        'supplier_email' => null,
+                        'tanggal_do' => $request->tanggal_do,
+                        'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
+                        'status' => DeliveryOrder::STATUS_DRAFT,
+                        'priority' => $request->priority,
+                        'keterangan' => $request->keterangan,
+                        'remarks' => $request->remarks,
+                        'currency' => 'IDR',
+                        'lokasi_id' => Auth::user()->id_lokasi,
+                        'sending_lokasi_id' => $request->sending_lokasi_id,
+                        'receiving_lokasi_id' => $request->receiving_lokasi_id,
+                        'created_by' => Auth::id(),
+                    ]);
+                    
+                    Log::info('DO Store: DeliveryOrder created successfully', ['delivery_order_id' => $deliveryOrder->id]);
+                } catch (\Exception $e) {
+                    Log::error('DO Store: Error creating DeliveryOrder', ['error' => $e->getMessage()]);
+                    throw $e;
+                }
+
+                // Create DO details from OL details
+                try {
+                    Log::info('DO Store: Creating DO details from OL', ['details_count' => $orderList->details->count()]);
+                    
+                    foreach ($orderList->details as $olDetail) {
+                        Log::info('DO Store: Creating DO detail', [
+                            'ol_detail_id' => $olDetail->id,
+                            'sparepart_id' => $olDetail->sparepart_id,
+                            'qty_ordered' => $olDetail->jumlah_permintaan
+                        ]);
+                        
+                        // Get default satuan if sparepart doesn't have one
+                        $satuanId = $olDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
+                        
+                        DeliveryOrderDetail::create([
+                            'delivery_order_id' => $deliveryOrder->id,
+                            'order_list_detail_id' => $olDetail->id,
+                            'purchase_order_detail_id' => null,
+                            'sparepart_id' => $olDetail->sparepart_id,
+                            'nomor_part' => $olDetail->nomor_part,
+                            'nama_part' => $olDetail->nama_part,
+                            'nama_merek' => $olDetail->nama_merek,
+                            'satuan_id' => $satuanId,
+                            'qty_ordered' => $olDetail->jumlah_permintaan,
+                            'qty_delivered' => 0,
+                            'qty_received' => 0,
+                            'unit_price' => 0, // OL doesn't have pricing
+                            'total_price' => 0, // OL doesn't have pricing
+                            'keterangan' => $olDetail->keterangan,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
+                    
+                    Log::info('DO Store: DO details created successfully');
+                } catch (\Exception $e) {
+                    Log::error('DO Store: Error creating DO details', ['error' => $e->getMessage()]);
+                    throw $e;
+                }
+
+                // Update Order List status to "Processed to DO"
+                try {
+                    Log::info('DO Store: Updating Order List status', ['order_list_id' => $orderList->id]);
+                    
+                    $orderList->update([
+                        'status' => 'processed_to_do',
+                        'updated_by' => Auth::id(),
+                    ]);
+                    
+                    Log::info('DO Store: Order List status updated successfully');
+                } catch (\Exception $e) {
+                    Log::error('DO Store: Error updating Order List status', ['error' => $e->getMessage()]);
+                    throw $e;
+                }
+
+            } else if ($request->do_source === 'po') {
+                Log::info('DO Store: Processing PO workflow', ['purchase_order_id' => $request->purchase_order_id]);
+                
+                // PO workflow: Get PO and supplier info
+                $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
+                $supplier = MasterSupplier::findOrFail($request->supplier_id);
+
+                // Create DO for PO workflow
+                $deliveryOrder = DeliveryOrder::create([
+                    'nomor_do' => $request->nomor_do,
+                    'order_list_id' => null,
+                    'purchase_order_id' => $request->purchase_order_id,
+                    'supplier_id' => $request->supplier_id,
+                    'supplier_name' => $supplier->nama_supplier,
+                    'supplier_address' => $supplier->alamat,
+                    'supplier_phone' => $supplier->telepon,
+                    'supplier_email' => $supplier->email,
+                    'tanggal_do' => $request->tanggal_do,
+                    'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
+                    'status' => DeliveryOrder::STATUS_DRAFT,
+                    'priority' => $request->priority,
+                    'keterangan' => $request->keterangan,
+                    'remarks' => $request->remarks,
+                    'currency' => 'IDR',
+                    'lokasi_id' => Auth::user()->id_lokasi,
+                    'sending_lokasi_id' => $request->sending_lokasi_id,
+                    'receiving_lokasi_id' => $request->receiving_lokasi_id,
                     'created_by' => Auth::id(),
                 ]);
+
+                // Create DO details from PO details
+                foreach ($purchaseOrder->details as $poDetail) {
+                    // Get default satuan if sparepart doesn't have one
+                    $satuanId = $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
+                    
+                    DeliveryOrderDetail::create([
+                        'delivery_order_id' => $deliveryOrder->id,
+                        'order_list_detail_id' => null,
+                        'purchase_order_detail_id' => $poDetail->id,
+                        'sparepart_id' => $poDetail->sparepart_id,
+                        'nomor_part' => $poDetail->nomor_part,
+                        'nama_part' => $poDetail->nama_part,
+                        'nama_merek' => $poDetail->nama_merek,
+                        'satuan_id' => $satuanId,
+                        'qty_ordered' => $poDetail->qty_ordered,
+                        'qty_delivered' => 0,
+                        'qty_received' => 0,
+                        'unit_price' => $poDetail->unit_price,
+                        'total_price' => $poDetail->total_price,
+                        'keterangan' => $poDetail->keterangan,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
             }
 
             // Calculate total amount
             $deliveryOrder->calculateTotalAmount();
 
             DB::commit();
+            
+            Log::info('DO Store: Transaction committed successfully', [
+                'delivery_order_id' => $deliveryOrder->id,
+                'nomor_do' => $deliveryOrder->nomor_do
+            ]);
 
             activity()
                 ->performedOn($deliveryOrder)
@@ -194,6 +351,12 @@ class DeliveryOrderController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
+            Log::error('DO Store: Error occurred', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request_data' => $request->all()
+            ]);
+            
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
                 ->withInput();
@@ -234,10 +397,11 @@ class DeliveryOrderController extends Controller
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $priorities = DeliveryOrder::getPriorityLabels();
+        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
 
-        $deliveryOrder->load(['details.sparepart', 'purchaseOrder']);
+        $deliveryOrder->load(['details.sparepart', 'purchaseOrder', 'orderList']);
 
-        return view('delivery-order.edit', compact('deliveryOrder', 'suppliers', 'priorities'));
+        return view('delivery-order.edit', compact('deliveryOrder', 'suppliers', 'priorities', 'locations'));
     }
 
     /**
@@ -251,20 +415,31 @@ class DeliveryOrderController extends Controller
                 ->with('error', 'Delivery Order tidak dapat diedit dalam status ini.');
         }
 
-        $validator = Validator::make($request->all(), [
+        // Determine validation rules based on DO source
+        $validationRules = [
             'nomor_do' => [
                 'required',
                 'string',
                 'max:50',
                 Rule::unique('delivery_orders', 'nomor_do')->ignore($deliveryOrder->id),
             ],
-            'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_do' => 'required|date',
             'tanggal_estimasi_tiba' => 'required|date|after_or_equal:tanggal_do',
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
-        ]);
+            'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'receiving_lokasi_id' => 'required|exists:master_data_lokasi,id',
+        ];
+
+        // Add workflow-specific validation rules
+        if ($deliveryOrder->order_list_id) {
+            // OL workflow: supplier_id not required
+        } else if ($deliveryOrder->purchase_order_id) {
+            $validationRules['supplier_id'] = 'required|exists:master_supplier,id';
+        }
+
+        $validator = Validator::make($request->all(), $validationRules);
 
         if ($validator->fails()) {
             return redirect()->back()
@@ -274,24 +449,39 @@ class DeliveryOrderController extends Controller
 
         DB::beginTransaction();
         try {
-            // Get supplier info
-            $supplier = MasterSupplier::findOrFail($request->supplier_id);
-
-            // Update DO
-            $deliveryOrder->update([
+            // Prepare update data
+            $updateData = [
                 'nomor_do' => $request->nomor_do,
-                'supplier_id' => $request->supplier_id,
-                'supplier_name' => $supplier->nama_supplier,
-                'supplier_address' => $supplier->alamat,
-                'supplier_phone' => $supplier->telepon,
-                'supplier_email' => $supplier->email,
                 'tanggal_do' => $request->tanggal_do,
                 'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
+                'sending_lokasi_id' => $request->sending_lokasi_id,
+                'receiving_lokasi_id' => $request->receiving_lokasi_id,
                 'updated_by' => Auth::id(),
-            ]);
+            ];
+
+            // Handle supplier info based on workflow
+            if ($deliveryOrder->purchase_order_id) {
+                // PO workflow: Update supplier info
+                $supplier = MasterSupplier::findOrFail($request->supplier_id);
+                $updateData['supplier_id'] = $request->supplier_id;
+                $updateData['supplier_name'] = $supplier->nama_supplier;
+                $updateData['supplier_address'] = $supplier->alamat;
+                $updateData['supplier_phone'] = $supplier->telepon;
+                $updateData['supplier_email'] = $supplier->email;
+            } else {
+                // OL workflow: Keep supplier fields null
+                $updateData['supplier_id'] = null;
+                $updateData['supplier_name'] = null;
+                $updateData['supplier_address'] = null;
+                $updateData['supplier_phone'] = null;
+                $updateData['supplier_email'] = null;
+            }
+
+            // Update DO
+            $deliveryOrder->update($updateData);
 
             DB::commit();
 
@@ -710,6 +900,72 @@ class DeliveryOrderController extends Controller
         ]);
         
         return response()->json($response);
+    }
+
+    public function getOLDetails($id)
+    {
+        $olId = $id;
+        
+        Log::info('DO getOLDetails called', ['ol_id' => $olId]);
+        
+        if (!$olId) {
+            Log::warning('DO getOLDetails: No OL ID provided');
+            return response()->json(['error' => 'OL ID is required'], 400);
+        }
+        
+        try {
+            $orderList = \App\Models\OrderList::with(['details.sparepart.satuan', 'lokasi'])->find($olId);
+            
+            if (!$orderList) {
+                Log::warning('DO getOLDetails: OL not found', ['ol_id' => $olId]);
+                return response()->json(['error' => 'Order List not found'], 404);
+            }
+            
+            Log::info('DO getOLDetails: OL found', [
+                'ol_id' => $olId,
+                'ol_number' => $orderList->nomor_ol,
+                'details_count' => $orderList->details->count()
+            ]);
+            
+            $details = $orderList->details->map(function($detail) {
+                return [
+                    'id' => $detail->id,
+                    'sparepart_id' => $detail->sparepart_id,
+                    'nomor_part' => $detail->nomor_part,
+                    'nama_part' => $detail->nama_part,
+                    'satuan_id' => $detail->satuan_id ?? null,
+                    'satuan_name' => $detail->satuan ? $detail->satuan->nama_satuan : null,
+                    'jumlah_permintaan' => $detail->jumlah_permintaan,
+                    'keterangan' => $detail->keterangan,
+                ];
+            });
+            
+            $response = [
+                'ol' => [
+                    'id' => $orderList->id,
+                    'nomor_ol' => $orderList->nomor_ol,
+                    'unit_name' => $orderList->unit_name,
+                    'lokasi_nama' => $orderList->lokasi ? $orderList->lokasi->lokasi_nama : 'Unknown',
+                ],
+                'details' => $details
+            ];
+            
+            Log::info('DO getOLDetails: Response prepared', [
+                'ol_id' => $olId,
+                'details_count' => $details->count()
+            ]);
+            
+            return response()->json($response);
+            
+        } catch (\Exception $e) {
+            Log::error('DO getOLDetails: Exception occurred', [
+                'ol_id' => $olId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
+        }
     }
 
     /**

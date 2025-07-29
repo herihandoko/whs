@@ -79,6 +79,25 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
+
+    /* Auto-select priority styling */
+    .auto-selected-urgent {
+        background-color: #fff3cd !important;
+        border-color: #ffc107 !important;
+        color: #856404 !important;
+    }
+
+    .auto-selected-normal {
+        background-color: #d1ecf1 !important;
+        border-color: #bee5eb !important;
+        color: #0c5460 !important;
+    }
+
+    .alert-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
     
     #itemsTable {
         font-size: 0.75rem;
@@ -231,6 +250,28 @@
     .table-sm td, .table-sm th {
         padding: 0.25rem 0.5rem;
     }
+    
+    /* Processing status styling */
+    .ol-item-fully_processed {
+        background-color: #f8fff8 !important;
+    }
+    
+    .ol-item-partially_processed {
+        background-color: #fffbf0 !important;
+    }
+    
+    .ol-item-not_processed {
+        background-color: #f8f9fa !important;
+    }
+    
+    .processing-status {
+        text-align: center;
+        vertical-align: middle;
+    }
+    
+    .processing-status .badge {
+        cursor: help;
+    }
 </style>
 
 <div class="row">
@@ -379,6 +420,45 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="delivery_location_id" class="form-label-enhanced">
+                                        <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Lokasi Pengiriman
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
+                                            id="delivery_location_id" name="delivery_location_id" required>
+                                        <option value="">Pilih Lokasi Pengiriman</option>
+                                        @foreach($locations as $location)
+                                            <option value="{{ $location->id }}" 
+                                                    {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}>
+                                                {{ $location->lokasi_nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('delivery_location_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="attendance" class="form-label-enhanced">
+                                        <i data-feather="users" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Attendance
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced @error('attendance') is-invalid @enderror" 
+                                           id="attendance" name="attendance" value="{{ old('attendance') }}" 
+                                           placeholder="Informasi attendance terkait PO">
+                                    @error('attendance')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Financial Information Section -->
@@ -421,22 +501,23 @@
                             </div>
                         </div>
 
+
+
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="form-group-enhanced">
                                     <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPN (%)
+                                        PPN Factor (1-12)
                                     </label>
                                     <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
                                             id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
-                                        <option value="">Pilih PPN</option>
-                                        @for($i = 1; $i <= 12; $i++)
-                                            <option value="{{ $i }}" 
-                                                    {{ old('ppn_percentage') == $i ? 'selected' : '' }}>
-                                                {{ $i }}%
-                                            </option>
-                                        @endfor
+                                        <option value="0" {{ old('ppn_percentage', 0) == 0 ? 'selected' : '' }}>
+                                            0%
+                                        </option>
+                                        <option value="12" {{ old('ppn_percentage') == 12 ? 'selected' : '' }}>
+                                            12%
+                                        </option>
                                     </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -517,7 +598,7 @@
                             <h5>Pilih Order List (Opsional)</h5>
                             <span class="info-badge ms-auto">
                                 <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
-                                Hanya Order List aktif (Draft) yang belum diproses
+                                Order List yang belum expired dan masih ada quantity tersisa
                             </span>
                         </div>
                         
@@ -569,7 +650,15 @@
                                                     <br>
                                                     <small class="text-muted">
                                                         <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
+                                                        <span class="badge badge-light-secondary">{{ $ol->status_label }}</span>
                                                         • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
+                                                        @php
+                                                            $itemsWithRemaining = $ol->getItemsWithRemainingQty();
+                                                            $totalRemaining = $itemsWithRemaining->sum('remaining_qty');
+                                                        @endphp
+                                                        @if($totalRemaining > 0)
+                                                            <span class="badge badge-light-success">{{ $totalRemaining }} qty tersisa</span>
+                                                        @endif
                                                     </small>
                                                 </div>
                                             </div>
@@ -579,9 +668,9 @@
                             @else
                                 <div class="text-muted text-center py-2">
                                     <i data-feather="info" class="me-1"></i>
-                                    Tidak ada Order List yang aktif (Draft) yang tersedia
+                                    Tidak ada Order List yang dapat digunakan
                                     <br>
-                                    <small>Semua Order List sudah diproses atau dalam status lain</small>
+                                    <small>Semua Order List sudah expired, tidak memiliki quantity tersisa, atau dalam status yang tidak dapat diproses</small>
                                 </div>
                             @endif
                         </div>
@@ -616,15 +705,16 @@
                                 <thead>
                                     <tr>
                                         <th width="4%">No</th>
-                                        <th width="18%">Sparepart</th>
-                                        <th width="10%">Merek</th>
-                                        <th width="8%">Satuan</th>
-                                        <th width="8%">Qty Req</th>
-                                        <th width="8%">Qty Ord</th>
-                                        <th width="12%">Unit Price</th>
-                                        <th width="12%">Total Price</th>
-                                        <th width="10%">Keterangan</th>
-                                        <th width="10%">Action</th>
+                                        <th width="16%">Sparepart</th>
+                                        <th width="8%">Merek</th>
+                                        <th width="7%">Satuan</th>
+                                        <th width="7%">Qty Req</th>
+                                        <th width="7%">Qty Ord</th>
+                                        <th width="10%">Unit Price</th>
+                                        <th width="10%">Total Price</th>
+                                        <th width="8%">Status</th>
+                                        <th width="8%">Keterangan</th>
+                                        <th width="9%">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="itemsBody">
@@ -802,6 +892,9 @@
         </td>
         <td>
             <input type="text" class="form-control total-price" readonly>
+        </td>
+        <td class="processing-status">
+            <!-- Status will be added dynamically for OL items -->
         </td>
         <td>
             <input type="text" class="form-control" name="details[{index}][keterangan]">
@@ -1361,7 +1454,8 @@ function calculateFinancialComponents(subtotal) {
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
     
     // Calculate PPN (from subtotal after discount)
-    const ppnAmount = (subtotalAfterDiscount * validatedPpnPercentage) / 100;
+    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
+    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 12)) * 0.12;
     
     // Calculate grand total
     const grandTotal = subtotalAfterDiscount + ppnAmount;
@@ -1432,6 +1526,9 @@ function handleOrderListSelection(olId, isChecked) {
         removeOrderListHiddenInput(olId);
     }
 
+    // Auto-select priority based on selected Order Lists
+    autoSelectPriorityBasedOnOrderLists(selectedOrderLists);
+
     // Load items from selected Order Lists
     if (selectedOrderLists.length > 0) {
         loadOrderListItems();
@@ -1452,6 +1549,89 @@ function addOrderListHiddenInput(olId) {
     input.value = olId;
     input.id = `order-list-input-${olId}`;
     container.appendChild(input);
+}
+
+function autoSelectPriorityBasedOnOrderLists(selectedOLs) {
+    if (selectedOLs.length === 0) {
+        // If no OL selected, set to normal
+        setPriorityToNormal();
+        return;
+    }
+    
+    // Check if any selected OL has urgent category
+    var hasUrgentOL = false;
+    selectedOLs.forEach(function(olId) {
+        var olCheckbox = document.getElementById('order-list-' + olId);
+        if (olCheckbox) {
+            var olElement = olCheckbox.closest('.order-list-item');
+            if (olElement) {
+                var olCategory = olElement.getAttribute('data-category');
+                // Consider OL as urgent if category is urgent
+                if (olCategory === 'urgent') {
+                    hasUrgentOL = true;
+                }
+            }
+        }
+    });
+    
+    if (hasUrgentOL) {
+        setPriorityToUrgent();
+    } else {
+        setPriorityToNormal();
+    }
+}
+
+function setPriorityToUrgent() {
+    var prioritySelect = document.getElementById('priority');
+    if (prioritySelect) {
+        prioritySelect.value = 'urgent';
+        prioritySelect.classList.add('auto-selected-urgent');
+        prioritySelect.classList.remove('auto-selected-normal');
+        
+        // Show auto-select message
+        showAutoSelectMessage('Priority set to Urgent based on selected Order Lists');
+    }
+}
+
+function setPriorityToNormal() {
+    var prioritySelect = document.getElementById('priority');
+    if (prioritySelect) {
+        prioritySelect.value = 'normal';
+        prioritySelect.classList.add('auto-selected-normal');
+        prioritySelect.classList.remove('auto-selected-urgent');
+        
+        // Clear auto-select message
+        clearAutoSelectMessage();
+    }
+}
+
+function showAutoSelectMessage(message) {
+    // Remove existing message
+    clearAutoSelectMessage();
+    
+    // Create message element
+    var messageDiv = document.createElement('div');
+    messageDiv.id = 'auto-select-message';
+    messageDiv.className = 'alert alert-info alert-sm mt-2';
+    messageDiv.innerHTML = '<i data-feather="info" class="me-1"></i>' + message;
+    
+    // Insert after priority select
+    var prioritySelect = document.getElementById('priority');
+    if (prioritySelect && prioritySelect.parentNode) {
+        prioritySelect.parentNode.appendChild(messageDiv);
+    }
+    
+    // Reinitialize feather icons
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+function clearAutoSelectMessage() {
+    var existingMessage = document.getElementById('auto-select-message');
+    if (existingMessage) {
+        existingMessage.remove();
+    }
 }
 
 // Remove hidden input for deselected Order List
@@ -1679,6 +1859,18 @@ function addItemFromOrderList(item, olId) {
     const row = clone.querySelector('tr');
     row.classList.add('ol-item');
     row.setAttribute('data-ol-id', olId);
+    
+    // Add processing status indicator
+    if (item.processing_status) {
+        row.classList.add('ol-item-' + item.processing_status);
+        row.setAttribute('data-processing-status', item.processing_status);
+        
+        // Add visual indicator for processing status
+        const statusCell = document.createElement('td');
+        statusCell.className = 'processing-status';
+        statusCell.innerHTML = getProcessingStatusBadge(item.processing_status, item.qty_po, item.remaining_qty);
+        row.appendChild(statusCell);
+    }
     
     tbody.appendChild(clone);
     
@@ -2600,7 +2792,48 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         console.log('Form not found!');
     }
+
+    // Add event listener for priority select to allow manual override
+    var prioritySelect = document.getElementById('priority');
+    if (prioritySelect) {
+        prioritySelect.addEventListener('change', function() {
+            // Remove auto-select styling when user manually changes
+            this.classList.remove('auto-selected-urgent', 'auto-selected-normal');
+            clearAutoSelectMessage();
+        });
+    }
 });
+
+// Get processing status badge HTML
+function getProcessingStatusBadge(status, qtyPo, remainingQty) {
+    let badgeClass = '';
+    let badgeText = '';
+    let tooltipText = '';
+    
+    switch(status) {
+        case 'fully_processed':
+            badgeClass = 'bg-success';
+            badgeText = 'Fully Processed';
+            tooltipText = `Item sudah diproses 100% (${qtyPo} qty PO)`;
+            break;
+        case 'partially_processed':
+            badgeClass = 'bg-warning';
+            badgeText = 'Partially Processed';
+            tooltipText = `${qtyPo} qty sudah PO, ${remainingQty} qty tersisa`;
+            break;
+        case 'not_processed':
+            badgeClass = 'bg-secondary';
+            badgeText = 'Not Processed';
+            tooltipText = 'Belum ada PO dibuat';
+            break;
+        default:
+            badgeClass = 'bg-secondary';
+            badgeText = 'Unknown';
+            tooltipText = 'Status tidak diketahui';
+    }
+    
+    return `<span class="badge ${badgeClass}" title="${tooltipText}" style="font-size: 0.7rem;">${badgeText}</span>`;
+}
 
 // Update calculateTotal function to include biaya tambahan
 function calculateTotal() {
@@ -2623,8 +2856,9 @@ function calculateTotal() {
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
     
     // Calculate PPN
+    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
     const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
-    const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
+    const ppnAmount = (subtotalAfterDiscount * (ppnPercentage / 12)) * 0.12;
     
     // Calculate biaya tambahan
     let totalBiayaTambahan = 0;

@@ -21,8 +21,7 @@ class SparepartController extends Controller
     {
         $this->middleware(['permission:view_sparepart']);
 
-        $query = Sparepart::with(['jenisBarang', 'lokasi'])
-            ->byLokasi(); // Filter by current user's location
+        $query = Sparepart::with(['jenisBarang']); // Spareparts are now global
 
         // Filter by nomor_part
         if ($request->has('nomor_part') && $request->nomor_part !== null) {
@@ -75,7 +74,6 @@ class SparepartController extends Controller
         DB::beginTransaction();
         try {
             $sparepart = new Sparepart($request->all());
-            $sparepart->lokasi_id = Auth::user()->id_lokasi; // Set current user's location
             $sparepart->created_by = Auth::id();
             $sparepart->peringatan_stock = $request->peringatan_stock ?? 0; // Set default value if null
             $sparepart->save();

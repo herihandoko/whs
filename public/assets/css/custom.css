@@ -232,6 +232,38 @@ select.form-control:focus {
     font-weight: 600;
 }
 
+/* Custom CSS for WMS Application */
+
+/* Location dropdown styling in navbar */
+.dropdown-location .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dropdown-location .selected-location {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6e6b7b;
+}
+
+.dropdown-location .dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+}
+
+.dropdown-location .dropdown-item i {
+    color: #7367f0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .dropdown-location .selected-location {
+        display: none;
+    }
+}
+
 /* --- Fix mobile sidebar menu (CSS dari template Vuexy asli) --- */
 @media (max-width: 767.98px) {
   .menu-hide .main-menu,

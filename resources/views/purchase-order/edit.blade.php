@@ -381,6 +381,23 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="attendance" class="form-label-enhanced">
+                                        <i data-feather="users" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Attendance
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced @error('attendance') is-invalid @enderror" 
+                                           id="attendance" name="attendance" value="{{ old('attendance', $purchaseOrder->attendance) }}" 
+                                           placeholder="Informasi attendance terkait PO">
+                                    @error('attendance')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Financial Information Section -->
@@ -423,22 +440,23 @@
                             </div>
                         </div>
 
+
+
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="form-group-enhanced">
                                     <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPN (%)
+                                        PPN Factor (1-12)
                                     </label>
                                     <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
                                             id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
-                                        <option value="">Pilih PPN</option>
-                                        @for($i = 1; $i <= 12; $i++)
-                                            <option value="{{ $i }}" 
-                                                    {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == $i ? 'selected' : '' }}>
-                                                {{ $i }}%
-                                            </option>
-                                        @endfor
+                                        <option value="0" {{ old('ppn_percentage', $purchaseOrder->ppn_percentage ?? 0) == 0 ? 'selected' : '' }}>
+                                            0%
+                                        </option>
+                                        <option value="12" {{ old('ppn_percentage', $purchaseOrder->ppn_percentage) == 12 ? 'selected' : '' }}>
+                                            12%
+                                        </option>
                                     </select>
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -1452,7 +1470,8 @@ function calculateFinancialComponents(subtotal) {
     const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
     const totalDiscount = discountFromPercentage + validatedDiscountAmount;
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
-    const ppnAmount = (subtotalAfterDiscount * validatedPpnPercentage) / 100;
+    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
+    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 12)) * 0.12;
     const grandTotal = subtotalAfterDiscount + ppnAmount;
     updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, validatedPph23Amount, grandTotal);
 }
