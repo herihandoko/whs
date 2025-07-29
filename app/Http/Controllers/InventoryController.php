@@ -76,12 +76,8 @@ class InventoryController extends Controller
     {
         $user = Auth::user();
 
-        // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
-        if (!$user->hasRole('super-admin')) {
-            $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
-        }
-        $spareparts = $sparepartsQuery->get();
+        // Get spareparts (now global)
+        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
         // Get locations
         $lokasiQuery = MasterDataLokasi::query();
@@ -168,12 +164,8 @@ class InventoryController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk mengedit inventory ini.');
         }
 
-        // Get spareparts filtered by user location
-        $sparepartsQuery = Sparepart::with(['jenisBarang', 'supplier']);
-        if (!$user->hasRole('super-admin')) {
-            $sparepartsQuery->where('lokasi_id', $user->id_lokasi);
-        }
-        $spareparts = $sparepartsQuery->get();
+        // Get spareparts (now global)
+        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
         // Get locations
         $lokasiQuery = MasterDataLokasi::query();

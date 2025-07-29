@@ -11,6 +11,7 @@ use App\Models\MasterUnit;
 use App\Models\MasterSatuan;
 use App\Models\User;
 use App\Notifications\OrderListNotification;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +21,160 @@ class OrderListController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:view_order_list')->only(['index', 'show']);
+        $this->middleware('permission:view_order_list')->only(['index', 'show', 'dashboard']);
         $this->middleware('permission:create_order_list')->only(['create', 'store']);
         $this->middleware('permission:edit_order_list')->only(['edit', 'update']);
         $this->middleware('permission:delete_order_list')->only(['destroy']);
+    }
+
+    /**
+     * Display dashboard with analytics and statistics.
+     */
+    public function dashboard()
+    {
+        $userLocationId = Auth::user()->id_lokasi;
+        
+        // Get current date and date ranges
+        $now = Carbon::now();
+        $startOfMonth = $now->copy()->startOfMonth();
+        $startOfWeek = $now->copy()->startOfWeek();
+        $thirtyDaysAgo = $now->copy()->subDays(30);
+        
+        // Base query for current location
+        $baseQuery = OrderList::byLokasi();
+        
+        // Overall Statistics
+        $totalOrderLists = $baseQuery->count();
+        $totalItems = OrderListDetail::whereHas('orderList', function($q) use ($userLocationId) {
+            $q->where('lokasi_id', $userLocationId);
+        })->sum('jumlah_permintaan');
+        // For now, we'll set total value to 0 since we don't have reliable price data
+        // This can be enhanced later when price data is available
+        $totalValue = 0;
+        
+        // Status Distribution
+        $statusDistribution = DB::table('order_list')
+            ->select('status', DB::raw('count(*) as count'))
+            ->where('lokasi_id', $userLocationId)
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->toArray();
+        
+        // Category Distribution
+        $categoryDistribution = DB::table('order_list')
+            ->select('category', DB::raw('count(*) as count'))
+            ->where('lokasi_id', $userLocationId)
+            ->groupBy('category')
+            ->pluck('count', 'category')
+            ->toArray();
+        
+        // Monthly Trend (Last 12 months) - Using raw query to avoid GROUP BY issues
+        $monthlyTrend = DB::table('order_list')
+            ->select(
+                DB::raw('YEAR(created_at) as year'),
+                DB::raw('MONTH(created_at) as month'),
+                DB::raw('count(*) as count')
+            )
+            ->where('lokasi_id', $userLocationId)
+            ->where('created_at', '>=', $now->copy()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year', 'asc')
+            ->orderBy('month', 'asc')
+            ->get();
+        
+        // Recent Activity (Last 30 days)
+        $recentActivity = $baseQuery
+            ->with(['creator', 'details'])
+            ->where('created_at', '>=', $thirtyDaysAgo)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        
+        // Expiring Soon (Next 7 days)
+        $expiringSoon = $baseQuery
+            ->with(['creator', 'details'])
+            ->where('masa_aktif', '>=', $now)
+            ->where('masa_aktif', '<=', $now->copy()->addDays(7))
+            ->whereNotIn('status', [OrderList::STATUS_CLOSED, OrderList::STATUS_CANCELLED])
+            ->orderBy('masa_aktif')
+            ->limit(5)
+            ->get();
+        
+        // Top Units by Order Lists
+        $topUnits = DB::table('order_list')
+            ->select('unit_name', DB::raw('count(*) as count'))
+            ->where('lokasi_id', $userLocationId)
+            ->groupBy('unit_name')
+            ->orderBy('count', 'desc')
+            ->limit(10)
+            ->get();
+        
+        // Top Spareparts by Quantity
+        $topSpareparts = DB::table('order_list_detail')
+            ->join('order_list', 'order_list_detail.order_list_id', '=', 'order_list.id')
+            ->select('order_list_detail.sparepart_id', DB::raw('sum(order_list_detail.jumlah_permintaan) as total_qty'))
+            ->where('order_list.lokasi_id', $userLocationId)
+            ->groupBy('order_list_detail.sparepart_id')
+            ->orderBy('total_qty', 'desc')
+            ->limit(10)
+            ->get();
+        
+        // Performance Metrics
+        $thisMonthOrderLists = $baseQuery->where('created_at', '>=', $startOfMonth)->count();
+        $lastMonthOrderLists = $baseQuery->where('created_at', '>=', $startOfMonth->copy()->subMonth())
+            ->where('created_at', '<', $startOfMonth)->count();
+        
+        $thisWeekOrderLists = $baseQuery->where('created_at', '>=', $startOfWeek)->count();
+        $lastWeekOrderLists = $baseQuery->where('created_at', '>=', $startOfWeek->copy()->subWeek())
+            ->where('created_at', '<', $startOfWeek)->count();
+        
+        // Calculate percentage changes
+        $monthlyGrowth = $lastMonthOrderLists > 0 ? 
+            (($thisMonthOrderLists - $lastMonthOrderLists) / $lastMonthOrderLists) * 100 : 0;
+        $weeklyGrowth = $lastWeekOrderLists > 0 ? 
+            (($thisWeekOrderLists - $lastWeekOrderLists) / $lastWeekOrderLists) * 100 : 0;
+        
+        // Process data for charts
+        $chartData = [
+            'status' => [
+                'labels' => array_map(function($status) {
+                    return ucfirst(str_replace('_', ' ', $status));
+                }, array_keys($statusDistribution)),
+                'data' => array_values($statusDistribution),
+                'colors' => ['#28a745', '#ffc107', '#17a2b8', '#6c757d', '#dc3545']
+            ],
+            'category' => [
+                'labels' => array_map(function($category) {
+                    return ucfirst($category);
+                }, array_keys($categoryDistribution)),
+                'data' => array_values($categoryDistribution),
+                'colors' => ['#007bff', '#dc3545']
+            ],
+            'monthly' => [
+                'labels' => $monthlyTrend->map(function($item) {
+                    return Carbon::createFromDate($item->year, $item->month, 1)->format('M Y');
+                })->toArray(),
+                'data' => $monthlyTrend->pluck('count')->toArray()
+            ]
+        ];
+        
+        return view('order-list.dashboard', compact(
+            'totalOrderLists',
+            'totalItems',
+            'totalValue',
+            'statusDistribution',
+            'categoryDistribution',
+            'monthlyTrend',
+            'recentActivity',
+            'expiringSoon',
+            'topUnits',
+            'topSpareparts',
+            'thisMonthOrderLists',
+            'thisWeekOrderLists',
+            'monthlyGrowth',
+            'weeklyGrowth',
+            'chartData'
+        ));
     }
 
     /**
@@ -90,8 +241,7 @@ class OrderListController extends Controller
      */
     public function create()
     {
-        $userLocationId = Auth::user()->id_lokasi;
-        $spareparts = Sparepart::where('lokasi_id', $userLocationId)->get();
+        $spareparts = Sparepart::all(); // Now all spareparts are global
         $units = MasterUnit::all();
         $users = User::all();
         $currentDate = Carbon::now()->format('d F Y');
@@ -213,9 +363,7 @@ class OrderListController extends Controller
             return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
-        $spareparts = Sparepart::whereIn('id', $orderList->details->pluck('sparepart_id'))
-            ->orWhere('lokasi_id', Auth::user()->id_lokasi)
-            ->get();
+        $spareparts = Sparepart::all(); // Now all spareparts are global
         $units = MasterUnit::all();
         $users = User::all();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
@@ -370,6 +518,40 @@ class OrderListController extends Controller
     }
 
     /**
+     * Submit Order List to HO
+     */
+    public function submit(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        if (!$orderList->canBeSubmitted()) {
+            return back()->with('error', 'Order List tidak dapat di-submit!');
+        }
+
+        // Check stock availability in HO
+        $inventoryService = app(InventoryService::class);
+        $stockAvailable = $inventoryService->checkOrderListStockInHO($orderList);
+        
+        if ($orderList->submit()) {
+            activity()
+                ->performedOn($orderList)
+                ->log('Order List submitted to HO');
+            
+            $message = 'Order List berhasil di-submit ke HO.';
+            if ($stockAvailable) {
+                $message .= ' Stok tersedia di HO - dapat langsung diproses menjadi DO.';
+            } else {
+                $message .= ' Stok tidak tersedia di HO - akan diproses menjadi Inquiry & PO.';
+            }
+            
+            return redirect()->route('order-list.index')
+                ->with('success', $message);
+        }
+        
+        return back()->with('error', 'Gagal submit Order List.');
+    }
+
+    /**
      * Close Order List
      */
     public function close(string $id)
@@ -431,6 +613,8 @@ class OrderListController extends Controller
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
             ->whereNotIn('id', $usedWOIds)
+            ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
+            ->with(['details'])
             ->get();
         
         return response()->json($workOrders);
@@ -526,9 +710,7 @@ class OrderListController extends Controller
      */
     public function getSparepartData(Request $request)
     {
-        $userLocationId = Auth::user()->id_lokasi;
-        
-        $query = Sparepart::where('lokasi_id', $userLocationId);
+        $query = Sparepart::query();
         
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {

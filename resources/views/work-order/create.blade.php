@@ -104,6 +104,37 @@
                                 <input type="text" class="form-control" id="serial_number" readonly>
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                <select class="form-select @error('priority') is-invalid @enderror" 
+                                        id="priority" name="priority" required>
+                                    <option value="">Pilih Priority</option>
+                                    @foreach(['normal' => 'Normal','urgent' => 'Urgent'] as $key => $value)
+                                        <option value="{{ $key }}" {{ old('priority', 'normal') == $key ? 'selected' : '' }}>
+                                            {{ $value }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('priority')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label for="keperluan" class="form-label">Keperluan</label>
+                                <textarea class="form-control @error('keperluan') is-invalid @enderror" 
+                                          id="keperluan" name="keperluan" rows="3" 
+                                          placeholder="Jelaskan keperluan permintaan barang...">{{ old('keperluan') }}</textarea>
+                                @error('keperluan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
 

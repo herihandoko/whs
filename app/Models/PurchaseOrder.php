@@ -31,6 +31,7 @@ class PurchaseOrder extends Model
         'keterangan',
         'remarks',
         'payment_remarks',
+        'attendance',
         'ppn_percentage',
         'pph23_amount',
         'discount_percentage',
@@ -44,6 +45,7 @@ class PurchaseOrder extends Model
         'total_amount',
         'currency',
         'lokasi_id',
+        'delivery_location_id',
         'created_by',
         'updated_by',
         'deleted_by',
@@ -52,7 +54,9 @@ class PurchaseOrder extends Model
         'acknowledged_by',
         'acknowledged_at',
         'rejected_by',
-        'rejected_at'
+        'rejected_at',
+        'confirmed_by',
+        'confirmed_at'
     ];
 
     protected $casts = [
@@ -73,6 +77,7 @@ class PurchaseOrder extends Model
         'approved_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'rejected_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
 
     // Status Constants
@@ -83,6 +88,7 @@ class PurchaseOrder extends Model
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
     const STATUS_PROCESSED = 'processed';
+    const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
 
@@ -103,6 +109,7 @@ class PurchaseOrder extends Model
             self::STATUS_APPROVED => 'Approved',
             self::STATUS_REJECTED => 'Rejected',
             self::STATUS_PROCESSED => 'Processed',
+            self::STATUS_PENDING_CONFIRMATION => 'Pending Confirmation',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
         ];
@@ -112,9 +119,9 @@ class PurchaseOrder extends Model
     public static function getPriorityLabels()
     {
         return [
-            self::PRIORITY_LOW => 'Low',
+            // self::PRIORITY_LOW => 'Low',
             self::PRIORITY_NORMAL => 'Normal',
-            self::PRIORITY_HIGH => 'High',
+            // self::PRIORITY_HIGH => 'High',
             self::PRIORITY_URGENT => 'Urgent',
         ];
     }
@@ -142,6 +149,7 @@ class PurchaseOrder extends Model
             self::STATUS_APPROVED => 'badge-light-success',
             self::STATUS_REJECTED => 'badge-light-danger',
             self::STATUS_PROCESSED => 'badge-light-primary',
+            self::STATUS_PENDING_CONFIRMATION => 'badge-light-warning',
             self::STATUS_CLOSED => 'badge-light-dark',
             self::STATUS_CANCELLED => 'badge-light-danger',
         ];
@@ -171,6 +179,11 @@ class PurchaseOrder extends Model
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
+
+    public function deliveryLocation()
+    {
+        return $this->belongsTo(MasterDataLokasi::class, 'delivery_location_id');
     }
 
     public function supplier()
@@ -226,6 +239,11 @@ class PurchaseOrder extends Model
     public function rejector()
     {
         return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    public function confirmer()
+    {
+        return $this->belongsTo(User::class, 'confirmed_by');
     }
 
     // Activity Log
@@ -372,5 +390,112 @@ class PurchaseOrder extends Model
     public function scopeByLokasi($query)
     {
         return $query->where('lokasi_id', auth()->user()->id_lokasi);
+    }
+
+    // Additional helper methods
+    public function isOverdue()
+    {
+        return $this->tanggal_dibutuhkan < now()->toDateString() && 
+               !in_array($this->status, [self::STATUS_CLOSED, self::STATUS_CANCELLED]);
+    }
+
+    public function getDaysUntilDue()
+    {
+        $dueDate = Carbon::parse($this->tanggal_dibutuhkan);
+        $today = Carbon::today();
+        return $dueDate->diffInDays($today, false);
+    }
+
+    public function getProgressPercentage()
+    {
+        $statusOrder = [
+            self::STATUS_DRAFT => 0,
+            self::STATUS_SUBMITTED => 20,
+            self::STATUS_ACKNOWLEDGED => 40,
+            self::STATUS_APPROVED => 60,
+            self::STATUS_PROCESSED => 80,
+            self::STATUS_CLOSED => 100,
+        ];
+
+        return $statusOrder[$this->status] ?? 0;
+    }
+
+    public function canCreateDeliveryOrder()
+    {
+        return $this->status === self::STATUS_APPROVED && 
+               $this->deliveryOrders()->where('status', '!=', 'cancelled')->count() === 0;
+    }
+
+    public function hasActiveDeliveryOrders()
+    {
+        return $this->deliveryOrders()
+            ->whereNotIn('status', ['closed', 'cancelled'])
+            ->exists();
+    }
+
+    public function getTotalDeliveredQuantity()
+    {
+        return $this->deliveryOrders()
+            ->where('status', 'received')
+            ->with('details')
+            ->get()
+            ->sum(function($do) {
+                return $do->details->sum('qty_received');
+            });
+    }
+
+    public function getRemainingQuantity()
+    {
+        $orderedQty = $this->details->sum('qty_ordered');
+        $deliveredQty = $this->getTotalDeliveredQuantity();
+        return max(0, $orderedQty - $deliveredQty);
+    }
+
+    public function getCompletionPercentage()
+    {
+        $orderedQty = $this->details->sum('qty_ordered');
+        if ($orderedQty == 0) return 0;
+        
+        $deliveredQty = $this->getTotalDeliveredQuantity();
+        return min(100, round(($deliveredQty / $orderedQty) * 100, 2));
+    }
+
+    // Notification methods
+    public function shouldNotifyApprover()
+    {
+        return $this->status === self::STATUS_SUBMITTED && 
+               $this->priority === self::PRIORITY_URGENT;
+    }
+
+    public function shouldNotifyCreator()
+    {
+        return in_array($this->status, [self::STATUS_APPROVED, self::STATUS_REJECTED]) &&
+               $this->created_by !== auth()->id();
+    }
+
+    // Financial calculations
+    public function getTotalWithTax()
+    {
+        return $this->calculated_grand_total;
+    }
+
+    public function getOutstandingAmount()
+    {
+        $totalInvoiced = $this->purchaseInvoices()
+            ->where('status', '!=', 'cancelled')
+            ->sum('total_amount');
+        
+        return max(0, $this->calculated_grand_total - $totalInvoiced);
+    }
+
+    // Relationship for Purchase Invoices
+    public function purchaseInvoices()
+    {
+        return $this->hasMany(PurchaseInvoice::class, 'purchase_order_id');
+    }
+
+    public function goodsReceipts()
+    {
+        return $this->hasMany(GoodsReceipt::class, 'purchase_order_id');
     }
 } 

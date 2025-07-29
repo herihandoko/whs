@@ -5,8 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Inventory extends Model
 {
@@ -59,104 +59,6 @@ class Inventory extends Model
         return $this->belongsTo(User::class, 'deleted_by');
     }
 
-    // Scopes
-    public function scopeByLokasi($query, $lokasiId = null)
-    {
-        if ($lokasiId) {
-            return $query->where('lokasi_id', $lokasiId);
-        }
-        return $query;
-    }
-
-    public function scopeAvailable($query)
-    {
-        return $query->whereRaw('quantity > min_stock');
-    }
-
-    public function scopeLowStock($query)
-    {
-        return $query->whereRaw('quantity <= min_stock');
-    }
-
-    public function scopeOutOfStock($query)
-    {
-        return $query->where('quantity', 0);
-    }
-
-    // Methods
-    public function isLowStock()
-    {
-        return $this->quantity <= $this->min_stock;
-    }
-
-    public function isOutOfStock()
-    {
-        return $this->quantity <= 0;
-    }
-
-    public function getStockStatusAttribute()
-    {
-        if ($this->isOutOfStock()) {
-            return 'out_of_stock';
-        } elseif ($this->isLowStock()) {
-            return 'low_stock';
-        } else {
-            return 'available';
-        }
-    }
-
-    public function getStockStatusTextAttribute()
-    {
-        switch ($this->stock_status) {
-            case 'out_of_stock':
-                return 'Habis';
-            case 'low_stock':
-                return 'Stok Menipis';
-            default:
-                return 'Tersedia';
-        }
-    }
-
-    // Stock operations
-    public function addStock($quantity, $keterangan = null)
-    {
-        $this->increment('quantity', $quantity);
-        
-        // Log the stock addition
-        activity()
-            ->performedOn($this)
-            ->log("Stock added: +{$quantity} {$this->unit}");
-    }
-
-    public function reduceStock($quantity, $keterangan = null)
-    {
-        if ($this->quantity >= $quantity) {
-            $this->decrement('quantity', $quantity);
-            
-            // Log the stock reduction
-            activity()
-                ->performedOn($this)
-                ->log("Stock reduced: -{$quantity} {$this->unit}");
-                
-            return true;
-        }
-        
-        return false; // Insufficient stock
-    }
-
-    public function setStock($quantity, $keterangan = null)
-    {
-        $oldQuantity = $this->quantity;
-        $this->update(['quantity' => $quantity]);
-        
-        // Log the stock change
-        $difference = $quantity - $oldQuantity;
-        $action = $difference > 0 ? "Stock added: +{$difference}" : "Stock reduced: {$difference}";
-        activity()
-            ->performedOn($this)
-            ->log($action . " {$this->unit}");
-    }
-
     // Activity Log
     public function getActivitylogOptions(): LogOptions
     {
@@ -174,30 +76,130 @@ class Inventory extends Model
             ->dontSubmitEmptyLogs();
     }
 
-    // Static methods
-    public static function getStockBySparepartAndLocation($sparepartId, $lokasiId)
+    // Scopes
+    public function scopeByLokasi($query, $lokasiId = null)
     {
-        return static::where('sparepart_id', $sparepartId)
-            ->where('lokasi_id', $lokasiId)
-            ->first();
+        if ($lokasiId) {
+            return $query->where('lokasi_id', $lokasiId);
+        }
+        
+        $user = auth()->user();
+        if ($user && $user->id_lokasi) {
+            return $query->where('lokasi_id', $user->id_lokasi);
+        }
+        
+        return $query;
     }
 
-    public static function getCurrentStock($sparepartId, $lokasiId)
+    public function scopeInStock($query)
     {
-        $inventory = static::getStockBySparepartAndLocation($sparepartId, $lokasiId);
-        return $inventory ? $inventory->quantity : 0;
+        return $query->where('quantity', '>', 0);
     }
 
-    public static function createOrUpdateStock($sparepartId, $lokasiId, $quantity, $minStock = 0, $maxStock = null)
+    public function scopeLowStock($query)
     {
-        return static::updateOrCreate(
-            ['sparepart_id' => $sparepartId, 'lokasi_id' => $lokasiId],
-            [
-                'quantity' => $quantity,
-                'min_stock' => $minStock,
-                'max_stock' => $maxStock,
-                'created_by' => auth()->id()
-            ]
-        );
+        return $query->whereRaw('quantity <= min_stock');
+    }
+
+    public function scopeOutOfStock($query)
+    {
+        return $query->where('quantity', '<=', 0);
+    }
+
+    // Helper Methods
+    public function isInStock()
+    {
+        return $this->quantity > 0;
+    }
+
+    public function isLowStock()
+    {
+        return $this->quantity <= $this->min_stock;
+    }
+
+    public function isOutOfStock()
+    {
+        return $this->quantity <= 0;
+    }
+
+    public function getStockStatusAttribute()
+    {
+        if ($this->isOutOfStock()) {
+            return 'out_of_stock';
+        } elseif ($this->isLowStock()) {
+            return 'low_stock';
+        } else {
+            return 'in_stock';
+        }
+    }
+
+    public function getStockStatusLabelAttribute()
+    {
+        $labels = [
+            'out_of_stock' => 'Out of Stock',
+            'low_stock' => 'Low Stock',
+            'in_stock' => 'In Stock'
+        ];
+        
+        return $labels[$this->stock_status] ?? 'Unknown';
+    }
+
+    public function getStockStatusBadgeClassAttribute()
+    {
+        $classes = [
+            'out_of_stock' => 'badge-light-danger',
+            'low_stock' => 'badge-light-warning',
+            'in_stock' => 'badge-light-success'
+        ];
+        
+        return $classes[$this->stock_status] ?? 'badge-light-secondary';
+    }
+
+    // Stock Management Methods
+    public function addStock($quantity)
+    {
+        $this->quantity += $quantity;
+        $this->updated_by = auth()->id();
+        $this->save();
+        
+        activity()
+            ->performedOn($this)
+            ->log("Added {$quantity} stock to inventory");
+        
+        return $this;
+    }
+
+    public function reduceStock($quantity)
+    {
+        if ($this->quantity < $quantity) {
+            throw new \Exception("Insufficient stock. Available: {$this->quantity}, Requested: {$quantity}");
+        }
+        
+        $this->quantity -= $quantity;
+        $this->updated_by = auth()->id();
+        $this->save();
+        
+        activity()
+            ->performedOn($this)
+            ->log("Reduced {$quantity} stock from inventory");
+        
+        return $this;
+    }
+
+    public function setStock($quantity)
+    {
+        $oldQuantity = $this->quantity;
+        $this->quantity = $quantity;
+        $this->updated_by = auth()->id();
+        $this->save();
+        
+        $difference = $quantity - $oldQuantity;
+        $action = $difference > 0 ? "Added {$difference}" : "Reduced " . abs($difference);
+        
+        activity()
+            ->performedOn($this)
+            ->log("{$action} stock to inventory");
+        
+        return $this;
     }
 }

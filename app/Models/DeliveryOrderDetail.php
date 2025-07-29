@@ -16,6 +16,7 @@ class DeliveryOrderDetail extends Model
     
     protected $fillable = [
         'delivery_order_id',
+        'order_list_detail_id',
         'purchase_order_detail_id',
         'sparepart_id',
         'nomor_part',
@@ -45,6 +46,11 @@ class DeliveryOrderDetail extends Model
     public function deliveryOrder()
     {
         return $this->belongsTo(DeliveryOrder::class, 'delivery_order_id');
+    }
+
+    public function orderListDetail()
+    {
+        return $this->belongsTo(OrderListDetail::class, 'order_list_detail_id');
     }
 
     public function purchaseOrderDetail()

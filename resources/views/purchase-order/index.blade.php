@@ -14,6 +14,11 @@
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
+                        @can('purchase-order-list')
+                        <a href="{{ route('purchase-order.dashboard') }}" class="dt-button btn btn-info me-2">
+                            <i class="fas fa-chart-bar"></i> Dashboard
+                        </a>
+                        @endcan
                         @can('purchase-order-create')
                         <a href="{{ route('purchase-order.create') }}" class="dt-button create-new btn btn-primary">
                             <i class="fas fa-plus"></i> Buat PO
@@ -23,43 +28,153 @@
                 </div>
             </div>
             <div class="card-body">
+                <!-- Quick Stats -->
+                <div class="row mb-3">
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-warning">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'draft')->count() }}</h6>
+                                <small class="text-muted">Draft</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-info">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'submitted')->count() }}</h6>
+                                <small class="text-muted">Submitted</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-success">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'approved')->count() }}</h6>
+                                <small class="text-muted">Approved</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-danger">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'rejected')->count() }}</h6>
+                                <small class="text-muted">Rejected</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-primary">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'processed')->count() }}</h6>
+                                <small class="text-muted">Processed</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="card bg-light-dark">
+                            <div class="card-body p-2 text-center">
+                                <h6 class="mb-0">{{ $purchaseOrders->where('status', 'closed')->count() }}</h6>
+                                <small class="text-muted">Closed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="selectAll">
+                                <i class="fas fa-check-square"></i> Select All
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="deselectAll">
+                                <i class="fas fa-square"></i> Deselect All
+                            </button>
+                        </div>
+                        <span class="ms-2 text-muted" id="selectedCount">0 selected</span>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-success btn-sm" id="bulkSubmit" disabled>
+                                <i class="fas fa-paper-plane"></i> Bulk Submit
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="bulkApprove" disabled>
+                                <i class="fas fa-check"></i> Bulk Approve
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Data Table -->
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-striped">
-                        <thead>
+                        <thead class="table-light">
                             <tr>
+                                <th width="3%">
+                                    <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
+                                </th>
                                 <th width="5%">No</th>
-                                <th width="15%">Nomor PO</th>
-                                <th width="15%">Supplier</th>
-                                <th width="10%">Tanggal PO</th>
-                                <th width="10%">Status</th>
-                                <th width="8%">Priority</th>
-                                <th width="12%">Total Amount</th>
+                                <th width="12%">Nomor PO</th>
+                                <th width="12%">Supplier</th>
+                                <th width="8%">Tanggal PO</th>
+                                <th width="8%">Status</th>
+                                <th width="6%">Priority</th>
+                                <th width="10%">Total Amount</th>
+                                <th width="15%">Attendance</th>
                                 <th width="15%">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($purchaseOrders as $index => $po)
-                            <tr>
+                            <tr class="{{ $po->isOverdue() ? 'table-danger' : ($po->getDaysUntilDue() <= 3 && $po->getDaysUntilDue() > 0 ? 'table-warning' : '') }}">
+                                <td>
+                                    <input type="checkbox" class="form-check-input po-checkbox" value="{{ $po->id }}" 
+                                           data-status="{{ $po->status }}" data-priority="{{ $po->priority }}">
+                                </td>
                                 <td>{{ $index + 1 + ($purchaseOrders->currentPage() - 1) * $purchaseOrders->perPage() }}</td>
                                 <td>
                                     <a href="{{ route('purchase-order.show', $po->id) }}" class="text-primary fw-bold">
                                         {{ $po->nomor_po }}
                                     </a>
+                                    @if($po->isOverdue())
+                                    <br><small class="text-danger"><i class="fas fa-exclamation-triangle"></i> Overdue</small>
+                                    @elseif($po->getDaysUntilDue() <= 3 && $po->getDaysUntilDue() > 0)
+                                    <br><small class="text-warning"><i class="fas fa-clock"></i> Due in {{ $po->getDaysUntilDue() }} days</small>
+                                    @endif
                                 </td>
                                 <td>{{ $po->supplier->nama_supplier }}</td>
-                                <td>{{ $po->tanggal_po->format('d/m/Y') }}</td>
+                                <td>
+                                    {{ $po->tanggal_po->format('d/m/Y') }}
+                                    <br><small class="text-muted">Due: {{ $po->tanggal_dibutuhkan->format('d/m/Y') }}</small>
+                                </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $po->status_badge_class }}">
                                         {{ $po->status_label }}
                                     </span>
+                                    @if($po->hasActiveDeliveryOrders())
+                                    <br><small class="text-info"><i class="fas fa-truck"></i> Has DO</small>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $po->priority_badge_class }}">
                                         {{ $po->priority_label }}
                                     </span>
                                 </td>
-                                <td class="text-end">Rp {{ number_format($po->total_amount, 0, ',', '.') }}</td>
+                                <td class="text-end">
+                                    Rp {{ number_format($po->total_amount, 0, ',', '.') }}
+                                    @if($po->getCompletionPercentage() > 0)
+                                    <br><small class="text-success">{{ $po->getCompletionPercentage() }}% complete</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($po->attendance)
+                                        <span class="text-truncate d-inline-block" style="max-width: 150px;" title="{{ $po->attendance }}">
+                                            {{ Str::limit($po->attendance, 50) }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="dropdown">
                                         <button class="btn btn-sm dropdown-toggle" type="button" 
@@ -175,7 +290,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="text-center">Tidak ada data Purchase Order</td>
+                                <td colspan="9" class="text-center">Tidak ada data Purchase Order</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -192,4 +307,131 @@
         </div>
     </div>
 </div>
-@endsection 
+
+<!-- Bulk Actions Forms -->
+<form id="bulkSubmitForm" method="POST" action="{{ route('purchase-order.bulk-submit') }}" style="display: none;">
+    @csrf
+    <input type="hidden" name="po_ids" id="bulkSubmitIds">
+</form>
+
+<form id="bulkApproveForm" method="POST" action="{{ route('purchase-order.bulk-approve') }}" style="display: none;">
+    @csrf
+    <input type="hidden" name="po_ids" id="bulkApproveIds">
+</form>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const poCheckboxes = document.querySelectorAll('.po-checkbox');
+    const selectAllBtn = document.getElementById('selectAll');
+    const deselectAllBtn = document.getElementById('deselectAll');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const bulkSubmitBtn = document.getElementById('bulkSubmit');
+    const bulkApproveBtn = document.getElementById('bulkApprove');
+    const bulkSubmitForm = document.getElementById('bulkSubmitForm');
+    const bulkApproveForm = document.getElementById('bulkApproveForm');
+
+    // Select All Checkbox
+    selectAllCheckbox.addEventListener('change', function() {
+        poCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateSelectedCount();
+        updateBulkButtons();
+    });
+
+    // Individual Checkboxes
+    poCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateSelectAllCheckbox();
+            updateSelectedCount();
+            updateBulkButtons();
+        });
+    });
+
+    // Select All Button
+    selectAllBtn.addEventListener('click', function() {
+        poCheckboxes.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        selectAllCheckbox.checked = true;
+        updateSelectedCount();
+        updateBulkButtons();
+    });
+
+    // Deselect All Button
+    deselectAllBtn.addEventListener('click', function() {
+        poCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        selectAllCheckbox.checked = false;
+        updateSelectedCount();
+        updateBulkButtons();
+    });
+
+    // Bulk Submit Button
+    bulkSubmitBtn.addEventListener('click', function() {
+        const selectedIds = getSelectedIds();
+        if (selectedIds.length === 0) return;
+
+        if (confirm(`Yakin ingin submit ${selectedIds.length} PO yang dipilih?`)) {
+            document.getElementById('bulkSubmitIds').value = JSON.stringify(selectedIds);
+            bulkSubmitForm.submit();
+        }
+    });
+
+    // Bulk Approve Button
+    bulkApproveBtn.addEventListener('click', function() {
+        const selectedIds = getSelectedIds();
+        if (selectedIds.length === 0) return;
+
+        if (confirm(`Yakin ingin approve ${selectedIds.length} PO yang dipilih?`)) {
+            document.getElementById('bulkApproveIds').value = JSON.stringify(selectedIds);
+            bulkApproveForm.submit();
+        }
+    });
+
+    function updateSelectAllCheckbox() {
+        const checkedCount = document.querySelectorAll('.po-checkbox:checked').length;
+        const totalCount = poCheckboxes.length;
+        
+        if (checkedCount === 0) {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = false;
+        } else if (checkedCount === totalCount) {
+            selectAllCheckbox.checked = true;
+            selectAllCheckbox.indeterminate = false;
+        } else {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = true;
+        }
+    }
+
+    function updateSelectedCount() {
+        const selectedCount = document.querySelectorAll('.po-checkbox:checked').length;
+        selectedCountSpan.textContent = `${selectedCount} selected`;
+    }
+
+    function updateBulkButtons() {
+        const selectedCheckboxes = document.querySelectorAll('.po-checkbox:checked');
+        const canSubmit = Array.from(selectedCheckboxes).some(cb => cb.dataset.status === 'draft');
+        const canApprove = Array.from(selectedCheckboxes).some(cb => 
+            ['submitted', 'acknowledged'].includes(cb.dataset.status)
+        );
+
+        bulkSubmitBtn.disabled = !canSubmit || selectedCheckboxes.length === 0;
+        bulkApproveBtn.disabled = !canApprove || selectedCheckboxes.length === 0;
+    }
+
+    function getSelectedIds() {
+        return Array.from(document.querySelectorAll('.po-checkbox:checked')).map(cb => cb.value);
+    }
+
+    // Initialize
+    updateSelectedCount();
+    updateBulkButtons();
+});
+</script>
+@endpush 

@@ -17,6 +17,7 @@ class DeliveryOrder extends Model
     
     protected $fillable = [
         'nomor_do',
+        'order_list_id',
         'purchase_order_id',
         'supplier_id',
         'supplier_name',
@@ -102,9 +103,9 @@ class DeliveryOrder extends Model
     public static function getPriorityLabels()
     {
         return [
-            self::PRIORITY_LOW => 'Low',
+            // self::PRIORITY_LOW => 'Low',
             self::PRIORITY_NORMAL => 'Normal',
-            self::PRIORITY_HIGH => 'High',
+            // self::PRIORITY_HIGH => 'High',
             self::PRIORITY_URGENT => 'Urgent',
         ];
     }
@@ -157,6 +158,11 @@ class DeliveryOrder extends Model
     public function details()
     {
         return $this->hasMany(DeliveryOrderDetail::class, 'delivery_order_id');
+    }
+
+    public function orderList()
+    {
+        return $this->belongsTo(OrderList::class, 'order_list_id');
     }
 
     public function purchaseOrder()

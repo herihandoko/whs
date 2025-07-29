@@ -22,6 +22,7 @@ class PermohonanBarang extends Model
         'unit_name',
         'serial_number',
         'keperluan',
+        'priority',
         'status',
         'requested_by',
         'requested_by_user_id',
@@ -57,6 +58,12 @@ class PermohonanBarang extends Model
     const STATUS_CANCELLED = 'cancelled';
     const STATUS_CLOSED = 'closed';
 
+    // Priority Constants
+    const PRIORITY_LOW = 'low';
+    const PRIORITY_NORMAL = 'normal';
+    const PRIORITY_HIGH = 'high';
+    const PRIORITY_URGENT = 'urgent';
+
     // Status Labels
     public static function getStatusLabels()
     {
@@ -71,10 +78,27 @@ class PermohonanBarang extends Model
         ];
     }
 
+    // Priority Labels
+    public static function getPriorityLabels()
+    {
+        return [
+            self::PRIORITY_LOW => 'Low',
+            self::PRIORITY_NORMAL => 'Normal',
+            self::PRIORITY_HIGH => 'High',
+            self::PRIORITY_URGENT => 'Urgent',
+        ];
+    }
+
     // Get Status Label
     public function getStatusLabelAttribute()
     {
         return self::getStatusLabels()[$this->status] ?? $this->status;
+    }
+
+    // Get Priority Label
+    public function getPriorityLabelAttribute()
+    {
+        return self::getPriorityLabels()[$this->priority] ?? $this->priority;
     }
 
     // Status Badge Classes
@@ -91,6 +115,19 @@ class PermohonanBarang extends Model
         ];
 
         return $classes[$this->status] ?? 'badge-light-secondary';
+    }
+
+    // Priority Badge Classes
+    public function getPriorityBadgeClassAttribute()
+    {
+        $classes = [
+            self::PRIORITY_LOW => 'badge-light-secondary',
+            self::PRIORITY_NORMAL => 'badge-light-info',
+            self::PRIORITY_HIGH => 'badge-light-warning',
+            self::PRIORITY_URGENT => 'badge-light-danger',
+        ];
+
+        return $classes[$this->priority] ?? 'badge-light-secondary';
     }
 
     // Relationships

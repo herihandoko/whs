@@ -57,6 +57,29 @@
                     <label class="form-label">Tanggal Dibuat</label>
                     <input type="date" class="form-control" name="created_at" value="{{ request('created_at') }}">
                 </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Due Date Filter</label>
+                    <select name="due_date_filter" class="form-control">
+                        <option value="">Semua</option>
+                        <option value="overdue" {{ request('due_date_filter') == 'overdue' ? 'selected' : '' }}>Overdue</option>
+                        <option value="due_soon" {{ request('due_date_filter') == 'due_soon' ? 'selected' : '' }}>Due Soon (≤3 days)</option>
+                        <option value="due_this_week" {{ request('due_date_filter') == 'due_this_week' ? 'selected' : '' }}>Due This Week</option>
+                        <option value="due_this_month" {{ request('due_date_filter') == 'due_this_month' ? 'selected' : '' }}>Due This Month</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Completion Status</label>
+                    <select name="completion_status" class="form-control">
+                        <option value="">Semua</option>
+                        <option value="not_started" {{ request('completion_status') == 'not_started' ? 'selected' : '' }}>Not Started (0%)</option>
+                        <option value="in_progress" {{ request('completion_status') == 'in_progress' ? 'selected' : '' }}>In Progress (1-99%)</option>
+                        <option value="completed" {{ request('completion_status') == 'completed' ? 'selected' : '' }}>Completed (100%)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Attendance</label>
+                    <input type="text" class="form-control" name="attendance" value="{{ request('attendance') }}" placeholder="Cari attendance...">
+                </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari

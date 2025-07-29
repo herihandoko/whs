@@ -41,7 +41,9 @@ class OrderList extends Model
 
     // Status Constants
     const STATUS_DRAFT = 'draft';
+    const STATUS_SUBMITTED = 'submitted';
     const STATUS_PROCESSED_TO_PO = 'processed_to_po';
+    const STATUS_PROCESSED_TO_DO = 'processed_to_do';
     const STATUS_OUTSTANDING_PO = 'outstanding_po';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
@@ -55,7 +57,9 @@ class OrderList extends Model
     {
         return [
             self::STATUS_DRAFT => 'Draft',
+            self::STATUS_SUBMITTED => 'Submitted',
             self::STATUS_PROCESSED_TO_PO => 'Processed to PO',
+            self::STATUS_PROCESSED_TO_DO => 'Processed to DO',
             self::STATUS_OUTSTANDING_PO => 'Outstanding PO',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
@@ -88,7 +92,9 @@ class OrderList extends Model
     {
         $classes = [
             self::STATUS_DRAFT => 'badge-light-secondary',
+            self::STATUS_SUBMITTED => 'badge-light-info',
             self::STATUS_PROCESSED_TO_PO => 'badge-light-success',
+            self::STATUS_PROCESSED_TO_DO => 'badge-light-success',
             self::STATUS_OUTSTANDING_PO => 'badge-light-warning',
             self::STATUS_CLOSED => 'badge-light-primary',
             self::STATUS_CANCELLED => 'badge-light-danger',
@@ -221,10 +227,26 @@ class OrderList extends Model
         return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
     }
 
+    // Check if OL can be submitted
+    public function canBeSubmitted()
+    {
+        return $this->status === self::STATUS_DRAFT;
+    }
+
+    // Submit OL to HO
+    public function submit()
+    {
+        if ($this->canBeSubmitted()) {
+            $this->update(['status' => self::STATUS_SUBMITTED]);
+            return true;
+        }
+        return false;
+    }
+
     // Check if OL can be closed
     public function canBeClosed()
     {
-        return in_array($this->status, [self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
     }
 
     // Auto close expired OLs
@@ -252,5 +274,44 @@ class OrderList extends Model
             $query->where('lokasi_id', $user->id_lokasi);
         }
         return $query;
+    }
+
+    // Check if OL can be used for PO creation
+    public function canBeUsedForPO()
+    {
+        // Check if OL is not expired
+        if ($this->isExpired()) {
+            return false;
+        }
+
+        // Check if OL has valid status
+        if (!in_array($this->status, [
+            self::STATUS_DRAFT,
+            self::STATUS_SUBMITTED,
+            self::STATUS_PROCESSED_TO_PO,
+            self::STATUS_OUTSTANDING_PO
+        ])) {
+            return false;
+        }
+
+        // Check if OL has remaining quantity
+        return $this->details->some(function($detail) {
+            return $detail->getRemainingQtyAttribute() > 0;
+        });
+    }
+
+    // Get remaining quantity for specific sparepart
+    public function getRemainingQtyForSparepart($sparepartId)
+    {
+        $detail = $this->details->where('sparepart_id', $sparepartId)->first();
+        return $detail ? $detail->getRemainingQtyAttribute() : 0;
+    }
+
+    // Get all items with remaining quantity
+    public function getItemsWithRemainingQty()
+    {
+        return $this->details->filter(function($detail) {
+            return $detail->getRemainingQtyAttribute() > 0;
+        });
     }
 } 

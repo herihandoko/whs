@@ -125,6 +125,13 @@
                                     <td>:</td>
                                     <td>{{ $permohonan->keperluan }}</td>
                                 </tr>
+                                <tr>
+                                    <td><strong>Priority</strong></td>
+                                    <td>:</td>
+                                    <td>
+                                        <span class="badge rounded-pill {{ $permohonan->priority_badge_class }} me-1">{{ $permohonan->priority_label }}</span>
+                                    </td>
+                                </tr>
                             </table>
                         </div>
                         <div class="col-md-6">
