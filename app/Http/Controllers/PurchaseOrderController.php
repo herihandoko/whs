@@ -240,7 +240,7 @@ class PurchaseOrderController extends Controller
         // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
             ->whereIn('status', [
-                OrderList::STATUS_DRAFT,
+                // OrderList::STATUS_DRAFT,
                 OrderList::STATUS_SUBMITTED,
                 OrderList::STATUS_PROCESSED_TO_PO,
                 OrderList::STATUS_OUTSTANDING_PO
