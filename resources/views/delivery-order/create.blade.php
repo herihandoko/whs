@@ -13,6 +13,32 @@
 .select2-container--default .select2-selection--single {
     padding-right: 0.75rem !important;
 }
+
+/* Auto-priority message styling */
+.auto-priority-message {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.alert-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* Priority select styling when auto-selected */
+#priority.auto-selected-urgent {
+    background-color: #fff3cd !important;
+    border-color: #ffc107 !important;
+    color: #856404 !important;
+}
+
+#priority.auto-selected-normal {
+    background-color: #d1ecf1 !important;
+    border-color: #bee5eb !important;
+    color: #0c5460 !important;
+}
 </style>
 @endpush
 
@@ -94,7 +120,8 @@
                                                 @foreach($orderLists ?? [] as $ol)
                                                     <option value="{{ $ol->id }}" 
                                                             data-site-lokasi-id="{{ $ol->lokasi_id }}"
-                                                            data-site-lokasi-nama="{{ $ol->lokasi->lokasi_nama ?? 'Unknown' }}">
+                                                            data-site-lokasi-nama="{{ $ol->lokasi->lokasi_nama ?? 'Unknown' }}"
+                                                            data-category="{{ $ol->category }}">
                                                         {{ $ol->nomor_ol }} - {{ $ol->unit_name }} ({{ $ol->lokasi->lokasi_nama ?? 'Unknown' }})
                                                     </option>
                                                 @endforeach
@@ -122,7 +149,8 @@
                                                     <option value="{{ $po->id }}" 
                                                             data-supplier-id="{{ $po->supplier_id }}" 
                                                             data-supplier-name="{{ $po->supplier_name }}"
-                                                            data-po-lokasi-id="{{ $po->lokasi_id }}">
+                                                            data-po-lokasi-id="{{ $po->lokasi_id }}"
+                                                            data-priority="{{ $po->priority }}">
                                                         {{ $po->nomor_po }} - {{ $po->supplier_name }} ({{ $po->lokasi->lokasi_nama ?? 'Unknown' }})
                                                     </option>
                                                 @endforeach
@@ -387,8 +415,9 @@ $(document).ready(function() {
         var data = e.params.data;
         var supplierId = $(this).find('option[value="' + data.id + '"]').data('supplier-id');
         var supplierName = $(this).find('option[value="' + data.id + '"]').data('supplier-name');
+        var poPriority = $(this).find('option[value="' + data.id + '"]').data('priority');
         
-        console.log('PO selected:', data.id, 'Supplier ID:', supplierId);
+        console.log('PO selected:', data.id, 'Supplier ID:', supplierId, 'Priority:', poPriority);
         
         if (supplierId) {
             $('#supplier_id').val(supplierId).trigger('change');
@@ -404,6 +433,18 @@ $(document).ready(function() {
             var currentUserLocationId = '{{ Auth::user()->id_lokasi }}';
             if (currentUserLocationId) {
                 $('#receiving_lokasi_id').val(currentUserLocationId).trigger('change');
+            }
+            
+            // Auto-set priority from PO
+            if (poPriority) {
+                $('#priority').val(poPriority);
+                $('#priority').removeClass('auto-selected-urgent auto-selected-normal');
+                if (poPriority === 'urgent') {
+                    $('#priority').addClass('auto-selected-urgent');
+                } else {
+                    $('#priority').addClass('auto-selected-normal');
+                }
+                showAutoPriorityMessage('Priority set to ' + poPriority + ' based on selected Purchase Order');
             }
         } else {
             $('#supplier_id').val('').trigger('change');
@@ -422,8 +463,9 @@ $(document).ready(function() {
         var data = e.params.data;
         var siteLokasiId = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-id');
         var siteLokasiNama = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-nama');
+        var olCategory = $(this).find('option[value="' + data.id + '"]').data('category');
         
-        console.log('OL selected:', data.id, 'Site Lokasi:', siteLokasiNama);
+        console.log('OL selected:', data.id, 'Site Lokasi:', siteLokasiNama, 'Category:', olCategory);
         
         // Auto-fill receiving location as site location
         if (siteLokasiId) {
@@ -434,6 +476,19 @@ $(document).ready(function() {
         var hoLokasiId = '{{ Auth::user()->id_lokasi }}';
         if (hoLokasiId) {
             $('#sending_lokasi_id').val(hoLokasiId).trigger('change');
+        }
+        
+        // Auto-set priority from OL category
+        if (olCategory) {
+            var priority = (olCategory === 'urgent') ? 'urgent' : 'normal';
+            $('#priority').val(priority);
+            $('#priority').removeClass('auto-selected-urgent auto-selected-normal');
+            if (priority === 'urgent') {
+                $('#priority').addClass('auto-selected-urgent');
+            } else {
+                $('#priority').addClass('auto-selected-normal');
+            }
+            showAutoPriorityMessage('Priority set to ' + priority + ' based on selected Order List category');
         }
         
         loadOLDetails(data.id);
@@ -556,6 +611,36 @@ $(document).ready(function() {
             currency: 'IDR'
         }).format(amount);
     }
+
+    // Auto-priority message functions
+    function showAutoPriorityMessage(message) {
+        // Remove existing message
+        $('.auto-priority-message').remove();
+        
+        // Create new message
+        var messageDiv = $('<div class="alert alert-info alert-sm auto-priority-message mt-2">' +
+            '<i data-feather="info" class="me-1" style="width: 14px; height: 14px;"></i>' +
+            message +
+            '</div>');
+        
+        // Insert after priority select
+        var prioritySelect = $('#priority');
+        if (prioritySelect && prioritySelect.parentNode) {
+            prioritySelect.parent().append(messageDiv);
+        }
+        
+        // Auto-hide message after 5 seconds
+        setTimeout(function() {
+            $('.auto-priority-message').fadeOut();
+        }, 5000);
+    }
+
+    // Add event listener for priority select to allow manual override
+    $('#priority').on('change', function() {
+        // Remove auto-priority message and styling when user manually changes priority
+        $('.auto-priority-message').remove();
+        $(this).removeClass('auto-selected-urgent auto-selected-normal');
+    });
 
     // Debug form submission
     $('#do-form').on('submit', function(e) {

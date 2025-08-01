@@ -888,6 +888,7 @@ class DeliveryOrderController extends Controller
                 'nomor_po' => $po->nomor_po,
                 'supplier_id' => $po->supplier_id,
                 'supplier_name' => $po->supplier_name,
+                'priority' => $po->priority,
                 'total_amount' => $po->total_amount,
             ],
             'details' => $details
@@ -945,6 +946,7 @@ class DeliveryOrderController extends Controller
                     'id' => $orderList->id,
                     'nomor_ol' => $orderList->nomor_ol,
                     'unit_name' => $orderList->unit_name,
+                    'category' => $orderList->category,
                     'lokasi_nama' => $orderList->lokasi ? $orderList->lokasi->lokasi_nama : 'Unknown',
                 ],
                 'details' => $details
