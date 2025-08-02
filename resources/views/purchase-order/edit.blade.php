@@ -808,7 +808,7 @@
         </td>
         <td>
             <input type="text" class="form-control qty-requested" 
-                   name="details[{index}][qty_requested]" min="1" required
+                   name="details[{index}][qty_requested]" min="1" required readonly
                    oninput="formatNumberInput(this)">
         </td>
         <td>
