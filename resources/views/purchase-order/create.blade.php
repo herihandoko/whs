@@ -527,15 +527,16 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group-enhanced">
-                                    <label for="pph23_amount" class="form-label-enhanced">
-                                        <i data-feather="minus-circle" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPH23
+                                    <label for="pph23_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPH23 (%)
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('pph23_amount') is-invalid @enderror" 
-                                           id="pph23_amount" name="pph23_amount" 
-                                           value="{{ old('pph23_amount', 0) }}" placeholder="0" 
-                                           oninput="formatNumberInput(this)">
-                                    @error('pph23_amount')
+                                    <input type="number" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" 
+                                           id="pph23_percentage" name="pph23_percentage" 
+                                           value="{{ old('pph23_percentage', 0) }}" placeholder="0" 
+                                           min="0" max="100" step="0.01"
+                                           onchange="calculateTotal()">
+                                    @error('pph23_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -1433,18 +1434,18 @@ function calculateFinancialComponents(subtotal) {
     const discountPercentageElement = document.getElementById('discount_percentage');
     const discountAmountElement = document.getElementById('discount_amount');
     const ppnPercentageElement = document.getElementById('ppn_percentage');
-    const pph23AmountElement = document.getElementById('pph23_amount');
+    const pph23PercentageElement = document.getElementById('pph23_percentage');
     
     const discountPercentage = discountPercentageElement ? parseFloat(discountPercentageElement.value) || 0 : 0;
     const discountAmount = discountAmountElement ? parseFloat(discountAmountElement.value) || 0 : 0;
     const ppnPercentage = ppnPercentageElement ? parseFloat(ppnPercentageElement.value) || 0 : 0;
-    const pph23Amount = pph23AmountElement ? parseFloat(pph23AmountElement.value) || 0 : 0;
+    const pph23Percentage = pph23PercentageElement ? parseFloat(pph23PercentageElement.value) || 0 : 0;
     
     // Validate inputs
     const validatedDiscountPercentage = Math.max(0, Math.min(100, discountPercentage));
     const validatedDiscountAmount = Math.max(0, discountAmount);
     const validatedPpnPercentage = Math.max(0, Math.min(100, ppnPercentage));
-    const validatedPph23Amount = Math.max(0, pph23Amount);
+    const validatedPph23Percentage = Math.max(0, Math.min(100, pph23Percentage));
     
     // Update field values if they were invalid
     if (discountPercentageElement && discountPercentage !== validatedDiscountPercentage) {
@@ -1456,8 +1457,8 @@ function calculateFinancialComponents(subtotal) {
     if (ppnPercentageElement && ppnPercentage !== validatedPpnPercentage) {
         ppnPercentageElement.value = validatedPpnPercentage;
     }
-    if (pph23AmountElement && pph23Amount !== validatedPph23Amount) {
-        pph23AmountElement.value = validatedPph23Amount;
+    if (pph23PercentageElement && pph23Percentage !== validatedPph23Percentage) {
+        pph23PercentageElement.value = validatedPph23Percentage;
     }
     
     // Calculate discount
@@ -1468,14 +1469,17 @@ function calculateFinancialComponents(subtotal) {
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
     
     // Calculate PPN (from subtotal after discount)
-    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
-    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 12)) * 0.12;
+    // Formula: PPN = subtotal_after_discount × (11/12) × (ppn_selected / 100)
+    const ppnAmount = (subtotalAfterDiscount * (11/12) * (validatedPpnPercentage / 100));
+    
+    // Calculate PPH 23 based on percentage
+    const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
     
     // Calculate grand total
-    const grandTotal = subtotalAfterDiscount + ppnAmount;
+    const grandTotal = subtotalAfterDiscount + ppnAmount + pph23Amount;
     
     // Update display elements
-    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, validatedPph23Amount, grandTotal);
+    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
 }
 
 // Update financial display
@@ -1515,6 +1519,7 @@ function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDisco
         { name: 'calculated_discount_total', value: totalDiscount },
         { name: 'calculated_subtotal_after_discount', value: subtotalAfterDiscount },
         { name: 'calculated_ppn_amount', value: ppnAmount },
+        { name: 'calculated_pph23_amount', value: pph23Amount },
         { name: 'calculated_grand_total', value: grandTotal }
     ];
     
@@ -1879,11 +1884,11 @@ function addItemFromOrderList(item, olId) {
         row.classList.add('ol-item-' + item.processing_status);
         row.setAttribute('data-processing-status', item.processing_status);
         
-        // Add visual indicator for processing status
-        const statusCell = document.createElement('td');
-        statusCell.className = 'processing-status';
-        statusCell.innerHTML = getProcessingStatusBadge(item.processing_status, item.qty_po, item.remaining_qty);
-        row.appendChild(statusCell);
+        // Update existing processing status cell
+        const statusCell = row.querySelector('.processing-status');
+        if (statusCell) {
+            statusCell.innerHTML = getProcessingStatusBadge(item.processing_status, item.qty_po, item.remaining_qty);
+        }
     }
     
     tbody.appendChild(clone);
@@ -2472,7 +2477,7 @@ function attachFinancialFieldListeners() {
         'discount_percentage',
         'discount_amount', 
         'ppn_percentage',
-        'pph23_amount'
+                    'pph23_percentage'
     ];
     
     financialFields.forEach(fieldId => {
@@ -2791,7 +2796,7 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Form submit triggered - unformatting number inputs');
             
             // Unformat all number inputs before submission
-            const numberInputs = document.querySelectorAll('.nominal-biaya, .qty-ordered, .unit-price, .total-price, #discount_amount, #pph23_amount, .qty-requested');
+            const numberInputs = document.querySelectorAll('.nominal-biaya, .qty-ordered, .unit-price, .total-price, #discount_amount, .qty-requested, #pph23_percentage');
             console.log('Found number inputs:', numberInputs.length);
             
             numberInputs.forEach(input => {
@@ -2870,9 +2875,9 @@ function calculateTotal() {
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
     
     // Calculate PPN
-    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
+    // Formula: PPN = subtotal_after_discount × (11/12) × (ppn_selected / 100)
     const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
-    const ppnAmount = (subtotalAfterDiscount * (ppnPercentage / 12)) * 0.12;
+    const ppnAmount = (subtotalAfterDiscount * (11/12) * (ppnPercentage / 100));
     
     // Calculate biaya tambahan
     let totalBiayaTambahan = 0;
@@ -2881,20 +2886,21 @@ function calculateTotal() {
         totalBiayaTambahan += nominal;
     });
     
+    // Calculate PPH 23 based on percentage
+    const pph23Percentage = parseFloat(document.getElementById('pph23_percentage').value) || 0;
+    const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
+    
     // Calculate grand total
-    const grandTotal = subtotalAfterDiscount + ppnAmount + totalBiayaTambahan;
+    const grandTotal = subtotalAfterDiscount + ppnAmount + totalBiayaTambahan + pph23Amount;
     
     // Update displays with proper formatting
     document.getElementById('subtotalDisplay').textContent = 'Rp ' + formatNumber(subtotal.toString());
     document.getElementById('discountDisplay').textContent = 'Rp ' + formatNumber(totalDiscount.toString());
     document.getElementById('subtotalAfterDiscountDisplay').textContent = 'Rp ' + formatNumber(subtotalAfterDiscount.toString());
-    document.getElementById('ppnDisplay').textContent = 'Rp ' + formatNumber(ppnAmount.toString());
+    document.getElementById('ppnDisplay').textContent = 'Rp ' + ppnAmount.toLocaleString('id-ID');
+    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
     document.getElementById('biayaTambahanDisplay').textContent = 'Rp ' + formatNumber(totalBiayaTambahan.toString());
     document.getElementById('grandTotalDisplay').textContent = 'Rp ' + formatNumber(grandTotal.toString());
-    
-    // Update PPH 23 display
-    const pph23Amount = parseFloat(unformatNumber(document.getElementById('pph23_amount').value)) || 0;
-    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
 }
 
 // Auto-select delivery location based on user location

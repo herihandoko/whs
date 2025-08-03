@@ -63,7 +63,7 @@
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
-                                <th>Created At</th>
+                                <th>Updated At</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -141,7 +141,7 @@
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->details_count ?? 0 }}</td>
-                                <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
+                                <td>{{ $orderList->updated_at ? $orderList->updated_at->format('d/m/Y H:i') : '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">

@@ -101,6 +101,11 @@
                                 <td>:</td>
                                 <td>{{ $orderList->creator ? $orderList->creator->name : '-' }}</td>
                             </tr>
+                            <tr>
+                                <td><strong>Created At</strong></td>
+                                <td>:</td>
+                                <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
+                            </tr>
                         </table>
                     </div>
                 </div>

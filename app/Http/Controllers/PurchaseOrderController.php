@@ -41,7 +41,7 @@ class PurchaseOrderController extends Controller
         // Convert financial fields
         $financialFields = [
             'ppn_percentage',
-            'pph23_amount', 
+            'pph23_percentage', 
             'discount_percentage',
             'discount_amount'
         ];
@@ -50,8 +50,14 @@ class PurchaseOrderController extends Controller
             if ($request->has($field) && !empty($request->input($field))) {
                 $value = $request->input($field);
                 if (is_string($value)) {
-                    // Remove commas and dots, then convert to float
-                    $value = str_replace([',', '.'], '', $value);
+                    // For percentage fields, handle Indonesian format (comma as decimal separator)
+                    if (in_array($field, ['ppn_percentage', 'pph23_percentage', 'discount_percentage'])) {
+                        // Convert Indonesian format (5,00) to standard format (5.00)
+                        $value = str_replace(',', '.', $value);
+                    } else {
+                        // For amount fields, handle US format (comma as thousands separator)
+                        $value = str_replace(',', '', $value); // Remove thousands separator
+                    }
                     $value = floatval($value);
                 }
                 $request->merge([$field => $value]);
@@ -266,6 +272,14 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {
+        // Debug: Log incoming request data
+        \Log::info('PO CREATE: Request data received', [
+            'all_data' => $request->all(),
+            'pph23_percentage' => $request->input('pph23_percentage'),
+            'ppn_percentage' => $request->input('ppn_percentage'),
+            'details' => $request->input('details')
+        ]);
+        
         // Pre-process financial data to convert formatted numbers
         $this->convertFormattedNumbers($request);
         
@@ -286,7 +300,7 @@ class PurchaseOrderController extends Controller
             'payment_remarks' => 'nullable|string',
             'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
-            'pph23_amount' => 'nullable|numeric|min:0',
+            'pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
             'discount_amount' => 'nullable|numeric|min:0',
             'order_list_ids' => 'nullable|array',
@@ -349,7 +363,7 @@ class PurchaseOrderController extends Controller
             $discountPercentage = $request->discount_percentage ?? 0;
             $discountAmount = $request->discount_amount ?? 0;
             $ppnPercentage = $request->ppn_percentage ?? 0;
-            $pph23Amount = $request->pph23_amount ?? 0;
+            $pph23Percentage = $request->pph23_percentage ?? 0;
             
             // Calculate discount
             $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
@@ -396,7 +410,7 @@ class PurchaseOrderController extends Controller
                 'payment_remarks' => $request->payment_remarks,
                 'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
-                'pph23_amount' => $pph23Amount,
+                'pph23_percentage' => $pph23Percentage,
                 'discount_percentage' => $discountPercentage,
                 'discount_amount' => $discountAmount,
                 'calculated_subtotal' => $subtotal,
@@ -547,23 +561,33 @@ class PurchaseOrderController extends Controller
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
         // Get Order Lists that can be used for PO creation
+        // For edit, include already selected OLs even if fully processed
         $orderLists = OrderList::with(['details'])
             ->whereIn('status', [
                 OrderList::STATUS_DRAFT,
+                OrderList::STATUS_SUBMITTED,
                 OrderList::STATUS_PROCESSED_TO_PO,
                 OrderList::STATUS_OUTSTANDING_PO
             ])
-            ->where('masa_aktif', '>=', now()) // Belum expired
+            ->where(function($query) use ($purchaseOrder) {
+                $query->where('masa_aktif', '>=', now()) // Belum expired
+                      ->orWhereIn('id', $purchaseOrder->orderLists->pluck('id')); // Include already selected OLs
+            })
             ->orderBy('created_at', 'desc')
             ->get()
-            ->filter(function($ol) {
-                return $ol->canBeUsedForPO();
+            ->filter(function($ol) use ($purchaseOrder) {
+                // Include if can be used for PO OR if already selected in this PO
+                // For edit form, show all valid OLs even if none selected
+                return $ol->canBeUsedForPO() || $purchaseOrder->orderLists->contains($ol->id) || $ol->status === OrderList::STATUS_SUBMITTED;
             });
         $priorities = PurchaseOrder::getPriorityLabels();
+        
+        // Get all locations for delivery location selection
+        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
 
         $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
 
-        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities'));
+        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations'));
     }
 
     /**
@@ -571,6 +595,12 @@ class PurchaseOrderController extends Controller
      */
     public function update(Request $request, PurchaseOrder $purchaseOrder)
     {
+        \Log::info('PO UPDATE: Method called', [
+            'po_id' => $purchaseOrder->id,
+            'method' => $request->method(),
+            'url' => $request->url()
+        ]);
+        
         // Debug: Log incoming request data
         \Log::info('PO UPDATE: Request data received', [
             'po_id' => $purchaseOrder->id,
@@ -581,6 +611,13 @@ class PurchaseOrderController extends Controller
         
         // Pre-process all formatted numbers
         $this->convertFormattedNumbers($request);
+        
+        // Debug: Log PPH23 value after conversion
+        \Log::info('PO UPDATE: PPH23 after conversion', [
+            'pph23_percentage' => $request->input('pph23_percentage'),
+            'type' => gettype($request->input('pph23_percentage')),
+            'all_data' => $request->all()
+        ]);
         
         // Check if PO can be edited
         if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
@@ -600,12 +637,13 @@ class PurchaseOrderController extends Controller
             'tanggal_po' => 'required|date',
             'tanggal_dibutuhkan' => 'required|date|after_or_equal:tanggal_po',
             'priority' => 'required|in:' . implode(',', array_keys(PurchaseOrder::getPriorityLabels())),
+            'delivery_location_id' => 'required|exists:master_data_lokasi,id',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'payment_remarks' => 'nullable|string',
             'attendance' => 'nullable|string',
             'ppn_percentage' => 'nullable|numeric|min:0|max:100',
-            'pph23_amount' => 'nullable|numeric|min:0',
+            'pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
             'discount_amount' => 'nullable|numeric|min:0',
             'order_list_ids' => 'nullable|array',
@@ -639,17 +677,41 @@ class PurchaseOrderController extends Controller
 
         // Validate Order Lists if provided
         if ($request->filled('order_list_ids')) {
+            \Log::info('PO UPDATE: Validating Order Lists', [
+                'order_list_ids' => $request->order_list_ids
+            ]);
+            
             $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
+            $validOrderListIds = [];
             
             foreach ($orderLists as $ol) {
-                if (!$ol->canBeUsedForPO()) {
-                    return redirect()->back()
-                        ->withErrors(['order_list_ids' => "Order List {$ol->nomor_ol} tidak dapat digunakan karena sudah expired atau tidak memiliki quantity yang tersisa."])
-                        ->withInput();
+                \Log::info('PO UPDATE: Checking Order List', [
+                    'ol_id' => $ol->id,
+                    'ol_nomor' => $ol->nomor_ol,
+                    'can_be_used' => $ol->canBeUsedForPO(),
+                    'status' => $ol->status
+                ]);
+                
+                if ($ol->canBeUsedForPO()) {
+                    $validOrderListIds[] = $ol->id;
+                } else {
+                    \Log::warning('PO UPDATE: Order List cannot be used, removing from request', [
+                        'ol_id' => $ol->id,
+                        'ol_nomor' => $ol->nomor_ol,
+                        'status' => $ol->status
+                    ]);
                 }
             }
+            
+            // Update request with only valid Order Lists
+            $request->merge(['order_list_ids' => $validOrderListIds]);
+            
+            \Log::info('PO UPDATE: Valid Order Lists after filtering', [
+                'valid_order_list_ids' => $validOrderListIds
+            ]);
         }
 
+        \Log::info('PO UPDATE: Starting database transaction');
         DB::beginTransaction();
         try {
             // Get supplier info
@@ -664,7 +726,7 @@ class PurchaseOrderController extends Controller
             $discountPercentage = $request->discount_percentage ?? 0;
             $discountAmount = $request->discount_amount ?? 0;
             $ppnPercentage = $request->ppn_percentage ?? 0;
-            $pph23Amount = $request->pph23_amount ?? 0;
+            $pph23Percentage = $request->pph23_percentage ?? 0;
             
             // Calculate discount
             $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
@@ -675,6 +737,9 @@ class PurchaseOrderController extends Controller
             
             // Calculate PPN
             $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
+            
+            // Calculate PPH23
+            $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;
             
             // Calculate biaya tambahan
             $totalBiayaTambahan = 0;
@@ -687,7 +752,7 @@ class PurchaseOrderController extends Controller
             }
             
             // Calculate grand total (including biaya tambahan)
-            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $totalBiayaTambahan;
 
             // Check if jenis barang is "OTHERS" (manual input)
             $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
@@ -711,13 +776,14 @@ class PurchaseOrderController extends Controller
                 'payment_remarks' => $request->payment_remarks,
                 'attendance' => $request->attendance,
                 'ppn_percentage' => $ppnPercentage,
-                'pph23_amount' => $pph23Amount,
+                'pph23_percentage' => $pph23Percentage,
                 'discount_percentage' => $discountPercentage,
                 'discount_amount' => $discountAmount,
                 'calculated_subtotal' => $subtotal,
                 'calculated_discount_total' => $totalDiscount,
                 'calculated_subtotal_after_discount' => $subtotalAfterDiscount,
                 'calculated_ppn_amount' => $ppnAmount,
+                'calculated_pph23_amount' => $pph23Amount,
                 'calculated_grand_total' => $grandTotal,
                 'updated_by' => Auth::id(),
             ]);
@@ -795,6 +861,11 @@ class PurchaseOrderController extends Controller
             activity()
                 ->performedOn($purchaseOrder)
                 ->log('Purchase Order updated');
+
+            \Log::info('PO UPDATE: Success - redirecting to show page', [
+                'po_id' => $purchaseOrder->id,
+                'status' => $purchaseOrder->status
+            ]);
 
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('success', 'Purchase Order berhasil diperbarui.');
@@ -1278,7 +1349,7 @@ class PurchaseOrderController extends Controller
                 'qty_requested' => $detail->jumlah_permintaan,
                 'qty_ordered' => $remainingQty > 0 ? $remainingQty : 0, // Use remaining qty if available
                 'qty_po' => $detail->qty_po,
-                'remaining_qty' => $remainingQty,
+                'remaining_qty' => max(0, $remainingQty),
                 'is_fully_processed' => $isFullyProcessed,
                 'is_partially_processed' => $isPartiallyProcessed,
                 'processing_status' => $isFullyProcessed ? 'fully_processed' : ($isPartiallyProcessed ? 'partially_processed' : 'not_processed'),
