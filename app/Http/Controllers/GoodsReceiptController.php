@@ -117,7 +117,6 @@ class GoodsReceiptController extends Controller
         // Determine validation rules based on source
         $validationRules = [
             'tanggal_gr' => 'required|date',
-            'tanggal_penerimaan' => 'required|date|after_or_equal:tanggal_gr',
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
@@ -155,7 +154,7 @@ class GoodsReceiptController extends Controller
                     'supplier_phone' => $purchaseOrder->supplier_phone,
                     'supplier_email' => $purchaseOrder->supplier_email,
                     'tanggal_gr' => $request->tanggal_gr,
-                    'tanggal_penerimaan' => $request->tanggal_penerimaan,
+                    'tanggal_penerimaan' => $request->tanggal_gr, // Default sama dengan tanggal GR
                     'status' => GoodsReceipt::STATUS_DRAFT,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
@@ -207,7 +206,7 @@ class GoodsReceiptController extends Controller
                     'supplier_phone' => $deliveryOrder->supplier_phone,
                     'supplier_email' => $deliveryOrder->supplier_email,
                     'tanggal_gr' => $request->tanggal_gr,
-                    'tanggal_penerimaan' => $request->tanggal_penerimaan,
+                    'tanggal_penerimaan' => $request->tanggal_gr, // Default sama dengan tanggal GR
                     'status' => GoodsReceipt::STATUS_DRAFT,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
@@ -340,7 +339,6 @@ class GoodsReceiptController extends Controller
         // Determine validation rules based on GR source
         $validationRules = [
             'tanggal_gr' => 'required|date',
-            'tanggal_penerimaan' => 'required|date|after_or_equal:tanggal_gr',
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
@@ -367,7 +365,7 @@ class GoodsReceiptController extends Controller
             // Prepare update data
             $updateData = [
                 'tanggal_gr' => $request->tanggal_gr,
-                'tanggal_penerimaan' => $request->tanggal_penerimaan,
+                'tanggal_penerimaan' => $request->tanggal_gr, // Default sama dengan tanggal GR
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
@@ -571,7 +569,6 @@ class GoodsReceiptController extends Controller
             'inspection_notes' => 'nullable|string|max:1000',
             'details' => 'required|array',
             'details.*.id' => 'required|exists:goods_receipt_details,id',
-            'details.*.qty_inspected' => 'nullable|integer|min:0',
             'details.*.qty_accepted' => 'nullable|integer|min:0',
             'details.*.qty_rejected' => 'nullable|integer|min:0',
             'details.*.inspection_notes' => 'nullable|string',
@@ -596,11 +593,13 @@ class GoodsReceiptController extends Controller
             foreach ($request->details as $detailData) {
                 $detail = GoodsReceiptDetail::findOrFail($detailData['id']);
                 $qty_accepted = isset($detailData['qty_accepted']) && $detailData['qty_accepted'] !== '' ? $detailData['qty_accepted'] : 0;
+                $qty_rejected = $detail->qty_ordered - $qty_accepted; // Auto-calculate qty_rejected
+                
                 $detail->update([
-                    'qty_inspected' => isset($detailData['qty_inspected']) && $detailData['qty_inspected'] !== '' ? $detailData['qty_inspected'] : 0,
+                    'qty_inspected' => $detail->qty_ordered, // Set qty_inspected = qty_ordered (all items inspected)
                     'qty_accepted' => $qty_accepted,
                     'qty_received' => $qty_accepted, // Set qty_received = qty_accepted
-                    'qty_rejected' => isset($detailData['qty_rejected']) && $detailData['qty_rejected'] !== '' ? $detailData['qty_rejected'] : 0,
+                    'qty_rejected' => max(0, $qty_rejected), // Ensure qty_rejected is not negative
                     'inspection_notes' => $detailData['inspection_notes'] ?? null,
                     'updated_by' => Auth::id(),
                 ]);
@@ -905,6 +904,7 @@ class GoodsReceiptController extends Controller
                         'supplier_address' => $purchaseOrder->supplier_address,
                         'tanggal_po' => $purchaseOrder->tanggal_po,
                         'status' => $purchaseOrder->status,
+                        'priority' => $purchaseOrder->priority,
                         'total_amount' => $purchaseOrder->total_amount,
                     ],
                     'details' => $details

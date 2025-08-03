@@ -498,4 +498,24 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(GoodsReceipt::class, 'purchase_order_id');
     }
+
+    /**
+     * Check if PO has received Goods Receipt
+     */
+    public function hasReceivedGoodsReceipt()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_RECEIVED, GoodsReceipt::STATUS_INSPECTED])
+            ->exists();
+    }
+
+    /**
+     * Check if PO can be used for DO creation
+     */
+    public function canBeUsedForDO()
+    {
+        return $this->status === self::STATUS_APPROVED && 
+               $this->hasReceivedGoodsReceipt() &&
+               !$this->hasActiveDeliveryOrders();
+    }
 } 

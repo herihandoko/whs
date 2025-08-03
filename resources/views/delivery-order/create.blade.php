@@ -95,7 +95,7 @@
                                                 <label class="form-check-label" for="do_source_po">
                                                     <strong>Purchase Order (Stok HO Tidak Ada)</strong>
                                                     <br>
-                                                    <small class="text-muted">Site buat OL → Submit ke HO → HO cek stok → TIDAK ADA → Buat PO → Buat DO</small>
+                                                    <small class="text-muted">Site buat OL → Submit ke HO → HO cek stok → TIDAK ADA → Buat PO → GR (Barang Masuk) → Buat DO</small>
                                                 </label>
                                             </div>
                                         </div>

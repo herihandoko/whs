@@ -192,14 +192,6 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="tanggal_penerimaan" class="form-label">
-                                            Tanggal Penerimaan <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="date" class="form-control" id="tanggal_penerimaan" name="tanggal_penerimaan" value="{{ old('tanggal_penerimaan', $goodsReceipt->tanggal_penerimaan ? $goodsReceipt->tanggal_penerimaan->format('Y-m-d') : '') }}" required>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
                                         <label for="priority" class="form-label">
                                             Priority <span class="text-danger">*</span>
                                         </label>
@@ -215,6 +207,14 @@
                                         <small class="form-text text-muted">
                                             <i class="fas fa-info-circle"></i> Pilih prioritas berdasarkan urgensi kebutuhan
                                         </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="tanggal_gr" class="form-label">
+                                            Tanggal GR <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggal_gr" name="tanggal_gr" value="{{ old('tanggal_gr', $goodsReceipt->tanggal_gr ? $goodsReceipt->tanggal_gr->format('Y-m-d') : '') }}" required>
                                     </div>
                                 </div>
                             </div>
@@ -413,6 +413,8 @@
                 $('#priority').trigger('change');
             }
         });
+        
+
     });
 </script>
 @endpush 

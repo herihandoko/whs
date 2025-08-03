@@ -85,8 +85,8 @@ class DeliveryOrderController extends Controller
      */
     public function create()
     {
-        // Get approved PO that don't have DO yet (same location + cross-location)
-        $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier'])
+        // Get approved PO that have received GR and don't have DO yet (same location + cross-location)
+        $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
             ->where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('deliveryOrders')
             ->where(function($query) {
@@ -94,13 +94,17 @@ class DeliveryOrderController extends Controller
                       ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
             })
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($po) {
+                // Only include PO that have received Goods Receipt
+                return $po->hasReceivedGoodsReceipt();
+            });
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $priorities = DeliveryOrder::getPriorityLabels();
         $doNumber = DeliveryOrder::generateDONumber();
         
-        // Get Order Lists that can be used for DO creation (submitted OLs with available stock in HO)
+        // Get Order Lists that can be used for DO creation (submitted OLs with available stock in HO and not yet processed via PO)
         $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart.satuan'])
             ->where('status', \App\Models\OrderList::STATUS_SUBMITTED)
             ->where('lokasi_id', '!=', Auth::user()->id_lokasi) // Only OLs from other locations
@@ -109,10 +113,17 @@ class DeliveryOrderController extends Controller
             ->filter(function($ol) {
                 // Check if all items in OL have stock in HO
                 $inventoryService = app(\App\Services\InventoryService::class);
-                return $ol->details->every(function($detail) use ($inventoryService) {
+                $hasStock = $ol->details->every(function($detail) use ($inventoryService) {
                     $hoStock = $inventoryService->getStockInLocation($detail->sparepart_id, Auth::user()->id_lokasi);
                     return $hoStock && $hoStock->quantity > 0;
                 });
+                
+                // Check if OL has not been processed via PO (all items have remaining_qty > 0)
+                $notProcessedViaPO = $ol->details->every(function($detail) {
+                    return $detail->remaining_qty > 0;
+                });
+                
+                return $hasStock && $notProcessedViaPO;
             });
         
         // Get all locations for cross-location selection
