@@ -32,7 +32,8 @@ class OrderListController extends Controller
      */
     public function dashboard()
     {
-        $userLocationId = Auth::user()->id_lokasi;
+        $currentUser = Auth::user();
+        $userLocationId = $currentUser->id_lokasi;
         
         // Get current date and date ranges
         $now = Carbon::now();
@@ -40,42 +41,60 @@ class OrderListController extends Controller
         $startOfWeek = $now->copy()->startOfWeek();
         $thirtyDaysAgo = $now->copy()->subDays(30);
         
-        // Base query for current location
-        $baseQuery = OrderList::byLokasi();
+        // Base query - if user is HO, show all OL, otherwise filter by location
+        $baseQuery = OrderList::query();
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $baseQuery->byLokasi();
+        }
         
         // Overall Statistics
         $totalOrderLists = $baseQuery->count();
-        $totalItems = OrderListDetail::whereHas('orderList', function($q) use ($userLocationId) {
-            $q->where('lokasi_id', $userLocationId);
-        })->sum('jumlah_permintaan');
+        
+        // For total items, use the same logic as base query
+        $totalItemsQuery = OrderListDetail::whereHas('orderList', function($q) use ($currentUser) {
+            if (!$currentUser->roles->where('name', 'ho')->count()) {
+                $q->where('lokasi_id', $currentUser->id_lokasi);
+            }
+        });
+        $totalItems = $totalItemsQuery->sum('jumlah_permintaan');
+        
         // For now, we'll set total value to 0 since we don't have reliable price data
         // This can be enhanced later when price data is available
         $totalValue = 0;
         
-        // Status Distribution
-        $statusDistribution = DB::table('order_list')
+        // Status Distribution - use same logic as base query
+        $statusQuery = DB::table('order_list');
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $statusQuery->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        $statusDistribution = $statusQuery
             ->select('status', DB::raw('count(*) as count'))
-            ->where('lokasi_id', $userLocationId)
             ->groupBy('status')
             ->pluck('count', 'status')
             ->toArray();
         
-        // Category Distribution
-        $categoryDistribution = DB::table('order_list')
+        // Category Distribution - use same logic as base query
+        $categoryQuery = DB::table('order_list');
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $categoryQuery->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        $categoryDistribution = $categoryQuery
             ->select('category', DB::raw('count(*) as count'))
-            ->where('lokasi_id', $userLocationId)
             ->groupBy('category')
             ->pluck('count', 'category')
             ->toArray();
         
         // Monthly Trend (Last 12 months) - Using raw query to avoid GROUP BY issues
-        $monthlyTrend = DB::table('order_list')
+        $monthlyTrendQuery = DB::table('order_list');
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $monthlyTrendQuery->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        $monthlyTrend = $monthlyTrendQuery
             ->select(
                 DB::raw('YEAR(created_at) as year'),
                 DB::raw('MONTH(created_at) as month'),
                 DB::raw('count(*) as count')
             )
-            ->where('lokasi_id', $userLocationId)
             ->where('created_at', '>=', $now->copy()->subMonths(12))
             ->groupBy('year', 'month')
             ->orderBy('year', 'asc')
@@ -101,19 +120,25 @@ class OrderListController extends Controller
             ->get();
         
         // Top Units by Order Lists
-        $topUnits = DB::table('order_list')
+        $topUnitsQuery = DB::table('order_list');
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $topUnitsQuery->where('lokasi_id', $currentUser->id_lokasi);
+        }
+        $topUnits = $topUnitsQuery
             ->select('unit_name', DB::raw('count(*) as count'))
-            ->where('lokasi_id', $userLocationId)
             ->groupBy('unit_name')
             ->orderBy('count', 'desc')
             ->limit(10)
             ->get();
         
         // Top Spareparts by Quantity
-        $topSpareparts = DB::table('order_list_detail')
-            ->join('order_list', 'order_list_detail.order_list_id', '=', 'order_list.id')
+        $topSparepartsQuery = DB::table('order_list_detail')
+            ->join('order_list', 'order_list_detail.order_list_id', '=', 'order_list.id');
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $topSparepartsQuery->where('order_list.lokasi_id', $currentUser->id_lokasi);
+        }
+        $topSpareparts = $topSparepartsQuery
             ->select('order_list_detail.sparepart_id', DB::raw('sum(order_list_detail.jumlah_permintaan) as total_qty'))
-            ->where('order_list.lokasi_id', $userLocationId)
             ->groupBy('order_list_detail.sparepart_id')
             ->orderBy('total_qty', 'desc')
             ->limit(10)
@@ -182,9 +207,15 @@ class OrderListController extends Controller
      */
     public function index(Request $request)
     {
+        $currentUser = Auth::user();
+        
         $query = OrderList::with(['creator', 'details', 'lokasi'])
-            ->withCount('details')
-            ->byLokasi(); // Filter by current user's location
+            ->withCount('details');
+            
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $query->byLokasi(); // Filter by current user's location
+        }
 
         // Apply filters
         if ($request->filled('nomor_ol')) {
