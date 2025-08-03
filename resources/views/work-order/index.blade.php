@@ -52,6 +52,7 @@
                                 <th>Requested By</th>
                                 <th>Priority</th>
                                 <th>Status</th>
+                                <th>Processing Status</th>
                                 <th>Total Items</th>
                                 <th>Created At</th>
                                 <th>Acknowledged</th>
@@ -86,6 +87,19 @@
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
+                                </td>
+                                <td>
+                                    @if($workOrder->isProcessedInOrderList())
+                                        <span class="badge rounded-pill badge-light-success me-1">
+                                            <i data-feather="check-circle" class="me-1" style="width: 12px; height: 12px;"></i>
+                                            Processed
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill badge-light-secondary me-1">
+                                            <i data-feather="clock" class="me-1" style="width: 12px; height: 12px;"></i>
+                                            Pending
+                                        </span>
+                                    @endif
                                 </td>
                                 <td>{{ $workOrder->details_count ?? 0 }}</td>
                                 <td>{{ $workOrder->created_at ? \Carbon\Carbon::parse($workOrder->created_at)->format('d/m/Y H:i') : '-' }}</td>
@@ -176,7 +190,7 @@
                                                 @endcan
                                             @endif
 
-                                            @if($workOrder->status == 'approved')
+                                            @if($workOrder->status == 'approved' && !$workOrder->isProcessedInOrderList())
                                                 <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
                                                     <i data-feather="lock" class="me-50"></i>
                                                     <span>Close</span>
@@ -201,7 +215,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -248,6 +262,11 @@ function showCancelModal(workOrderId) {
     document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+// Initialize Feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
 }
 
 
