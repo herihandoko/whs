@@ -59,6 +59,7 @@
                                 <th>Serial Number</th>
                                 <th>Category</th>
                                 <th>Processing Status</th>
+                                <th>Status</th>
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
@@ -133,6 +134,9 @@
                                         }
                                     @endphp
                                     <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>
                                 </td>
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>

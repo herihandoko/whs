@@ -609,10 +609,10 @@ class OrderListController extends Controller
         }
         
         // Filter WO yang sudah pernah dipakai di OL lain
-        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
+        // $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
-            ->whereNotIn('id', $usedWOIds)
+            // ->whereNotIn('id', $usedWOIds)
             ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
             ->with(['details'])
             ->get();
