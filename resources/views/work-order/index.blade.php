@@ -215,7 +215,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="13" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

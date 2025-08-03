@@ -434,7 +434,8 @@
                                         <option value="">Pilih Lokasi Pengiriman</option>
                                         @foreach($locations as $location)
                                             <option value="{{ $location->id }}" 
-                                                    {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}>
+                                                    {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}
+                                                    data-user-location="{{ auth()->user()->id_lokasi == $location->id ? 'true' : 'false' }}">
                                                 {{ $location->lokasi_nama }}
                                             </option>
                                         @endforeach
@@ -1034,6 +1035,19 @@
 .order-list-item:hover {
     background-color: #f8f9fa;
     border-radius: 0.375rem;
+}
+
+/* Auto-location message styling */
+.auto-location-message {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.alert-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
 }
 
 .order-list-item[style*="display: none"] {
@@ -2882,5 +2896,60 @@ function calculateTotal() {
     const pph23Amount = parseFloat(unformatNumber(document.getElementById('pph23_amount').value)) || 0;
     document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
 }
+
+// Auto-select delivery location based on user location
+function autoSelectDeliveryLocation() {
+    const deliveryLocationSelect = document.getElementById('delivery_location_id');
+    if (deliveryLocationSelect && !deliveryLocationSelect.value) {
+        // Find option with user location
+        const userLocationOption = deliveryLocationSelect.querySelector('option[data-user-location="true"]');
+        if (userLocationOption) {
+            deliveryLocationSelect.value = userLocationOption.value;
+            showAutoLocationMessage('Lokasi pengiriman diset otomatis berdasarkan lokasi Anda');
+        }
+    }
+}
+
+// Show auto-location message
+function showAutoLocationMessage(message) {
+    // Remove existing message
+    $('.auto-location-message').remove();
+    
+    // Create new message
+    var messageDiv = $('<div class="alert alert-info alert-sm auto-location-message mt-2">' +
+        '<i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>' +
+        message +
+        '</div>');
+    
+    // Insert after delivery location select
+    var deliveryLocationSelect = $('#delivery_location_id');
+    if (deliveryLocationSelect && deliveryLocationSelect.parentNode) {
+        deliveryLocationSelect.parent().append(messageDiv);
+    }
+    
+    // Auto-hide message after 5 seconds
+    setTimeout(function() {
+        $('.auto-location-message').fadeOut();
+    }, 5000);
+}
+
+// Clear auto-location message
+function clearAutoLocationMessage() {
+    $('.auto-location-message').remove();
+}
+
+// Initialize auto-selection when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    autoSelectDeliveryLocation();
+    
+    // Add event listener for delivery location select to allow manual override
+    var deliveryLocationSelect = document.getElementById('delivery_location_id');
+    if (deliveryLocationSelect) {
+        deliveryLocationSelect.addEventListener('change', function() {
+            // Remove auto-location message when user manually changes
+            clearAutoLocationMessage();
+        });
+    }
+});
 </script>
 @endpush 
