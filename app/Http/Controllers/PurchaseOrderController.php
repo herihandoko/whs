@@ -32,7 +32,7 @@ class PurchaseOrderController extends Controller
         $this->middleware('permission:purchase-order-approve', ['only' => ['approve', 'reject']]);
         $this->middleware('permission:purchase-order-process', ['only' => ['process', 'close']]);
     }
-    
+
     /**
      * Convert formatted numbers to numeric values
      */
@@ -41,11 +41,11 @@ class PurchaseOrderController extends Controller
         // Convert financial fields
         $financialFields = [
             'ppn_percentage',
-            'pph23_percentage', 
+            'pph23_percentage',
             'discount_percentage',
             'discount_amount'
         ];
-        
+
         foreach ($financialFields as $field) {
             if ($request->has($field) && !empty($request->input($field))) {
                 $value = $request->input($field);
@@ -63,7 +63,7 @@ class PurchaseOrderController extends Controller
                 $request->merge([$field => $value]);
             }
         }
-        
+
         // Convert biaya tambahan nominal
         if ($request->has('biaya_tambahan')) {
             $biayaTambahan = $request->input('biaya_tambahan');
@@ -79,7 +79,7 @@ class PurchaseOrderController extends Controller
             }
             $request->merge(['biaya_tambahan' => $biayaTambahan]);
         }
-        
+
         // Convert detail items numeric fields
         if ($request->has('details')) {
             $details = $request->input('details');
@@ -105,6 +105,8 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
+        ini_set('memory_limit', '2048M');
+
         $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi'])
             ->byLokasi() // Filter by current user's location
             ->orderBy('created_at', 'desc');
@@ -137,7 +139,7 @@ class PurchaseOrderController extends Controller
         // Filter by date range
         if ($request->filled('date_range')) {
             $today = Carbon::today();
-            
+
             switch ($request->date_range) {
                 case 'today':
                     $query->whereDate('tanggal_po', $today);
@@ -172,7 +174,7 @@ class PurchaseOrderController extends Controller
         // Filter by due date
         if ($request->filled('due_date_filter')) {
             $today = Carbon::today();
-            
+
             switch ($request->due_date_filter) {
                 case 'overdue':
                     $query->where('tanggal_dibutuhkan', '<', $today)
@@ -242,7 +244,7 @@ class PurchaseOrderController extends Controller
         $satuan = \App\Models\MasterSatuan::orderBy('nama_satuan')->get();
         $merek = \App\Models\MasterMerek::orderBy('nama_merek')->get();
         $biayaTambahan = MasterBiayaTambahan::orderBy('nama_biaya')->get();
-        
+
         // Get Order Lists that can be used for PO creation
         $orderLists = OrderList::with(['details'])
             ->whereIn('status', [
@@ -257,10 +259,10 @@ class PurchaseOrderController extends Controller
             ->filter(function($ol) {
                 return $ol->canBeUsedForPO();
             });
-        
+
         // Get all locations for delivery location selection
         $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
-        
+
         $priorities = PurchaseOrder::getPriorityLabels();
         $poNumber = PurchaseOrder::generatePONumber();
 
@@ -279,14 +281,14 @@ class PurchaseOrderController extends Controller
             'ppn_percentage' => $request->input('ppn_percentage'),
             'details' => $request->input('details')
         ]);
-        
+
         // Pre-process financial data to convert formatted numbers
         $this->convertFormattedNumbers($request);
-        
+
         // Get jenis barang info for conditional validation
         $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
         $isOthers = ($jenisBarang->nama_jenis === 'OTHERS');
-        
+
         $validator = Validator::make($request->all(), [
             'nomor_po' => 'required|string|max:50|unique:purchase_orders,nomor_po',
             'supplier_id' => 'required|exists:master_supplier,id',
@@ -337,7 +339,7 @@ class PurchaseOrderController extends Controller
         // Validate Order Lists if provided
         if ($request->filled('order_list_ids')) {
             $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
-            
+
             foreach ($orderLists as $ol) {
                 if (!$ol->canBeUsedForPO()) {
                     return redirect()->back()
@@ -359,22 +361,22 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $subtotal += $detail['qty_ordered'] * $detail['unit_price'];
             }
-            
+
             $discountPercentage = $request->discount_percentage ?? 0;
             $discountAmount = $request->discount_amount ?? 0;
             $ppnPercentage = $request->ppn_percentage ?? 0;
             $pph23Percentage = $request->pph23_percentage ?? 0;
-            
+
             // Calculate discount
             $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
             $totalDiscount = $discountFromPercentage + $discountAmount;
-            
+
             // Calculate subtotal after discount
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
-            
+
             // Calculate PPN
             $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
-            
+
             // Calculate biaya tambahan
             $totalBiayaTambahan = 0;
             if ($request->filled('biaya_tambahan')) {
@@ -384,7 +386,7 @@ class PurchaseOrderController extends Controller
                     }
                 }
             }
-            
+
             // Calculate grand total (including biaya tambahan)
             $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
 
@@ -427,7 +429,7 @@ class PurchaseOrderController extends Controller
             // Create PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-                
+
                 if ($isManualInput) {
                     // Manual input for "OTHERS" jenis barang
                     PurchaseOrderDetail::create([
@@ -447,7 +449,7 @@ class PurchaseOrderController extends Controller
                     // Sparepart dropdown for other jenis barang
                     $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
                     $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
-                    
+
                     PurchaseOrderDetail::create([
                         'purchase_order_id' => $purchaseOrder->id,
                         'sparepart_id' => $detail['sparepart_id'],
@@ -467,7 +469,7 @@ class PurchaseOrderController extends Controller
             // Attach Order Lists if provided and update OL quantities
             if ($request->filled('order_list_ids')) {
                 $purchaseOrder->orderLists()->attach($request->order_list_ids);
-                
+
                 // Update OL quantities for items that came from OL
                 foreach ($request->details as $detail) {
                     if (isset($detail['sparepart_id']) && $detail['sparepart_id']) {
@@ -581,7 +583,7 @@ class PurchaseOrderController extends Controller
                 return $ol->canBeUsedForPO() || $purchaseOrder->orderLists->contains($ol->id) || $ol->status === OrderList::STATUS_SUBMITTED;
             });
         $priorities = PurchaseOrder::getPriorityLabels();
-        
+
         // Get all locations for delivery location selection
         $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
 
@@ -600,7 +602,7 @@ class PurchaseOrderController extends Controller
             'method' => $request->method(),
             'url' => $request->url()
         ]);
-        
+
         // Debug: Log incoming request data
         \Log::info('PO UPDATE: Request data received', [
             'po_id' => $purchaseOrder->id,
@@ -608,17 +610,17 @@ class PurchaseOrderController extends Controller
             'details' => $request->input('details'),
             'all_data' => $request->all()
         ]);
-        
+
         // Pre-process all formatted numbers
         $this->convertFormattedNumbers($request);
-        
+
         // Debug: Log PPH23 value after conversion
         \Log::info('PO UPDATE: PPH23 after conversion', [
             'pph23_percentage' => $request->input('pph23_percentage'),
             'type' => gettype($request->input('pph23_percentage')),
             'all_data' => $request->all()
         ]);
-        
+
         // Check if PO can be edited
         if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
@@ -680,10 +682,10 @@ class PurchaseOrderController extends Controller
             \Log::info('PO UPDATE: Validating Order Lists', [
                 'order_list_ids' => $request->order_list_ids
             ]);
-            
+
             $orderLists = OrderList::with(['details'])->whereIn('id', $request->order_list_ids)->get();
             $validOrderListIds = [];
-            
+
             foreach ($orderLists as $ol) {
                 \Log::info('PO UPDATE: Checking Order List', [
                     'ol_id' => $ol->id,
@@ -691,7 +693,7 @@ class PurchaseOrderController extends Controller
                     'can_be_used' => $ol->canBeUsedForPO(),
                     'status' => $ol->status
                 ]);
-                
+
                 if ($ol->canBeUsedForPO()) {
                     $validOrderListIds[] = $ol->id;
                 } else {
@@ -702,10 +704,10 @@ class PurchaseOrderController extends Controller
                     ]);
                 }
             }
-            
+
             // Update request with only valid Order Lists
             $request->merge(['order_list_ids' => $validOrderListIds]);
-            
+
             \Log::info('PO UPDATE: Valid Order Lists after filtering', [
                 'valid_order_list_ids' => $validOrderListIds
             ]);
@@ -722,25 +724,25 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $subtotal += $detail['qty_ordered'] * $detail['unit_price'];
             }
-            
+
             $discountPercentage = $request->discount_percentage ?? 0;
             $discountAmount = $request->discount_amount ?? 0;
             $ppnPercentage = $request->ppn_percentage ?? 0;
             $pph23Percentage = $request->pph23_percentage ?? 0;
-            
+
             // Calculate discount
             $discountFromPercentage = ($subtotal * $discountPercentage) / 100;
             $totalDiscount = $discountFromPercentage + $discountAmount;
-            
+
             // Calculate subtotal after discount
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
-            
+
             // Calculate PPN
             $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
-            
+
             // Calculate PPH23
             $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;
-            
+
             // Calculate biaya tambahan
             $totalBiayaTambahan = 0;
             if ($request->filled('biaya_tambahan')) {
@@ -750,7 +752,7 @@ class PurchaseOrderController extends Controller
                     }
                 }
             }
-            
+
             // Calculate grand total (including biaya tambahan)
             $grandTotal = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $totalBiayaTambahan;
 
@@ -794,7 +796,7 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-                
+
                 if ($isManualInput) {
                     // Manual input for "OTHERS" jenis barang
                     PurchaseOrderDetail::create([
@@ -814,7 +816,7 @@ class PurchaseOrderController extends Controller
                     // Sparepart dropdown for other jenis barang
                     $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
                     $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
-                    
+
                     PurchaseOrderDetail::create([
                         'purchase_order_id' => $purchaseOrder->id,
                         'sparepart_id' => $detail['sparepart_id'],
@@ -1282,7 +1284,7 @@ class PurchaseOrderController extends Controller
     public function getSparepartInfo($id)
     {
         $sparepart = Sparepart::with(['satuan'])->findOrFail($id);
-        
+
         return response()->json([
             'nomor_part' => $sparepart->nomor_part,
             'nama_part' => $sparepart->nama_part,
@@ -1332,12 +1334,12 @@ class PurchaseOrderController extends Controller
     public function getOrderListItems($id)
     {
         $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
-        
+
         $items = $orderList->details->map(function($detail) {
             $remainingQty = $detail->remaining_qty;
             $isFullyProcessed = $detail->isFullyProcessed();
             $isPartiallyProcessed = $detail->isPartiallyProcessed();
-            
+
             return [
                 'sparepart_id' => $detail->sparepart_id,
                 'nomor_part' => $detail->nomor_part,
@@ -1357,7 +1359,7 @@ class PurchaseOrderController extends Controller
                 'keterangan' => $detail->keterangan,
             ];
         });
-        
+
         return response()->json($items);
     }
 
@@ -1392,7 +1394,7 @@ class PurchaseOrderController extends Controller
         $formattedOrderLists = $orderLists->map(function($ol) {
             $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
             $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
-            
+
             return [
                 'id' => $ol->id,
                 'nomor_ol' => $ol->nomor_ol,
@@ -1415,12 +1417,12 @@ class PurchaseOrderController extends Controller
     public function print($id)
     {
         $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
-        
+
         // Load user data for signatures
         $requestedByUser = null;
         $acknowledgedByUser = null;
         $approvedByUser = null;
-        
+
         if ($purchaseOrder->created_by) {
             $requestedByUser = \App\Models\User::find($purchaseOrder->created_by);
         }
@@ -1430,7 +1432,7 @@ class PurchaseOrderController extends Controller
         if ($purchaseOrder->approved_by) {
             $approvedByUser = \App\Models\User::find($purchaseOrder->approved_by);
         }
-        
+
         $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
         $filename = 'purchase-order-' . $nomor . '.pdf';
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
@@ -1443,7 +1445,7 @@ class PurchaseOrderController extends Controller
     public function printBrowser($id)
     {
         $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
-        
+
         return view('purchase-order.print-browser', compact('purchaseOrder'));
     }
 
@@ -1453,7 +1455,7 @@ class PurchaseOrderController extends Controller
     public function bulkSubmit(Request $request)
     {
         $poIds = json_decode($request->po_ids, true);
-        
+
         if (!$poIds || !is_array($poIds)) {
             return redirect()->back()->with('error', 'Invalid PO IDs format.');
         }
@@ -1469,7 +1471,7 @@ class PurchaseOrderController extends Controller
         foreach ($poIds as $poId) {
             try {
                 $po = PurchaseOrder::findOrFail($poId);
-                
+
                 if ($po->canBeSubmitted()) {
                     $po->update([
                         'status' => PurchaseOrder::STATUS_SUBMITTED,
@@ -1507,7 +1509,7 @@ class PurchaseOrderController extends Controller
     public function bulkApprove(Request $request)
     {
         $poIds = json_decode($request->po_ids, true);
-        
+
         if (!$poIds || !is_array($poIds)) {
             return redirect()->back()->with('error', 'Invalid PO IDs format.');
         }
@@ -1523,7 +1525,7 @@ class PurchaseOrderController extends Controller
         foreach ($poIds as $poId) {
             try {
                 $po = PurchaseOrder::findOrFail($poId);
-                
+
                 if ($po->canBeApproved()) {
                     $po->update([
                         'status' => PurchaseOrder::STATUS_APPROVED,
@@ -1557,4 +1559,4 @@ class PurchaseOrderController extends Controller
             ->with('errors', $errors);
     }
 
-} 
+}
