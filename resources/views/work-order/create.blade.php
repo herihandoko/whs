@@ -35,7 +35,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
-                    <h4 class="mb-0">Buat Permohonan Permintaan Barang</h4>
+                    <h4 class="mb-0">Buat Work Order</h4>
                 </div>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
@@ -178,7 +178,7 @@
                     <div class="row mt-2">
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">
-                                <i data-feather="save" class="me-1"></i> Simpan Permohonan Permintaan Barang
+                                <i data-feather="save" class="me-1"></i> Simpan Work Order
                             </button>
                         </div>
                     </div>

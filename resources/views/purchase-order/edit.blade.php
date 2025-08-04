@@ -397,6 +397,29 @@
                                     @enderror
                                 </div>
                             </div>
+                            <div class="col-md-4">
+                                <div class="form-group-enhanced">
+                                    <label for="delivery_location_id" class="form-label-enhanced">
+                                        <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Lokasi Pengiriman
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
+                                            id="delivery_location_id" name="delivery_location_id" required>
+                                        <option value="">Pilih Lokasi Pengiriman</option>
+                                        @foreach($locations as $location)
+                                            <option value="{{ $location->id }}" 
+                                                    {{ old('delivery_location_id', $purchaseOrder->delivery_location_id) == $location->id ? 'selected' : '' }}
+                                                    data-user-location="{{ auth()->user()->id_lokasi == $location->id ? 'true' : 'false' }}">
+                                                {{ $location->lokasi_nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('delivery_location_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -465,15 +488,16 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group-enhanced">
-                                    <label for="pph23_amount" class="form-label-enhanced">
-                                        <i data-feather="minus-circle" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPH23
+                                    <label for="pph23_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPH23 (%)
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('pph23_amount') is-invalid @enderror" 
-                                           id="pph23_amount" name="pph23_amount" 
-                                           value="{{ old('pph23_amount', $purchaseOrder->pph23_amount) }}" placeholder="0" 
-                                           oninput="formatNumberInput(this)">
-                                    @error('pph23_amount')
+                                    <input type="number" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" 
+                                           id="pph23_percentage" name="pph23_percentage" 
+                                           value="{{ old('pph23_percentage', $purchaseOrder->pph23_percentage ?? 0) }}" placeholder="0" 
+                                           min="0" max="100" step="0.01"
+                                           onchange="calculateTotal()">
+                                    @error('pph23_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -565,8 +589,12 @@
                         </div>
                         
                         <div class="order-list-checkboxes p-1" id="order-list-checkboxes">
+                            <!-- Debug: Order Lists count = {{ $orderLists->count() }} -->
+                            <!-- Debug: Purchase Order ID = {{ $purchaseOrder->id }} -->
+                            <!-- Debug: Purchase Order OLs count = {{ $purchaseOrder->orderLists->count() }} -->
                             @if($orderLists->count() > 0)
                                 @foreach($orderLists as $ol)
+                                    <!-- Debug: OL {{ $ol->id }} - {{ $ol->nomor_ol }} (Status: {{ $ol->status }}) -->
                                     @php
                                         $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
                                         $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
@@ -577,11 +605,13 @@
                                          data-nomor="{{ $ol->nomor_ol }}" 
                                          data-unit="{{ $ol->unit_name }}" 
                                          data-category="{{ $ol->category }}">
+                                        <!-- Debug: Checkbox for OL {{ $ol->id }} - isSelected: {{ $isSelected ? 'true' : 'false' }} -->
                                         <input type="checkbox" class="form-check-input order-list-checkbox" 
                                                id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
                                                {{ $isSelected ? 'checked' : '' }}
-                                               onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
-                                        <label class="form-check-label" for="order-list-{{ $ol->id }}">
+                                               onchange="handleOrderListSelection({{ $ol->id }}, this.checked)"
+                                               style="display: inline-block !important; visibility: visible !important;">
+                                        <label class="form-check-label" for="order-list-{{ $ol->id }}" style="display: inline-block !important; visibility: visible !important;">
                                             <div class="d-flex justify-content-between align-items-start">
                                                 <div>
                                                     <strong>{{ $ol->nomor_ol }}</strong> - {{ $ol->unit_name }}
@@ -1403,7 +1433,7 @@ function formatNumber(value) {
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
     
-    // Format with thousands separator (Indonesian format: 1,234.56)
+    // Format with thousands separator (US format: 400,000)
     const formatted = num.toLocaleString('en-US', {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
@@ -1446,15 +1476,26 @@ function calculateFinancialComponents(subtotal) {
     const discountPercentageElement = document.getElementById('discount_percentage');
     const discountAmountElement = document.getElementById('discount_amount');
     const ppnPercentageElement = document.getElementById('ppn_percentage');
-    const pph23AmountElement = document.getElementById('pph23_amount');
+    const pph23PercentageElement = document.getElementById('pph23_percentage');
     const discountPercentage = discountPercentageElement ? parseFloat(discountPercentageElement.value) || 0 : 0;
-    const discountAmount = discountAmountElement ? parseFloat(discountAmountElement.value) || 0 : 0;
+    const discountAmount = discountAmountElement ? parseFloat(unformatNumber(discountAmountElement.value)) || 0 : 0;
     const ppnPercentage = ppnPercentageElement ? parseFloat(ppnPercentageElement.value) || 0 : 0;
-    const pph23Amount = pph23AmountElement ? parseFloat(pph23AmountElement.value) || 0 : 0;
+    const pph23Percentage = pph23PercentageElement ? parseFloat(pph23PercentageElement.value) || 0 : 0;
+    
+    // Debug values
+    console.log('=== FINANCIAL CALCULATION DEBUG ===');
+    console.log('Subtotal:', subtotal);
+    console.log('Discount Percentage:', discountPercentage);
+    console.log('Discount Amount (raw):', discountAmountElement ? discountAmountElement.value : 'N/A');
+    console.log('Discount Amount (unformatted):', discountAmount);
+    console.log('PPN Percentage:', ppnPercentage);
+    console.log('PPH23 Percentage:', pph23Percentage);
+    
     const validatedDiscountPercentage = Math.max(0, Math.min(100, discountPercentage));
     const validatedDiscountAmount = Math.max(0, discountAmount);
     const validatedPpnPercentage = Math.max(0, Math.min(100, ppnPercentage));
-    const validatedPph23Amount = Math.max(0, pph23Amount);
+    const validatedPph23Percentage = Math.max(0, Math.min(100, pph23Percentage));
+    
     if (discountPercentageElement && discountPercentage !== validatedDiscountPercentage) {
         discountPercentageElement.value = validatedDiscountPercentage;
     }
@@ -1464,24 +1505,55 @@ function calculateFinancialComponents(subtotal) {
     if (ppnPercentageElement && ppnPercentage !== validatedPpnPercentage) {
         ppnPercentageElement.value = validatedPpnPercentage;
     }
-    if (pph23AmountElement && pph23Amount !== validatedPph23Amount) {
-        pph23AmountElement.value = validatedPph23Amount;
+    if (pph23PercentageElement && pph23Percentage !== validatedPph23Percentage) {
+        pph23PercentageElement.value = validatedPph23Percentage;
     }
+    
     const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
     const totalDiscount = discountFromPercentage + validatedDiscountAmount;
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
-    // Formula: PPN = subtotal_after_discount × (ppn_selected / 12) × 12%
-    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 12)) * 0.12;
-    const grandTotal = subtotalAfterDiscount + ppnAmount;
-    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, validatedPph23Amount, grandTotal);
+    
+    // Formula: PPN = subtotal_after_discount × (11/12) × ppn_selected
+    const ppnAmount = (subtotalAfterDiscount * (11/12) * (validatedPpnPercentage / 100));
+    // Calculate PPH 23 based on percentage
+    const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
+    
+    // Calculate Biaya Tambahan total
+    let totalBiayaTambahan = 0;
+    const biayaTambahanInputs = document.querySelectorAll('.nominal-biaya');
+    biayaTambahanInputs.forEach(input => {
+        const value = parseFloat(unformatNumber(input.value)) || 0;
+        totalBiayaTambahan += value;
+    });
+    
+    const grandTotal = subtotalAfterDiscount + ppnAmount + pph23Amount + totalBiayaTambahan;
+    
+    console.log('Discount from percentage:', discountFromPercentage);
+    console.log('Total discount:', totalDiscount);
+    console.log('Subtotal after discount:', subtotalAfterDiscount);
+    console.log('PPN amount:', ppnAmount);
+    console.log('PPH23 amount:', pph23Amount);
+    console.log('Grand total:', grandTotal);
+    console.log('=== END DEBUG ===');
+    
+    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
 }
 function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
+    // Calculate Biaya Tambahan total
+    let totalBiayaTambahan = 0;
+    const biayaTambahanInputs = document.querySelectorAll('.nominal-biaya');
+    biayaTambahanInputs.forEach(input => {
+        const value = parseFloat(unformatNumber(input.value)) || 0;
+        totalBiayaTambahan += value;
+    });
+    
     const displays = {
         'subtotalDisplay': subtotal,
         'discountDisplay': totalDiscount,
         'subtotalAfterDiscountDisplay': subtotalAfterDiscount,
         'ppnDisplay': ppnAmount,
         'pph23Display': pph23Amount,
+        'biayaTambahanDisplay': totalBiayaTambahan,
         'grandTotalDisplay': grandTotal
     };
     Object.keys(displays).forEach(id => {
@@ -1494,14 +1566,16 @@ function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, 
     if (totalAmountElement) {
         totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
     }
-    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
+    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal);
 }
-function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
+function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal) {
     const hiddenFields = [
         { name: 'calculated_subtotal', value: subtotal },
         { name: 'calculated_discount_total', value: totalDiscount },
         { name: 'calculated_subtotal_after_discount', value: subtotalAfterDiscount },
         { name: 'calculated_ppn_amount', value: ppnAmount },
+        { name: 'calculated_pph23_amount', value: pph23Amount },
+        { name: 'calculated_biaya_tambahan_total', value: totalBiayaTambahan },
         { name: 'calculated_grand_total', value: grandTotal }
     ];
     hiddenFields.forEach(field => {
@@ -1520,7 +1594,7 @@ function attachFinancialFieldListeners() {
         'discount_percentage',
         'discount_amount', 
         'ppn_percentage',
-        'pph23_amount'
+        'pph23_percentage'
     ];
     financialFields.forEach(fieldId => {
         const field = document.getElementById(fieldId);
@@ -1532,8 +1606,60 @@ function attachFinancialFieldListeners() {
     });
 }
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded');
+    
+    // Simple debug first
+    console.log('=== SIMPLE DEBUG START ===');
+    console.log('Testing if script runs...');
+    
     attachFinancialFieldListeners();
     calculateTotal();
+    
+    // Debug Order List
+    try {
+        console.log('=== DEBUG ORDER LIST START ===');
+        const orderListCheckboxes = document.getElementById('order-list-checkboxes');
+        console.log('Order List Checkboxes:', orderListCheckboxes);
+        if (orderListCheckboxes) {
+            console.log('Order List Checkboxes children:', orderListCheckboxes.children.length);
+            console.log('Order List Checkboxes innerHTML:', orderListCheckboxes.innerHTML.substring(0, 200));
+            
+            // Check if any Order List items are visible
+            const orderListItems = orderListCheckboxes.querySelectorAll('.order-list-item');
+            console.log('Order List Items found:', orderListItems.length);
+            orderListItems.forEach((item, index) => {
+                console.log(`Order List Item ${index}:`, item);
+                console.log(`Order List Item ${index} display:`, window.getComputedStyle(item).display);
+                console.log(`Order List Item ${index} visibility:`, window.getComputedStyle(item).visibility);
+                
+                // Check checkbox specifically
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    console.log(`Order List Item ${index} checkbox:`, checkbox);
+                    console.log(`Order List Item ${index} checkbox display:`, window.getComputedStyle(checkbox).display);
+                    console.log(`Order List Item ${index} checkbox visibility:`, window.getComputedStyle(checkbox).visibility);
+                    console.log(`Order List Item ${index} checkbox checked:`, checkbox.checked);
+                } else {
+                    console.log(`Order List Item ${index} checkbox: NOT FOUND`);
+                }
+                
+                // Check label specifically
+                const label = item.querySelector('label');
+                if (label) {
+                    console.log(`Order List Item ${index} label:`, label);
+                    console.log(`Order List Item ${index} label display:`, window.getComputedStyle(label).display);
+                    console.log(`Order List Item ${index} label visibility:`, window.getComputedStyle(label).visibility);
+                } else {
+                    console.log(`Order List Item ${index} label: NOT FOUND`);
+                }
+            });
+        }
+        console.log('=== DEBUG ORDER LIST END ===');
+    } catch (error) {
+        console.error('Error in Order List debug:', error);
+    }
+    
+    console.log('=== SIMPLE DEBUG END ===');
 });
 
 // Form validation
@@ -2288,8 +2414,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize biaya tambahan
     initializeBiayaTambahan();
     
-    // Load existing biaya tambahan data
-    loadExistingBiayaTambahan();
+    // Load existing biaya tambahan data after a short delay
+    setTimeout(() => {
+        loadExistingBiayaTambahan();
+    }, 100);
 });
 
 // Number formatting functions
@@ -2300,7 +2428,7 @@ function formatNumber(value) {
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
     
-    // Format with thousands separator (Indonesian format: 1,234.56)
+    // Format with thousands separator (US format: 400,000)
     const formatted = num.toLocaleString('en-US', {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
@@ -2314,9 +2442,9 @@ function unformatNumber(value) {
     // Convert to string
     let result = value.toString().trim();
     
-    // Remove ALL separators (commas and dots)
-    // For US format: 500,000 -> 500000
-    result = result.replace(/[,.]/g, ''); // Remove ALL commas and dots
+    // Handle US format: 400,000 -> 400000
+    // Remove ALL commas (thousands separator)
+    result = result.replace(/,/g, ''); // Remove all commas
     
     // Ensure it's a valid number
     if (result === '' || isNaN(result)) {
@@ -2407,10 +2535,15 @@ function updateBiayaNama(select) {
 }
 
 function initializeBiayaTambahan() {
+    console.log('initializeBiayaTambahan called');
     // Add first biaya tambahan row if table is empty
     const tbody = document.getElementById('biayaTambahanTableBody');
+    console.log('Tbody children length:', tbody ? tbody.children.length : 'tbody not found');
     if (tbody && tbody.children.length === 0) {
+        console.log('Adding empty biaya tambahan row');
         addBiayaTambahan();
+    } else {
+        console.log('Table not empty, skipping empty row addition');
     }
 }
 
@@ -2451,9 +2584,21 @@ function handleJenisBarangChange() {
 }
 
 function loadExistingBiayaTambahan() {
+    console.log('loadExistingBiayaTambahan called');
+    
+    // Clear existing empty rows first
+    const tbody = document.getElementById('biayaTambahanTableBody');
+    if (tbody) {
+        console.log('Clearing existing rows. Current rows:', tbody.children.length);
+        tbody.innerHTML = '';
+        biayaTambahanIndex = 0; // Reset index
+    }
+    
     // Load existing biaya tambahan data from PHP
     @if($purchaseOrder->biayaTambahan->count() > 0)
+        console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} biaya tambahan');
         @foreach($purchaseOrder->biayaTambahan as $biaya)
+            console.log('Loading biaya: {{ $biaya->nama_biaya }} (ID: {{ $biaya->id }}, Nominal: {{ $biaya->nominal }})');
             addBiayaTambahanWithData({
                 master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
                 nama_biaya: '{{ $biaya->nama_biaya }}',
@@ -2461,12 +2606,36 @@ function loadExistingBiayaTambahan() {
                 keterangan: '{{ $biaya->keterangan ?? '' }}'
             });
         @endforeach
+    @else
+        console.log('No biaya tambahan found');
     @endif
+    
+    // Debug: Check if data was loaded correctly
+    setTimeout(() => {
+        const tbody = document.getElementById('biayaTambahanTableBody');
+        if (tbody) {
+            console.log('Final tbody children length:', tbody.children.length);
+            const rows = tbody.querySelectorAll('.biaya-tambahan-row');
+            rows.forEach((row, index) => {
+                const select = row.querySelector('.biaya-tambahan-select');
+                const nominalInput = row.querySelector('.nominal-biaya');
+                const namaBiayaInput = row.querySelector('.nama-biaya');
+                console.log(`Row ${index}:`, {
+                    selectValue: select ? select.value : 'N/A',
+                    nominalValue: nominalInput ? nominalInput.value : 'N/A',
+                    namaBiayaValue: namaBiayaInput ? namaBiayaInput.value : 'N/A'
+                });
+            });
+        }
+    }, 500);
 }
 
 function addBiayaTambahanWithData(data) {
+    console.log('addBiayaTambahanWithData called with:', data);
     const template = document.getElementById('biayaTambahanTemplate');
     const tbody = document.getElementById('biayaTambahanTableBody');
+    console.log('Template found:', !!template);
+    console.log('Tbody found:', !!tbody);
     const clone = template.content.cloneNode(true);
     
     // Replace {index} placeholder
@@ -2484,12 +2653,29 @@ function addBiayaTambahanWithData(data) {
     const namaBiayaInput = lastRow.querySelector('.nama-biaya');
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
     
-    if (select) select.value = data.master_biaya_tambahan_id;
+    console.log('Elements found:', {
+        select: !!select,
+        nominalInput: !!nominalInput,
+        namaBiayaInput: !!namaBiayaInput,
+        keteranganInput: !!keteranganInput
+    });
+    
+    if (select) {
+        select.value = data.master_biaya_tambahan_id;
+        console.log('Select value set to:', data.master_biaya_tambahan_id);
+    }
     if (nominalInput) {
         nominalInput.value = formatNumber(data.nominal);
+        console.log('Nominal value set to:', formatNumber(data.nominal));
     }
-    if (namaBiayaInput) namaBiayaInput.value = data.nama_biaya;
-    if (keteranganInput) keteranganInput.value = data.keterangan;
+    if (namaBiayaInput) {
+        namaBiayaInput.value = data.nama_biaya;
+        console.log('Nama biaya value set to:', data.nama_biaya);
+    }
+    if (keteranganInput) {
+        keteranganInput.value = data.keterangan;
+        console.log('Keterangan value set to:', data.keterangan);
+    }
     
     biayaTambahanIndex++;
     updateBiayaTambahanNumbers();
@@ -2509,13 +2695,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('poForm');
     if (form) {
         form.addEventListener('submit', function(e) {
+            console.log('Form submission started');
             try {
                 // Unformat all number inputs before submission
-                const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya');
+                const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya, #discount_amount');
+                console.log('Found number inputs:', numberInputs.length);
                 numberInputs.forEach(input => {
                     if (input.value) {
                         const unformatted = unformatNumber(input.value);
                         input.value = unformatted;
+                        console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
                     }
                 });
                 
@@ -2527,6 +2716,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         input.value = '0';
                     }
                 });
+                
+                console.log('Form submission completed successfully');
                 
             } catch (error) {
                 console.error('Error during form submit:', error);

@@ -51,16 +51,7 @@
                             @endcan
                         @endif
 
-                        @if($deliveryOrder->canBeInTransit())
-                            @can('delivery-order-process')
-                            <form action="{{ route('delivery-order.in-transit', $deliveryOrder) }}" method="POST" style="display: inline;">
-                                @csrf
-                                <button type="submit" class="btn btn-warning mr-1">
-                                    <i class="fas fa-truck"></i> In Transit
-                                </button>&nbsp;
-                            </form>
-                            @endcan
-                        @endif
+
 
                         @if($deliveryOrder->canBeDelivered())
                             @can('delivery-order-process')

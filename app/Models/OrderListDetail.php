@@ -124,7 +124,8 @@ class OrderListDetail extends Model
     // Get remaining quantity (jumlah_permintaan - qty_po)
     public function getRemainingQtyAttribute()
     {
-        return $this->jumlah_permintaan - $this->qty_po;
+        $remaining = $this->jumlah_permintaan - $this->qty_po;
+        return max(0, $remaining); // Return 0 if negative
     }
 
     // Check if item is fully processed

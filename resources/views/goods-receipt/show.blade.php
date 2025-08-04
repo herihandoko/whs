@@ -207,7 +207,7 @@
                     <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" class="mb-4">
                         @csrf
                         <div class="alert alert-warning mb-2">
-                            <i class="fas fa-search"></i> <strong>Proses Inspeksi Barang:</strong> Silakan isi Qty Inspected, Qty Accepted, dan Qty Rejected untuk setiap item.
+                            <i class="fas fa-search"></i> <strong>Proses Inspeksi Barang:</strong> Silakan isi Qty Accepted untuk setiap item. Qty Rejected akan dihitung otomatis.
                         </div>
                         <div class="table-responsive">
                             <table class="table table-bordered">
@@ -219,7 +219,6 @@
                                         <th>Merek</th>
                                         <th>Satuan</th>
                                         <th>Qty Ordered</th>
-                                        <th>Qty Inspected</th>
                                         <th>Qty Accepted</th>
                                         <th>Qty Rejected</th>
                                     </tr>
@@ -235,13 +234,10 @@
                                         <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
                                         <td class="text-center">
                                             <input type="hidden" name="details[{{ $detail->id }}][id]" value="{{ $detail->id }}">
-                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_inspected]" value="{{ $detail->qty_inspected ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Inspected">
+                                            <input type="number" class="form-control form-control-sm text-center qty-accepted-input" name="details[{{ $detail->id }}][qty_accepted]" value="{{ $detail->qty_accepted ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Accepted" data-qty-ordered="{{ $detail->qty_ordered }}">
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_accepted]" value="{{ $detail->qty_accepted ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Accepted">
-                                        </td>
-                                        <td class="text-center">
-                                            <input type="number" class="form-control form-control-sm text-center qty-input" name="details[{{ $detail->id }}][qty_rejected]" value="{{ $detail->qty_rejected ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" required placeholder="Qty Rejected">
+                                            <input type="number" class="form-control form-control-sm text-center qty-rejected-display" name="details[{{ $detail->id }}][qty_rejected]" value="{{ $detail->qty_rejected ?: '' }}" min="0" max="{{ $detail->qty_ordered }}" step="1" readonly placeholder="Auto-calculated">
                                         </td>
                                     </tr>
                                     @endforeach
@@ -254,6 +250,52 @@
                             </button>
                         </div>
                     </form>
+                    
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // Wait for jQuery to be available
+                        if (typeof $ !== 'undefined') {
+                            // Auto-calculate qty_rejected when qty_accepted changes
+                            $('.qty-accepted-input').on('input', function() {
+                                var $row = $(this).closest('tr');
+                                var qtyOrdered = parseInt($(this).data('qty-ordered'));
+                                var qtyAccepted = parseInt($(this).val()) || 0;
+                                var qtyRejected = Math.max(0, qtyOrdered - qtyAccepted);
+                                
+                                // Update qty_rejected field
+                                $row.find('.qty-rejected-display').val(qtyRejected);
+                                
+                                console.log('Qty Accepted:', qtyAccepted, 'Qty Rejected:', qtyRejected);
+                            });
+                            
+                            // Initialize calculation on page load
+                            $('.qty-accepted-input').each(function() {
+                                $(this).trigger('input');
+                            });
+                        } else {
+                            // Fallback to vanilla JavaScript if jQuery is not available
+                            document.querySelectorAll('.qty-accepted-input').forEach(function(input) {
+                                input.addEventListener('input', function() {
+                                    var row = this.closest('tr');
+                                    var qtyOrdered = parseInt(this.dataset.qtyOrdered);
+                                    var qtyAccepted = parseInt(this.value) || 0;
+                                    var qtyRejected = Math.max(0, qtyOrdered - qtyAccepted);
+                                    
+                                    // Update qty_rejected field
+                                    var rejectedInput = row.querySelector('.qty-rejected-display');
+                                    if (rejectedInput) {
+                                        rejectedInput.value = qtyRejected;
+                                    }
+                                    
+                                    console.log('Qty Accepted:', qtyAccepted, 'Qty Rejected:', qtyRejected);
+                                });
+                                
+                                // Initialize calculation on page load
+                                input.dispatchEvent(new Event('input'));
+                            });
+                        }
+                    });
+                    </script>
                 @endif
                 <!-- End Inline Inspect Form -->
 

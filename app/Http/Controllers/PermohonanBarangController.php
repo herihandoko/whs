@@ -40,8 +40,12 @@ class PermohonanBarangController extends Controller
         $currentUser = Auth::user();
 
         $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
-            ->withCount('details')
-            ->byLokasi(); // Filter by current user's location
+            ->withCount('details');
+            
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $query->byLokasi(); // Filter by current user's location
+        }
 
         // Apply filters
         if ($request->filled('nomor_permohonan')) {
@@ -118,9 +122,14 @@ class PermohonanBarangController extends Controller
     {
         $currentUser = Auth::user();
 
-        $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi'])
-            ->byLokasi() // Filter by current user's location
-            ->orderBy('created_at', 'desc');
+        $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi']);
+            
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $permohonan->byLokasi(); // Filter by current user's location
+        }
+        
+        $permohonan->orderBy('created_at', 'desc');
 
         return DataTables::of($permohonan)
             ->addColumn('action', function ($row) {

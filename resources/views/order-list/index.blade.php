@@ -59,10 +59,11 @@
                                 <th>Serial Number</th>
                                 <th>Category</th>
                                 <th>Processing Status</th>
+                                <th>Status</th>
                                 <th>Tanggal OL</th>
                                 <th>Masa Aktif</th>
                                 <th>Total Items</th>
-                                <th>Created At</th>
+                                <th>Updated At</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -134,10 +135,13 @@
                                     @endphp
                                     <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
                                 </td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>
+                                </td>
                                 <td>{{ $orderList->tanggal_ol ? $orderList->tanggal_ol->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->masa_aktif ? $orderList->masa_aktif->format('d/m/Y') : '-' }}</td>
                                 <td>{{ $orderList->details_count ?? 0 }}</td>
-                                <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
+                                <td>{{ $orderList->updated_at ? $orderList->updated_at->format('d/m/Y H:i') : '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
@@ -212,7 +216,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="13" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

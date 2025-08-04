@@ -9,14 +9,14 @@
         <div class="card">
             <div class="card-header border-bottom p-1">
                 <div class="head-label">
-                    <h4 class="mb-0">List Permohonan Permintaan Barang</h4>
+                    <h4 class="mb-0">List Work Order</h4>
                 </div>
                 @can('create_work_order')
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
                         <a href="{{ route('work-order.create') }}" class="dt-button create-new btn btn-primary">
                             <span>
-                                <i data-feather="plus"></i> Buat Permohonan Permintaan Barang
+                                <i data-feather="plus"></i> Buat Work Order
                             </span>
                         </a>
                     </div>
@@ -52,8 +52,11 @@
                                 <th>Requested By</th>
                                 <th>Priority</th>
                                 <th>Status</th>
+                                <th>Processing Status</th>
                                 <th>Total Items</th>
                                 <th>Created At</th>
+                                <th>Acknowledged</th>
+                                <th>Approved</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -85,8 +88,35 @@
                                 <td>
                                     <span class="badge rounded-pill {{ $workOrder->status_badge_class }} me-1">{{ $workOrder->status_label }}</span>
                                 </td>
+                                <td>
+                                    @if($workOrder->isProcessedInOrderList())
+                                        <span class="badge rounded-pill badge-light-success me-1">
+                                            <i data-feather="check-circle" class="me-1" style="width: 12px; height: 12px;"></i>
+                                            Processed
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill badge-light-secondary me-1">
+                                            <i data-feather="clock" class="me-1" style="width: 12px; height: 12px;"></i>
+                                            Pending
+                                        </span>
+                                    @endif
+                                </td>
                                 <td>{{ $workOrder->details_count ?? 0 }}</td>
                                 <td>{{ $workOrder->created_at ? \Carbon\Carbon::parse($workOrder->created_at)->format('d/m/Y H:i') : '-' }}</td>
+                                <td class="text-center">
+                                    @if($workOrder->acknowledged_at)
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check text-success font-medium-5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    @else
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x text-danger font-medium-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    @if($workOrder->approved_at)
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-check text-success font-medium-5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    @else
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x text-danger font-medium-5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
@@ -160,7 +190,7 @@
                                                 @endcan
                                             @endif
 
-                                            @if($workOrder->status == 'approved')
+                                            @if($workOrder->status == 'approved' && !$workOrder->isProcessedInOrderList())
                                                 <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
                                                     <i data-feather="lock" class="me-50"></i>
                                                     <span>Close</span>
@@ -185,7 +215,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="9" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="13" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -232,6 +262,11 @@ function showCancelModal(workOrderId) {
     document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+// Initialize Feather icons
+if (typeof feather !== 'undefined') {
+    feather.replace();
 }
 
 

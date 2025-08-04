@@ -431,9 +431,7 @@
                                                     <div class="col-md-3">
                                                         <select class="form-control" id="work-order-priority-filter">
                                                             <option value="">Semua Priority</option>
-                                                            <option value="low">Low</option>
                                                             <option value="normal">Normal</option>
-                                                            <option value="high">High</option>
                                                             <option value="urgent">Urgent</option>
                                                         </select>
                                                     </div>
@@ -874,26 +872,26 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function addItem() {
-    itemCounter++;
+    var rowNumber = getNextRowNumber();
     var tbody = document.getElementById('items-tbody');
     var row = document.createElement('tr');
-    row.id = 'item-row-' + itemCounter;
+    row.id = 'item-row-' + rowNumber;
     
     row.innerHTML = `
-        <td class="text-center">${itemCounter}</td>
+        <td class="text-center">${rowNumber}</td>
         <td>
-            <select class="form-select sparepart-select" name="details[${itemCounter}][sparepart_id]" required>
+            <select class="form-select sparepart-select" name="details[${rowNumber}][sparepart_id]" required>
                 <option value="">Pilih Sparepart</option>
             </select>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nomor_part]" id="nomor-part-${itemCounter}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" readonly>
         </td>
         <td>
-            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
                     <option value="{{ $s->id }}">{{ $s->kode_satuan }}</option>
@@ -901,13 +899,13 @@ function addItem() {
             </select>
         </td>
         <td>
-            <input type="text" class="form-control qty-input" name="details[${itemCounter}][jumlah_permintaan]" value="1" required data-original-value="1">
+            <input type="text" class="form-control qty-input" name="details[${rowNumber}][jumlah_permintaan]" value="1" required data-original-value="1">
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][keterangan]">
+            <input type="text" class="form-control" name="details[${rowNumber}][keterangan]">
         </td>
         <td class="text-center">
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
                 <i data-feather="trash"></i>
             </button>
         </td>
@@ -1425,10 +1423,89 @@ function handleWorkOrderSelection() {
 }
 
 function addItemFromWorkOrder(item) {
-    itemCounter++;
+    var tbody = document.getElementById('items-tbody');
+    
+    // Cek apakah ada row kosong di awal (row yang belum diisi)
+    var existingRows = tbody.querySelectorAll('tr');
+    var firstEmptyRow = null;
+    
+    // Cari row pertama yang kosong (belum ada data)
+    for (var i = 0; i < existingRows.length; i++) {
+        var row = existingRows[i];
+        var firstInput = row.querySelector('input[name*="[sparepart_id]"]');
+        if (!firstInput || !firstInput.value) {
+            firstEmptyRow = row;
+            break;
+        }
+    }
+    
+    if (firstEmptyRow) {
+        // Isi row kosong yang sudah ada
+        console.log('Found empty row, filling with item:', item.nomor_part);
+        fillEmptyRow(firstEmptyRow, item);
+    } else {
+        // Buat row baru
+        console.log('No empty row found, creating new row for item:', item.nomor_part);
+        createNewWorkOrderRow(item);
+    }
+}
+
+function fillEmptyRow(emptyRow, item) {
+    // Cek nomor urut yang tepat untuk row ini
+    var rowNumber = getRowNumberForEmptyRow(emptyRow);
+    
+    // Satuan dropdown options
+    var satuanOptions = '<option value="">Pilih Satuan</option>';
+    satuanList.forEach(function(s) {
+        satuanOptions += `<option value="${s.id}" ${(parseInt(item.satuan_id) === parseInt(s.id)) ? 'selected' : ''}>${s.kode_satuan}</option>`;
+    });
+
+    // Update row content
+    emptyRow.id = 'item-row-' + rowNumber;
+    emptyRow.className = 'wo-item'; // Mark as WO item for easy identification
+    emptyRow.setAttribute('data-wo-id', item.work_order_id); // Track which WO this item came from
+
+    emptyRow.innerHTML = `
+        <td class="text-center">${rowNumber}</td>
+        <td>
+            <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
+            <input type="hidden" name="details[${rowNumber}][sparepart_id]" value="${item.sparepart_id}" required>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" value="${item.nomor_part}" readonly>
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" value="${item.nama_part}" readonly>
+        </td>
+        <td>
+            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
+                ${satuanOptions}
+            </select>
+        </td>
+        <td>
+            <input type="text" class="form-control qty-input" name="details[${rowNumber}][jumlah_permintaan]" value="${formatNumber(item.jumlah_permintaan)}" required data-original-value="${item.jumlah_permintaan}">
+        </td>
+        <td>
+            <input type="text" class="form-control" name="details[${rowNumber}][keterangan]" value="${item.keterangan || ''}">
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
+                <i data-feather="trash"></i>
+            </button>
+        </td>
+    `;
+    
+    // Initialize QTY input formatting for WO items
+    initializeQtyInput(emptyRow);
+    
+    console.log('Filled empty row with item:', item.nomor_part);
+}
+
+function createNewWorkOrderRow(item) {
+    var rowNumber = getNextRowNumber();
     var tbody = document.getElementById('items-tbody');
     var row = document.createElement('tr');
-    row.id = 'item-row-' + itemCounter;
+    row.id = 'item-row-' + rowNumber;
     row.className = 'wo-item'; // Mark as WO item for easy identification
     row.setAttribute('data-wo-id', item.work_order_id); // Track which WO this item came from
 
@@ -1439,30 +1516,30 @@ function addItemFromWorkOrder(item) {
     });
 
     row.innerHTML = `
-        <td class="text-center">${itemCounter}</td>
+        <td class="text-center">${rowNumber}</td>
         <td>
             <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
-            <input type="hidden" name="details[${itemCounter}][sparepart_id]" value="${item.sparepart_id}" required>
+            <input type="hidden" name="details[${rowNumber}][sparepart_id]" value="${item.sparepart_id}" required>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nomor_part]" id="nomor-part-${itemCounter}" value="${item.nomor_part}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" value="${item.nomor_part}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${item.nama_part}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" value="${item.nama_part}" readonly>
         </td>
         <td>
-            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
                 ${satuanOptions}
             </select>
         </td>
         <td>
-            <input type="text" class="form-control qty-input" name="details[${itemCounter}][jumlah_permintaan]" value="${formatNumber(item.jumlah_permintaan)}" required data-original-value="${item.jumlah_permintaan}">
+            <input type="text" class="form-control qty-input" name="details[${rowNumber}][jumlah_permintaan]" value="${formatNumber(item.jumlah_permintaan)}" required data-original-value="${item.jumlah_permintaan}">
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${item.keterangan || ''}">
+            <input type="text" class="form-control" name="details[${rowNumber}][keterangan]" value="${item.keterangan || ''}">
         </td>
         <td class="text-center">
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
                 <i data-feather="trash"></i>
             </button>
         </td>
@@ -1471,6 +1548,58 @@ function addItemFromWorkOrder(item) {
     tbody.appendChild(row);
     
     // Initialize QTY input formatting for WO items
+    initializeQtyInput(row);
+}
+
+function getRowNumberForEmptyRow(emptyRow) {
+    // Cari posisi row kosong dalam tbody
+    var tbody = document.getElementById('items-tbody');
+    var allRows = tbody.querySelectorAll('tr');
+    
+    for (var i = 0; i < allRows.length; i++) {
+        if (allRows[i] === emptyRow) {
+            // Row kosong berada di posisi i+1
+            return i + 1;
+        }
+    }
+    
+    // Fallback jika tidak ditemukan
+    return getNextRowNumber();
+}
+
+function getNextRowNumber() {
+    // Hitung jumlah row yang sudah ada (termasuk kosong)
+    var tbody = document.getElementById('items-tbody');
+    var allRows = tbody.querySelectorAll('tr');
+    
+    // Jika tidak ada row sama sekali, mulai dari 1
+    if (allRows.length === 0) {
+        return 1;
+    }
+    
+    // Cari nomor terbesar yang sudah ada
+    var maxNumber = 0;
+    for (var i = 0; i < allRows.length; i++) {
+        var row = allRows[i];
+        var numberCell = row.querySelector('td:first-child');
+        if (numberCell) {
+            var numberText = numberCell.textContent.trim();
+            var number = parseInt(numberText);
+            if (!isNaN(number) && number > maxNumber) {
+                maxNumber = number;
+            }
+        }
+    }
+    
+    // Jika maxNumber masih 0, berarti semua row kosong, mulai dari 1
+    if (maxNumber === 0) {
+        return 1;
+    }
+    
+    return maxNumber + 1;
+}
+
+function initializeQtyInput(row) {
     var qtyInput = row.querySelector('.qty-input');
     if (qtyInput) {
         // Format on change (real-time)
