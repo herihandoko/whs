@@ -286,7 +286,7 @@ class OrderList extends Model
 
         // Check if OL has valid status
         if (!in_array($this->status, [
-            self::STATUS_DRAFT,
+            // self::STATUS_DRAFT,
             self::STATUS_SUBMITTED,
             self::STATUS_PROCESSED_TO_PO,
             self::STATUS_OUTSTANDING_PO

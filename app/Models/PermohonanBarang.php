@@ -166,6 +166,11 @@ class PermohonanBarang extends Model
         return $this->belongsTo(User::class, 'requested_by');
     }
 
+    public function orderLists()
+    {
+        return $this->belongsToMany(OrderList::class, 'order_list_work_order', 'permohonan_barang_id', 'order_list_id');
+    }
+
     // Activity Log
     public function getActivitylogOptions(): LogOptions
     {
@@ -270,5 +275,18 @@ class PermohonanBarang extends Model
     public function canBeCancelled()
     {
         return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+    }
+
+    public function isProcessedInOrderList()
+    {
+        return $this->orderLists()
+            ->whereIn('status', [
+                \App\Models\OrderList::STATUS_SUBMITTED,
+                \App\Models\OrderList::STATUS_PROCESSED_TO_PO,
+                \App\Models\OrderList::STATUS_PROCESSED_TO_DO,
+                \App\Models\OrderList::STATUS_OUTSTANDING_PO,
+                \App\Models\OrderList::STATUS_CLOSED
+            ])
+            ->exists();
     }
 }

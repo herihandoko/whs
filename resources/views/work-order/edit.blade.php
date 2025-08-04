@@ -7,7 +7,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Edit Permohonan Permintaan Barang</h4>
+                <h4 class="card-title">Edit Work Order</h4>
                 <div class="card-tools">
                     <a href="{{ route('work-order.index') }}" class="btn btn-warning waves-effect waves-float waves-light">
                         <i data-feather="arrow-left"></i> Kembali
@@ -160,7 +160,7 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Update Permohonan Permintaan Barang</button>
+                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Update Work Order</button>
                             </div>
                         </div>
                     </div>

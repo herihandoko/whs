@@ -33,7 +33,7 @@ class PurchaseOrder extends Model
         'payment_remarks',
         'attendance',
         'ppn_percentage',
-        'pph23_amount',
+        'pph23_percentage',
         'discount_percentage',
         'discount_amount',
         'calculated_subtotal',
@@ -65,7 +65,7 @@ class PurchaseOrder extends Model
         'total_amount' => 'decimal:2',
         'unit_price' => 'decimal:2',
         'ppn_percentage' => 'decimal:2',
-        'pph23_amount' => 'decimal:2',
+        'pph23_percentage' => 'decimal:2',
         'discount_percentage' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'calculated_subtotal' => 'decimal:2',
@@ -497,5 +497,25 @@ class PurchaseOrder extends Model
     public function goodsReceipts()
     {
         return $this->hasMany(GoodsReceipt::class, 'purchase_order_id');
+    }
+
+    /**
+     * Check if PO has received Goods Receipt
+     */
+    public function hasReceivedGoodsReceipt()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_RECEIVED, GoodsReceipt::STATUS_INSPECTED])
+            ->exists();
+    }
+
+    /**
+     * Check if PO can be used for DO creation
+     */
+    public function canBeUsedForDO()
+    {
+        return $this->status === self::STATUS_APPROVED && 
+               $this->hasReceivedGoodsReceipt() &&
+               !$this->hasActiveDeliveryOrders();
     }
 } 

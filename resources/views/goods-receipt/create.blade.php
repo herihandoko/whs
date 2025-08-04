@@ -120,6 +120,32 @@
         background-color: #ffebee;
         color: #d32f2f;
     }
+    
+    /* Auto-priority message styling */
+    .auto-priority-message {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+        margin-top: 0.5rem;
+    }
+    
+    .alert-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    /* Priority select styling when auto-selected */
+    #priority.auto-selected-urgent {
+        background-color: #fff3cd !important;
+        border-color: #ffc107 !important;
+        color: #856404 !important;
+    }
+    
+    #priority.auto-selected-normal {
+        background-color: #d1ecf1 !important;
+        border-color: #bee5eb !important;
+        color: #0c5460 !important;
+    }
 </style>
 @endpush
 
@@ -268,6 +294,12 @@
                                 </small>
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="tanggal_gr">Tanggal GR <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tanggal_gr" name="tanggal_gr" value="{{ date('Y-m-d') }}" required>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Selected PO Information -->
@@ -286,21 +318,6 @@
                                         <span id="selected-supplier-address"></span>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-1">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="tanggal_gr">Tanggal GR <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="tanggal_gr" name="tanggal_gr" value="{{ date('Y-m-d') }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="tanggal_penerimaan">Tanggal Penerimaan <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="tanggal_penerimaan" name="tanggal_penerimaan" value="{{ date('Y-m-d') }}" required>
                             </div>
                         </div>
                     </div>
@@ -619,39 +636,14 @@ $(document).ready(function() {
         }
         
         // Check dates
-        var tanggalGR = $('#tanggal_gr').val();
-        var tanggalPenerimaan = $('#tanggal_penerimaan').val();
-        
-        console.log('Tanggal GR:', tanggalGR);
-        console.log('Tanggal Penerimaan:', tanggalPenerimaan);
-        
+        var tanggalGR = $('#tanggal_gr').val();        
         if (!tanggalGR) {
             alert('Tanggal GR harus diisi!');
             $('#tanggal_gr').focus();
             e.preventDefault();
             return false;
         }
-        
-        if (!tanggalPenerimaan) {
-            alert('Tanggal Penerimaan harus diisi!');
-            $('#tanggal_penerimaan').focus();
-            e.preventDefault();
-            return false;
-        }
-        
-        if (tanggalPenerimaan < tanggalGR) {
-            alert('Tanggal penerimaan tidak boleh lebih awal dari tanggal GR');
-            $('#tanggal_penerimaan').focus();
-            e.preventDefault();
-            return false;
-        }
-        
-        console.log('Form validation passed, submitting...');
-        console.log('PO ID:', poId);
-        console.log('Priority:', priority);
-        console.log('Tanggal GR:', tanggalGR);
-        console.log('Tanggal Penerimaan:', tanggalPenerimaan);
-        
+    
         // Show loading state
         $('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
         
@@ -693,6 +685,8 @@ $(document).ready(function() {
             console.log('Priority badge added:', badgeText);
         }
     });
+    
+
 });
 
 // Format PO option in dropdown
@@ -852,6 +846,18 @@ function loadDODetails(doId) {
 function displayDODetails(data) {
     console.log('Displaying DO details:', data);
     
+    // Auto-set priority based on DO priority
+    if (data.priority) {
+        var doPriority = data.priority;
+        console.log('DO Priority:', doPriority);
+        
+        // Set priority dropdown
+        $('#priority').val(doPriority).trigger('change');
+        
+        // Show auto-selection message
+        showAutoPriorityMessage('DO', doPriority);
+    }
+    
     // Update items count badge
     $('#do-items-count').text(data.details.length + ' items').show();
     
@@ -911,6 +917,18 @@ function displayDODetails(data) {
 function displayPODetails(data) {
     console.log('Displaying PO details:', data);
     
+    // Auto-set priority based on PO priority
+    if (data.purchase_order && data.purchase_order.priority) {
+        var poPriority = data.purchase_order.priority;
+        console.log('PO Priority:', poPriority);
+        
+        // Set priority dropdown
+        $('#priority').val(poPriority).trigger('change');
+        
+        // Show auto-selection message
+        showAutoPriorityMessage('PO', poPriority);
+    }
+    
     // Update items count badge
     $('#po-items-count').text(data.details.length + ' items').show();
     
@@ -967,6 +985,36 @@ function displayPODetails(data) {
     $('#po-details-container').html(html);
     $('#items-count').text(data.details.length + ' items').show();
     console.log('PO details displayed successfully');
+}
+
+function showAutoPriorityMessage(source, priority) {
+    // Remove existing auto-priority message
+    $('.auto-priority-message').remove();
+    
+    // Create message
+    var sourceText = source === 'PO' ? 'Purchase Order' : 'Delivery Order';
+    var priorityText = priority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
+    var priorityClass = priority === 'urgent' ? 'warning' : 'info';
+    
+    var message = `
+        <div class="alert alert-${priorityClass} auto-priority-message alert-sm">
+            <i class="fas fa-magic me-1"></i>
+            <strong>Auto-selection:</strong> Priority diatur otomatis berdasarkan ${sourceText} (${priorityText})
+        </div>
+    `;
+    
+    // Add message after priority field
+    $('#priority').closest('.form-group').append(message);
+    
+    // Add visual styling to priority select
+    $('#priority').removeClass('auto-selected-urgent auto-selected-normal');
+    if (priority === 'urgent') {
+        $('#priority').addClass('auto-selected-urgent');
+    } else {
+        $('#priority').addClass('auto-selected-normal');
+    }
+    
+    console.log('Auto-priority message shown for', source, 'with priority:', priority);
 }
 
 function formatNumber(num) {
