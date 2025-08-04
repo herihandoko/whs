@@ -35,6 +35,8 @@ class PurchaseInvoiceController extends Controller
      */
     public function index(Request $request)
     {
+        ini_set('memory_limit', '2048M');
+
         $query = PurchaseInvoice::with(['purchaseOrder', 'deliveryOrder', 'goodsReceipt', 'supplier', 'creator', 'lokasi'])
             ->withCount('details')
             ->byLokasi();
@@ -111,7 +113,7 @@ class PurchaseInvoiceController extends Controller
             'request_data' => $request->all(),
             'user_id' => Auth::id()
         ]);
-        
+
         $validator = Validator::make($request->all(), [
             'nomor_invoice' => 'required|string|max:50|unique:purchase_invoices,nomor_invoice',
             'goods_receipt_id' => 'required|exists:goods_receipts,id',
