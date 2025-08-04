@@ -33,6 +33,8 @@ class InquiryController extends Controller
      */
     public function index(Request $request)
     {
+        ini_set('memory_limit', '2048M');
+
         $query = Inquiry::with(['creator', 'lokasi', 'suppliers']);
 
         // Apply filters
@@ -112,10 +114,10 @@ class InquiryController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Get spareparts (now global, no location filter needed)
             $sparepartsQuery = Sparepart::with(['jenisBarang', 'satuan']);
-            
+
             // Add search filter if provided
             if ($request->filled('search')) {
                 $search = $request->search;
@@ -124,9 +126,9 @@ class InquiryController extends Controller
                           ->orWhere('nama_part', 'like', '%' . $search . '%');
                 });
             }
-            
+
             $spareparts = $sparepartsQuery->orderBy('nomor_part')->limit(50)->get();
-            
+
             $transformedData = $spareparts->map(function($sparepart) {
                 return [
                     'id' => $sparepart->id,
@@ -137,9 +139,9 @@ class InquiryController extends Controller
                     'satuan_nama' => $sparepart->satuan ? $sparepart->satuan->nama_satuan : 'N/A',
                 ];
             });
-            
+
             return response()->json($transformedData);
-            
+
         } catch (\Exception $e) {
             \Log::error('Error in getAvailableSpareparts: ' . $e->getMessage());
             return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
@@ -394,7 +396,7 @@ class InquiryController extends Controller
         // Serialize details for JS
         $details = $inquiry->details->map(function($detail) {
             $isManual = is_null($detail->order_list_id);
-            
+
             return [
                 'order_list_id' => $detail->order_list_id,
                 'order_list_detail_id' => $detail->order_list_detail_id,
@@ -590,7 +592,7 @@ class InquiryController extends Controller
         ]);
 
         $inquiry = Inquiry::findOrFail($inquiryId);
-        
+
         DB::beginTransaction();
         try {
             // Hapus feedback lama untuk supplier ini
@@ -600,14 +602,14 @@ class InquiryController extends Controller
 
             // Simpan feedback baru (multi-brand per sparepart)
             $feedbackData = $request->input('feedback', []);
-            
+
             foreach ($feedbackData as $detailId => $brands) {
                 foreach ($brands as $brandData) {
                     // Skip jika brand kosong
                     if (empty($brandData['brand']) && empty($brandData['price']) && empty($brandData['stock'])) {
                         continue;
                     }
-                    
+
                     InquirySupplierFeedback::create([
                         'inquiry_id' => $inquiryId,
                         'supplier_id' => $supplierId,
@@ -641,13 +643,13 @@ class InquiryController extends Controller
         }
         $suppliers = $inquiry->suppliers;
         $details = $inquiry->details;
-        
+
         // Ambil feedback multi-brand per supplier per detail
         $feedbacks = InquirySupplierFeedback::where('inquiry_id', $id)
             ->with(['supplier', 'inquiryDetail'])
             ->get()
             ->groupBy(['supplier_id', 'inquiry_detail_id']);
-            
+
         return view('inquiry.print-feedback', compact('inquiry', 'suppliers', 'details', 'feedbacks'));
     }
 }
