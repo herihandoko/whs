@@ -29,27 +29,7 @@
                             @endcan
                         @endif
 
-                        @if($deliveryOrder->canBeAcknowledged())
-                            @can('delivery-order-acknowledge')
-                            <form action="{{ route('delivery-order.acknowledge', $deliveryOrder) }}" method="POST" style="display: inline;">
-                                @csrf
-                                <button type="submit" class="btn btn-primary mr-1">
-                                    <i class="fas fa-check"></i> Acknowledge
-                                </button>&nbsp;
-                            </form>
-                            @endcan
-                        @endif
 
-                        @if($deliveryOrder->canBeApproved())
-                            @can('delivery-order-approve')
-                            <form action="{{ route('delivery-order.approve', $deliveryOrder) }}" method="POST" style="display: inline;">
-                                @csrf
-                                <button type="submit" class="btn btn-success mr-1">
-                                    <i class="fas fa-check-circle"></i> Approve
-                                </button>&nbsp;
-                            </form>
-                            @endcan
-                        @endif
 
 
 
