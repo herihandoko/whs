@@ -131,6 +131,8 @@
                                                     <span>Print</span>
                                                 </a>
                                             </li>
+
+
                                             @if(in_array($deliveryOrder->status, ['draft', 'rejected']))
                                                 @can('delivery-order-edit')
                                                 <li>
