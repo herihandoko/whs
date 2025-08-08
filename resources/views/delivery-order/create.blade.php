@@ -329,15 +329,48 @@
                             <!-- Action Buttons -->
                             <div class="row mb-3">
                                 <div class="col-12 text-left">
-                                    <button type="submit" class="btn btn-primary me-2">
-                                        <i data-feather="save" class="me-1" style="width: 16px; height: 16px;"></i>
-                                        Simpan Delivery Order
+                                    <button type="button" class="btn btn-primary me-2" id="submit-do-btn">
+                                        <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Submit Delivery Order
                                     </button>
                                 </div>
                             </div>
                         </form>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="submitConfirmationModal" tabindex="-1" aria-labelledby="submitConfirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="submitConfirmationModalLabel">
+                    <i data-feather="alert-circle" class="me-2" style="width: 20px; height: 20px;"></i>
+                    Konfirmasi Submit Delivery Order
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin <strong>Submit Delivery Order</strong> ini?</p>
+                <div class="alert alert-info">
+                    <i data-feather="info" class="me-2" style="width: 16px; height: 16px;"></i>
+                    <strong>Perubahan Flow:</strong> DO akan langsung berstatus <strong>Delivered</strong> tanpa perlu proses Submit, Acknowledge, dan Approve.
+                </div>
+                <p class="mb-0">Setelah di-submit, DO akan langsung dapat diproses untuk pengiriman barang.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i data-feather="x" class="me-1" style="width: 16px; height: 16px;"></i>
+                    Batal
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
+                    <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>
+                    Ya, Submit Delivery Order
+                </button>
             </div>
         </div>
     </div>
@@ -642,6 +675,60 @@ $(document).ready(function() {
         $(this).removeClass('auto-selected-urgent auto-selected-normal');
     });
 
+    // Handle submit button click to show confirmation modal
+    $('#submit-do-btn').on('click', function(e) {
+        e.preventDefault();
+        
+        // Validate form first
+        var selectedSource = $('input[name="do_source"]:checked').val();
+        var missingFields = [];
+        
+        // Common required fields
+        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'tanggal_estimasi_tiba', 'sending_lokasi_id', 'receiving_lokasi_id'];
+        
+        commonRequiredFields.forEach(function(fieldName) {
+            var field = $('#' + fieldName);
+            if (field.length && field.prop('required') && !field.val()) {
+                missingFields.push(fieldName);
+            }
+        });
+        
+        // Workflow-specific validation
+        if (selectedSource === 'ol') {
+            if (!$('#order_list_id').val()) {
+                missingFields.push('order_list_id');
+            }
+        } else if (selectedSource === 'po') {
+            if (!$('#purchase_order_id').val()) {
+                missingFields.push('purchase_order_id');
+            }
+            if (!$('#supplier_id').val()) {
+                missingFields.push('supplier_id');
+            }
+        }
+        
+        if (missingFields.length > 0) {
+            console.error('Missing required fields:', missingFields);
+            alert('Mohon lengkapi semua field yang diperlukan: ' + missingFields.join(', '));
+            return false;
+        }
+        
+        // Show confirmation modal
+        $('#submitConfirmationModal').modal('show');
+    });
+    
+    // Handle confirmation button click
+    $('#confirmSubmitBtn').on('click', function() {
+        // Hide modal
+        $('#submitConfirmationModal').modal('hide');
+        
+        // Show loading state
+        $('#submit-do-btn').prop('disabled', true).html('<i data-feather="loader" class="me-1" style="width: 16px; height: 16px;"></i> Submitting...');
+        
+        // Submit form
+        $('#do-form').submit();
+    });
+    
     // Debug form submission
     $('#do-form').on('submit', function(e) {
         console.log('Form submitting...');

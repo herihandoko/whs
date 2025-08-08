@@ -217,7 +217,7 @@ class DeliveryOrderController extends Controller
                         'supplier_email' => null,
                         'tanggal_do' => $request->tanggal_do,
                         'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
-                        'status' => DeliveryOrder::STATUS_DRAFT,
+                        'status' => DeliveryOrder::STATUS_DELIVERED,
                         'priority' => $request->priority,
                         'keterangan' => $request->keterangan,
                         'remarks' => $request->remarks,
@@ -226,6 +226,8 @@ class DeliveryOrderController extends Controller
                         'sending_lokasi_id' => $request->sending_lokasi_id,
                         'receiving_lokasi_id' => $request->receiving_lokasi_id,
                         'created_by' => Auth::id(),
+                        'delivered_by' => Auth::id(),
+                        'delivered_at' => now(),
                     ]);
                     
                     Log::info('DO Store: DeliveryOrder created successfully', ['delivery_order_id' => $deliveryOrder->id]);
@@ -307,7 +309,7 @@ class DeliveryOrderController extends Controller
                     'supplier_email' => $supplier->email,
                     'tanggal_do' => $request->tanggal_do,
                     'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
-                    'status' => DeliveryOrder::STATUS_DRAFT,
+                    'status' => DeliveryOrder::STATUS_DELIVERED,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
@@ -316,6 +318,8 @@ class DeliveryOrderController extends Controller
                     'sending_lokasi_id' => $request->sending_lokasi_id,
                     'receiving_lokasi_id' => $request->receiving_lokasi_id,
                     'created_by' => Auth::id(),
+                    'delivered_by' => Auth::id(),
+                    'delivered_at' => now(),
                 ]);
 
                 // Create DO details from PO details
@@ -358,7 +362,7 @@ class DeliveryOrderController extends Controller
                 ->log('Delivery Order created');
 
             return redirect()->route('delivery-order.index')
-                ->with('success', 'Delivery Order berhasil dibuat.');
+                ->with('success', 'Delivery Order berhasil dibuat dan langsung berstatus Delivered.');
 
         } catch (\Exception $e) {
             DB::rollback();
