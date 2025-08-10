@@ -46,6 +46,43 @@
                 </div>
             </div>
             <div class="card-body">
+                @if ($errors->any())
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Error Validasi!',
+                                html: `
+                                    <div class="text-left">
+                                        <p>Mohon perbaiki error berikut:</p>
+                                        <ul class="text-left">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                `,
+                                icon: 'error',
+                                confirmButtonColor: '#d33',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
+                @endif
+
+                @if (session('error'))
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: '{{ session('error') }}',
+                                icon: 'error',
+                                confirmButtonColor: '#d33',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
+                @endif
+
                 <form action="{{ route('work-order.store') }}" method="POST" id="work-order-form">
                     @csrf
                     
@@ -177,8 +214,11 @@
                     <!-- Action Buttons -->
                     <div class="row mt-2">
                         <div class="col-12">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="save" class="me-1"></i> Simpan Work Order
+                            <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
+                                <i data-feather="file-text" class="me-1"></i> Simpan sebagai Draft
+                            </button>
+                            <button type="submit" class="btn btn-primary" name="action_type" value="submit">
+                                <i data-feather="send" class="me-1"></i> Submit Work Order
                             </button>
                         </div>
                     </div>
@@ -620,28 +660,72 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Form validation
     if (form) {
+        console.log('Form found, adding submit listener');
         form.addEventListener('submit', function(e) {
+            console.log('Form submit event triggered');
+            e.preventDefault();
+            
             var itemCount = tableBody.querySelectorAll('tr').length;
             
             if (itemCount === 0) {
-                e.preventDefault();
-                alert('Minimal harus ada satu item!');
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Minimal harus ada satu item!',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 return false;
             }
             
-            // Convert formatted QTY values back to plain numbers before submit
-            var qtyInputs = form.querySelectorAll('.qty-input');
-            qtyInputs.forEach(function(input) {
-                if (input.value) {
-                    input.value = unformatNumber(input.value);
+            // Get which button was clicked
+            var actionType = e.submitter ? e.submitter.value : 'draft';
+            console.log('Action type:', actionType);
+            console.log('Submitter element:', e.submitter);
+            console.log('All form data before submit:', new FormData(form));
+            
+            var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Draft';
+            var text = actionType === 'submit' ? 
+                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' : 
+                      'Apakah Anda yakin ingin menyimpan Work Order ini sebagai draft?';
+            var confirmText = actionType === 'submit' ? 'Ya, Submit!' : 'Ya, Simpan Draft!';
+            var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
+            
+            console.log('Showing SweetAlert2 with action:', actionType);
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: confirmColor,
+                cancelButtonColor: '#d33',
+                confirmButtonText: confirmText,
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                console.log('SweetAlert2 result:', result);
+                if (result.isConfirmed) {
+                    // Convert formatted QTY values back to plain numbers before submit
+                    var qtyInputs = form.querySelectorAll('.qty-input');
+                    qtyInputs.forEach(function(input) {
+                        if (input.value) {
+                            input.value = unformatNumber(input.value);
+                        }
+                    });
+                    
+                    // Add action_type to form before submit
+                    var actionTypeInput = document.createElement('input');
+                    actionTypeInput.type = 'hidden';
+                    actionTypeInput.name = 'action_type';
+                    actionTypeInput.value = actionType;
+                    form.appendChild(actionTypeInput);
+                    
+                    console.log('Final form data before submit:', new FormData(form));
+                    console.log('Action type being sent:', actionType);
+                    
+                    // Submit the form
+                    form.submit();
                 }
             });
-            
-            // Show alert before submit
-            if (!confirm('Apakah Anda yakin ingin menyimpan Work Order ini?')) {
-                e.preventDefault();
-                return false;
-            }
         });
     }
 
@@ -656,5 +740,7 @@ function getSatuanOptions(selectedId) {
     });
     return html;
 }
+
+
 </script>
 @endpush

@@ -213,22 +213,44 @@ class PermohonanBarangController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'tanggal_periode' => 'required|date',
-            'unit_code' => 'required|exists:master_unit,kode_unit',
-            'priority' => 'required|in:low,normal,high,urgent',
-            'keperluan' => 'nullable|string',
-            'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
-            'details.*.satuan_id' => 'required|exists:master_satuan,id',
-            'details.*.jumlah_permintaan' => 'required|integer|min:1',
-            'details.*.keterangan' => 'nullable|string'
-        ]);
+        // Debug: Log all request data
+        \Log::info('Work Order Store - Request received');
+        \Log::info('Work Order Store - All request data: ' . json_encode($request->all()));
+        
+        try {
+            $request->validate([
+                'tanggal_periode' => 'required|date',
+                'unit_code' => 'required|exists:master_unit,kode_unit',
+                'priority' => 'required|in:normal,urgent',
+                'keperluan' => 'nullable|string',
+                'details' => 'required|array|min:1',
+                'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+                'details.*.satuan_id' => 'required|exists:master_satuan,id',
+                'details.*.jumlah_permintaan' => 'required|integer|min:1',
+                'details.*.keterangan' => 'nullable|string',
+                'action_type' => 'nullable|in:draft,submit'
+            ]);
+            \Log::info('Work Order Store - Validation passed');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Work Order Store - Validation failed: ' . json_encode($e->errors()));
+            throw $e;
+        }
 
         DB::beginTransaction();
         try {
             $currentUser = Auth::user();
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
+
+            // Debug action_type
+            \Log::info('Work Order Store - Action Type: ' . $request->input('action_type'));
+            \Log::info('Work Order Store - All Request Data: ' . json_encode($request->all()));
+
+            // Determine status based on action_type
+            $status = $request->input('action_type') === 'submit' ? 
+                     PermohonanBarang::STATUS_SUBMITTED : 
+                     PermohonanBarang::STATUS_DRAFT;
+            
+            \Log::info('Work Order Store - Determined Status: ' . $status);
 
             $permohonanData = [
                 'tanggal_periode' => $request->tanggal_periode,
@@ -238,7 +260,7 @@ class PermohonanBarangController extends Controller
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
                 'requested_at' => now(),
-                'status' => PermohonanBarang::STATUS_DRAFT,
+                'status' => $status,
                 'unit_code' => $request->unit_code,
                 'lokasi_id' => $currentUser->id_lokasi,
                 'created_by' => $currentUser->id
@@ -265,7 +287,12 @@ class PermohonanBarangController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('work-order.index')->with('success', 'Work Order berhasil dibuat!');
+            
+            $successMessage = $status === PermohonanBarang::STATUS_SUBMITTED ? 
+                             'Work Order berhasil dibuat dan langsung disubmit!' : 
+                             'Work Order berhasil dibuat sebagai draft!';
+            
+            return redirect()->route('work-order.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -338,20 +365,37 @@ class PermohonanBarangController extends Controller
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
-            'details.*.keterangan' => 'nullable|string'
+            'details.*.keterangan' => 'nullable|string',
+            'action_type' => 'nullable|in:update,submit'
         ]);
         DB::beginTransaction();
         try {
             $currentUser = Auth::user();
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
-            $permohonan->update([
+            
+            // Debug action_type
+            \Log::info('Work Order Update - Action Type: ' . $request->input('action_type'));
+            
+            // Determine if we should submit the work order
+            $shouldSubmit = $request->input('action_type') === 'submit';
+            
+            $updateData = [
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => $request->keperluan ?? 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
                 'priority' => $request->priority,
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
                 'updated_by' => $currentUser->id
-            ]);
+            ];
+            
+            // If submitting, update status and add submitted timestamp
+            if ($shouldSubmit) {
+                $updateData['status'] = PermohonanBarang::STATUS_SUBMITTED;
+                $updateData['requested_at'] = now();
+                \Log::info('Work Order Update - Submitting work order');
+            }
+            
+            $permohonan->update($updateData);
             $permohonan->details()->delete();
             foreach ($request->details as $index => $detail) {
                 $sparepart = Sparepart::find($detail['sparepart_id']);
@@ -370,7 +414,12 @@ class PermohonanBarangController extends Controller
                 ]);
             }
             DB::commit();
-            return redirect()->route('work-order.index')->with('success', 'Work Order berhasil diupdate!');
+            
+            $successMessage = $shouldSubmit ? 
+                             'Work Order berhasil diupdate dan disubmit!' : 
+                             'Work Order berhasil diupdate!';
+            
+            return redirect()->route('work-order.index')->with('success', $successMessage);
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());

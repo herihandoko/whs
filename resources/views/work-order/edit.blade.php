@@ -160,7 +160,12 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Update Work Order</button>
+                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
+                                    <i data-feather="save" class="me-1"></i> Simpan Perubahan
+                                </button>
+                                <button type="submit" class="btn btn-primary" name="action_type" value="submit">
+                                    <i data-feather="send" class="me-1"></i> Submit Work Order
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -661,18 +666,61 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
             var itemCount = tableBody.querySelectorAll('tr').length;
             if (itemCount === 0) {
-                e.preventDefault();
-                alert('Minimal harus ada satu item!');
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Minimal harus ada satu item!',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 return false;
             }
             
-            // Convert formatted QTY values back to plain numbers before submit
-            var qtyInputs = form.querySelectorAll('.qty-input');
-            qtyInputs.forEach(function(input) {
-                if (input.value) {
-                    input.value = unformatNumber(input.value);
+            // Get which button was clicked
+            var actionType = e.submitter ? e.submitter.value : 'update';
+            console.log('Edit form action type:', actionType);
+            
+            var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Perubahan';
+            var text = actionType === 'submit' ? 
+                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' : 
+                      'Apakah Anda yakin ingin menyimpan perubahan Work Order ini?';
+            var confirmText = actionType === 'submit' ? 'Ya, Submit!' : 'Ya, Simpan!';
+            var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
+            
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: confirmColor,
+                cancelButtonColor: '#d33',
+                confirmButtonText: confirmText,
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Convert formatted QTY values back to plain numbers before submit
+                    var qtyInputs = form.querySelectorAll('.qty-input');
+                    qtyInputs.forEach(function(input) {
+                        if (input.value) {
+                            input.value = unformatNumber(input.value);
+                        }
+                    });
+                    
+                    // Add action_type to form before submit
+                    var actionTypeInput = document.createElement('input');
+                    actionTypeInput.type = 'hidden';
+                    actionTypeInput.name = 'action_type';
+                    actionTypeInput.value = actionType;
+                    form.appendChild(actionTypeInput);
+                    
+                    console.log('Edit form submitting with action:', actionType);
+                    
+                    // Submit the form
+                    form.submit();
                 }
             });
         });

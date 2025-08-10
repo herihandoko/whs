@@ -124,19 +124,15 @@ class OrderListController extends Controller
             ->orderBy('yearweek', 'asc')
             ->get();
 
-        // Recent Activity (Last 30 days)
-        $recentActivityQuery = DB::table('order_list');
-        if (!empty($accessibleLocationIds)) {
-            $recentActivityQuery->whereIn('lokasi_id', $accessibleLocationIds);
-        } else {
-            $recentActivityQuery->whereRaw('1 = 0'); // No access
-        }
+        // Recent Activity (Last 30 days) - Get actual Order List records
+        $recentActivityQuery = OrderList::query();
+        $this->locationService->applyLocationFilter($recentActivityQuery, 'lokasi_id');
         $recentActivity = $recentActivityQuery
-            ->select('status', DB::raw('count(*) as count'))
+            ->with(['creator', 'details'])
             ->where('created_at', '>=', $thirtyDaysAgo)
-            ->groupBy('status')
-            ->pluck('count', 'status')
-            ->toArray();
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
 
         // Top Units (by number of OLs)
         $topUnitsQuery = DB::table('order_list');
@@ -150,8 +146,74 @@ class OrderListController extends Controller
             ->groupBy('unit_name')
             ->orderBy('count', 'desc')
             ->limit(5)
-            ->pluck('count', 'unit_name')
-            ->toArray();
+            ->get();
+
+        // This Month Order Lists
+        $thisMonthQuery = DB::table('order_list');
+        if (!empty($accessibleLocationIds)) {
+            $thisMonthQuery->whereIn('lokasi_id', $accessibleLocationIds);
+        } else {
+            $thisMonthQuery->whereRaw('1 = 0'); // No access
+        }
+        $thisMonthOrderLists = $thisMonthQuery
+            ->where('created_at', '>=', $startOfMonth)
+            ->count();
+
+        // This Week Order Lists
+        $thisWeekQuery = DB::table('order_list');
+        if (!empty($accessibleLocationIds)) {
+            $thisWeekQuery->whereIn('lokasi_id', $accessibleLocationIds);
+        } else {
+            $thisWeekQuery->whereRaw('1 = 0'); // No access
+        }
+        $thisWeekOrderLists = $thisWeekQuery
+            ->where('created_at', '>=', $startOfWeek)
+            ->count();
+
+        // Monthly Growth (compare with last month)
+        $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
+        $lastMonthEnd = $now->copy()->subMonth()->endOfMonth();
+        
+        $lastMonthQuery = DB::table('order_list');
+        if (!empty($accessibleLocationIds)) {
+            $lastMonthQuery->whereIn('lokasi_id', $accessibleLocationIds);
+        } else {
+            $lastMonthQuery->whereRaw('1 = 0'); // No access
+        }
+        $lastMonthOrderLists = $lastMonthQuery
+            ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+            ->count();
+
+        $monthlyGrowth = $lastMonthOrderLists > 0 ? 
+            (($thisMonthOrderLists - $lastMonthOrderLists) / $lastMonthOrderLists) * 100 : 0;
+
+        // Weekly Growth (compare with last week)
+        $lastWeekStart = $now->copy()->subWeek()->startOfWeek();
+        $lastWeekEnd = $now->copy()->subWeek()->endOfWeek();
+        
+        $lastWeekQuery = DB::table('order_list');
+        if (!empty($accessibleLocationIds)) {
+            $lastWeekQuery->whereIn('lokasi_id', $accessibleLocationIds);
+        } else {
+            $lastWeekQuery->whereRaw('1 = 0'); // No access
+        }
+        $lastWeekOrderLists = $lastWeekQuery
+            ->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])
+            ->count();
+
+        $weeklyGrowth = $lastWeekOrderLists > 0 ? 
+            (($thisWeekOrderLists - $lastWeekOrderLists) / $lastWeekOrderLists) * 100 : 0;
+
+        // Expiring Soon (Order Lists that will expire in next 7 days)
+        $expiringSoonQuery = OrderList::query();
+        $this->locationService->applyLocationFilter($expiringSoonQuery, 'lokasi_id');
+        $expiringSoon = $expiringSoonQuery
+            ->where('status', '!=', 'closed')
+            ->where('status', '!=', 'cancelled')
+            ->where('masa_aktif', '>=', $now->format('Y-m-d'))
+            ->where('masa_aktif', '<=', $now->copy()->addDays(7)->format('Y-m-d'))
+            ->orderBy('masa_aktif', 'asc')
+            ->get();
 
         return view('order-list.dashboard', compact(
             'totalOrderLists',
@@ -162,7 +224,12 @@ class OrderListController extends Controller
             'monthlyTrend',
             'weeklyTrend',
             'recentActivity',
-            'topUnits'
+            'topUnits',
+            'thisMonthOrderLists',
+            'thisWeekOrderLists',
+            'monthlyGrowth',
+            'weeklyGrowth',
+            'expiringSoon'
         ));
     }
 
@@ -261,25 +328,46 @@ class OrderListController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'unit_code' => 'required|string|max:50',
-            'unit_name' => 'required|string|max:100',
-            'serial_number' => 'required|string|max:100',
-            'category' => 'required|in:urgent,normal',
-            'tanggal_ol' => 'required|date',
-            'masa_aktif' => 'required|date|after:tanggal_ol',
-            'keterangan' => 'nullable|string',
-            'work_order_ids' => 'nullable|array',
-            'work_order_ids.*' => 'exists:permohonan_barang,id',
-            'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
-            'details.*.satuan_id' => 'required|exists:master_satuan,id',
-            'details.*.jumlah_permintaan' => 'required|integer|min:1',
-            'details.*.keterangan' => 'nullable|string'
-        ]);
+        // Debug: Log all request data
+        \Log::info('Order List Store - Request received');
+        \Log::info('Order List Store - All request data: ' . json_encode($request->all()));
+        
+        try {
+            $request->validate([
+                'unit_code' => 'required|string|max:50',
+                'unit_name' => 'required|string|max:100',
+                'serial_number' => 'required|string|max:100',
+                'category' => 'required|in:urgent,normal',
+                'tanggal_ol' => 'required|date',
+                'masa_aktif' => 'required|date|after:tanggal_ol',
+                'keterangan' => 'nullable|string',
+                'work_order_ids' => 'nullable|array',
+                'work_order_ids.*' => 'exists:permohonan_barang,id',
+                'details' => 'required|array|min:1',
+                'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
+                'details.*.satuan_id' => 'required|exists:master_satuan,id',
+                'details.*.jumlah_permintaan' => 'required|integer|min:1',
+                'details.*.keterangan' => 'nullable|string',
+                'action_type' => 'nullable|in:draft,submit'
+            ]);
+            \Log::info('Order List Store - Validation passed');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Order List Store - Validation failed: ' . json_encode($e->errors()));
+            throw $e;
+        }
 
         DB::beginTransaction();
         try {
+            // Debug action_type
+            \Log::info('Order List Store - Action Type: ' . $request->input('action_type'));
+            
+            // Determine status based on action_type
+            $status = $request->input('action_type') === 'submit' ? 
+                     OrderList::STATUS_SUBMITTED : 
+                     OrderList::STATUS_DRAFT;
+            
+            \Log::info('Order List Store - Determined Status: ' . $status);
+            
             // Create main order list
             $orderList = OrderList::create([
                 'nomor_ol' => OrderList::generateOLNumber(),
@@ -287,7 +375,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
-                'status' => OrderList::STATUS_DRAFT,
+                'status' => $status,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
@@ -319,7 +407,12 @@ class OrderListController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('order-list.index')->with('success', 'Order List berhasil dibuat!');
+            
+            $successMessage = $status === OrderList::STATUS_SUBMITTED ? 
+                             'Order List berhasil dibuat dan disubmit ke HO!' : 
+                             'Order List berhasil dibuat sebagai draft!';
+            
+            return redirect()->route('order-list.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -412,13 +505,19 @@ class OrderListController extends Controller
             'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
-            'details.*.keterangan' => 'nullable|string'
+            'details.*.keterangan' => 'nullable|string',
+            'action_type' => 'nullable|in:update,submit'
         ]);
 
         DB::beginTransaction();
         try {
-            // Update main order list
-            $orderList->update([
+            // Debug action_type
+            \Log::info('Order List Update - Action Type: ' . $request->input('action_type'));
+            
+            // Determine if we should submit the order list
+            $shouldSubmit = $request->input('action_type') === 'submit';
+            
+            $updateData = [
                 'unit_code' => $request->unit_code,
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
@@ -427,7 +526,16 @@ class OrderListController extends Controller
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,
                 'updated_by' => Auth::id()
-            ]);
+            ];
+            
+            // If submitting, update status
+            if ($shouldSubmit) {
+                $updateData['status'] = OrderList::STATUS_SUBMITTED;
+                \Log::info('Order List Update - Submitting order list');
+            }
+            
+            // Update main order list
+            $orderList->update($updateData);
 
             // Delete existing details
             $orderList->details()->delete();
@@ -454,7 +562,12 @@ class OrderListController extends Controller
             $orderList->workOrders()->sync($request->work_order_ids ?? []);
 
             DB::commit();
-            return redirect()->route('order-list.index')->with('success', 'Order List berhasil diupdate!');
+            
+            $successMessage = $shouldSubmit ? 
+                             'Order List berhasil diupdate dan disubmit ke HO!' : 
+                             'Order List berhasil diupdate!';
+            
+            return redirect()->route('order-list.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -604,10 +717,10 @@ class OrderListController extends Controller
         }
 
         // Filter WO yang sudah pernah dipakai di OL lain
-        // $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
+        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where('unit_code', $unitCode)
-            // ->whereNotIn('id', $usedWOIds)
+            ->whereNotIn('id', $usedWOIds)
             ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
             ->with(['details'])
             ->get();
