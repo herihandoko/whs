@@ -9,6 +9,7 @@ use App\Models\PurchaseOrderDetail;
 use App\Models\MasterSupplier;
 use App\Models\Sparepart;
 use App\Models\Inventory;
+use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Log;
 
 class DeliveryOrderController extends Controller
 {
+    protected $locationService;
+
     public function __construct()
     {
         $this->middleware('permission:delivery-order-list', ['only' => ['index', 'show']]);
@@ -29,6 +32,7 @@ class DeliveryOrderController extends Controller
         $this->middleware('permission:delivery-order-acknowledge', ['only' => ['acknowledge']]);
         $this->middleware('permission:delivery-order-approve', ['only' => ['approve', 'reject']]);
         $this->middleware('permission:delivery-order-process', ['only' => ['inTransit', 'deliver', 'receive', 'close']]);
+        $this->locationService = new LocationAccessService();
     }
 
     /**
@@ -37,8 +41,10 @@ class DeliveryOrderController extends Controller
     public function index(Request $request)
     {
         $query = DeliveryOrder::with(['purchaseOrder', 'supplier', 'creator', 'lokasi'])
-            ->withCount('details')
-            ->byLokasi();
+            ->withCount('details');
+
+        // Apply location-based filtering using service
+        $this->locationService->applyCrossLocationFilter($query, 'sending_lokasi_id', 'receiving_lokasi_id');
 
         // Apply filters
         if ($request->filled('nomor_do')) {
@@ -85,14 +91,14 @@ class DeliveryOrderController extends Controller
      */
     public function create()
     {
-        // Get approved PO that have received GR and don't have DO yet (same location + cross-location)
+        $user = Auth::user();
+        $accessibleLocationIds = $this->locationService->getAccessibleLocationIds();
+
+        // Get approved PO that have received GR and don't have DO yet (accessible locations)
         $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
             ->where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('deliveryOrders')
-            ->where(function($query) {
-                $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
-                      ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
-            })
+            ->whereIn('lokasi_id', $accessibleLocationIds)
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($po) {
@@ -100,36 +106,10 @@ class DeliveryOrderController extends Controller
                 return $po->hasReceivedGoodsReceipt();
             });
 
-        $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $priorities = DeliveryOrder::getPriorityLabels();
-        $doNumber = DeliveryOrder::generateDONumber();
-        
-        // Get Order Lists that can be used for DO creation (submitted OLs with available stock in HO and not yet processed via PO)
-        $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart.satuan'])
-            ->where('status', \App\Models\OrderList::STATUS_SUBMITTED)
-            ->where('lokasi_id', '!=', Auth::user()->id_lokasi) // Only OLs from other locations
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->filter(function($ol) {
-                // Check if all items in OL have stock in HO
-                $inventoryService = app(\App\Services\InventoryService::class);
-                $hasStock = $ol->details->every(function($detail) use ($inventoryService) {
-                    $hoStock = $inventoryService->getStockInLocation($detail->sparepart_id, Auth::user()->id_lokasi);
-                    return $hoStock && $hoStock->quantity > 0;
-                });
-                
-                // Check if OL has not been processed via PO (all items have remaining_qty > 0)
-                $notProcessedViaPO = $ol->details->every(function($detail) {
-                    return $detail->remaining_qty > 0;
-                });
-                
-                return $hasStock && $notProcessedViaPO;
-            });
-        
-        // Get all locations for cross-location selection
-        $locations = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
+        // Get accessible locations for form
+        $accessibleLocations = $this->locationService->getAccessibleLocations();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'suppliers', 'priorities', 'doNumber', 'locations', 'orderLists'));
+        return view('delivery-order.create', compact('purchaseOrders', 'accessibleLocations'));
     }
 
     /**

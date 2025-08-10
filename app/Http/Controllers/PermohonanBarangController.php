@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\PermohonanBarang;
 use App\Models\PermohonanBarangDetail;
 use App\Models\Sparepart;
-
 use App\Models\MasterUnit;
 use App\Models\User;
 use App\Notifications\WorkOrderNotification;
+use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +21,8 @@ use App\Models\MasterSatuan;
 
 class PermohonanBarangController extends Controller
 {
+    protected $locationService;
+
     public function __construct()
     {
         $this->middleware('permission:view_work_order')->only(['index', 'show', 'getData']);
@@ -30,6 +32,7 @@ class PermohonanBarangController extends Controller
         $this->middleware('permission:acknowledge_work_order')->only(['acknowledge']);
         $this->middleware('permission:approve_work_order')->only(['approve']);
         $this->middleware('permission:submit_work_order')->only(['submit']);
+        $this->locationService = new LocationAccessService();
     }
 
     /**
@@ -42,10 +45,8 @@ class PermohonanBarangController extends Controller
         $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
             ->withCount('details');
             
-        // If user is not HO (head office), filter by their location
-        if (!$currentUser->roles->where('name', 'ho')->count()) {
-            $query->byLokasi(); // Filter by current user's location
-        }
+        // Apply location-based filtering using service
+        $this->locationService->applyLocationFilter($query, 'lokasi_id');
 
         // Apply filters
         if ($request->filled('nomor_permohonan')) {

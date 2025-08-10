@@ -11,6 +11,7 @@ use App\Models\MasterJenisBarang;
 use App\Models\Sparepart;
 use App\Models\OrderList;
 use App\Models\Inventory;
+use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Log;
 
 class PurchaseOrderController extends Controller
 {
+    protected $locationService;
+
     public function __construct()
     {
         $this->middleware('permission:purchase-order-list', ['only' => ['index', 'show']]);
@@ -31,6 +34,7 @@ class PurchaseOrderController extends Controller
         $this->middleware('permission:purchase-order-acknowledge', ['only' => ['acknowledge']]);
         $this->middleware('permission:purchase-order-approve', ['only' => ['approve', 'reject']]);
         $this->middleware('permission:purchase-order-process', ['only' => ['process', 'close']]);
+        $this->locationService = new LocationAccessService();
     }
 
     /**
@@ -107,9 +111,12 @@ class PurchaseOrderController extends Controller
     {
         ini_set('memory_limit', '2048M');
 
-        $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi'])
-            ->byLokasi() // Filter by current user's location
-            ->orderBy('created_at', 'desc');
+        $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi']);
+
+        // Apply location-based filtering using service
+        $this->locationService->applyLocationFilter($query, 'lokasi_id');
+
+        $query->orderBy('created_at', 'desc');
 
         // Filter by status
         if ($request->filled('status')) {

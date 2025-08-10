@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
+use App\Models\Role;
 use App\Models\Permission;
 use App\Models\PermissionGroup;
+use App\Models\MasterDataLokasi;
 
 class RoleController extends Controller
 {
@@ -16,7 +17,7 @@ class RoleController extends Controller
 
     public function index(Request $request)
     {
-        $roles = Role::withCount('users')->with('permissions');
+        $roles = Role::withCount('users')->with(['permissions', 'locations']);
 
         if ($request->has('name') && !empty($request->name)) {
             $roles->where('name', 'like', '%' . $request->name . '%');
@@ -40,18 +41,34 @@ class RoleController extends Controller
     public function create()
     {
         $permissionGroups = PermissionGroup::with('permissions')->orderBy('sort_order')->get();
-        return view('roles.create', compact('permissionGroups'));
+        $locations = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        return view('roles.create', compact('permissionGroups', 'locations'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|unique:roles,name',
-            'permissions' => 'required|array'
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'permissions' => 'required|array',
+            'locations' => 'nullable|array',
+            'locations.*' => 'exists:master_data_lokasi,id'
         ]);
 
-        $role = Role::create(['name' => $request->name]);
+        $role = Role::create([
+            'name' => $request->name,
+            'display_name' => $request->display_name,
+            'description' => $request->description,
+            'guard_name' => 'web'
+        ]);
+        
         $role->syncPermissions($request->permissions);
+        
+        // Assign locations if provided
+        if ($request->has('locations')) {
+            $role->assignLocations($request->locations);
+        }
 
         return redirect()->route('roles.index')
             ->with('success', 'Role created successfully.');
@@ -60,18 +77,31 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         $permissionGroups = PermissionGroup::with('permissions')->orderBy('sort_order')->get();
-        return view('roles.edit', compact('role', 'permissionGroups'));
+        $locations = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        return view('roles.edit', compact('role', 'permissionGroups', 'locations'));
     }
 
     public function update(Request $request, Role $role)
     {
         $request->validate([
             'name' => 'required|unique:roles,name,' . $role->id,
-            'permissions' => 'required|array'
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'permissions' => 'required|array',
+            'locations' => 'nullable|array',
+            'locations.*' => 'exists:master_data_lokasi,id'
         ]);
 
-        $role->update(['name' => $request->name]);
+        $role->update([
+            'name' => $request->name,
+            'display_name' => $request->display_name,
+            'description' => $request->description
+        ]);
+        
         $role->syncPermissions($request->permissions);
+        
+        // Sync locations
+        $role->assignLocations($request->locations ?? []);
 
         return redirect()->route('roles.index')
             ->with('success', 'Role updated successfully.');
@@ -88,5 +118,41 @@ class RoleController extends Controller
 
         return redirect()->route('roles.index')
             ->with('success', 'Role deleted successfully.');
+    }
+
+    /**
+     * Assign locations to a role
+     */
+    public function assignLocations(Request $request, Role $role)
+    {
+        $request->validate([
+            'locations' => 'required|array',
+            'locations.*' => 'exists:master_data_lokasi,id'
+        ]);
+
+        $role->assignLocations($request->locations);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Locations assigned successfully'
+        ]);
+    }
+
+    /**
+     * Remove locations from a role
+     */
+    public function removeLocations(Request $request, Role $role)
+    {
+        $request->validate([
+            'locations' => 'required|array',
+            'locations.*' => 'exists:master_data_lokasi,id'
+        ]);
+
+        $role->removeLocations($request->locations);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Locations removed successfully'
+        ]);
     }
 }

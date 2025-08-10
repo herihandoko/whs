@@ -39,6 +39,14 @@ class MasterDataLokasi extends Model
             ->useLogName('master_data_lokasi');
     }
 
+    /**
+     * Get the roles that have access to this location.
+     */
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'role_locations', 'location_id', 'role_id');
+    }
+
     // Relasi dengan user yang membuat data
     public function creator()
     {
