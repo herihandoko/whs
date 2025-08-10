@@ -307,12 +307,12 @@ class InventoryController extends Controller
         }
 
         $totalItems = $query->count();
-        $availableItems = $query->available()->count();
+        $availableItems = $query->inStock()->count();
         $lowStockItems = $query->lowStock()->count();
         $outOfStockItems = $query->outOfStock()->count();
 
         // Get low stock alerts
-        $lowStockAlerts = $query->lowStock()
+        $lowStockAlerts = $query->clone()->lowStock()
             ->orWhere('quantity', 0)
             ->orderBy('quantity', 'asc')
             ->limit(10)
