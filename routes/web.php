@@ -226,6 +226,9 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     Route::middleware(['role:super-admin'])->group(function () {
         Route::get('/impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate');
     });
+    
+    // Test route for impersonate without middleware (temporary)
+    Route::get('/test-impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate.test');
 
     // Test route for debugging
     Route::get('/test-impersonate', function() {

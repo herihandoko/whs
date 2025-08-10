@@ -313,12 +313,15 @@
                         </div>
                     </div>
 
-                    <!-- Submit Button -->
+                    <!-- Submit Buttons -->
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex justify-content-left">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-save"></i> Update GR
+                                <button type="submit" name="action_type" value="update" class="btn btn-secondary me-2">
+                                    <i class="fas fa-save"></i> Simpan Perubahan
+                                </button>
+                                <button type="submit" name="action_type" value="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Submit Goods Receipt
                                 </button>
                             </div>
                         </div>
@@ -349,10 +352,14 @@
             }
         });
 
-        // Debug form submission
+        // Form validation with SweetAlert2
         $('#gr-form').on('submit', function(e) {
             console.log('Form submitting...');
             console.log('Form data:', $(this).serialize());
+            
+            // Get the clicked button
+            var actionType = e.submitter ? e.submitter.value : 'update';
+            console.log('Action type:', actionType);
             
             // Check if all required fields are filled
             var requiredFields = $(this).find('[required]');
@@ -366,9 +373,41 @@
             
             if (missingFields.length > 0) {
                 console.error('Missing required fields:', missingFields);
-                alert('Please fill all required fields: ' + missingFields.join(', '));
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Mohon lengkapi field yang wajib diisi: ' + missingFields.join(', '),
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 e.preventDefault();
                 return false;
+            }
+            
+            // Show confirmation based on action type
+            if (actionType === 'submit') {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'Konfirmasi Submit',
+                    text: 'Apakah Anda yakin ingin submit Goods Receipt ini?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Submit!',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Show loading state
+                        $('button[name="action_type"][value="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
+                        // Submit form
+                        $('#gr-form')[0].submit();
+                    }
+                });
+                return false;
+            } else {
+                // Show loading state for update
+                $('button[name="action_type"][value="update"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
             }
             
             console.log('Form validation passed, submitting...');
@@ -393,6 +432,46 @@
                 $priorityContainer.append($badge);
             }
         });
+
+        // Display SweetAlert2 for backend errors and success messages
+        @if($errors->any())
+            Swal.fire({
+                title: 'Error Validasi!',
+                html: `
+                    <div class="text-left">
+                        <p>Mohon perbaiki error berikut:</p>
+                        <ul class="text-left">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                `,
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+        @endif
+
+        @if(session('success'))
+            Swal.fire({
+                title: 'Berhasil!',
+                text: '{{ session('success') }}',
+                icon: 'success',
+                confirmButtonColor: '#28a745',
+                confirmButtonText: 'OK'
+            });
+        @endif
+
+        @if(session('error'))
+            Swal.fire({
+                title: 'Error!',
+                text: '{{ session('error') }}',
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+        @endif
 
         // Show priority badge on page load if priority is already selected
         $(document).ready(function() {

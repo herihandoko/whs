@@ -298,6 +298,7 @@ class PurchaseOrderController extends Controller
 
         $validator = Validator::make($request->all(), [
             'nomor_po' => 'required|string|max:50|unique:purchase_orders,nomor_po',
+            'action_type' => 'nullable|in:save,submit',
             'supplier_id' => 'required|exists:master_supplier,id',
             'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'tanggal_po' => 'required|date',
@@ -316,6 +317,7 @@ class PurchaseOrderController extends Controller
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
             'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
+            'details.*.merek_id' => $isOthers ? 'nullable' : 'required|exists:master_merek,id',
             'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
             'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
             'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
@@ -338,8 +340,15 @@ class PurchaseOrderController extends Controller
                 'errors' => $validator->errors()->toArray(),
                 'request_data' => $request->all()
             ]);
+            
+            // Add custom error messages for better user experience
+            $errors = $validator->errors();
+            if ($errors->has('details.*.merek_id')) {
+                $errors->add('merek_required', 'Merek wajib dipilih untuk setiap item. Silakan pilih merek yang sesuai.');
+            }
+            
             return redirect()->back()
-                ->withErrors($validator)
+                ->withErrors($errors)
                 ->withInput();
         }
 
@@ -360,6 +369,16 @@ class PurchaseOrderController extends Controller
 
         DB::beginTransaction();
         try {
+            // Debug action_type
+            \Log::info('PO Store - Action Type: ' . $request->input('action_type'));
+            
+            // Determine status based on action_type
+            $status = $request->input('action_type') === 'submit' ? 
+                     PurchaseOrder::STATUS_SUBMITTED : 
+                     PurchaseOrder::STATUS_DRAFT;
+            
+            \Log::info('PO Store - Determined Status: ' . $status);
+            
             // Get supplier info
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
@@ -382,7 +401,10 @@ class PurchaseOrderController extends Controller
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
 
             // Calculate PPN
-            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
+            $ppnAmount = ($subtotalAfterDiscount * (11/12) * $ppnPercentage) / 100;
+
+            // Calculate PPH23
+            $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;
 
             // Calculate biaya tambahan
             $totalBiayaTambahan = 0;
@@ -395,7 +417,7 @@ class PurchaseOrderController extends Controller
             }
 
             // Calculate grand total (including biaya tambahan)
-            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $totalBiayaTambahan;
+            $grandTotal = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $totalBiayaTambahan;
 
             // Use the same variable for consistency
             $isManualInput = $isOthers;
@@ -412,7 +434,7 @@ class PurchaseOrderController extends Controller
                 'supplier_email' => $supplier->email,
                 'tanggal_po' => $request->tanggal_po,
                 'tanggal_dibutuhkan' => $request->tanggal_dibutuhkan,
-                'status' => PurchaseOrder::STATUS_DRAFT,
+                'status' => $status,
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
@@ -426,6 +448,7 @@ class PurchaseOrderController extends Controller
                 'calculated_discount_total' => $totalDiscount,
                 'calculated_subtotal_after_discount' => $subtotalAfterDiscount,
                 'calculated_ppn_amount' => $ppnAmount,
+                'calculated_pph23_amount' => $pph23Amount,
                 'calculated_grand_total' => $grandTotal,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
@@ -520,8 +543,12 @@ class PurchaseOrderController extends Controller
                 ->performedOn($purchaseOrder)
                 ->log('Purchase Order created');
 
+            $successMessage = $status === PurchaseOrder::STATUS_SUBMITTED ? 
+                             'Purchase Order berhasil dibuat dan disubmit!' : 
+                             'Purchase Order berhasil dibuat sebagai draft!';
+            
             return redirect()->route('purchase-order.index')
-                ->with('success', 'Purchase Order berhasil dibuat.');
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -628,11 +655,21 @@ class PurchaseOrderController extends Controller
             'all_data' => $request->all()
         ]);
 
-        // Check if PO can be edited
-        if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
+        // Debug action_type
+        \Log::info('PO Update - Action Type: ' . $request->input('action_type'));
+        
+        // Determine if we should submit the PO
+        $shouldSubmit = $request->input('action_type') === 'submit';
+        
+        // Check if PO can be edited (only for update action, not submit)
+        if (!$shouldSubmit && !in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('error', 'Purchase Order tidak dapat diedit dalam status ini.');
         }
+
+        // Get jenis barang info for conditional validation
+        $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
+        $isOthers = ($jenisBarang->nama_jenis === 'OTHERS');
 
         $validator = Validator::make($request->all(), [
             'nomor_po' => [
@@ -641,6 +678,7 @@ class PurchaseOrderController extends Controller
                 'max:50',
                 Rule::unique('purchase_orders', 'nomor_po')->ignore($purchaseOrder->id),
             ],
+            'action_type' => 'nullable|in:update,submit',
             'supplier_id' => 'required|exists:master_supplier,id',
             'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'tanggal_po' => 'required|date',
@@ -658,10 +696,11 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
-            'details.*.nomor_part' => 'nullable|string|max:50',
-            'details.*.nama_part' => 'nullable|string|max:255',
-            'details.*.nama_merek' => 'nullable|string|max:100',
+            'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
+            'details.*.merek_id' => $isOthers ? 'nullable' : 'required|exists:master_merek,id',
+            'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
+            'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
+            'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.qty_requested' => 'required|integer|min:1',
             'details.*.qty_ordered' => 'required|integer|min:1',
@@ -679,8 +718,15 @@ class PurchaseOrderController extends Controller
                 'errors' => $validator->errors(),
                 'input' => $request->all()
             ]);
+            
+            // Add custom error messages for better user experience
+            $errors = $validator->errors();
+            if ($errors->has('details.*.merek_id')) {
+                $errors->add('merek_required', 'Merek wajib dipilih untuk setiap item. Silakan pilih merek yang sesuai.');
+            }
+            
             return redirect()->back()
-                ->withErrors($validator)
+                ->withErrors($errors)
                 ->withInput();
         }
 
@@ -745,7 +791,7 @@ class PurchaseOrderController extends Controller
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
 
             // Calculate PPN
-            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
+            $ppnAmount = ($subtotalAfterDiscount * (11/12) * $ppnPercentage) / 100;
 
             // Calculate PPH23
             $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;
@@ -767,8 +813,8 @@ class PurchaseOrderController extends Controller
             $jenisBarang = MasterJenisBarang::findOrFail($request->jenis_barang_id);
             $isManualInput = ($jenisBarang->nama_jenis === 'OTHERS');
 
-            // Update PO
-            $purchaseOrder->update([
+            // Prepare update data
+            $updateData = [
                 'nomor_po' => $request->nomor_po,
                 'supplier_id' => $request->supplier_id,
                 'jenis_barang_id' => $request->jenis_barang_id,
@@ -795,7 +841,15 @@ class PurchaseOrderController extends Controller
                 'calculated_pph23_amount' => $pph23Amount,
                 'calculated_grand_total' => $grandTotal,
                 'updated_by' => Auth::id(),
-            ]);
+            ];
+            
+            // Add status if submitting
+            if ($shouldSubmit) {
+                $updateData['status'] = PurchaseOrder::STATUS_SUBMITTED;
+            }
+            
+            // Update PO
+            $purchaseOrder->update($updateData);
 
             // Delete existing details
             $purchaseOrder->details()->delete();
@@ -876,8 +930,12 @@ class PurchaseOrderController extends Controller
                 'status' => $purchaseOrder->status
             ]);
 
+            $successMessage = $shouldSubmit ? 
+                             'Purchase Order berhasil diperbarui dan disubmit!' : 
+                             'Purchase Order berhasil diperbarui!';
+            
             return redirect()->route('purchase-order.show', $purchaseOrder)
-                ->with('success', 'Purchase Order berhasil diperbarui.');
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();

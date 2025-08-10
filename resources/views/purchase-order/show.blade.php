@@ -314,10 +314,7 @@
                                         @endif
                                         @if($purchaseOrder->calculated_ppn_amount > 0)
                                         <tr>
-                                            @php
-                                    $ppnRate = ($purchaseOrder->ppn_percentage * (11/12));
-                                @endphp
-                                <td><strong>PPN (Factor: {{ $purchaseOrder->ppn_percentage }}, Rate: {{ number_format($ppnRate, 1) }}%):</strong></td>
+                                            <td><strong>PPN ({{ $purchaseOrder->ppn_percentage }}%):</strong></td>
                                             <td class="text-end">
                                                 <span>Rp {{ number_format($purchaseOrder->calculated_ppn_amount, 0, ',', '.') }}</span>
                                             </td>
@@ -366,7 +363,7 @@
                             </div>
                             <div class="card-body">
                                 <form method="POST" action="{{ route('purchase-order.submit', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin submit PO ini?')">
+                                      style="display: inline;" class="submit-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-paper-plane me-1"></i> Submit PO
@@ -374,7 +371,7 @@
                                 </form>
                                 
                                 <form method="POST" action="{{ route('purchase-order.cancel', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin cancel PO ini?')">
+                                      style="display: inline;" class="cancel-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-danger">
                                         <i class="fas fa-times me-1"></i> Cancel PO
@@ -395,7 +392,7 @@
                             </div>
                             <div class="card-body">
                                 <form method="POST" action="{{ route('purchase-order.acknowledge', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin mengakui PO ini?')">
+                                      style="display: inline;" class="acknowledge-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
                                         <i class="fas fa-info-circle me-1"></i> Di Ketahui
@@ -403,7 +400,7 @@
                                 </form>
                                 
                                 <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin approve PO ini?')">
+                                      style="display: inline;" class="approve-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-check me-1"></i> Approve PO
@@ -411,7 +408,7 @@
                                 </form>
                                 
                                 <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin reject PO ini?')">
+                                      style="display: inline;" class="reject-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-warning">
                                         <i class="fas fa-times-circle me-1"></i> Reject PO
@@ -432,7 +429,7 @@
                             </div>
                             <div class="card-body">
                                 <form method="POST" action="{{ route('purchase-order.process', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin process PO ini?')">
+                                      style="display: inline;" class="process-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
                                         <i class="fas fa-play me-1"></i> Process PO
@@ -453,7 +450,7 @@
                             </div>
                             <div class="card-body">
                                 <form method="POST" action="{{ route('purchase-order.close', $purchaseOrder->id) }}" 
-                                      style="display: inline;" onsubmit="return confirm('Yakin ingin close PO ini?')">
+                                      style="display: inline;" class="close-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-check-circle me-1"></i> Close PO
@@ -618,4 +615,172 @@
     font-weight: 600;
 }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Show session alerts with SweetAlert2
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    @if (session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+
+    // Individual form confirmations with SweetAlert2
+    document.querySelectorAll('.submit-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Submit PO',
+                text: 'Yakin ingin submit PO ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Submit!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.approve-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Approve PO',
+                text: 'Yakin ingin approve PO ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Approve!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.reject-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Reject PO',
+                text: 'Yakin ingin reject PO ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ffc107',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Reject!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.acknowledge-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Acknowledge PO',
+                text: 'Yakin ingin mengakui PO ini?',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonColor: '#17a2b8',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Acknowledge!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.process-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Process PO',
+                text: 'Yakin ingin process PO ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Process!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.close-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Close PO',
+                text: 'Yakin ingin close PO ini?',
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Close!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.cancel-po-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Cancel PO',
+                text: 'Yakin ingin cancel PO ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Cancel!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+});
+</script>
 @endpush 

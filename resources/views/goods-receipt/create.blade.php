@@ -375,11 +375,14 @@
                         </div>
                     </div>
 
-                    <!-- Submit Button -->
+                    <!-- Submit Buttons -->
                     <div class="row mt-3">
                         <div class="col-12 text-left">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Buat Goods Receipt
+                            <button type="submit" name="action_type" value="save" class="btn btn-secondary me-2">
+                                <i class="fas fa-save"></i> Simpan sebagai Draft
+                            </button>
+                            <button type="submit" name="action_type" value="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Submit Goods Receipt
                             </button>
                         </div>
                     </div>
@@ -587,9 +590,13 @@ $(document).ready(function() {
         }
     });
 
-    // Form validation
+    // Form validation with SweetAlert2
     $('#gr-form').submit(function(e) {
         console.log('Form submission started...');
+        
+        // Get the clicked button
+        var actionType = e.submitter ? e.submitter.value : 'save';
+        console.log('Action type:', actionType);
         
         // Debug all form fields
         console.log('All form fields:');
@@ -608,7 +615,13 @@ $(document).ready(function() {
             var poId = $('#purchase_order_id').val();
             console.log('PO ID value:', poId);
             if (!poId) {
-                alert('Pilih Purchase Order terlebih dahulu!');
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Pilih Purchase Order terlebih dahulu!',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 $('#purchase_order_id').focus();
                 e.preventDefault();
                 return false;
@@ -618,7 +631,13 @@ $(document).ready(function() {
             var doId = $('#delivery_order_id').val();
             console.log('DO ID value:', doId);
             if (!doId) {
-                alert('Pilih Delivery Order terlebih dahulu!');
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Pilih Delivery Order terlebih dahulu!',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 $('#delivery_order_id').focus();
                 e.preventDefault();
                 return false;
@@ -629,7 +648,13 @@ $(document).ready(function() {
         var priority = $('#priority').val();
         console.log('Priority value:', priority);
         if (!priority) {
-            alert('Pilih Priority terlebih dahulu!');
+            Swal.fire({
+                title: 'Error Validasi!',
+                text: 'Pilih Priority terlebih dahulu!',
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
             $('#priority').focus();
             e.preventDefault();
             return false;
@@ -638,14 +663,43 @@ $(document).ready(function() {
         // Check dates
         var tanggalGR = $('#tanggal_gr').val();        
         if (!tanggalGR) {
-            alert('Tanggal GR harus diisi!');
+            Swal.fire({
+                title: 'Error Validasi!',
+                text: 'Tanggal GR harus diisi!',
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
             $('#tanggal_gr').focus();
             e.preventDefault();
             return false;
         }
-    
-        // Show loading state
-        $('button[type="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
+        
+        // Show confirmation based on action type
+        if (actionType === 'submit') {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Submit',
+                text: 'Apakah Anda yakin ingin submit Goods Receipt ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Submit!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading state
+                    $('button[name="action_type"][value="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
+                    // Submit form
+                    $('#gr-form')[0].submit();
+                }
+            });
+            return false;
+        } else {
+            // Show loading state for save
+            $('button[name="action_type"][value="save"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
+        }
         
         return true;
     });
@@ -663,6 +717,46 @@ $(document).ready(function() {
         console.log('Form found, triggering submit...');
         $form.submit();
     });
+
+    // Display SweetAlert2 for backend errors and success messages
+    @if($errors->any())
+        Swal.fire({
+            title: 'Error Validasi!',
+            html: `
+                <div class="text-left">
+                    <p>Mohon perbaiki error berikut:</p>
+                    <ul class="text-left">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            `,
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+
+    @if(session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: 'OK'
+        });
+    @endif
+
+    @if(session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
 
     // Priority selection handler
     $('#priority').change(function() {

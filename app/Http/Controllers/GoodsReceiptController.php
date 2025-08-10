@@ -120,6 +120,7 @@ class GoodsReceiptController extends Controller
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'action_type' => 'nullable|in:save,submit',
         ];
 
         // Add source-specific validation
@@ -155,7 +156,7 @@ class GoodsReceiptController extends Controller
                     'supplier_email' => $purchaseOrder->supplier_email,
                     'tanggal_gr' => $request->tanggal_gr,
                     'tanggal_penerimaan' => $request->tanggal_gr, // Default sama dengan tanggal GR
-                    'status' => GoodsReceipt::STATUS_DRAFT,
+                    'status' => $request->action_type === 'submit' ? GoodsReceipt::STATUS_SUBMITTED : GoodsReceipt::STATUS_DRAFT,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
@@ -207,7 +208,7 @@ class GoodsReceiptController extends Controller
                     'supplier_email' => $deliveryOrder->supplier_email,
                     'tanggal_gr' => $request->tanggal_gr,
                     'tanggal_penerimaan' => $request->tanggal_gr, // Default sama dengan tanggal GR
-                    'status' => GoodsReceipt::STATUS_DRAFT,
+                    'status' => $request->action_type === 'submit' ? GoodsReceipt::STATUS_SUBMITTED : GoodsReceipt::STATUS_DRAFT,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
@@ -276,8 +277,12 @@ class GoodsReceiptController extends Controller
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt created from ' . $sourceMessage);
 
+            $successMessage = $request->action_type === 'submit' 
+                ? 'Goods Receipt berhasil dibuat dan disubmit dari ' . $sourceMessage . '.'
+                : 'Goods Receipt berhasil dibuat dari ' . $sourceMessage . '.';
+                
             return redirect()->route('goods-receipt.show', $goodsReceipt)
-                ->with('success', 'Goods Receipt berhasil dibuat dari ' . $sourceMessage . '.');
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -342,6 +347,7 @@ class GoodsReceiptController extends Controller
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'action_type' => 'nullable|in:update,submit',
         ];
 
         // Add workflow-specific validation rules
@@ -369,6 +375,7 @@ class GoodsReceiptController extends Controller
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
+                'status' => $request->action_type === 'submit' ? GoodsReceipt::STATUS_SUBMITTED : $goodsReceipt->status,
                 'updated_by' => Auth::id(),
             ];
 
@@ -398,8 +405,12 @@ class GoodsReceiptController extends Controller
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt updated');
 
+            $successMessage = $request->action_type === 'submit' 
+                ? 'Goods Receipt berhasil diupdate dan disubmit.'
+                : 'Goods Receipt berhasil diupdate.';
+                
             return redirect()->route('goods-receipt.show', $goodsReceipt)
-                ->with('success', 'Goods Receipt berhasil diupdate.');
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();

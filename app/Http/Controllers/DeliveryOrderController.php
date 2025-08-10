@@ -107,9 +107,18 @@ class DeliveryOrderController extends Controller
             });
 
         // Get accessible locations for form
-        $accessibleLocations = $this->locationService->getAccessibleLocations();
+        $locations = $this->locationService->getAccessibleLocations();
+        
+        // Generate DO number
+        $doNumber = DeliveryOrder::generateDONumber();
+        
+        // Get suppliers for form
+        $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        
+        // Get priorities for form
+        $priorities = DeliveryOrder::getPriorityLabels();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'accessibleLocations'));
+        return view('delivery-order.create', compact('purchaseOrders', 'locations', 'doNumber', 'suppliers', 'priorities'));
     }
 
     /**
