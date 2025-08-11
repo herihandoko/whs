@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\ItemGroup;
+use App\Models\MasterSatuan;
 use App\Models\Sparepart;
 use App\Models\StockOut;
 use App\Models\StockOutItem;
 use App\Models\Inventory;
+use App\Models\MasterDataLokasi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class StockOutController extends Controller
 {
@@ -18,19 +21,23 @@ class StockOutController extends Controller
      */
     public function index(Request $request)
     {
-        $query = StockOut::with(['kelompok', 'creator']);
+        $query = StockOut::with(['creator', 'lokasi']);
         if ($request->filled('nomor_transaksi')) {
             $query->where('nomor_transaksi', 'like', '%' . $request->nomor_transaksi . '%');
+        }
+        if ($request->filled('nomor_barang_keluar')) {
+            $query->where('nomor_barang_keluar', 'like', '%' . $request->nomor_barang_keluar . '%');
         }
         if ($request->filled('tanggal')) {
             $query->whereDate('tanggal', $request->tanggal);
         }
-        if ($request->filled('kelompok_id')) {
-            $query->where('kelompok_id', $request->kelompok_id);
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
         }
         $stockOuts = $query->orderByDesc('tanggal')->paginate(20);
         $kelompoks = ItemGroup::orderBy('name')->get();
-        return view('stock-out.index', compact('stockOuts', 'kelompoks'));
+        $statusLabels = StockOut::getStatusLabels();
+        return view('stock-out.index', compact('stockOuts', 'kelompoks', 'statusLabels'));
     }
 
     /**
@@ -39,7 +46,25 @@ class StockOutController extends Controller
     public function create()
     {
         $kelompoks = ItemGroup::orderBy('name')->get();
-        return view('stock-out.create', compact('kelompoks'));
+        $user = Auth::user();
+        $lokasiId = $user->id_lokasi;
+        
+        // Get spareparts with inventory for current location
+        $spareparts = Sparepart::with(['jenisBarang', 'satuan', 'inventory' => function($q) use ($lokasiId) {
+            $q->where('lokasi_id', $lokasiId);
+        }])
+        ->whereHas('inventory', function($q) use ($lokasiId) {
+            $q->where('lokasi_id', $lokasiId)
+              ->where('quantity', '>', 0);
+        })
+        ->orderBy('nama_part')
+        ->get();
+        
+        $lokasi = MasterDataLokasi::find($user->id_lokasi);
+        $nomorBarangKeluar = 'BK-' . date('YmdHis');
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        
+        return view('stock-out.create', compact('kelompoks', 'spareparts', 'lokasi', 'nomorBarangKeluar', 'satuan'));
     }
 
     /**
@@ -47,68 +72,77 @@ class StockOutController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'kelompok_id' => 'required|exists:item_groups,id',
+        Log::info('StockOut store called', [
+            'request_data' => $request->all(),
+            'user_id' => Auth::id()
         ]);
-        $qty = $request->input('qty', []);
-        $interchangeQty = $request->input('interchange_qty', []);
+
+        $request->validate([
+            'tanggal' => 'required|date',
+            'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar',
+            'keterangan' => 'nullable|string',
+            'action_type' => 'nullable|in:save,submit',
+            'items' => 'required|array|min:1',
+            'items.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'items.*.satuan_id' => 'required|exists:master_satuan,id',
+            'items.*.qty' => 'required|integer|min:1',
+        ]);
+
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
+        $actionType = $request->input('action_type', 'save');
+        $status = ($actionType === 'submit') ? StockOut::STATUS_SUBMITTED : StockOut::STATUS_DRAFT;
 
         DB::beginTransaction();
         try {
             $stockOut = StockOut::create([
                 'nomor_transaksi' => 'SO-' . date('YmdHis'),
-                'tanggal' => now(),
-                'kelompok_id' => $request->kelompok_id,
+                'nomor_barang_keluar' => $request->nomor_barang_keluar,
+                'tanggal' => $request->tanggal,
+                'kelompok_id' => null, // Tidak lagi menggunakan kelompok
+                'lokasi_id' => $lokasiId,
                 'keterangan' => $request->keterangan,
+                'status' => $status,
                 'created_by' => $user->id,
             ]);
 
-            // Proses sparepart utama
-            foreach ($qty as $sparepartId => $jumlah) {
-                $jumlah = (int) $jumlah;
-                if ($jumlah > 0) {
-                    $inventory = Inventory::where('sparepart_id', $sparepartId)->where('lokasi_id', $lokasiId)->first();
-                    if ($inventory && $inventory->quantity >= $jumlah) {
-                        $inventory->reduceStock($jumlah, 'Barang keluar SO');
-                        StockOutItem::create([
-                            'stock_out_id' => $stockOut->id,
-                            'sparepart_id' => $sparepartId,
-                            'qty' => $jumlah,
-                            'is_interchange' => false,
-                            'keterangan' => null
-                        ]);
-                    } else {
-                        throw new \Exception('Stok tidak cukup untuk sparepart utama.');
-                    }
-                }
-            }
-
-            // Proses sparepart interchange
-            foreach ($interchangeQty as $utamaId => $list) {
-                foreach ($list as $interchangeId => $jumlah) {
-                    $jumlah = (int) $jumlah;
-                    if ($jumlah > 0) {
-                        $inventory = Inventory::where('sparepart_id', $interchangeId)->where('lokasi_id', $lokasiId)->first();
-                        if ($inventory && $inventory->quantity >= $jumlah) {
-                            $inventory->reduceStock($jumlah, 'Barang keluar SO (interchange)');
-                            StockOutItem::create([
-                                'stock_out_id' => $stockOut->id,
-                                'sparepart_id' => $interchangeId,
-                                'qty' => $jumlah,
-                                'is_interchange' => true,
-                                'keterangan' => 'Interchange untuk ' . $utamaId
-                            ]);
-                        } else {
-                            throw new \Exception('Stok tidak cukup untuk sparepart interchange.');
+            // Proses items
+            foreach ($request->items as $item) {
+                $sparepartId = $item['sparepart_id'];
+                $qty = (int) $item['qty'];
+                
+                if ($qty > 0) {
+                    // Cek stok hanya jika status submitted (untuk validasi)
+                    if ($status === StockOut::STATUS_SUBMITTED) {
+                        $inventory = Inventory::where('sparepart_id', $sparepartId)
+                            ->where('lokasi_id', $lokasiId)
+                            ->first();
+                        
+                        if (!$inventory || $inventory->quantity < $qty) {
+                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId);
                         }
+                        
+                        // Stok tidak dikurangi di sini, akan dikurangi saat approve
                     }
+                    
+                    StockOutItem::create([
+                        'stock_out_id' => $stockOut->id,
+                        'sparepart_id' => $sparepartId,
+                        'satuan_id' => $item['satuan_id'] ?? null,
+                        'qty' => $qty,
+                        'is_interchange' => false,
+                        'keterangan' => $item['keterangan'] ?? null
+                    ]);
                 }
             }
 
             DB::commit();
-            return redirect()->route('stock-outs.create')->with('success', 'Transaksi barang keluar berhasil disimpan.');
+            
+            $message = ($status === StockOut::STATUS_SUBMITTED) 
+                ? 'Transaksi barang keluar berhasil disubmit.' 
+                : 'Transaksi barang keluar berhasil disimpan sebagai draft.';
+                
+            return redirect()->route('stock-outs.index')->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
@@ -120,7 +154,7 @@ class StockOutController extends Controller
      */
     public function show($id)
     {
-        $stockOut = StockOut::with(['kelompok', 'creator', 'items.sparepart'])->findOrFail($id);
+        $stockOut = StockOut::with(['creator', 'lokasi', 'items.sparepart.jenisBarang', 'items.satuan'])->findOrFail($id);
         return view('stock-out.show', compact('stockOut'));
     }
 
@@ -129,9 +163,26 @@ class StockOutController extends Controller
      */
     public function edit($id)
     {
-        $stockOut = StockOut::with(['kelompok', 'items.sparepart'])->findOrFail($id);
+        $stockOut = StockOut::with(['items.sparepart.jenisBarang', 'items.satuan'])->findOrFail($id);
         $kelompoks = ItemGroup::orderBy('name')->get();
-        return view('stock-out.edit', compact('stockOut', 'kelompoks'));
+        $user = Auth::user();
+        $lokasiId = $user->id_lokasi;
+        
+        // Get spareparts with inventory for current location
+        $spareparts = Sparepart::with(['jenisBarang', 'satuan', 'inventory' => function($q) use ($lokasiId) {
+            $q->where('lokasi_id', $lokasiId);
+        }])
+        ->whereHas('inventory', function($q) use ($lokasiId) {
+            $q->where('lokasi_id', $lokasiId)
+              ->where('quantity', '>', 0);
+        })
+        ->orderBy('nama_part')
+        ->get();
+        
+        $lokasi = MasterDataLokasi::find($user->id_lokasi);
+        $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        
+        return view('stock-out.edit', compact('stockOut', 'kelompoks', 'spareparts', 'lokasi', 'satuan'));
     }
 
     /**
@@ -140,72 +191,86 @@ class StockOutController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'kelompok_id' => 'required|exists:item_groups,id',
+            'tanggal' => 'required|date',
+            'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar,' . $id,
+            'keterangan' => 'nullable|string',
+            'action_type' => 'nullable|in:update,submit',
+            'items' => 'required|array|min:1',
+            'items.*.sparepart_id' => 'required|exists:master_sparepart,id',
+            'items.*.qty' => 'required|integer|min:1',
         ]);
-        $qty = $request->input('qty', []);
-        $interchangeQty = $request->input('interchange_qty', []);
+
+        $stockOut = StockOut::findOrFail($id);
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
+        $actionType = $request->input('action_type', 'update');
+        $status = ($actionType === 'submit') ? StockOut::STATUS_SUBMITTED : $stockOut->status;
+
+        // Jika status berubah dari draft ke submitted, cek stok
+        if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_SUBMITTED) {
+            foreach ($request->items as $item) {
+                $sparepartId = $item['sparepart_id'];
+                $qty = (int) $item['qty'];
+                
+                $inventory = Inventory::where('sparepart_id', $sparepartId)
+                    ->where('lokasi_id', $lokasiId)
+                    ->first();
+                
+                if (!$inventory || $inventory->quantity < $qty) {
+                    return redirect()->back()->withInput()->withErrors(['error' => 'Stok tidak cukup untuk sparepart: ' . $sparepartId]);
+                }
+            }
+        }
 
         DB::beginTransaction();
         try {
-            $stockOut = StockOut::findOrFail($id);
             $stockOut->update([
-                'kelompok_id' => $request->kelompok_id,
+                'nomor_barang_keluar' => $request->nomor_barang_keluar,
+                'tanggal' => $request->tanggal,
                 'keterangan' => $request->keterangan,
+                'status' => $status,
             ]);
 
-            // Kembalikan stok lama
-            foreach ($stockOut->items as $item) {
-                $inventory = Inventory::where('sparepart_id', $item->sparepart_id)->where('lokasi_id', $lokasiId)->first();
-                if ($inventory) {
-                    $inventory->addStock($item->qty, 'Revert edit Stock Out');
-                }
-            }
-            // Hapus item lama
+            // Hapus items lama
             $stockOut->items()->delete();
 
-            // Simpan item baru (sama seperti store)
-            foreach ($qty as $sparepartId => $jumlah) {
-                $jumlah = (int) $jumlah;
-                if ($jumlah > 0) {
-                    $inventory = Inventory::where('sparepart_id', $sparepartId)->where('lokasi_id', $lokasiId)->first();
-                    if ($inventory && $inventory->quantity >= $jumlah) {
-                        $inventory->reduceStock($jumlah, 'Barang keluar SO (edit)');
-                        StockOutItem::create([
-                            'stock_out_id' => $stockOut->id,
-                            'sparepart_id' => $sparepartId,
-                            'qty' => $jumlah,
-                            'is_interchange' => false,
-                            'keterangan' => null
-                        ]);
-                    } else {
-                        throw new \Exception('Stok tidak cukup untuk sparepart utama.');
-                    }
-                }
-            }
-            foreach ($interchangeQty as $utamaId => $list) {
-                foreach ($list as $interchangeId => $jumlah) {
-                    $jumlah = (int) $jumlah;
-                    if ($jumlah > 0) {
-                        $inventory = Inventory::where('sparepart_id', $interchangeId)->where('lokasi_id', $lokasiId)->first();
-                        if ($inventory && $inventory->quantity >= $jumlah) {
-                            $inventory->reduceStock($jumlah, 'Barang keluar SO (edit, interchange)');
-                            StockOutItem::create([
-                                'stock_out_id' => $stockOut->id,
-                                'sparepart_id' => $interchangeId,
-                                'qty' => $jumlah,
-                                'is_interchange' => true,
-                                'keterangan' => 'Interchange untuk ' . $utamaId
-                            ]);
-                        } else {
-                            throw new \Exception('Stok tidak cukup untuk sparepart interchange.');
+            // Proses items baru
+            foreach ($request->items as $item) {
+                $sparepartId = $item['sparepart_id'];
+                $qty = (int) $item['qty'];
+                
+                if ($qty > 0) {
+                    // Cek stok jika status berubah ke submitted (untuk validasi)
+                    if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_SUBMITTED) {
+                        $inventory = Inventory::where('sparepart_id', $sparepartId)
+                            ->where('lokasi_id', $lokasiId)
+                            ->first();
+                        
+                        if (!$inventory || $inventory->quantity < $qty) {
+                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId);
                         }
+                        
+                        // Stok tidak dikurangi di sini, akan dikurangi saat approve
                     }
+                    
+                    StockOutItem::create([
+                        'stock_out_id' => $stockOut->id,
+                        'sparepart_id' => $sparepartId,
+                        'satuan_id' => $item['satuan_id'] ?? null,
+                        'qty' => $qty,
+                        'is_interchange' => false,
+                        'keterangan' => $item['keterangan'] ?? null
+                    ]);
                 }
             }
+
             DB::commit();
-            return redirect()->route('stock-outs.index')->with('success', 'Transaksi barang keluar berhasil diupdate.');
+            
+            $message = ($status === StockOut::STATUS_SUBMITTED) 
+                ? 'Transaksi barang keluar berhasil disubmit.' 
+                : 'Transaksi barang keluar berhasil diperbarui.';
+                
+            return redirect()->route('stock-outs.index')->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
@@ -217,37 +282,171 @@ class StockOutController extends Controller
      */
     public function destroy($id)
     {
-        $user = Auth::user();
-        $lokasiId = $user->id_lokasi;
+        $stockOut = StockOut::findOrFail($id);
+        
+        if ($stockOut->status !== StockOut::STATUS_DRAFT) {
+            return redirect()->back()->with('error', 'Hanya transaksi draft yang dapat dihapus.');
+        }
+        
         DB::beginTransaction();
         try {
-            $stockOut = StockOut::with('items')->findOrFail($id);
-            // Kembalikan stok
-            foreach ($stockOut->items as $item) {
-                $inventory = Inventory::where('sparepart_id', $item->sparepart_id)->where('lokasi_id', $lokasiId)->first();
-                if ($inventory) {
-                    $inventory->addStock($item->qty, 'Revert delete Stock Out');
-                }
-            }
             $stockOut->items()->delete();
             $stockOut->delete();
             DB::commit();
             return redirect()->route('stock-outs.index')->with('success', 'Transaksi barang keluar berhasil dihapus.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Gagal menghapus transaksi: ' . $e->getMessage());
         }
     }
 
-    // Endpoint AJAX untuk menampilkan daftar sparepart utama + stok + interchange
+    /**
+     * Approve stock out
+     */
+    public function approve(StockOut $stockOut)
+    {
+        if (!$stockOut->canBeApproved()) {
+            return redirect()->back()->with('error', 'Transaksi tidak dapat diapprove.');
+        }
+        
+        $user = Auth::user();
+        $lokasiId = $user->id_lokasi;
+        
+        DB::beginTransaction();
+        try {
+            // Kurangi stok untuk setiap item
+            foreach ($stockOut->items as $item) {
+                $inventory = Inventory::where('sparepart_id', $item->sparepart_id)
+                    ->where('lokasi_id', $lokasiId)
+                    ->first();
+                
+                if ($inventory) {
+                    $inventory->reduceStock($item->qty, 'Barang keluar approved: ' . $stockOut->nomor_barang_keluar);
+                }
+            }
+            
+            $stockOut->update(['status' => StockOut::STATUS_APPROVED]);
+            
+            DB::commit();
+            return redirect()->back()->with('success', 'Transaksi barang keluar berhasil diapprove dan stok telah berkurang.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Gagal approve transaksi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Reject stock out
+     */
+    public function reject(Request $request, StockOut $stockOut)
+    {
+        $request->validate([
+            'rejection_reason' => 'required|string|max:500'
+        ]);
+        
+        if (!$stockOut->canBeRejected()) {
+            return redirect()->back()->with('error', 'Transaksi tidak dapat direject.');
+        }
+        
+        $stockOut->update([
+            'status' => StockOut::STATUS_REJECTED,
+            'keterangan' => $request->rejection_reason
+        ]);
+        
+        return redirect()->back()->with('success', 'Transaksi barang keluar berhasil direject.');
+    }
+
+    /**
+     * Cancel stock out
+     */
+    public function cancel(Request $request, StockOut $stockOut)
+    {
+        $request->validate([
+            'cancellation_reason' => 'required|string|max:500'
+        ]);
+        
+        if (!$stockOut->canBeCancelled()) {
+            return redirect()->back()->with('error', 'Transaksi tidak dapat dibatalkan.');
+        }
+        
+        $stockOut->update([
+            'status' => StockOut::STATUS_CANCELLED,
+            'keterangan' => $request->cancellation_reason
+        ]);
+        
+        return redirect()->back()->with('success', 'Transaksi barang keluar berhasil dibatalkan.');
+    }
+
+    /**
+     * Get sparepart list for AJAX
+     */
     public function sparepartList($kelompokId)
     {
-        $kelompok = ItemGroup::with(['items.sparepart.interchanges'])->findOrFail($kelompokId);
-        $spareparts = $kelompok->items->map(function($item) {
-            $sparepart = $item->sparepart;
-            $sparepart->current_stock = $sparepart->getCurrentStockAttribute();
-            return $sparepart;
-        });
-        return view('stock-out.partials.sparepart-list', compact('spareparts'))->render();
+        $spareparts = Sparepart::where('kelompok_id', $kelompokId)
+            ->with(['jenisBarang', 'satuan'])
+            ->get();
+        
+        return view('stock-out.partials.sparepart-list', compact('spareparts'));
+    }
+
+    /**
+     * Search spareparts for AJAX
+     */
+    public function searchSpareparts(Request $request)
+    {
+        try {
+            $query = $request->get('q');
+            $user = Auth::user();
+            $lokasiId = $user->id_lokasi;
+            
+            if (!$query || strlen($query) < 2) {
+                return response()->json([]);
+            }
+            
+            // Cek apakah ada sparepart dengan query ini
+            $spareparts = Sparepart::with(['jenisBarang', 'satuan'])
+                ->where(function($q) use ($query) {
+                    $q->where('nomor_part', 'like', '%' . $query . '%')
+                      ->orWhere('nama_part', 'like', '%' . $query . '%');
+                })
+                ->limit(10)
+                ->get();
+            
+            // Filter yang punya inventory di lokasi user
+            $result = [];
+            foreach ($spareparts as $sparepart) {
+                $inventory = Inventory::where('sparepart_id', $sparepart->id)
+                    ->where('lokasi_id', $lokasiId)
+                    ->where('quantity', '>', 0)
+                    ->first();
+                
+                if ($inventory) {
+                    $result[] = [
+                        'id' => $sparepart->id,
+                        'nomor_part' => $sparepart->nomor_part,
+                        'nama_part' => $sparepart->nama_part,
+                        'jenis_barang' => $sparepart->jenisBarang ? [
+                            'id' => $sparepart->jenisBarang->id,
+                            'nama_jenis' => $sparepart->jenisBarang->nama_jenis
+                        ] : null,
+                        'satuan' => $sparepart->satuan ? [
+                            'id' => $sparepart->satuan->id,
+                            'nama_satuan' => $sparepart->satuan->nama_satuan
+                        ] : null,
+                        'inventory' => [
+                            'quantity' => $inventory->quantity
+                        ]
+                    ];
+                }
+            }
+            
+            return response()->json($result);
+            
+        } catch (\Exception $e) {
+            Log::error('Error in searchSpareparts: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['error' => 'Terjadi kesalahan saat mencari sparepart: ' . $e->getMessage()], 500);
+        }
     }
 }

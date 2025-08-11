@@ -5,15 +5,28 @@
     <div class="card-body">
         <form method="GET" action="{{ route('stock-outs.index') }}">
             <div class="row">
-                <div class="col-md-4 mb-1">
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Transaksi</label>
                     <input type="text" class="form-control" name="nomor_transaksi" value="{{ request('nomor_transaksi') }}" placeholder="Cari nomor transaksi...">
                 </div>
-                <div class="col-md-4 mb-1">
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Nomor Barang Keluar</label>
+                    <input type="text" class="form-control" name="nomor_barang_keluar" value="{{ request('nomor_barang_keluar') }}" placeholder="Cari nomor barang keluar...">
+                </div>
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Tanggal</label>
                     <input type="date" class="form-control" name="tanggal" value="{{ request('tanggal') }}">
                 </div>
-                <div class="col-md-4 mb-1">
+                <div class="col-md-2 mb-1">
+                    <label class="form-label">Status</label>
+                    <select class="form-control" name="status">
+                        <option value="">Semua Status</option>
+                        @foreach($statusLabels as $value => $label)
+                            <option value="{{ $value }}" {{ request('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2 mb-1">
                     <label class="form-label">Kelompok</label>
                     <input type="text" class="form-control autocomplete-input" name="kelompok_id" id="kelompok-autocomplete" value="{{ request('kelompok_id') ? ($kelompoks->firstWhere('id', request('kelompok_id'))?->name ?? request('kelompok_id')) : '' }}" placeholder="Ketik minimal 2 karakter...">
                 </div>

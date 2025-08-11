@@ -300,6 +300,43 @@
                 </div>
             </div>
             <div class="card-body">
+                @if ($errors->any())
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Error Validasi!',
+                                html: `
+                                    <div class="text-left">
+                                        <p>Mohon perbaiki error berikut:</p>
+                                        <ul class="text-left">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                `,
+                                icon: 'error',
+                                confirmButtonColor: '#d33',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
+                @endif
+
+                @if (session('error'))
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: '{{ session('error') }}',
+                                icon: 'error',
+                                confirmButtonColor: '#d33',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
+                @endif
+
                 <form action="{{ route('order-list.store') }}" method="POST" id="order-list-form">
                     @csrf
                     
@@ -511,7 +548,12 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Simpan Order List</button>
+                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
+                                    <i data-feather="file-text" class="me-1"></i> Simpan sebagai Draft
+                                </button>
+                                <button type="submit" class="btn btn-primary" name="action_type" value="submit">
+                                    <i data-feather="send" class="me-1"></i> Submit to HO
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1692,41 +1734,100 @@ function showAlert(message, type) {
     }, 5000);
 }
 
-// Form validation
+// Form validation with SweetAlert2
 document.getElementById('order-list-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
     var items = document.querySelectorAll('#items-tbody tr');
     if (items.length === 0) {
-        e.preventDefault();
-        alert('Minimal harus ada 1 item!');
+        Swal.fire({
+            title: 'Error!',
+            text: 'Minimal harus ada 1 item!',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
-    
-    // Convert formatted QTY values back to plain numbers before submit
-    var qtyInputs = this.querySelectorAll('.qty-input');
-    qtyInputs.forEach(function(input) {
-        if (input.value) {
-            input.value = unformatNumber(input.value);
-        }
-    });
     
     // Check if all required fields are filled
     var requiredFields = document.querySelectorAll('#order-list-form [required]');
     var isValid = true;
+    var emptyFields = [];
     
     requiredFields.forEach(function(field) {
         if (!field.value.trim()) {
             field.classList.add('is-invalid');
             isValid = false;
+            var label = field.previousElementSibling ? field.previousElementSibling.textContent : field.name;
+            emptyFields.push(label.replace('*', '').trim());
         } else {
             field.classList.remove('is-invalid');
         }
     });
     
     if (!isValid) {
-        e.preventDefault();
-        alert('Mohon lengkapi semua field yang wajib diisi!');
+        Swal.fire({
+            title: 'Error Validasi!',
+            html: `
+                <div class="text-left">
+                    <p>Mohon lengkapi field berikut:</p>
+                    <ul class="text-left">
+                        ${emptyFields.map(field => `<li>${field}</li>`).join('')}
+                    </ul>
+                </div>
+            `,
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
+    
+    // Get which button was clicked
+    var actionType = e.submitter ? e.submitter.value : 'draft';
+    console.log('Order List action type:', actionType);
+    
+    var title = actionType === 'submit' ? 'Konfirmasi Submit to HO' : 'Konfirmasi Simpan Draft';
+    var text = actionType === 'submit' ? 
+              'Apakah Anda yakin ingin submit Order List ini ke HO? Order List akan langsung dikirim untuk approval.' : 
+              'Apakah Anda yakin ingin menyimpan Order List ini sebagai draft?';
+    var confirmText = actionType === 'submit' ? 'Ya, Submit to HO!' : 'Ya, Simpan Draft!';
+    var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
+    
+    // Show confirmation dialog
+    Swal.fire({
+        title: title,
+        text: text,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: confirmColor,
+        cancelButtonColor: '#d33',
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Convert formatted QTY values back to plain numbers before submit
+            var qtyInputs = this.querySelectorAll('.qty-input');
+            qtyInputs.forEach(function(input) {
+                if (input.value) {
+                    input.value = unformatNumber(input.value);
+                }
+            });
+            
+            // Add action_type to form before submit
+            var actionTypeInput = document.createElement('input');
+            actionTypeInput.type = 'hidden';
+            actionTypeInput.name = 'action_type';
+            actionTypeInput.value = actionType;
+            this.appendChild(actionTypeInput);
+            
+            console.log('Order List submitting with action:', actionType);
+            
+            // Submit the form
+            this.submit();
+        }
+    });
 });
 </script>
 @endpush 

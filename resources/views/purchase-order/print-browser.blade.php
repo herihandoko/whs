@@ -334,7 +334,7 @@
             <tfoot>
                 <tr>
                     <td colspan="6" class="text-right"><strong>Subtotal:</strong></td>
-                    <td class="text-right" style="text-align: right;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? $purchaseOrder->details->sum(function($detail) { return $detail->qty_ordered * $detail->unit_price; }), 0, ',', '.') }}</strong></td>
+                    <td class="text-right" style="text-align: right;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
                     <td></td>
                 </tr>
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
@@ -351,10 +351,7 @@
                 @endif
                 @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
                 <tr>
-                                                    @php
-                                    $ppnRate = (($purchaseOrder->ppn_percentage ?? 0) / 12) * 12;
-                                @endphp
-                                <td colspan="6" class="text-right"><strong>PPN (Factor: {{ $purchaseOrder->ppn_percentage ?? 0 }}, Rate: {{ number_format($ppnRate, 1) }}%):</strong></td>
+                    <td colspan="6" class="text-right"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
                     <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
                     <td></td>
                 </tr>
@@ -375,7 +372,7 @@
                 @endif
                 <tr style="background-color: #f0f0f0;">
                     <td colspan="6" class="text-right"><strong>GRAND TOTAL:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? $purchaseOrder->details->sum(function($detail) { return $detail->qty_ordered * $detail->unit_price; }), 0, ',', '.') }}</strong></td>
+                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
                     <td></td>
                 </tr>
             </tfoot>

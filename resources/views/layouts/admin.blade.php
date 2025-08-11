@@ -114,6 +114,9 @@
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <!-- END: Custom JS-->
 
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <!-- Stack JS (untuk chart dashboard, dsb) -->
     @stack('js')
     

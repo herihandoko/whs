@@ -66,6 +66,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
     Route::resource('users', UserController::class);
     Route::resource('roles', RoleController::class);
+    Route::post('roles/{role}/assign-locations', [RoleController::class, 'assignLocations'])->name('roles.assign-locations');
+    Route::post('roles/{role}/remove-locations', [RoleController::class, 'removeLocations'])->name('roles.remove-locations');
     Route::resource('permissions', PermissionController::class);
 
     Route::get('lokasi/data', [MasterDataLokasiController::class, 'getData'])->name('lokasi.data');
@@ -224,6 +226,9 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     Route::middleware(['role:super-admin'])->group(function () {
         Route::get('/impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate');
     });
+    
+    // Test route for impersonate without middleware (temporary)
+    Route::get('/test-impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate.test');
 
     // Test route for debugging
     Route::get('/test-impersonate', function() {
@@ -247,8 +252,12 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     Route::resource('item-groups', ItemGroupController::class);
 
     // Stock Out Routes
-    Route::resource('stock-outs', StockOutController::class);
+    Route::get('stock-outs/search-spareparts', [StockOutController::class, 'searchSpareparts'])->name('stock-outs.search-spareparts');
     Route::get('stock-outs/sparepart-list/{kelompokId}', [StockOutController::class, 'sparepartList']);
+    Route::post('stock-outs/{stockOut}/approve', [StockOutController::class, 'approve'])->name('stock-outs.approve');
+    Route::post('stock-outs/{stockOut}/reject', [StockOutController::class, 'reject'])->name('stock-outs.reject');
+    Route::post('stock-outs/{stockOut}/cancel', [StockOutController::class, 'cancel'])->name('stock-outs.cancel');
+    Route::resource('stock-outs', StockOutController::class);
 
     // Inquiry Routes
 Route::resource('inquiry', InquiryController::class);

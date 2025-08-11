@@ -144,9 +144,8 @@ class UserController extends Controller
     }
 
     // Impersonate (Login as User)
-    public function impersonate($userId)
+    public function impersonate(User $user)
     {
-        $user = User::findOrFail($userId);
         // Only allow if not already impersonating
         if (!session()->has('impersonate')) {
             session(['impersonate' => Auth::id()]);

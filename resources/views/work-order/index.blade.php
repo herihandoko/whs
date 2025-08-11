@@ -26,19 +26,31 @@
             <div class="card-body">
                 <br/>
                 @if (session('success'))
-                    <div class="alert alert-success" role="alert">
-                        <div class="alert-body">
-                            {{ session('success') }}
-                        </div>
-                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Berhasil!',
+                                text: '{{ session('success') }}',
+                                icon: 'success',
+                                confirmButtonColor: '#28a745',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
                 @endif
 
                 @if (session('error'))
-                    <div class="alert alert-danger" role="alert">
-                        <div class="alert-body">
-                            {{ session('error') }}
-                        </div>
-                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            Swal.fire({
+                                title: 'Error!',
+                                text: '{{ session('error') }}',
+                                icon: 'error',
+                                confirmButtonColor: '#d33',
+                                confirmButtonText: 'OK'
+                            });
+                        });
+                    </script>
                 @endif
 
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
@@ -174,7 +186,7 @@
 
                                             @if($workOrder->acknowledged_at == null && $workOrder->status != 'draft')
                                                 @can('acknowledge_work_order')
-                                                    <a class="dropdown-item" href="{{ route('work-order.acknowledge', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
+                                                    <a class="dropdown-item" href="#" onclick="confirmAcknowledge('{{ route('work-order.acknowledge', $workOrder->id) }}', '{{ $workOrder->nomor_permohonan }}')">
                                                         <i data-feather="check" class="me-50"></i>
                                                         <span>Acknowledge</span>
                                                     </a>
@@ -183,7 +195,7 @@
 
                                             @if($workOrder->status == 'acknowledged')
                                                 @can('approve_work_order')
-                                                <a class="dropdown-item" href="{{ route('work-order.approve', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                                <a class="dropdown-item" href="#" onclick="confirmApprove('{{ route('work-order.approve', $workOrder->id) }}', '{{ $workOrder->nomor_permohonan }}')">
                                                     <i data-feather="check-square" class="me-50"></i>
                                                     <span>Approve</span>
                                                 </a>
@@ -191,7 +203,7 @@
                                             @endif
 
                                             @if($workOrder->status == 'approved' && !$workOrder->isProcessedInOrderList())
-                                                <a class="dropdown-item" href="{{ route('work-order.close', $workOrder->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Work Order ini?')">
+                                                <a class="dropdown-item" href="#" onclick="confirmClose('{{ route('work-order.close', $workOrder->id) }}', '{{ $workOrder->nomor_permohonan }}')">
                                                     <i data-feather="lock" class="me-50"></i>
                                                     <span>Close</span>
                                                 </a>
@@ -199,14 +211,10 @@
 
                                             @if($workOrder->status == 'draft')
                                                 @can('delete_work_order')
-                                                <form action="{{ route('work-order.destroy', $workOrder->id) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Apakah Anda yakin ingin menghapus Work Order ini?')">
-                                                        <i data-feather="trash" class="me-50"></i>
-                                                        <span>Delete</span>
-                                                    </button>
-                                                </form>
+                                                <a class="dropdown-item" href="#" onclick="confirmDelete('{{ route('work-order.destroy', $workOrder->id) }}', '{{ $workOrder->nomor_permohonan }}')">
+                                                    <i data-feather="trash" class="me-50"></i>
+                                                    <span>Delete</span>
+                                                </a>
                                                 @endcan
                                             @endif
                                         </div>
@@ -264,11 +272,97 @@ function showCancelModal(workOrderId) {
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
 
+// SweetAlert2 Confirmation Functions
+function confirmAcknowledge(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Acknowledge',
+        text: `Apakah Anda yakin ingin mengakui Work Order "${nomorWO}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Acknowledge!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmApprove(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Approve',
+        text: `Apakah Anda yakin ingin approve Work Order "${nomorWO}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Approve!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmClose(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Close',
+        text: `Apakah Anda yakin ingin close Work Order "${nomorWO}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ffc107',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Close!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmDelete(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: `Apakah Anda yakin ingin menghapus Work Order "${nomorWO}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Create form and submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const methodField = document.createElement('input');
+            methodField.type = 'hidden';
+            methodField.name = '_method';
+            methodField.value = 'DELETE';
+            
+            form.appendChild(csrfToken);
+            form.appendChild(methodField);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
 // Initialize Feather icons
 if (typeof feather !== 'undefined') {
     feather.replace();
 }
-
-
 </script>
 @endpush

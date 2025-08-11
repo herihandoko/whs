@@ -45,8 +45,10 @@
                             <tr>
                                 <th style="width: 50px">No</th>
                                 <th>Role</th>
+                                <th>Display Name</th>
                                 <th>Users</th>
                                 <th>Permissions</th>
+                                <th>Locations</th>
                                 <th>Created Date</th>
                                 <th style="width: 150px">Actions</th>
                             </tr>
@@ -56,6 +58,7 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ ucfirst($role->name) }}</td>
+                                <td>{{ $role->display_name ?? '-' }}</td>
                                 <td>{{ $role->users_count }}</td>
                                 <td>
                                     <span class="badge rounded-pill badge-light-success">
@@ -66,6 +69,20 @@
                                         data-bs-target="#permissionsModal{{ $role->id }}">
                                         <i data-feather="eye"></i>
                                     </button>
+                                </td>
+                                <td>
+                                    @if($role->locations->count() > 0)
+                                        <span class="badge rounded-pill badge-light-info">
+                                            {{ $role->locations->count() }} Locations
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-outline-info ms-1"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#locationsModal{{ $role->id }}">
+                                            <i data-feather="map-pin"></i>
+                                        </button>
+                                    @else
+                                        <span class="badge rounded-pill badge-light-warning">No Locations</span>
+                                    @endif
                                 </td>
                                 <td>{{ $role->created_at->format('d M Y') }}</td>
                                 <td>
@@ -96,7 +113,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center">Tidak ada data</td>
+                                <td colspan="8" class="text-center">Tidak ada data</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -186,6 +203,51 @@
     </div>
 </div>
 @endforeach
+
+<!-- Locations Modals -->
+@foreach($roles as $role)
+@if($role->locations->count() > 0)
+<div class="modal fade" id="locationsModal{{ $role->id }}" tabindex="-1" aria-labelledby="locationsModalLabel{{ $role->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="locationsModalLabel{{ $role->id }}">
+                    Locations for Role: {{ ucfirst($role->name) }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Location Name</th>
+                                <th>City</th>
+                                <th>Province</th>
+                                <th>Country</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($role->locations as $location)
+                            <tr>
+                                <td><strong>{{ $location->lokasi_nama }}</strong></td>
+                                <td>{{ $location->lokasi_kota ?? '-' }}</td>
+                                <td>{{ $location->lokasi_provinsi ?? '-' }}</td>
+                                <td>{{ $location->lokasi_negara ?? '-' }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+@endforeach
 @endsection
 
 @push('css')
@@ -203,7 +265,7 @@
 $(document).ready(function() {
     $('#roles-table').DataTable({
         responsive: true,
-        order: [[4, 'desc']]
+        order: [[6, 'desc']]
     });
 });
 </script>

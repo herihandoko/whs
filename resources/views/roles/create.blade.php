@@ -39,6 +39,67 @@
                     </div>
 
                     <div class="row mb-1">
+                        <div class="col-sm-3">
+                            <label class="col-form-label" for="display_name">Display Name</label>
+                        </div>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control @error('display_name') is-invalid @enderror"
+                                id="display_name" name="display_name" placeholder="Enter display name" value="{{ old('display_name') }}" required />
+                            @error('display_name')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="row mb-1">
+                        <div class="col-sm-3">
+                            <label class="col-form-label" for="description">Description</label>
+                        </div>
+                        <div class="col-sm-9">
+                            <textarea class="form-control @error('description') is-invalid @enderror"
+                                id="description" name="description" rows="3" placeholder="Enter role description">{{ old('description') }}</textarea>
+                            @error('description')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="row mb-1">
+                        <div class="col-12">
+                            <h4 class="mt-2 pt-50">Role Locations</h4>
+                            <p class="text-muted">Select locations that this role can access:</p>
+                            <div class="row">
+                                @foreach($locations as $location)
+                                <div class="col-md-4 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                            name="locations[]" 
+                                            value="{{ $location->id }}" 
+                                            id="location_{{ $location->id }}"
+                                            {{ (old('locations') && in_array($location->id, old('locations'))) ? 'checked' : '' }} />
+                                        <label class="form-check-label" for="location_{{ $location->id }}">
+                                            <strong>{{ $location->lokasi_nama }}</strong>
+                                            @if($location->lokasi_kota)
+                                                <br><small class="text-muted">{{ $location->lokasi_kota }}</small>
+                                            @endif
+                                        </label>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                            @error('locations')
+                                <div class="text-danger mt-1">
+                                    <strong>{{ $message }}</strong>
+                                </div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="row mb-1">
                         <div class="col-12">
                             <h4 class="mt-2 pt-50">Role Permissions</h4>
                             <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">

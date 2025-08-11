@@ -28,7 +28,7 @@
 
                         @if($goodsReceipt->canBeAcknowledged())
                             @can('goods-receipt-acknowledge')
-                            <form action="{{ route('goods-receipt.acknowledge', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.acknowledge', $goodsReceipt) }}" method="POST" style="display: inline;" class="acknowledge-gr-form">
                                 @csrf
                                 <button type="submit" class="btn btn-primary mr-1">
                                     <i class="fas fa-check"></i> Acknowledge
@@ -39,7 +39,7 @@
 
                         @if($goodsReceipt->canBeApproved())
                             @can('goods-receipt-approve')
-                            <form action="{{ route('goods-receipt.approve', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.approve', $goodsReceipt) }}" method="POST" style="display: inline;" class="approve-gr-form">
                                 @csrf
                                 <button type="submit" class="btn btn-success mr-1">
                                     <i class="fas fa-check-circle"></i> Approve
@@ -50,7 +50,7 @@
 
                         @if($goodsReceipt->canBeInspected())
                             @can('goods-receipt-inspect')
-                            <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" style="display: inline;" class="inspect-gr-form">
                                 @csrf
                                 <button type="submit" class="btn btn-warning mr-1">
                                     <i class="fas fa-search"></i> Inspect
@@ -61,7 +61,7 @@
 
                         @if($goodsReceipt->canBeReceived())
                             @can('goods-receipt-receive')
-                            <form action="{{ route('goods-receipt.receive', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.receive', $goodsReceipt) }}" method="POST" style="display: inline;" class="receive-gr-form">
                                 @csrf
                                 <button type="submit" class="btn btn-success">
                                     <i class="fas fa-download"></i> Receive
@@ -72,7 +72,7 @@
 
                         @if($goodsReceipt->canBeClosed())
                             @can('goods-receipt-close')
-                            <form action="{{ route('goods-receipt.close', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.close', $goodsReceipt) }}" method="POST" style="display: inline;" class="close-gr-form">
                                 @csrf
                                 <button type="submit" class="btn btn-dark">
                                     <i class="fas fa-lock"></i> Close
@@ -83,9 +83,9 @@
 
                         @if($goodsReceipt->canBeCancelled())
                             @can('goods-receipt-cancel')
-                            <form action="{{ route('goods-receipt.cancel', $goodsReceipt) }}" method="POST" style="display: inline;">
+                            <form action="{{ route('goods-receipt.cancel', $goodsReceipt) }}" method="POST" style="display: inline;" class="cancel-gr-form">
                                 @csrf
-                                <button type="submit" class="btn btn-danger mr-1" onclick="return confirm('Yakin ingin membatalkan GR ini?')">
+                                <button type="submit" class="btn btn-danger mr-1">
                                     <i class="fas fa-times"></i> Cancel
                                 </button>&nbsp;
                             </form>
@@ -95,21 +95,6 @@
                 </div>
             </div>
             <div class="card-body">
-                @if (session('success'))
-                    <div class="alert alert-success" role="alert">
-                        <div class="alert-body">
-                            {{ session('success') }}
-                        </div>
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="alert alert-danger" role="alert">
-                        <div class="alert-body">
-                            {{ session('error') }}
-                        </div>
-                    </div>
-                @endif
 
                 <!-- Header Information -->
                 <div class="row">
@@ -204,7 +189,7 @@
 
                 <!-- Inline Inspect Form -->
                 @if($goodsReceipt->canBeInspected())
-                    <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" class="mb-4">
+                    <form action="{{ route('goods-receipt.inspect', $goodsReceipt) }}" method="POST" class="mb-4 save-inspection-form">
                         @csrf
                         <div class="alert alert-warning mb-2">
                             <i class="fas fa-search"></i> <strong>Proses Inspeksi Barang:</strong> Silakan isi Qty Accepted untuk setiap item. Qty Rejected akan dihitung otomatis.
@@ -402,6 +387,200 @@
 
 @push('scripts')
 <script>
+// Display SweetAlert2 for backend errors and success messages
+@if(session('success'))
+    Swal.fire({
+        title: 'Berhasil!',
+        text: '{{ session('success') }}',
+        icon: 'success',
+        confirmButtonColor: '#28a745',
+        confirmButtonText: 'OK'
+    });
+@endif
+
+@if(session('error'))
+    Swal.fire({
+        title: 'Error!',
+        text: '{{ session('error') }}',
+        icon: 'error',
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'OK'
+    });
+@endif
+
+// SweetAlert2 confirmations for GR actions
+document.addEventListener('DOMContentLoaded', function() {
+    // Acknowledge GR
+    document.querySelectorAll('.acknowledge-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Acknowledge',
+                text: 'Apakah Anda yakin ingin acknowledge Goods Receipt ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Acknowledge!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Approve GR
+    document.querySelectorAll('.approve-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Approve',
+                text: 'Apakah Anda yakin ingin approve Goods Receipt ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Approve!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Inspect GR
+    document.querySelectorAll('.inspect-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Inspect',
+                text: 'Apakah Anda yakin ingin inspect Goods Receipt ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Inspect!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Save Inspection Form
+    document.querySelectorAll('.save-inspection-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate that at least one item has qty_accepted filled
+            var qtyAcceptedInputs = form.querySelectorAll('.qty-accepted-input');
+            var hasValidInput = false;
+            
+            qtyAcceptedInputs.forEach(function(input) {
+                if (input.value && parseInt(input.value) > 0) {
+                    hasValidInput = true;
+                }
+            });
+            
+            if (!hasValidInput) {
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Minimal harus ada 1 item dengan Qty Accepted yang diisi!',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            Swal.fire({
+                title: 'Konfirmasi Simpan Inspeksi',
+                text: 'Apakah Anda yakin ingin menyimpan hasil inspeksi ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Simpan!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Receive GR
+    document.querySelectorAll('.receive-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Receive',
+                text: 'Apakah Anda yakin ingin receive Goods Receipt ini? Inventory akan diupdate.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Receive!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Close GR
+    document.querySelectorAll('.close-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Close',
+                text: 'Apakah Anda yakin ingin close Goods Receipt ini?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Close!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+
+    // Cancel GR
+    document.querySelectorAll('.cancel-gr-form').forEach(function(form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Konfirmasi Cancel',
+                text: 'Apakah Anda yakin ingin membatalkan Goods Receipt ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Cancel!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    });
+});
+
+// Quantity input handling
 document.querySelectorAll('.qty-input').forEach(function(input) {
     input.addEventListener('input', function(e) {
         // Remove leading zero

@@ -75,20 +75,16 @@
                                                 <span>Edit</span>
                                             </a>
                                             @if($user->id !== auth()->id())
-                                            <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="dropdown-item" onclick="return confirm('Are you sure you want to delete this user?')">
-                                                    <i data-feather="trash" class="me-50"></i>
-                                                    <span>Delete</span>
-                                                </button>
-                                            </form>
+                                            <button type="button" class="dropdown-item" onclick="confirmDelete({{ $user->id }}, '{{ $user->name }}')">
+                                                <i data-feather="trash" class="me-50"></i>
+                                                <span>Delete</span>
+                                            </button>
                                             @endif
                                             @if(auth()->user() && auth()->user()->hasRole('super-admin') && $user->id !== auth()->id())
-                                                <a class="dropdown-item" href="{{ route('users.impersonate', $user->id) }}" onclick="return confirm('Login sebagai {{ $user->name }}?')">
+                                                <button type="button" class="dropdown-item" onclick="confirmImpersonate({{ $user->id }}, '{{ $user->name }}')">
                                                     <i data-feather="log-in" class="me-50"></i>
                                                     <span>Login as</span>
-                                                </a>
+                                                </button>
                                             @endif
                                         </div>
                                     </div>
@@ -124,6 +120,81 @@ $(document).ready(function() {
         responsive: true,
         order: [[3, 'desc']]
     });
+    
+    // Show session alerts with SweetAlert2
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    @if (session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
 });
+
+// Confirm Delete User
+function confirmDelete(userId, userName) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: `Apakah Anda yakin ingin menghapus user "${userName}"?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Create and submit form
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{{ url('users') }}/${userId}`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const methodField = document.createElement('input');
+            methodField.type = 'hidden';
+            methodField.name = '_method';
+            methodField.value = 'DELETE';
+            
+            form.appendChild(csrfToken);
+            form.appendChild(methodField);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Confirm Impersonate User
+function confirmImpersonate(userId, userName) {
+    Swal.fire({
+        title: 'Konfirmasi Login',
+        text: `Login sebagai "${userName}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Login!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = `{{ url('impersonate') }}/${userId}`;
+        }
+    });
+}
 </script>
 @endpush
