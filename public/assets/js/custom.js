@@ -43,12 +43,45 @@ document.addEventListener('DOMContentLoaded', function() {
             // Only apply to navigation buttons, not form submit buttons
             if (this.type !== 'submit' && !this.closest('form') && !this.classList.contains('btn-primary')) {
                 if (!this.classList.contains('btn-sm')) {
+                    // Skip buttons that use SweetAlert2 confirmation
+                    if (this.onclick && this.onclick.toString().includes('confirm')) {
+                        return;
+                    }
+                    
+                    // Store original content
+                    this.setAttribute('data-original-content', this.innerHTML);
                     this.innerHTML = '<span class="loading-spinner"></span> Loading...';
                     this.disabled = true;
+                    
+                    // Reset button after a short delay for links that open in new window
+                    if (this.tagName === 'A' && (this.getAttribute('target') === '_blank' || this.getAttribute('href').includes('print'))) {
+                        setTimeout(() => {
+                            this.innerHTML = this.getAttribute('data-original-content');
+                            this.disabled = false;
+                        }, 1000);
+                    }
                 }
             }
         });
     });
+    
+    // Handle dropdown menu items (like print links)
+    document.querySelectorAll('.dropdown-item[href*="print"], .dropdown-item[target="_blank"]').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            // Store original content
+            this.setAttribute('data-original-content', this.innerHTML);
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
+            this.style.pointerEvents = 'none';
+            
+            // Reset after delay
+            setTimeout(() => {
+                this.innerHTML = this.getAttribute('data-original-content');
+                this.style.pointerEvents = '';
+            }, 1000);
+        });
+    });
+    
+
 
     // Animate statistics cards on scroll
     const observerOptions = {

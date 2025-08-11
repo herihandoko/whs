@@ -237,7 +237,12 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-primary"><i data-feather="save" class="me-1"></i> Update Order List</button>
+                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
+                                    <i data-feather="save" class="me-1"></i> Simpan Perubahan
+                                </button>
+                                <button type="submit" class="btn btn-primary" name="action_type" value="submit">
+                                    <i data-feather="send" class="me-1"></i> Submit to HO
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1077,33 +1082,100 @@ function markExistingWorkOrders() {
     });
 }
 
-// Form validation
+// Form validation with SweetAlert2
 document.getElementById('order-list-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
     var items = document.querySelectorAll('#items-tbody tr');
     if (items.length === 0) {
-        e.preventDefault();
-        alert('Minimal harus ada 1 item!');
+        Swal.fire({
+            title: 'Error!',
+            text: 'Minimal harus ada 1 item!',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
     
     // Check if all required fields are filled
     var requiredFields = document.querySelectorAll('#order-list-form [required]');
     var isValid = true;
+    var emptyFields = [];
     
     requiredFields.forEach(function(field) {
         if (!field.value.trim()) {
             field.classList.add('is-invalid');
             isValid = false;
+            var label = field.previousElementSibling ? field.previousElementSibling.textContent : field.name;
+            emptyFields.push(label.replace('*', '').trim());
         } else {
             field.classList.remove('is-invalid');
         }
     });
     
     if (!isValid) {
-        e.preventDefault();
-        alert('Mohon lengkapi semua field yang wajib diisi!');
+        Swal.fire({
+            title: 'Error Validasi!',
+            html: `
+                <div class="text-left">
+                    <p>Mohon lengkapi field berikut:</p>
+                    <ul class="text-left">
+                        ${emptyFields.map(field => `<li>${field}</li>`).join('')}
+                    </ul>
+                </div>
+            `,
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
         return false;
     }
+    
+    // Get which button was clicked
+    var actionType = e.submitter ? e.submitter.value : 'update';
+    console.log('Order List Edit action type:', actionType);
+    
+    var title = actionType === 'submit' ? 'Konfirmasi Submit to HO' : 'Konfirmasi Simpan Perubahan';
+    var text = actionType === 'submit' ? 
+              'Apakah Anda yakin ingin submit Order List ini ke HO? Order List akan langsung dikirim untuk approval.' : 
+              'Apakah Anda yakin ingin menyimpan perubahan Order List ini?';
+    var confirmText = actionType === 'submit' ? 'Ya, Submit to HO!' : 'Ya, Simpan!';
+    var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
+    
+    // Show confirmation dialog
+    Swal.fire({
+        title: title,
+        text: text,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: confirmColor,
+        cancelButtonColor: '#d33',
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Convert formatted QTY values back to plain numbers before submit
+            var qtyInputs = this.querySelectorAll('.qty-input');
+            qtyInputs.forEach(function(input) {
+                if (input.value) {
+                    input.value = unformatNumber(input.value);
+                }
+            });
+            
+            // Add action_type to form before submit
+            var actionTypeInput = document.createElement('input');
+            actionTypeInput.type = 'hidden';
+            actionTypeInput.name = 'action_type';
+            actionTypeInput.value = actionType;
+            this.appendChild(actionTypeInput);
+            
+            console.log('Order List Edit submitting with action:', actionType);
+            
+            // Submit the form
+            this.submit();
+        }
+    });
 });
 </script>
 @endpush 

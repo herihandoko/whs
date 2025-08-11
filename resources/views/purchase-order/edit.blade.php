@@ -787,8 +787,11 @@
 
                     <!-- Submit Section -->
                     <div class="text-left mt-1">
-                        <button type="submit" class="btn btn-success">
-                            <i data-feather="save" class="me-2"></i> Update Purchase Order
+                        <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
+                            <i data-feather="save" class="me-2"></i> Simpan Perubahan
+                        </button>
+                        <button type="submit" class="btn btn-success" name="action_type" value="submit">
+                            <i data-feather="send" class="me-2"></i> Submit Purchase Order
                         </button>
                     </div>
                 </form>
@@ -818,8 +821,8 @@
         </td>
         <td>
             <!-- Merek Dropdown (for non-OTHERS) -->
-            <select class="form-control merek-select" name="details[{index}][merek_id]">
-                <option value="">Pilih Merek</option>
+            <select class="form-control merek-select" name="details[{index}][merek_id]" required>
+                <option value="">Pilih Merek *</option>
                 @foreach($merek as $m)
                     <option value="{{ $m->id }}">{{ $m->kode_merek }}</option>
                 @endforeach
@@ -1514,7 +1517,7 @@ function calculateFinancialComponents(subtotal) {
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
     
     // Formula: PPN = subtotal_after_discount × (11/12) × ppn_selected
-    const ppnAmount = (subtotalAfterDiscount * (11/12) * (validatedPpnPercentage / 100));
+                    const ppnAmount = (subtotalAfterDiscount * (11/12) * (validatedPpnPercentage / 100));
     // Calculate PPH 23 based on percentage
     const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
     
@@ -1662,42 +1665,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('=== SIMPLE DEBUG END ===');
 });
 
-// Form validation
-document.getElementById('poForm').addEventListener('submit', function(e) {
-    const items = document.querySelectorAll('.item-row');
-    if (items.length === 0) {
-        e.preventDefault();
-        alert('Minimal harus ada 1 item');
-        return false;
-    }
-    
-    // Unformat all number inputs before submission
-    const numberInputs = this.querySelectorAll('.qty-requested, .qty-ordered, .unit-price');
-    numberInputs.forEach(input => {
-        if (input.value) {
-            input.value = unformatNumber(input.value);
-        }
-    });
-    
-    // Validate all required fields
-    const requiredFields = this.querySelectorAll('[required]');
-    let isValid = true;
-    
-    requiredFields.forEach(field => {
-        if (!field.value.trim()) {
-            field.classList.add('is-invalid');
-            isValid = false;
-        } else {
-            field.classList.remove('is-invalid');
-        }
-    });
-    
-    if (!isValid) {
-        e.preventDefault();
-        alert('Mohon lengkapi semua field yang wajib diisi');
-        return false;
-    }
-});
+// Form validation - Removed duplicate event listener (replaced with SweetAlert2 version below)
 
 // Handle Order List selection
 function handleOrderListSelection(olId, isChecked) {
@@ -2690,40 +2658,192 @@ function addBiayaTambahanWithData(data) {
     calculateTotal();
 }
 
-// Form validation and submission
+// Show validation errors and session alerts with SweetAlert2
 document.addEventListener('DOMContentLoaded', function() {
+    // Show validation errors with SweetAlert2
+    @if ($errors->any())
+        Swal.fire({
+            title: 'Error Validasi!',
+            html: `
+                <div class="text-left">
+                    <p>Mohon perbaiki error berikut:</p>
+                    <ul class="text-left">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            `,
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    // Show session alerts with SweetAlert2
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    @if (session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+
+// Form validation and submission with SweetAlert2
     const form = document.getElementById('poForm');
     if (form) {
         form.addEventListener('submit', function(e) {
-            console.log('Form submission started');
-            try {
-                // Unformat all number inputs before submission
-                const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya, #discount_amount');
-                console.log('Found number inputs:', numberInputs.length);
-                numberInputs.forEach(input => {
-                    if (input.value) {
-                        const unformatted = unformatNumber(input.value);
-                        input.value = unformatted;
-                        console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
-                    }
+            e.preventDefault();
+            
+            // Get which button was clicked
+            const actionType = e.submitter ? e.submitter.value : 'update';
+            console.log('PO Edit action type:', actionType);
+            
+            // Client-side validation
+            const jenisBarangSelect = document.getElementById('jenis_barang_id');
+            const isOthers = jenisBarangSelect && jenisBarangSelect.options[jenisBarangSelect.selectedIndex] && 
+                            jenisBarangSelect.options[jenisBarangSelect.selectedIndex].text === 'OTHERS';
+            
+            // Check if there's at least 1 item
+            const itemRows = document.querySelectorAll('.item-row');
+            if (itemRows.length === 0) {
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Minimal harus ada 1 item',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
                 });
-                
-                // Ensure all biaya tambahan inputs are valid numbers
-                const biayaInputs = form.querySelectorAll('.nominal-biaya');
-                biayaInputs.forEach((input, index) => {
-                    const value = input.value.trim();
-                    if (value === '' || isNaN(value) || value.includes(',') || value.includes('.')) {
-                        input.value = '0';
-                    }
-                });
-                
-                console.log('Form submission completed successfully');
-                
-            } catch (error) {
-                console.error('Error during form submit:', error);
-                e.preventDefault();
-                alert('Terjadi kesalahan saat memproses form: ' + error.message);
+                return;
             }
+            
+            let validationErrors = [];
+            
+            itemRows.forEach((row, index) => {
+                const sparepartSelect = row.querySelector('.sparepart-select');
+                const merekSelect = row.querySelector('.merek-select');
+                const manualMerekInput = row.querySelector('.manual-merek-input');
+                const nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
+                const namaPartInput = row.querySelector('input[name*="[nama_part]"]');
+                
+                if (isOthers) {
+                    // For OTHERS, check manual inputs
+                    if (!nomorPartInput || !nomorPartInput.value.trim()) {
+                        validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
+                    }
+                    if (!namaPartInput || !namaPartInput.value.trim()) {
+                        validationErrors.push(`Baris ${index + 1}: Nama Part wajib diisi`);
+                    }
+                    if (!manualMerekInput || !manualMerekInput.value.trim()) {
+                        validationErrors.push(`Baris ${index + 1}: Nama Merek wajib diisi`);
+                    }
+                } else {
+                    // For non-OTHERS, check dropdowns
+                    if (!sparepartSelect || !sparepartSelect.value) {
+                        validationErrors.push(`Baris ${index + 1}: Sparepart wajib dipilih`);
+                    }
+                    if (!merekSelect || !merekSelect.value) {
+                        validationErrors.push(`Baris ${index + 1}: Merek wajib dipilih`);
+                    }
+                }
+            });
+            
+            // If there are validation errors, show them and stop
+            if (validationErrors.length > 0) {
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    html: `
+                        <div class="text-left">
+                            <p>Mohon perbaiki error berikut:</p>
+                            <ul class="text-left">
+                                ${validationErrors.map(error => `<li>${error}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `,
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            var title = actionType === 'submit' ? 'Konfirmasi Submit PO' : 'Konfirmasi Simpan Perubahan';
+            var text = actionType === 'submit' ? 
+                      'Apakah Anda yakin ingin submit Purchase Order ini? PO akan langsung dikirim untuk approval.' : 
+                      'Apakah Anda yakin ingin menyimpan perubahan Purchase Order ini?';
+            var confirmText = actionType === 'submit' ? 'Ya, Submit PO!' : 'Ya, Simpan!';
+            var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
+            
+            // Show confirmation dialog
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: confirmColor,
+                cancelButtonColor: '#d33',
+                confirmButtonText: confirmText,
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    console.log('Form submission confirmed');
+                    try {
+                        // Unformat all number inputs before submission
+                        const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya, #discount_amount');
+                        console.log('Found number inputs:', numberInputs.length);
+                        numberInputs.forEach(input => {
+                            if (input.value) {
+                                const unformatted = unformatNumber(input.value);
+                                input.value = unformatted;
+                                console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
+                            }
+                        });
+                        
+                        // Ensure all biaya tambahan inputs are valid numbers
+                        const biayaInputs = form.querySelectorAll('.nominal-biaya');
+                        biayaInputs.forEach((input, index) => {
+                            const value = input.value.trim();
+                            if (value === '' || isNaN(value) || value.includes(',') || value.includes('.')) {
+                                input.value = '0';
+                            }
+                        });
+                        
+                        // Add action_type to form before submit
+                        const actionTypeInput = document.createElement('input');
+                        actionTypeInput.type = 'hidden';
+                        actionTypeInput.name = 'action_type';
+                        actionTypeInput.value = actionType;
+                        this.appendChild(actionTypeInput);
+                        
+                        console.log('PO Edit submitting with action:', actionType);
+                        
+                        // Submit the form
+                        this.submit();
+                        
+                    } catch (error) {
+                        console.error('Error during form submit:', error);
+                        Swal.fire({
+                            title: 'Error!',
+                            text: 'Terjadi kesalahan saat memproses form: ' + error.message,
+                            icon: 'error',
+                            confirmButtonColor: '#d33',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                }
+            });
         });
     }
 });

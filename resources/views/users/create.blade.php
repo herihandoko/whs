@@ -169,6 +169,47 @@
 $(document).ready(function() {
     //$('#role').select2();
     
+    // Show validation errors with SweetAlert2
+    @if ($errors->any())
+        Swal.fire({
+            title: 'Error Validasi!',
+            html: `
+                <div class="text-left">
+                    <p>Mohon perbaiki error berikut:</p>
+                    <ul class="text-left">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            `,
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    // Show session alerts with SweetAlert2
+    @if (session('success'))
+        Swal.fire({
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            icon: 'success',
+            confirmButtonColor: '#28a745',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
+    @if (session('error'))
+        Swal.fire({
+            title: 'Error!',
+            text: '{{ session('error') }}',
+            icon: 'error',
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'OK'
+        });
+    @endif
+    
     // Signature preview
     $('#signature').change(function() {
         const file = this.files[0];
@@ -177,7 +218,13 @@ $(document).ready(function() {
         if (file) {
             // Check file size (2MB = 2 * 1024 * 1024 bytes)
             if (file.size > 2 * 1024 * 1024) {
-                alert('File terlalu besar. Maksimal 2MB.');
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'File terlalu besar. Maksimal 2MB.',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 this.value = '';
                 preview.html('<small class="text-muted">Preview signature akan muncul di sini</small>');
                 return;
@@ -185,7 +232,13 @@ $(document).ready(function() {
             
             // Check file type
             if (!file.type.match('image.*')) {
-                alert('File harus berupa gambar.');
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'File harus berupa gambar.',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
                 this.value = '';
                 preview.html('<small class="text-muted">Preview signature akan muncul di sini</small>');
                 return;

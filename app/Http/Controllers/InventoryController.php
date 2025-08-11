@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Inventory;
 use App\Models\Sparepart;
 use App\Models\MasterDataLokasi;
+use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,10 +14,13 @@ use Spatie\Activitylog\Models\Activity;
 
 class InventoryController extends Controller
 {
+    protected $locationService;
+
     public function __construct()
     {
         $this->middleware('auth');
         $this->middleware('role:super-admin|admin|manager|supervisor');
+        $this->locationService = new LocationAccessService();
     }
 
     /**
@@ -27,10 +31,8 @@ class InventoryController extends Controller
         $user = Auth::user();
         $query = Inventory::with(['sparepart', 'lokasi']);
 
-        // Filter by location if user is not super admin
-        if (!$user->hasRole('super-admin')) {
-            $query->where('lokasi_id', $user->id_lokasi);
-        }
+        // Apply location-based filtering using service
+        $this->locationService->applyLocationFilter($query, 'lokasi_id');
 
         // Apply search filter
         if ($request->filled('search')) {
@@ -56,15 +58,18 @@ class InventoryController extends Controller
             }
         }
 
-        // Apply location filter (only for super admin)
-        if ($request->filled('lokasi_id_hidden') && $user->hasRole('super-admin')) {
-            $query->where('lokasi_id', $request->lokasi_id_hidden);
+        // Apply specific location filter (only if user has access to multiple locations)
+        if ($request->filled('lokasi_id_hidden')) {
+            $locationId = $request->lokasi_id_hidden;
+            if ($this->locationService->hasAccessToLocation($locationId)) {
+                $query->where('lokasi_id', $locationId);
+            }
         }
 
         $inventories = $query->orderBy('updated_at', 'desc')->paginate(15);
 
-        // Get data for filters
-        $lokasi = MasterDataLokasi::all();
+        // Get accessible locations for filter dropdown
+        $lokasi = $this->locationService->getAccessibleLocations();
 
         return view('inventory.index', compact('inventories', 'lokasi'));
     }
@@ -79,12 +84,8 @@ class InventoryController extends Controller
         // Get spareparts (now global)
         $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
-        // Get locations
-        $lokasiQuery = MasterDataLokasi::query();
-        if (!$user->hasRole('super-admin')) {
-            $lokasiQuery->where('id', $user->id_lokasi);
-        }
-        $lokasi = $lokasiQuery->get();
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
 
         return view('inventory.create', compact('spareparts', 'lokasi'));
     }
@@ -99,42 +100,48 @@ class InventoryController extends Controller
         $request->validate([
             'sparepart_id' => 'required|exists:master_sparepart,id',
             'lokasi_id' => 'required|exists:master_data_lokasi,id',
-            'quantity' => 'required|integer|min:0',
-            'min_stock' => 'required|integer|min:0',
-            'max_stock' => 'nullable|integer|min:0',
-            'unit' => 'required|string|max:20',
-            'keterangan' => 'nullable|string'
+            'quantity' => 'required|numeric|min:0',
+            'min_stock' => 'nullable|numeric|min:0',
+            'max_stock' => 'nullable|numeric|min:0',
         ]);
 
-        // Check if user can create inventory for this location
-        if (!$user->hasRole('super-admin') && $request->lokasi_id != $user->id_lokasi) {
-            abort(403, 'Anda tidak memiliki akses untuk membuat inventory di lokasi ini.');
+        // Check if user has access to the specified location
+        if (!$this->locationService->hasAccessToLocation($request->lokasi_id)) {
+            return back()->withErrors(['lokasi_id' => 'You do not have access to this location.'])->withInput();
         }
 
         // Check if inventory already exists for this sparepart and location
-        $existing = Inventory::where('sparepart_id', $request->sparepart_id)
-                            ->where('lokasi_id', $request->lokasi_id)
-                            ->first();
+        $existingInventory = Inventory::where('sparepart_id', $request->sparepart_id)
+                                    ->where('lokasi_id', $request->lokasi_id)
+                                    ->first();
 
-        if ($existing) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['sparepart_id' => 'Inventory untuk spare part dan lokasi ini sudah ada.']);
+        if ($existingInventory) {
+            return back()->withErrors(['sparepart_id' => 'Inventory for this sparepart already exists in this location.'])->withInput();
         }
 
-        Inventory::create([
-            'sparepart_id' => $request->sparepart_id,
-            'lokasi_id' => $request->lokasi_id,
-            'quantity' => $request->quantity,
-            'min_stock' => $request->min_stock,
-            'max_stock' => $request->max_stock,
-            'unit' => $request->unit,
-            'keterangan' => $request->keterangan,
-            'created_by' => Auth::id()
-        ]);
+        try {
+            $inventory = Inventory::create([
+                'sparepart_id' => $request->sparepart_id,
+                'lokasi_id' => $request->lokasi_id,
+                'quantity' => $request->quantity,
+                'min_stock' => $request->min_stock,
+                'max_stock' => $request->max_stock,
+                'created_by' => $user->id,
+                'updated_by' => $user->id,
+            ]);
 
-        return redirect()->route('inventory.index')
-            ->with('success', 'Inventory berhasil ditambahkan.');
+            // Log activity
+            activity()
+                ->performedOn($inventory)
+                ->causedBy($user)
+                ->log('created');
+
+            return redirect()->route('inventory.index')
+                ->with('success', 'Inventory created successfully.');
+        } catch (\Exception $e) {
+            Log::error('Error creating inventory: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Failed to create inventory. Please try again.'])->withInput();
+        }
     }
 
     /**
@@ -145,7 +152,7 @@ class InventoryController extends Controller
         $user = Auth::user();
 
         // Check if user can view this inventory
-        if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
+        if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
             abort(403, 'Anda tidak memiliki akses untuk melihat inventory ini.');
         }
 
@@ -160,19 +167,15 @@ class InventoryController extends Controller
         $user = Auth::user();
 
         // Check if user can edit this inventory
-        if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
+        if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
             abort(403, 'Anda tidak memiliki akses untuk mengedit inventory ini.');
         }
 
         // Get spareparts (now global)
         $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
-        // Get locations
-        $lokasiQuery = MasterDataLokasi::query();
-        if (!$user->hasRole('super-admin')) {
-            $lokasiQuery->where('id', $user->id_lokasi);
-        }
-        $lokasi = $lokasiQuery->get();
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
 
         return view('inventory.edit', compact('inventory', 'spareparts', 'lokasi'));
     }
@@ -185,7 +188,7 @@ class InventoryController extends Controller
         $user = Auth::user();
 
         // Check if user can update this inventory
-        if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
+        if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
             abort(403, 'Anda tidak memiliki akses untuk mengupdate inventory ini.');
         }
 
@@ -234,7 +237,7 @@ class InventoryController extends Controller
         $user = Auth::user();
 
         // Check if user can delete this inventory
-        if (!$user->hasRole('super-admin') && $inventory->lokasi_id !== $user->id_lokasi) {
+        if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
             abort(403, 'Anda tidak memiliki akses untuk menghapus inventory ini.');
         }
 
@@ -304,12 +307,12 @@ class InventoryController extends Controller
         }
 
         $totalItems = $query->count();
-        $availableItems = $query->available()->count();
+        $availableItems = $query->inStock()->count();
         $lowStockItems = $query->lowStock()->count();
         $outOfStockItems = $query->outOfStock()->count();
 
         // Get low stock alerts
-        $lowStockAlerts = $query->lowStock()
+        $lowStockAlerts = $query->clone()->lowStock()
             ->orWhere('quantity', 0)
             ->orderBy('quantity', 'asc')
             ->limit(10)

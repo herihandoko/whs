@@ -101,6 +101,12 @@ class PermohonanBarang extends Model
         return self::getPriorityLabels()[$this->priority] ?? $this->priority;
     }
 
+    // Get WO Number (alias for nomor_permohonan)
+    public function getNomorWoAttribute()
+    {
+        return $this->nomor_permohonan;
+    }
+
     // Status Badge Classes
     public function getStatusBadgeClassAttribute()
     {

@@ -13,6 +13,7 @@ use App\Models\MasterSupplier;
 use App\Models\MasterUnit;
 use App\Models\Sparepart;
 use App\Models\MasterSatuan;
+use App\Services\LocationAccessService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -20,12 +21,15 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class InquiryController extends Controller
 {
+    protected $locationService;
+
     public function __construct()
     {
         $this->middleware('permission:view_inquiry')->only(['index', 'show']);
         $this->middleware('permission:create_inquiry')->only(['create', 'store']);
         $this->middleware('permission:edit_inquiry')->only(['edit', 'update']);
         $this->middleware('permission:delete_inquiry')->only(['destroy']);
+        $this->locationService = new LocationAccessService();
     }
 
     /**
@@ -36,6 +40,9 @@ class InquiryController extends Controller
         ini_set('memory_limit', '2048M');
 
         $query = Inquiry::with(['creator', 'lokasi', 'suppliers']);
+
+        // Apply location-based filtering using service
+        $this->locationService->applyLocationFilter($query, 'lokasi_id');
 
         // Apply filters
         if ($request->filled('nomor_inquiry')) {
@@ -65,6 +72,10 @@ class InquiryController extends Controller
         }
 
         if ($request->filled('lokasi_id')) {
+            // Check if user has access to the specific location
+            if (!$this->locationService->hasAccessToLocation($request->lokasi_id)) {
+                return redirect()->back()->with('error', 'Anda tidak memiliki akses ke lokasi tersebut.');
+            }
             $query->where('lokasi_id', $request->lokasi_id);
         }
 
@@ -86,8 +97,8 @@ class InquiryController extends Controller
 
         $inquiries = $query->orderByDesc('created_at')->paginate(20);
 
-        // Data for filter
-        $lokasi = \App\Models\MasterDataLokasi::orderBy('lokasi_nama')->get();
+        // Data for filter - only show accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
         $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
         $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
         $units = \App\Models\MasterUnit::orderBy('kode_unit')->get();
@@ -372,6 +383,12 @@ class InquiryController extends Controller
     public function show(string $id)
     {
         $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
+        
+        // Check location access
+        if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
+            return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
+        }
+        
         return view('inquiry.show', compact('inquiry'));
     }
 
@@ -388,6 +405,12 @@ class InquiryController extends Controller
             'details.orderList.lokasi',
             'suppliers'
         ])->findOrFail($id);
+        
+        // Check location access
+        if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
+            return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
+        }
+        
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         $units = MasterUnit::orderBy('kode_unit')->get();
@@ -433,6 +456,11 @@ class InquiryController extends Controller
     public function update(Request $request, string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
+        
+        // Check location access
+        if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
+            return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
+        }
 
         $request->validate([
             'tanggal_inquiry' => 'required|date',
@@ -509,6 +537,11 @@ class InquiryController extends Controller
     public function destroy(string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
+        
+        // Check location access
+        if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
+            return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
+        }
 
         DB::beginTransaction();
         try {

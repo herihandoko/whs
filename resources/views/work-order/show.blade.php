@@ -76,19 +76,31 @@
                 </div>
                 <div class="card-body">
                     @if (session('success'))
-                        <div class="alert alert-success" role="alert">
-                            <div class="alert-body">
-                                {{ session('success') }}
-                            </div>
-                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                Swal.fire({
+                                    title: 'Berhasil!',
+                                    text: '{{ session('success') }}',
+                                    icon: 'success',
+                                    confirmButtonColor: '#28a745',
+                                    confirmButtonText: 'OK'
+                                });
+                            });
+                        </script>
                     @endif
 
                     @if (session('error'))
-                        <div class="alert alert-danger" role="alert">
-                            <div class="alert-body">
-                                {{ session('error') }}
-                            </div>
-                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                Swal.fire({
+                                    title: 'Error!',
+                                    text: '{{ session('error') }}',
+                                    icon: 'error',
+                                    confirmButtonColor: '#d33',
+                                    confirmButtonText: 'OK'
+                                });
+                            });
+                        </script>
                     @endif
 
                     <!-- Header Information -->
@@ -252,40 +264,40 @@
                                     </a>
                                     @endcan
                                     @can('submit_work_order')
-                                    <a href="{{ route('work-order.submit', $permohonan->id) }}" 
+                                    <a href="#" 
                                        class="btn btn-info me-2" 
-                                       onclick="return confirmSubmit('{{ $permohonan->id }}')">
+                                       onclick="confirmSubmit('{{ $permohonan->id }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="send"></i> Submit
                                     </a>
                                     @endcan
-                                    <button type="button" class="btn btn-danger" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <button type="button" class="btn btn-danger" onclick="confirmCancel('{{ $permohonan->id }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="x"></i> Cancel
                                     </button>
                                 @elseif($permohonan->status == 'submitted')
                                     @can('acknowledge_work_order')
-                                    <a href="{{ route('work-order.acknowledge', $permohonan->id) }}" class="btn btn-warning me-2" onclick="return confirm('Apakah Anda yakin ingin mengakui Work Order ini?')">
+                                    <a href="#" class="btn btn-warning me-2" onclick="confirmAcknowledge('{{ route('work-order.acknowledge', $permohonan->id) }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="check"></i> Acknowledge
                                     </a>
                                     @endcan
                                     @can('approve_work_order')
-                                    <a href="{{ route('work-order.approve', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                    <a href="#" class="btn btn-success me-2" onclick="confirmApprove('{{ route('work-order.approve', $permohonan->id) }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="check"></i> Approve
                                     </a>
-                                    <button type="button" class="btn btn-danger me-2" onclick="showRejectModal({{ $permohonan->id }})">
+                                    <button type="button" class="btn btn-danger me-2" onclick="confirmReject('{{ $permohonan->id }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="x"></i> Reject
                                     </button>
                                     @endcan
                                     @if($permohonan->canBeCancelled())
-                                    <button type="button" class="btn btn-secondary" onclick="showCancelModal({{ $permohonan->id }})">
+                                    <button type="button" class="btn btn-secondary" onclick="confirmCancel('{{ $permohonan->id }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="x"></i> Cancel
                                     </button>
                                     @endif
                                 @elseif($permohonan->status == 'acknowledged')
                                     @can('approve_work_order')
-                                    <a href="{{ route('work-order.approve', $permohonan->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin approve Work Order ini?')">
+                                    <a href="#" class="btn btn-success me-2" onclick="confirmApprove('{{ route('work-order.approve', $permohonan->id) }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="check"></i> Approve
                                     </a>
-                                    <button type="button" class="btn btn-danger me-2" onclick="showRejectModal({{ $permohonan->id }})">
+                                    <button type="button" class="btn btn-danger me-2" onclick="confirmReject('{{ $permohonan->id }}', '{{ $permohonan->nomor_permohonan }}')">
                                         <i data-feather="x"></i> Reject
                                     </button>
                                     @endcan
@@ -322,84 +334,157 @@
     </div>
 </div>
 
-<!-- Cancel Modal -->
-<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="cancelModalLabel">Cancel Work Order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="cancelForm" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="cancelled_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="cancelled_reason" name="cancelled_reason" rows="3" required placeholder="Masukkan alasan pembatalan work order..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Cancel Work Order</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
-<!-- Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="rejectModalLabel">Reject Work Order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="rejectForm" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="rejection_reason" class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" required placeholder="Masukkan alasan penolakan work order..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Reject Work Order</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 @endsection
 
 @push('js')
 <script>
-function showCancelModal(workOrderId) {
-    document.getElementById('cancelForm').action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
-    document.getElementById('cancelled_reason').value = '';
-    new bootstrap.Modal(document.getElementById('cancelModal')).show();
-}
 
-function showRejectModal(workOrderId) {
-    document.getElementById('rejectForm').action = '{{ url("work-order") }}/' + workOrderId + '/reject';
-    document.getElementById('rejection_reason').value = '';
-    new bootstrap.Modal(document.getElementById('rejectModal')).show();
-}
-
-function confirmSubmit(workOrderId) {
-    // Show confirmation dialog
-    if (confirm('Apakah Anda yakin ingin submit Work Order ini?')) {
-        // Force redirect after a small delay to ensure console logs are visible
-        setTimeout(function() {
+// SweetAlert2 Confirmation Functions
+function confirmSubmit(workOrderId, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: `Apakah Anda yakin ingin submit Work Order "${nomorWO}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#17a2b8',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
             window.location.href = '{{ url("work-order") }}/' + workOrderId + '/submit';
-        }, 100);
-        
-        return true;
-    } else {
-        return false;
-    }
+        }
+    });
+}
+
+function confirmAcknowledge(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Acknowledge',
+        text: `Apakah Anda yakin ingin mengakui Work Order "${nomorWO}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#ffc107',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Acknowledge!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmApprove(url, nomorWO) {
+    Swal.fire({
+        title: 'Konfirmasi Approve',
+        text: `Apakah Anda yakin ingin approve Work Order "${nomorWO}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Approve!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmReject(workOrderId, nomorWO) {
+    Swal.fire({
+        title: 'Reject Work Order',
+        text: `Apakah Anda yakin ingin reject Work Order "${nomorWO}"?`,
+        icon: 'warning',
+        input: 'textarea',
+        inputLabel: 'Alasan Penolakan',
+        inputPlaceholder: 'Masukkan alasan penolakan work order...',
+        inputAttributes: {
+            'aria-label': 'Alasan Penolakan',
+            'required': 'required'
+        },
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Reject!',
+        cancelButtonText: 'Batal',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'Alasan penolakan harus diisi!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Create form and submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url("work-order") }}/' + workOrderId + '/reject';
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const rejectionReason = document.createElement('input');
+            rejectionReason.type = 'hidden';
+            rejectionReason.name = 'rejection_reason';
+            rejectionReason.value = result.value;
+            
+            form.appendChild(csrfToken);
+            form.appendChild(rejectionReason);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+function confirmCancel(workOrderId, nomorWO) {
+    Swal.fire({
+        title: 'Cancel Work Order',
+        text: `Apakah Anda yakin ingin cancel Work Order "${nomorWO}"?`,
+        icon: 'warning',
+        input: 'textarea',
+        inputLabel: 'Alasan Pembatalan',
+        inputPlaceholder: 'Masukkan alasan pembatalan work order...',
+        inputAttributes: {
+            'aria-label': 'Alasan Pembatalan',
+            'required': 'required'
+        },
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Ya, Cancel!',
+        cancelButtonText: 'Batal',
+        inputValidator: (value) => {
+            if (!value) {
+                return 'Alasan pembatalan harus diisi!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Create form and submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url("work-order") }}/' + workOrderId + '/cancel';
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const cancelledReason = document.createElement('input');
+            cancelledReason.type = 'hidden';
+            cancelledReason.name = 'cancelled_reason';
+            cancelledReason.value = result.value;
+            
+            form.appendChild(csrfToken);
+            form.appendChild(cancelledReason);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
 }
 
 </script>

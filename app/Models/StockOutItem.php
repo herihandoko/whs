@@ -12,6 +12,7 @@ class StockOutItem extends Model
     protected $fillable = [
         'stock_out_id',
         'sparepart_id',
+        'satuan_id',
         'qty',
         'is_interchange',
         'keterangan',
@@ -25,5 +26,10 @@ class StockOutItem extends Model
     public function sparepart()
     {
         return $this->belongsTo(Sparepart::class, 'sparepart_id');
+    }
+
+    public function satuan()
+    {
+        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
     }
 }
