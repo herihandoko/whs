@@ -96,7 +96,10 @@ class DeliveryOrderController extends Controller
 
         // Get approved PO that have received GR and don't have DO yet (accessible locations)
         $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
-            ->where('status', PurchaseOrder::STATUS_APPROVED)
+            ->where(function($query) {
+                $query->where('status', PurchaseOrder::STATUS_APPROVED)
+                      ->orWhere('status', PurchaseOrder::STATUS_PROCESSED);
+            })
             ->whereDoesntHave('deliveryOrders')
             ->whereIn('lokasi_id', $accessibleLocationIds)
             ->orderBy('created_at', 'desc')
@@ -116,7 +119,7 @@ class DeliveryOrderController extends Controller
                 if (!$ol->canBeUsedForDO()) {
                     return false;
                 }
-                
+
                 // Check if all items in OL have stock in HO
                 $inventoryService = app(\App\Services\InventoryService::class);
                 return $inventoryService->checkOrderListStockInHO($ol);
@@ -124,13 +127,13 @@ class DeliveryOrderController extends Controller
 
         // Get accessible locations for form
         $locations = $this->locationService->getAccessibleLocations();
-        
+
         // Generate DO number
         $doNumber = DeliveryOrder::generateDONumber();
-        
+
         // Get suppliers for form
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        
+
         // Get priorities for form
         $priorities = DeliveryOrder::getPriorityLabels();
 
@@ -146,7 +149,7 @@ class DeliveryOrderController extends Controller
             'request_data' => $request->all(),
             'user_id' => Auth::id()
         ]);
-        
+
         // Determine validation rules based on workflow
         $validationRules = [
             'nomor_do' => 'required|string|max:50|unique:delivery_orders,nomor_do',
@@ -183,7 +186,7 @@ class DeliveryOrderController extends Controller
                 'order_list_id' => $request->order_list_id,
                 'purchase_order_id' => $request->purchase_order_id
             ]);
-            
+
             // Initialize variables
             $purchaseOrder = null;
             $supplier = null;
@@ -192,7 +195,7 @@ class DeliveryOrderController extends Controller
             // Handle different workflows
             if ($request->do_source === 'ol') {
                 Log::info('DO Store: Processing OL workflow', ['order_list_id' => $request->order_list_id]);
-                
+
                 try {
                     // OL workflow: Get Order List info
                     $orderList = \App\Models\OrderList::with(['details.sparepart.satuan'])->findOrFail($request->order_list_id);
@@ -201,7 +204,7 @@ class DeliveryOrderController extends Controller
                     Log::error('DO Store: Error finding OrderList', ['error' => $e->getMessage(), 'order_list_id' => $request->order_list_id]);
                     throw $e;
                 }
-                
+
                 // Create DO for OL workflow
                 try {
                     Log::info('DO Store: Creating DeliveryOrder for OL', [
@@ -210,7 +213,7 @@ class DeliveryOrderController extends Controller
                         'sending_lokasi_id' => $request->sending_lokasi_id,
                         'receiving_lokasi_id' => $request->receiving_lokasi_id
                     ]);
-                    
+
                     $deliveryOrder = DeliveryOrder::create([
                         'nomor_do' => $request->nomor_do,
                         'order_list_id' => $request->order_list_id,
@@ -234,7 +237,7 @@ class DeliveryOrderController extends Controller
                         'delivered_by' => Auth::id(),
                         'delivered_at' => now(),
                     ]);
-                    
+
                     Log::info('DO Store: DeliveryOrder created successfully', ['delivery_order_id' => $deliveryOrder->id]);
                 } catch (\Exception $e) {
                     Log::error('DO Store: Error creating DeliveryOrder', ['error' => $e->getMessage()]);
@@ -244,17 +247,17 @@ class DeliveryOrderController extends Controller
                 // Create DO details from OL details
                 try {
                     Log::info('DO Store: Creating DO details from OL', ['details_count' => $orderList->details->count()]);
-                    
+
                     foreach ($orderList->details as $olDetail) {
                         Log::info('DO Store: Creating DO detail', [
                             'ol_detail_id' => $olDetail->id,
                             'sparepart_id' => $olDetail->sparepart_id,
                             'qty_ordered' => $olDetail->jumlah_permintaan
                         ]);
-                        
+
                         // Get default satuan if sparepart doesn't have one
                         $satuanId = $olDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
-                        
+
                         DeliveryOrderDetail::create([
                             'delivery_order_id' => $deliveryOrder->id,
                             'order_list_detail_id' => $olDetail->id,
@@ -273,7 +276,7 @@ class DeliveryOrderController extends Controller
                             'created_by' => Auth::id(),
                         ]);
                     }
-                    
+
                     Log::info('DO Store: DO details created successfully');
                 } catch (\Exception $e) {
                     Log::error('DO Store: Error creating DO details', ['error' => $e->getMessage()]);
@@ -283,12 +286,12 @@ class DeliveryOrderController extends Controller
                 // Update Order List status to "Processed to DO"
                 try {
                     Log::info('DO Store: Updating Order List status', ['order_list_id' => $orderList->id]);
-                    
+
                     $orderList->update([
                         'status' => 'processed_to_do',
                         'updated_by' => Auth::id(),
                     ]);
-                    
+
                     Log::info('DO Store: Order List status updated successfully');
                 } catch (\Exception $e) {
                     Log::error('DO Store: Error updating Order List status', ['error' => $e->getMessage()]);
@@ -297,7 +300,7 @@ class DeliveryOrderController extends Controller
 
             } else if ($request->do_source === 'po') {
                 Log::info('DO Store: Processing PO workflow', ['purchase_order_id' => $request->purchase_order_id]);
-                
+
                 // PO workflow: Get PO and supplier info
                 $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
                 $supplier = MasterSupplier::findOrFail($request->supplier_id);
@@ -331,7 +334,7 @@ class DeliveryOrderController extends Controller
                 foreach ($purchaseOrder->details as $poDetail) {
                     // Get default satuan if sparepart doesn't have one
                     $satuanId = $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
-                    
+
                     DeliveryOrderDetail::create([
                         'delivery_order_id' => $deliveryOrder->id,
                         'order_list_detail_id' => null,
@@ -356,7 +359,7 @@ class DeliveryOrderController extends Controller
             $deliveryOrder->calculateTotalAmount();
 
             DB::commit();
-            
+
             Log::info('DO Store: Transaction committed successfully', [
                 'delivery_order_id' => $deliveryOrder->id,
                 'nomor_do' => $deliveryOrder->nomor_do
@@ -376,7 +379,7 @@ class DeliveryOrderController extends Controller
                 'trace' => $e->getTraceAsString(),
                 'request_data' => $request->all()
             ]);
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
                 ->withInput();
@@ -764,7 +767,7 @@ class DeliveryOrderController extends Controller
             // Update inventory for each item (use receiving location)
             foreach ($deliveryOrder->details as $detail) {
                 $receivingLokasiId = $deliveryOrder->receiving_lokasi_id ?? Auth::user()->id_lokasi;
-                
+
                 $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                     ->where('lokasi_id', $receivingLokasiId)
                     ->first();
@@ -865,28 +868,28 @@ class DeliveryOrderController extends Controller
     public function getPODetails($id)
     {
         $poId = $id;
-        
+
         Log::info('DO getPODetails called', ['po_id' => $poId]);
-        
+
         if (!$poId) {
             Log::warning('DO getPODetails: No PO ID provided');
             return response()->json([]);
         }
-        
+
         $po = PurchaseOrder::with(['details.sparepart'])
             ->find($poId);
-        
+
         if (!$po) {
             Log::warning('DO getPODetails: PO not found', ['po_id' => $poId]);
             return response()->json([]);
         }
-        
+
         Log::info('DO getPODetails: PO found', [
             'po_id' => $po->id,
             'po_number' => $po->nomor_po,
             'details_count' => $po->details->count()
         ]);
-        
+
         $details = $po->details->map(function($detail) {
             return [
                 'id' => $detail->id,
@@ -901,7 +904,7 @@ class DeliveryOrderController extends Controller
                 'keterangan' => $detail->keterangan,
             ];
         });
-        
+
         $response = [
             'po' => [
                 'id' => $po->id,
@@ -913,41 +916,41 @@ class DeliveryOrderController extends Controller
             ],
             'details' => $details
         ];
-        
+
         Log::info('DO getPODetails: Response prepared', [
             'po_id' => $po->id,
             'details_count' => $details->count(),
             'response_keys' => array_keys($response)
         ]);
-        
+
         return response()->json($response);
     }
 
     public function getOLDetails($id)
     {
         $olId = $id;
-        
+
         Log::info('DO getOLDetails called', ['ol_id' => $olId]);
-        
+
         if (!$olId) {
             Log::warning('DO getOLDetails: No OL ID provided');
             return response()->json(['error' => 'OL ID is required'], 400);
         }
-        
+
         try {
             $orderList = \App\Models\OrderList::with(['details.sparepart.satuan', 'lokasi'])->find($olId);
-            
+
             if (!$orderList) {
                 Log::warning('DO getOLDetails: OL not found', ['ol_id' => $olId]);
                 return response()->json(['error' => 'Order List not found'], 404);
             }
-            
+
             Log::info('DO getOLDetails: OL found', [
                 'ol_id' => $olId,
                 'ol_number' => $orderList->nomor_ol,
                 'details_count' => $orderList->details->count()
             ]);
-            
+
             $details = $orderList->details->map(function($detail) {
                 return [
                     'id' => $detail->id,
@@ -960,7 +963,7 @@ class DeliveryOrderController extends Controller
                     'keterangan' => $detail->keterangan,
                 ];
             });
-            
+
             $response = [
                 'ol' => [
                     'id' => $orderList->id,
@@ -971,21 +974,21 @@ class DeliveryOrderController extends Controller
                 ],
                 'details' => $details
             ];
-            
+
             Log::info('DO getOLDetails: Response prepared', [
                 'ol_id' => $olId,
                 'details_count' => $details->count()
             ]);
-            
+
             return response()->json($response);
-            
+
         } catch (\Exception $e) {
             Log::error('DO getOLDetails: Exception occurred', [
                 'ol_id' => $olId,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return response()->json(['error' => 'Internal server error: ' . $e->getMessage()], 500);
         }
     }
@@ -996,7 +999,7 @@ class DeliveryOrderController extends Controller
     public function print($id)
     {
         $deliveryOrder = DeliveryOrder::with([
-            'details.sparepart', 
+            'details.sparepart',
             'details.satuan',
             'purchaseOrder.details',
             'supplier',
@@ -1009,7 +1012,7 @@ class DeliveryOrderController extends Controller
             'receiver',
             'lokasi'
         ])->findOrFail($id);
-        
+
         $nomor = preg_replace('/[\/\\\\]/', '-', $deliveryOrder->nomor_do ?? $deliveryOrder->id);
         $filename = 'delivery-order-' . $nomor . '.pdf';
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('delivery-order.print', compact('deliveryOrder'));
@@ -1022,7 +1025,7 @@ class DeliveryOrderController extends Controller
     public function printBrowser($id)
     {
         $deliveryOrder = DeliveryOrder::with([
-            'details.sparepart', 
+            'details.sparepart',
             'details.satuan',
             'purchaseOrder.details',
             'supplier',
@@ -1035,7 +1038,7 @@ class DeliveryOrderController extends Controller
             'receiver',
             'lokasi'
         ])->findOrFail($id);
-        
+
         return view('delivery-order.print-browser', compact('deliveryOrder'));
     }
 }
