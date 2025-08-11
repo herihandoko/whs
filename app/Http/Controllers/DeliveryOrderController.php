@@ -106,6 +106,22 @@ class DeliveryOrderController extends Controller
                 return $po->hasReceivedGoodsReceipt();
             });
 
+        // Get Order Lists that can be used for DO creation (with stock availability check)
+        $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart'])
+            ->whereIn('lokasi_id', $accessibleLocationIds)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->filter(function($ol) {
+                // Only include OL that can be used for DO
+                if (!$ol->canBeUsedForDO()) {
+                    return false;
+                }
+                
+                // Check if all items in OL have stock in HO
+                $inventoryService = app(\App\Services\InventoryService::class);
+                return $inventoryService->checkOrderListStockInHO($ol);
+            });
+
         // Get accessible locations for form
         $locations = $this->locationService->getAccessibleLocations();
         
@@ -118,7 +134,7 @@ class DeliveryOrderController extends Controller
         // Get priorities for form
         $priorities = DeliveryOrder::getPriorityLabels();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'locations', 'doNumber', 'suppliers', 'priorities'));
+        return view('delivery-order.create', compact('purchaseOrders', 'orderLists', 'locations', 'doNumber', 'suppliers', 'priorities'));
     }
 
     /**

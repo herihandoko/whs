@@ -300,6 +300,22 @@ class OrderList extends Model
         });
     }
 
+    /**
+     * Check if Order List can be used for DO creation
+     */
+    public function canBeUsedForDO()
+    {
+        // OL can be used for DO if:
+        // 1. Status is submitted (ready for processing)
+        // 2. Not expired
+        // 3. Not cancelled
+        // 4. Not already processed to DO
+        return $this->status === self::STATUS_SUBMITTED &&
+               !$this->isExpired() &&
+               $this->status !== self::STATUS_CANCELLED &&
+               $this->status !== self::STATUS_PROCESSED_TO_DO;
+    }
+
     // Get remaining quantity for specific sparepart
     public function getRemainingQtyForSparepart($sparepartId)
     {
