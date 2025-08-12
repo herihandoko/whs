@@ -49,7 +49,27 @@ class StockOutController extends Controller
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
         
-        // Get spareparts with inventory for current location
+        // Get Work Orders that can be used for Stock Out (approved and have stock)
+        $workOrders = \App\Models\PermohonanBarang::with(['details.sparepart.satuan', 'lokasi'])
+            ->where('status', \App\Models\PermohonanBarang::STATUS_APPROVED)
+            ->where('lokasi_id', $lokasiId)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->filter(function($wo) use ($lokasiId) {
+                // Check if all items in WO have stock
+                foreach ($wo->details as $detail) {
+                    $inventory = \App\Models\Inventory::where('sparepart_id', $detail->sparepart_id)
+                        ->where('lokasi_id', $lokasiId)
+                        ->first();
+                    
+                    if (!$inventory || $inventory->quantity < $detail->jumlah_permintaan) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        
+        // Get spareparts with inventory for current location (for manual input)
         $spareparts = Sparepart::with(['jenisBarang', 'satuan', 'inventory' => function($q) use ($lokasiId) {
             $q->where('lokasi_id', $lokasiId);
         }])
@@ -64,7 +84,7 @@ class StockOutController extends Controller
         $nomorBarangKeluar = 'BK-' . date('YmdHis');
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
-        return view('stock-out.create', compact('kelompoks', 'spareparts', 'lokasi', 'nomorBarangKeluar', 'satuan'));
+        return view('stock-out.create', compact('kelompoks', 'spareparts', 'workOrders', 'lokasi', 'nomorBarangKeluar', 'satuan'));
     }
 
     /**
@@ -387,6 +407,63 @@ class StockOutController extends Controller
             ->get();
         
         return view('stock-out.partials.sparepart-list', compact('spareparts'));
+    }
+
+    /**
+     * Get Work Order details for Stock Out
+     */
+    public function getWODetails($id)
+    {
+        try {
+            $workOrder = \App\Models\PermohonanBarang::with(['details.sparepart.satuan', 'lokasi'])
+                ->where('status', \App\Models\PermohonanBarang::STATUS_APPROVED)
+                ->findOrFail($id);
+
+            $user = Auth::user();
+            $lokasiId = $user->id_lokasi;
+
+            // Check if all items have stock
+            $details = [];
+            foreach ($workOrder->details as $detail) {
+                $inventory = \App\Models\Inventory::where('sparepart_id', $detail->sparepart_id)
+                    ->where('lokasi_id', $lokasiId)
+                    ->first();
+                
+                $stockAvailable = $inventory ? $inventory->quantity : 0;
+                
+                $details[] = [
+                    'id' => $detail->id,
+                    'sparepart_id' => $detail->sparepart_id,
+                    'sparepart' => $detail->sparepart,
+                    'nomor_part' => $detail->nomor_part,
+                    'nama_part' => $detail->nama_part,
+                    'satuan_id' => $detail->satuan_id,
+                    'satuan' => $detail->satuan,
+                    'jumlah_permintaan' => $detail->jumlah_permintaan,
+                    'stock_available' => $stockAvailable,
+                    'keterangan' => $detail->keterangan,
+                ];
+            }
+
+            $response = [
+                'id' => $workOrder->id,
+                'nomor_permohonan' => $workOrder->nomor_permohonan,
+                'unit_name' => $workOrder->unit_name,
+                'keperluan' => $workOrder->keperluan,
+                'details' => $details
+            ];
+
+            return response()->json([
+                'success' => true,
+                'data' => $response
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

@@ -254,6 +254,7 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     // Stock Out Routes
     Route::get('stock-outs/search-spareparts', [StockOutController::class, 'searchSpareparts'])->name('stock-outs.search-spareparts');
     Route::get('stock-outs/sparepart-list/{kelompokId}', [StockOutController::class, 'sparepartList']);
+    Route::get('stock-outs/work-order/{id}/details', [StockOutController::class, 'getWODetails'])->name('stock-outs.wo.details');
     Route::post('stock-outs/{stockOut}/approve', [StockOutController::class, 'approve'])->name('stock-outs.approve');
     Route::post('stock-outs/{stockOut}/reject', [StockOutController::class, 'reject'])->name('stock-outs.reject');
     Route::post('stock-outs/{stockOut}/cancel', [StockOutController::class, 'cancel'])->name('stock-outs.cancel');
