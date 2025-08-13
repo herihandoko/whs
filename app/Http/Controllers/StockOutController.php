@@ -17,6 +17,54 @@ use Illuminate\Support\Facades\Log;
 class StockOutController extends Controller
 {
     /**
+     * Generate GI Number
+     */
+    private function generateGINumber()
+    {
+        $year = date('y');
+        $currentUser = auth()->user();
+        
+        // Get user's location initial
+        $lokasiInitial = 'ADG'; // Default fallback
+        if ($currentUser && $currentUser->id_lokasi) {
+            $lokasi = MasterDataLokasi::find($currentUser->id_lokasi);
+            if ($lokasi && $lokasi->lokasi_initial) {
+                $lokasiInitial = $lokasi->lokasi_initial;
+            }
+        }
+        
+        // Get last GI for current year and location
+        $lastGI = StockOut::whereYear('created_at', date('Y'))
+                          ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
+                          ->orderBy('id', 'desc')
+                          ->first();
+        
+        $sequence = 1;
+        if ($lastGI && $lastGI->nomor_barang_keluar) {
+            // Extract sequence number from existing GI number
+            $parts = explode('/', $lastGI->nomor_barang_keluar);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
+        
+        return sprintf('%04d/GI-%s/%s/%s', $sequence, $lokasiInitial, $this->getRomanMonth(), $year);
+    }
+    
+    /**
+     * Get current month in Roman numerals
+     */
+    private function getRomanMonth()
+    {
+        $month = date('n');
+        $romans = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+        return $romans[$month] ?? 'I';
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
@@ -80,11 +128,17 @@ class StockOutController extends Controller
         ->orderBy('nama_part')
         ->get();
         
+        // Get units for the current location
+        $units = \App\Models\MasterUnit::with(['brand', 'jenisUnit'])
+            ->where('lokasi_id', $lokasiId)
+            ->orderBy('nama_unit')
+            ->get();
+        
         $lokasi = MasterDataLokasi::find($user->id_lokasi);
-        $nomorBarangKeluar = 'BK-' . date('YmdHis');
+        $nomorBarangKeluar = $this->generateGINumber();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
-        return view('stock-out.create', compact('kelompoks', 'spareparts', 'workOrders', 'lokasi', 'nomorBarangKeluar', 'satuan'));
+        return view('stock-out.create', compact('kelompoks', 'spareparts', 'workOrders', 'lokasi', 'nomorBarangKeluar', 'satuan', 'units'));
     }
 
     /**
@@ -99,6 +153,7 @@ class StockOutController extends Controller
 
         $request->validate([
             'tanggal' => 'required|date',
+            'unit_id' => 'required|exists:master_unit,id',
             'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar',
             'keterangan' => 'nullable|string',
             'action_type' => 'nullable|in:save,submit',
@@ -119,6 +174,7 @@ class StockOutController extends Controller
                 'nomor_transaksi' => 'SO-' . date('YmdHis'),
                 'nomor_barang_keluar' => $request->nomor_barang_keluar,
                 'tanggal' => $request->tanggal,
+                'unit_id' => $request->unit_id,
                 'kelompok_id' => null, // Tidak lagi menggunakan kelompok
                 'lokasi_id' => $lokasiId,
                 'keterangan' => $request->keterangan,
@@ -174,7 +230,7 @@ class StockOutController extends Controller
      */
     public function show($id)
     {
-        $stockOut = StockOut::with(['creator', 'lokasi', 'items.sparepart.jenisBarang', 'items.satuan'])->findOrFail($id);
+        $stockOut = StockOut::with(['creator', 'lokasi', 'unit', 'items.sparepart.jenisBarang', 'items.satuan'])->findOrFail($id);
         return view('stock-out.show', compact('stockOut'));
     }
 
@@ -183,7 +239,7 @@ class StockOutController extends Controller
      */
     public function edit($id)
     {
-        $stockOut = StockOut::with(['items.sparepart.jenisBarang', 'items.satuan'])->findOrFail($id);
+        $stockOut = StockOut::with(['items.sparepart.jenisBarang', 'items.satuan', 'unit'])->findOrFail($id);
         $kelompoks = ItemGroup::orderBy('name')->get();
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
@@ -199,10 +255,16 @@ class StockOutController extends Controller
         ->orderBy('nama_part')
         ->get();
         
+        // Get units for the current location
+        $units = \App\Models\MasterUnit::with(['brand', 'jenisUnit'])
+            ->where('lokasi_id', $lokasiId)
+            ->orderBy('nama_unit')
+            ->get();
+        
         $lokasi = MasterDataLokasi::find($user->id_lokasi);
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         
-        return view('stock-out.edit', compact('stockOut', 'kelompoks', 'spareparts', 'lokasi', 'satuan'));
+        return view('stock-out.edit', compact('stockOut', 'kelompoks', 'spareparts', 'lokasi', 'satuan', 'units'));
     }
 
     /**
@@ -212,6 +274,7 @@ class StockOutController extends Controller
     {
         $request->validate([
             'tanggal' => 'required|date',
+            'unit_id' => 'required|exists:master_unit,id',
             'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar,' . $id,
             'keterangan' => 'nullable|string',
             'action_type' => 'nullable|in:update,submit',
@@ -247,6 +310,7 @@ class StockOutController extends Controller
             $stockOut->update([
                 'nomor_barang_keluar' => $request->nomor_barang_keluar,
                 'tanggal' => $request->tanggal,
+                'unit_id' => $request->unit_id,
                 'keterangan' => $request->keterangan,
                 'status' => $status,
             ]);

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Barang Keluar (Stock Out)')
+@section('title', 'Buat GI (Goods Issue)')
 
 @section('content')
 <style>
@@ -28,13 +28,51 @@
     .table-responsive {
         margin-bottom: 0;
     }
+
+    /* Fix Select2 height to match other form controls */
+    .select2-container--bootstrap-5 .select2-selection {
+        height: 38px !important;
+        line-height: 1.5;
+        padding: 0.375rem 0.75rem;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        line-height: 1.5;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+
+    /* Ensure consistent spacing */
+    .mb-1 {
+        margin-bottom: 0.25rem !important;
+    }
+
+    .mb-3 {
+        margin-bottom: 1rem !important;
+    }
+
+    /* Control Select2 dropdown width */
+    .select2-container--bootstrap-5 .select2-dropdown {
+        min-width: 300px;
+        max-width: 500px;
+    }
+
+    /* For table Select2, make it narrower */
+    #items-table .select2-container--bootstrap-5 .select2-dropdown {
+        min-width: 250px;
+        max-width: 400px;
+    }
 </style>
 
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h4 class="card-title">Transaksi Barang Keluar</h4>
+                <h4 class="card-title">Buat GI (Goods Issue)</h4>
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
                         <a href="{{ route('stock-outs.index') }}" class="dt-button create-new btn btn-warning">
@@ -83,7 +121,7 @@
                     <div id="wo-source-section" class="stock-out-source-section" style="display: none;">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <h6 class="mb-2">
+                                <h6 class="mb-3">
                                     <i data-feather="file-text" class="me-1" style="width: 16px; height: 16px;"></i>
                                     Sumber: Work Order
                                 </h6>
@@ -139,7 +177,7 @@
                     <div id="manual-source-section" class="stock-out-source-section">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <h6 class="mb-2">
+                                <h6 class="mb-3">
                                     <i data-feather="edit" class="me-1" style="width: 16px; height: 16px;"></i>
                                     Sumber: Input Manual
                                 </h6>
@@ -149,6 +187,48 @@
                     </div>
 
                     <!-- Header Information -->
+                    <!-- Unit Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i data-feather="settings" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Unit
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="unit_id" class="form-label">Unit <span class="text-danger">*</span></label>
+                                <select class="form-control select2" id="unit_id" name="unit_id" required>
+                                    <option value="">Pilih Unit</option>
+                                    @foreach($units ?? [] as $unit)
+                                        <option value="{{ $unit->id }}" 
+                                                data-nama-unit="{{ $unit->nama_unit }}"
+                                                data-serial-number="{{ $unit->serial_number }}"
+                                                data-brand="{{ $unit->brand ? $unit->brand->nama_brand : '' }}"
+                                                data-jenis-unit="{{ $unit->jenisUnit ? $unit->jenisUnit->nama_jenis_unit : '' }}">
+                                            {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Unit</label>
+                                <input type="text" id="nama_unit_display" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Serial Number</label>
+                                <input type="text" id="serial_number_display" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -167,7 +247,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Nomor Barang Keluar <span class="text-danger">*</span></label>
+                                <label class="form-label">Nomor GI <span class="text-danger">*</span></label>
                                 <input type="text" name="nomor_barang_keluar" class="form-control" value="{{ old('nomor_barang_keluar', $nomorBarangKeluar) }}" required>
                             </div>
                         </div>
@@ -304,6 +384,34 @@ document.addEventListener('DOMContentLoaded', function() {
             return $(this).data('placeholder') || 'Pilih opsi...';
         }
     });
+
+    // Auto-focus search box when Select2 dropdown opens
+    $(document).on('select2:open', function() {
+        console.log('Select2 opened, attempting to focus search field...');
+        setTimeout(function() {
+            var searchField = $('.select2-search__field');
+            if (searchField.length > 0) {
+                searchField.focus();
+                console.log('Search field focused successfully');
+            } else {
+                console.log('Search field not found');
+            }
+        }, 50);
+    });
+
+    // Alternative approach for auto-focus
+    $(document).on('select2:opening', function() {
+        console.log('Select2 opening, attempting to focus search field...');
+        setTimeout(function() {
+            var searchField = $('.select2-search__field');
+            if (searchField.length > 0) {
+                searchField.focus();
+                console.log('Search field focused successfully (opening event)');
+            } else {
+                console.log('Search field not found (opening event)');
+            }
+        }, 100);
+    });
     
     console.log('Select2 initialized for all .select2 elements');
     console.log('Work Orders available:', @json($workOrders ?? []));
@@ -354,6 +462,24 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Auto-load WO items to form immediately
         loadWOItemsToForm(data.id);
+    });
+
+    // Handle Unit selection
+    $('#unit_id').on('select2:select', function(e) {
+        var selectedOption = $(this).find('option:selected');
+        var namaUnit = selectedOption.data('nama-unit');
+        var serialNumber = selectedOption.data('serial-number');
+        
+        // Update display fields
+        $('#nama_unit_display').val(namaUnit);
+        $('#serial_number_display').val(serialNumber);
+    });
+
+    // Handle Unit clear selection
+    $('#unit_id').on('select2:clear', function(e) {
+        // Clear display fields
+        $('#nama_unit_display').val('');
+        $('#serial_number_display').val('');
     });
 
     // Handle WO clear selection
@@ -429,6 +555,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!data.id) return data.text;
                 return data.sparepart.nomor_part + ' - ' + data.sparepart.nama_part;
             }
+        });
+
+        // Auto-focus search box when this Select2 dropdown opens
+        $(sparepartSelect).on('select2:open', function() {
+            setTimeout(function() {
+                $('.select2-search__field').focus();
+            }, 50);
         });
 
         // Handle sparepart selection change
@@ -548,6 +681,54 @@ document.addEventListener('DOMContentLoaded', function() {
 
             newRow.innerHTML = rowContent;
             $('#items-table tbody').append(newRow);
+
+            // Initialize Select2 for sparepart dropdown (for WO items)
+            var sparepartSelect = newRow.querySelector('.sparepart-select');
+            $(sparepartSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                allowClear: true,
+                data: spareparts.map(function(sparepart) {
+                    return {
+                        id: sparepart.id,
+                        text: sparepart.nomor_part + ' - ' + sparepart.nama_part,
+                        sparepart: sparepart
+                    };
+                }),
+                language: {
+                    noResults: function() {
+                        return "Tidak ada sparepart yang ditemukan";
+                    },
+                    searching: function() {
+                        return "Mencari...";
+                    }
+                },
+                templateResult: function(data) {
+                    if (data.loading) return data.text;
+                    if (!data.id) return data.text;
+                    
+                    return $(`
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${data.sparepart.nomor_part}</strong> - ${data.sparepart.nama_part}
+                            </div>
+                            <small class="text-muted">${data.sparepart.jenis_barang ? data.sparepart.jenis_barang.nama_jenis : ''}</small>
+                        </div>
+                    `);
+                },
+                templateSelection: function(data) {
+                    if (!data.id) return data.text;
+                    return data.sparepart.nomor_part + ' - ' + data.sparepart.nama_part;
+                }
+            });
+
+            // Auto-focus search box when this Select2 dropdown opens
+            $(sparepartSelect).on('select2:open', function() {
+                setTimeout(function() {
+                    $('.select2-search__field').focus();
+                }, 50);
+            });
 
             // Set selected values
             newRow.querySelector('.satuan-select').value = detail.satuan_id;
