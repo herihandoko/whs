@@ -199,7 +199,7 @@
                                                         // For DO workflow, use status-based logic
                                                         if ($hasDO) {
                                                             if ($hasGR) {
-                                                                $status = 'Fully Processed';
+                                                                $status = 'Processed';
                                                                 $badgeClass = 'bg-light-success';
                                                             } else {
                                                                 $status = 'Processed to DO';
@@ -208,7 +208,7 @@
                                                         } else {
                                                             // For PO workflow, use quantity-based logic
                                                             if($detail->isFullyProcessed()) {
-                                                                $status = 'Fully Processed';
+                                                                $status = 'Processed';
                                                                 $badgeClass = 'bg-light-success';
                                                             } elseif($detail->isPartiallyProcessed()) {
                                                                 $status = 'Partially Processed';
