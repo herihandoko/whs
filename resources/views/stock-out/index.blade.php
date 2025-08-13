@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Barang Keluar (Stock Out)')
+@section('title', 'Daftar GI (Goods Issue)')
 
 @section('content')
 <div class="row">
@@ -8,9 +8,9 @@
         @include('stock-out.filter')
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Daftar Barang Keluar</h4>
+                <h4 class="card-title mb-0">Daftar GI (Goods Issue)</h4>
                 <a href="{{ route('stock-outs.create') }}" class="btn btn-primary btn-sm">
-                    <i data-feather="plus"></i> Tambah Transaksi
+                    <i data-feather="plus"></i> Buat GI
                 </a>
             </div>
             <div class="card-body">
@@ -20,7 +20,7 @@
                             <tr>
                                 <th>No</th>
                                 <th>Nomor Transaksi</th>
-                                <th>Nomor Barang Keluar</th>
+                                <th>Nomor GI</th>
                                 <th>Tanggal</th>
                                 <th>Site/Lokasi</th>
                                 <th>Status</th>

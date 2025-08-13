@@ -78,7 +78,7 @@ class HOSiteRoleSeeder extends Seeder
         // Create Site (Cabang) Role
         $siteRole = Role::firstOrCreate(['name' => 'site']);
         
-        // Site Permissions - WO, OL, DO, GR only
+        // Site Permissions - WO, OL, DO, GR, Stock Out
         $sitePermissions = [
             // Work Order - All
             'view_work_order', 'create_work_order', 'edit_work_order', 'delete_work_order',
@@ -95,6 +95,12 @@ class HOSiteRoleSeeder extends Seeder
             // Goods Receipt - All (using existing permissions)
             'goods-receipt-list', 'goods-receipt-create', 'goods-receipt-edit', 'goods-receipt-delete',
             'goods-receipt-submit', 'goods-receipt-acknowledge', 'goods-receipt-approve', 'goods-receipt-process',
+            
+            // Stock Out - All
+            'view_stock_outs', 'create_stock_outs', 'edit_stock_outs', 'delete_stock_outs',
+            
+            // Inventory - All
+            'view_inventory', 'create_inventory', 'edit_inventory', 'delete_inventory',
             
             // View permissions for reference data
             'view_lokasi', 'view_satuan', 'view_supplier', 'view_merek', 'view_jenis_barang', 

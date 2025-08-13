@@ -20,6 +20,7 @@ class MasterUnit extends Model
         'brand_id',
         'id_jenis_unit',
         'serial_number',
+        'lokasi_id',
         'created_by',
         'updated_by',
         'deleted_by'

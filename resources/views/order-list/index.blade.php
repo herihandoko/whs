@@ -91,7 +91,7 @@
                                         // For DO workflow, use status-based logic
                                         if ($hasDO) {
                                             if ($hasGR) {
-                                                $processingStatus = 'Fully Processed';
+                                                $processingStatus = 'Processed';
                                                 $badgeClass = 'bg-success';
                                                 $title = 'Order List sudah diproses menjadi DO dan GR';
                                             } else {
@@ -119,7 +119,7 @@
                                             $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
                                             
                                             if($fullyProcessed == $totalItems) {
-                                                $processingStatus = 'Fully Processed';
+                                                $processingStatus = 'Processed';
                                                 $badgeClass = 'bg-success';
                                                 $title = 'Semua items sudah diproses via PO';
                                             } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {

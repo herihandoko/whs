@@ -18,6 +18,54 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class PurchaseInvoiceController extends Controller
 {
+    /**
+     * Generate Invoice Number
+     */
+    private function generateInvoiceNumber()
+    {
+        $year = date('y');
+        $currentUser = auth()->user();
+        
+        // Get user's location initial
+        $lokasiInitial = 'HO'; // Default fallback
+        if ($currentUser && $currentUser->id_lokasi) {
+            $lokasi = \App\Models\MasterDataLokasi::find($currentUser->id_lokasi);
+            if ($lokasi && $lokasi->lokasi_initial) {
+                $lokasiInitial = $lokasi->lokasi_initial;
+            }
+        }
+        
+        // Get last Invoice for current year and location
+        $lastInvoice = PurchaseInvoice::whereYear('created_at', date('Y'))
+                                     ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
+                                     ->orderBy('id', 'desc')
+                                     ->first();
+        
+        $sequence = 1;
+        if ($lastInvoice && $lastInvoice->nomor_invoice) {
+            // Extract sequence number from existing Invoice number
+            $parts = explode('/', $lastInvoice->nomor_invoice);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
+        
+        return sprintf('%04d/INV-%s/%s/%s', $sequence, $lokasiInitial, $this->getRomanMonth(), $year);
+    }
+    
+    /**
+     * Get current month in Roman numerals
+     */
+    private function getRomanMonth()
+    {
+        $month = date('n');
+        $romans = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+                return $romans[$month] ?? 'I';
+    }
+
     public function __construct()
     {
         $this->middleware('permission:purchase-invoice-list', ['only' => ['index', 'show']]);
@@ -60,25 +108,16 @@ class PurchaseInvoiceController extends Controller
             $query->where('status', $request->status);
         }
 
-        if ($request->filled('priority')) {
-            $query->where('priority', $request->priority);
-        }
-
         if ($request->filled('tanggal_invoice')) {
             $query->whereDate('tanggal_invoice', $request->tanggal_invoice);
-        }
-
-        if ($request->filled('tanggal_jatuh_tempo')) {
-            $query->whereDate('tanggal_jatuh_tempo', $request->tanggal_jatuh_tempo);
         }
 
         $purchaseInvoices = $query->orderBy('created_at', 'desc')->paginate(10);
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseInvoice::getStatusLabels();
-        $priorities = PurchaseInvoice::getPriorityLabels();
 
-        return view('purchase-invoice.index', compact('purchaseInvoices', 'suppliers', 'statuses', 'priorities'));
+        return view('purchase-invoice.index', compact('purchaseInvoices', 'suppliers', 'statuses'));
     }
 
     /**
@@ -86,22 +125,21 @@ class PurchaseInvoiceController extends Controller
      */
     public function create()
     {
-        // Get received GRs that don't have invoice yet (same location + cross-location)
-        $goodsReceipts = GoodsReceipt::where('status', GoodsReceipt::STATUS_RECEIVED)
+        // Get processed POs that don't have invoice yet (same location + cross-location)
+        $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
             ->whereDoesntHave('purchaseInvoices')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
-                      ->orWhere('receiving_lokasi_id', Auth::user()->id_lokasi); // Cross-location
+                      ->orWhere('delivery_location_id', Auth::user()->id_lokasi); // Cross-location
             })
-            ->with(['purchaseOrder', 'deliveryOrder', 'supplier'])
+            ->with(['supplier', 'details.sparepart.satuan'])
             ->orderBy('created_at', 'desc')
             ->get();
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $priorities = PurchaseInvoice::getPriorityLabels();
-        $invoiceNumber = PurchaseInvoice::generateInvoiceNumber();
+        $invoiceNumber = $this->generateInvoiceNumber();
 
-        return view('purchase-invoice.create', compact('goodsReceipts', 'suppliers', 'priorities', 'invoiceNumber'));
+        return view('purchase-invoice.create', compact('purchaseOrders', 'suppliers', 'invoiceNumber'));
     }
 
     /**
@@ -116,11 +154,9 @@ class PurchaseInvoiceController extends Controller
 
         $validator = Validator::make($request->all(), [
             'nomor_invoice' => 'required|string|max:50|unique:purchase_invoices,nomor_invoice',
-            'goods_receipt_id' => 'required|exists:goods_receipts,id',
+            'purchase_order_id' => 'required|exists:purchase_orders,id',
             'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_invoice' => 'required|date',
-            'tanggal_jatuh_tempo' => 'required|date|after_or_equal:tanggal_invoice',
-            'priority' => 'required|in:' . implode(',', array_keys(PurchaseInvoice::getPriorityLabels())),
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
             'tax_percentage' => 'nullable|numeric|min:0|max:100',
             'keterangan' => 'nullable|string',
@@ -135,53 +171,53 @@ class PurchaseInvoiceController extends Controller
 
         DB::beginTransaction();
         try {
-            $goodsReceipt = GoodsReceipt::with(['details.sparepart.satuan', 'supplier', 'purchaseOrder', 'deliveryOrder'])->findOrFail($request->goods_receipt_id);
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
             // Create Purchase Invoice
             $purchaseInvoice = PurchaseInvoice::create([
                 'nomor_invoice' => $request->nomor_invoice,
-                'purchase_order_id' => $goodsReceipt->purchase_order_id,
-                'delivery_order_id' => $goodsReceipt->delivery_order_id,
-                'goods_receipt_id' => $goodsReceipt->id,
+                'purchase_order_id' => $purchaseOrder->id,
+                'delivery_order_id' => null,
+                'goods_receipt_id' => null,
                 'supplier_id' => $request->supplier_id,
                 'supplier_name' => $supplier->nama_supplier,
                 'supplier_address' => $supplier->alamat,
                 'supplier_phone' => $supplier->telepon,
                 'supplier_email' => $supplier->email,
                 'tanggal_invoice' => $request->tanggal_invoice,
-                'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo,
+                'tanggal_jatuh_tempo' => null,
                 'status' => PurchaseInvoice::STATUS_DRAFT,
-                'priority' => $request->priority,
+                'priority' => null,
                 'discount_percentage' => $request->discount_percentage ?? 0,
                 'tax_percentage' => $request->tax_percentage ?? 0,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
-                'sending_lokasi_id' => $goodsReceipt->sending_lokasi_id,
-                'receiving_lokasi_id' => $goodsReceipt->receiving_lokasi_id,
+                'sending_lokasi_id' => $purchaseOrder->lokasi_id,
+                'receiving_lokasi_id' => $purchaseOrder->delivery_location_id,
                 'created_by' => Auth::id(),
             ]);
 
-            // Create Invoice details from GR details
-            foreach ($goodsReceipt->details as $grDetail) {
+            // Create Invoice details from PO details
+            foreach ($purchaseOrder->details as $poDetail) {
                 PurchaseInvoiceDetail::create([
                     'purchase_invoice_id' => $purchaseInvoice->id,
-                    'purchase_order_detail_id' => $grDetail->purchase_order_detail_id,
-                    'delivery_order_detail_id' => $grDetail->delivery_order_detail_id,
-                    'goods_receipt_detail_id' => $grDetail->id,
-                    'sparepart_id' => $grDetail->sparepart_id,
-                    'nomor_part' => $grDetail->nomor_part,
-                    'nama_part' => $grDetail->nama_part,
-                    'nama_merek' => $grDetail->nama_merek,
-                    'satuan_id' => $grDetail->satuan_id,
-                    'qty_invoiced' => $grDetail->qty_accepted,
-                    'qty_received' => $grDetail->qty_accepted,
-                    'unit_price' => $grDetail->unit_price,
+                    'purchase_order_detail_id' => $poDetail->id,
+                    'delivery_order_detail_id' => null,
+                    'goods_receipt_detail_id' => null,
+                    'sparepart_id' => $poDetail->sparepart_id,
+                    'nomor_part' => $poDetail->sparepart->nomor_part,
+                    'nama_part' => $poDetail->sparepart->nama_part,
+                    'nama_merek' => $poDetail->sparepart->brand ? $poDetail->sparepart->brand->nama_brand : '',
+                    'satuan_id' => $poDetail->satuan_id,
+                    'qty_invoiced' => $poDetail->qty,
+                    'qty_received' => $poDetail->qty,
+                    'unit_price' => $poDetail->unit_price ?? 0,
                     'discount_percentage' => 0,
                     'tax_percentage' => 0,
-                    'keterangan' => $grDetail->keterangan,
+                    'keterangan' => $poDetail->keterangan,
                     'created_by' => Auth::id(),
                 ]);
             }
@@ -243,9 +279,8 @@ class PurchaseInvoiceController extends Controller
 
         $purchaseInvoice->load(['details.sparepart.satuan']);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
-        $priorities = PurchaseInvoice::getPriorityLabels();
 
-        return view('purchase-invoice.edit', compact('purchaseInvoice', 'suppliers', 'priorities'));
+        return view('purchase-invoice.edit', compact('purchaseInvoice', 'suppliers'));
     }
 
     /**
@@ -261,8 +296,6 @@ class PurchaseInvoiceController extends Controller
         $validator = Validator::make($request->all(), [
             'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_invoice' => 'required|date',
-            'tanggal_jatuh_tempo' => 'required|date|after_or_equal:tanggal_invoice',
-            'priority' => 'required|in:' . implode(',', array_keys(PurchaseInvoice::getPriorityLabels())),
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
             'tax_percentage' => 'nullable|numeric|min:0|max:100',
             'keterangan' => 'nullable|string',
@@ -559,17 +592,23 @@ class PurchaseInvoiceController extends Controller
     }
 
     /**
-     * Get GR details for AJAX
+     * Get PO details for AJAX
      */
-    public function getGRDetails($id)
+    public function getPODetails($id)
     {
         try {
-            $goodsReceipt = GoodsReceipt::with(['details.sparepart.satuan', 'supplier', 'purchaseOrder', 'deliveryOrder'])
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'details.sparepart.brand', 'supplier'])
                 ->findOrFail($id);
+
+            // Add delivery location name
+            if ($purchaseOrder->delivery_location_id) {
+                $deliveryLokasi = \App\Models\MasterDataLokasi::find($purchaseOrder->delivery_location_id);
+                $purchaseOrder->delivery_location_name = $deliveryLokasi ? $deliveryLokasi->lokasi_nama : 'N/A';
+            }
 
             return response()->json([
                 'success' => true,
-                'data' => $goodsReceipt
+                'data' => $purchaseOrder
             ]);
 
         } catch (\Exception $e) {

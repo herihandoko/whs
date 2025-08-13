@@ -20,6 +20,7 @@ class StockOut extends Model
         'nomor_transaksi',
         'nomor_barang_keluar',
         'tanggal',
+        'unit_id',
         'kelompok_id',
         'lokasi_id',
         'keterangan',
@@ -44,6 +45,11 @@ class StockOut extends Model
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(MasterUnit::class, 'unit_id');
     }
 
     public function creator()
