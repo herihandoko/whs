@@ -19,7 +19,7 @@ class InventoryController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin|manager|supervisor');
+        $this->middleware('role:super-admin|admin|manager|supervisor|site');
         $this->locationService = new LocationAccessService();
     }
 

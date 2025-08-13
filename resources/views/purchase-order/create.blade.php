@@ -882,7 +882,7 @@
         </td>
         <td>
             <input type="text" class="form-control qty-requested" 
-                   name="details[{index}][qty_requested]" min="1" required readonly
+                   name="details[{index}][qty_requested]" min="1" required value="0"
                    oninput="formatNumberInput(this)">
         </td>
         <td>
@@ -1908,6 +1908,7 @@ function addItemFromOrderList(item, olId) {
         lastRow.querySelector('.satuan-select').value = item.satuan_id;
     }
     lastRow.querySelector('.qty-requested').value = formatNumber(item.qty_requested);
+    lastRow.querySelector('.qty-requested').setAttribute('readonly', true);
     lastRow.querySelector('.qty-ordered').value = formatNumber(item.qty_ordered);
     lastRow.querySelector('.unit-price').value = formatNumber(item.unit_price);
     lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');

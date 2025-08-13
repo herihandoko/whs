@@ -101,22 +101,8 @@
                                         </span>
                                     </div>
                                     <div class="info-row">
-                                        <span class="info-label">Priority:</span>
-                                        <span class="info-value">
-                                            <span class="badge {{ $purchaseInvoice->priority_badge_class }} priority-badge">
-                                                {{ $purchaseInvoice->priority_label }}
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <div class="info-row">
                                         <span class="info-label">Tanggal Invoice:</span>
                                         <span class="info-value">{{ $purchaseInvoice->tanggal_invoice ? $purchaseInvoice->tanggal_invoice->format('d/m/Y') : '-' }}</span>
-                                    </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Tanggal Jatuh Tempo:</span>
-                                        <span class="info-value {{ $purchaseInvoice->isOverdue() ? 'overdue' : '' }}">
-                                            {{ $purchaseInvoice->tanggal_jatuh_tempo ? $purchaseInvoice->tanggal_jatuh_tempo->format('d/m/Y') : '-' }}
-                                        </span>
                                     </div>
                                     @if($purchaseInvoice->tanggal_pembayaran)
                                     <div class="info-row">

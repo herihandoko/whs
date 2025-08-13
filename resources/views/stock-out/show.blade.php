@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Barang Keluar (Stock Out)')
+@section('title', 'Detail GI (Goods Issue)')
 
 @section('content')
 <div class="row">
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Detail Barang Keluar</h4>
+                <h4 class="card-title mb-0">Detail GI (Goods Issue)</h4>
                 <div class="d-flex gap-2">
                     @if($stockOut->status === 'draft')
                         <a href="{{ route('stock-outs.edit', $stockOut->id) }}" class="btn btn-primary btn-sm">
@@ -43,8 +43,16 @@
                                 <td>: {{ $stockOut->nomor_transaksi }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Nomor Barang Keluar</strong></td>
+                                <td><strong>Nomor GI</strong></td>
                                 <td>: {{ $stockOut->nomor_barang_keluar }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Unit</strong></td>
+                                <td>: {{ $stockOut->unit ? $stockOut->unit->kode_unit . ' - ' . $stockOut->unit->nama_unit : '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Serial Number</strong></td>
+                                <td>: {{ $stockOut->unit ? $stockOut->unit->serial_number : '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Tanggal Request</strong></td>

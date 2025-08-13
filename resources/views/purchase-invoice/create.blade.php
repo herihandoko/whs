@@ -192,20 +192,20 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
-                                    <label for="goods_receipt_id" class="form-label-enhanced">
-                                        <i data-feather="package" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Goods Receipt
+                                    <label for="purchase_order_id" class="form-label-enhanced">
+                                        <i data-feather="file-text" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Purchase Order
                                         <span class="required">*</span>
                                     </label>
-                                    <select name="goods_receipt_id" id="goods_receipt_id" class="form-control form-control-enhanced select2 @error('goods_receipt_id') is-invalid @enderror" required>
-                                        <option value="">Pilih Goods Receipt</option>
-                                        @foreach($goodsReceipts as $gr)
-                                            <option value="{{ $gr->id }}" data-supplier-id="{{ $gr->supplier_id }}">
-                                                {{ $gr->nomor_gr }} - {{ $gr->supplier->nama_supplier ?? 'N/A' }}
+                                    <select name="purchase_order_id" id="purchase_order_id" class="form-control form-control-enhanced select2 @error('purchase_order_id') is-invalid @enderror" required>
+                                        <option value="">Pilih Purchase Order</option>
+                                        @foreach($purchaseOrders as $po)
+                                            <option value="{{ $po->id }}" data-supplier-id="{{ $po->supplier_id }}">
+                                                {{ $po->nomor_po }} - {{ $po->supplier->nama_supplier ?? 'N/A' }}
                                             </option>
                                         @endforeach
                                     </select>
-                                    @error('goods_receipt_id')
+                                    @error('purchase_order_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -242,38 +242,6 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
-                                    <label for="due_date" class="form-label-enhanced">
-                                        <i data-feather="clock" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Due Date
-                                    </label>
-                                    <input type="date" name="due_date" id="due_date" class="form-control form-control-enhanced @error('due_date') is-invalid @enderror" value="{{ date('Y-m-d', strtotime('+30 days')) }}">
-                                    @error('due_date')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group-enhanced">
-                                    <label for="priority" class="form-label-enhanced">
-                                        <i data-feather="flag" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Priority
-                                    </label>
-                                    <select name="priority" id="priority" class="form-control form-control-enhanced select2 @error('priority') is-invalid @enderror">
-                                        <option value="low">Low</option>
-                                        <option value="medium" selected>Medium</option>
-                                        <option value="high">High</option>
-                                        <option value="urgent">Urgent</option>
-                                    </select>
-                                    @error('priority')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
                                         <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Keterangan
@@ -287,15 +255,15 @@
                         </div>
                     </div>
 
-                    <!-- GR Details Section -->
-                    <div id="grDetailsSection" class="form-section" style="display: none;">
+                    <!-- PO Details Section -->
+                    <div id="poDetailsSection" class="form-section" style="display: none;">
                         <div class="form-section-header">
                             <div class="icon">
-                                <i data-feather="package"></i>
+                                <i data-feather="file-text"></i>
                             </div>
-                            <h5>Detail Goods Receipt</h5>
+                            <h5>Detail Purchase Order</h5>
                         </div>
-                        <!-- GR details will be loaded here via AJAX -->
+                        <!-- PO details will be loaded here via AJAX -->
                     </div>
 
                     <!-- Invoice Details Section -->
@@ -413,77 +381,76 @@ $(document).ready(function() {
         allowClear: true
     });
     
-    $('#goods_receipt_id').on('change', function() {
-        const grId = $(this).val();
-        if (grId) {
-            loadGRDetails(grId);
+            $('#purchase_order_id').on('change', function() {
+        const poId = $(this).val();
+        if (poId) {
+            loadPODetails(poId);
             const selectedOption = $(this).find('option:selected');
             const supplierId = selectedOption.data('supplier-id');
             if (supplierId) {
                 $('#supplier_id').val(supplierId).trigger('change');
             }
         } else {
-            $('#grDetailsSection').hide();
+            $('#poDetailsSection').hide();
             $('#invoiceDetailsBody').empty();
             updateTotals();
         }
     });
 });
 
-function loadGRDetails(grId) {
+function loadPODetails(poId) {
     $.ajax({
-        url: `/purchase-invoice/get-gr-details/${grId}`,
+        url: `/purchase-invoice/get-po-details/${poId}`,
         method: 'GET',
         success: function(response) {
             if (response.success) {
-                displayGRDetails(response.data);
+                displayPODetails(response.data);
                 populateInvoiceDetails(response.data);
-                $('#grDetailsSection').show();
+                $('#poDetailsSection').show();
             } else {
-                alert('Error loading GR details: ' + response.message);
+                alert('Error loading PO details: ' + response.message);
             }
         },
         error: function(xhr) {
-            alert('Error loading GR details. Please try again.');
+            alert('Error loading PO details. Please try again.');
         }
     });
 }
 
-function displayGRDetails(gr) {
+function displayPODetails(po) {
     let html = `
         <div class="row">
             <div class="col-md-6">
-                <strong>Nomor GR:</strong> ${gr.nomor_gr}<br>
-                <strong>Supplier:</strong> ${gr.supplier ? gr.supplier.nama_supplier : 'N/A'}<br>
-                <strong>Tanggal GR:</strong> ${gr.tanggal_gr ? new Date(gr.tanggal_gr).toLocaleDateString('id-ID') : 'N/A'}
+                <strong>Nomor PO:</strong> ${po.nomor_po}<br>
+                <strong>Supplier:</strong> ${po.supplier ? po.supplier.nama_supplier : 'N/A'}<br>
+                <strong>Tanggal PO:</strong> ${po.tanggal_po ? new Date(po.tanggal_po).toLocaleDateString('id-ID') : 'N/A'}
             </div>
             <div class="col-md-6">
-                <strong>Nomor PO:</strong> ${gr.purchase_order ? gr.purchase_order.nomor_po : 'N/A'}<br>
-                <strong>Nomor DO:</strong> ${gr.delivery_order ? gr.delivery_order.nomor_do : 'N/A'}<br>
-                <strong>Status:</strong> <span class="badge bg-success">${gr.status}</span>
+                <strong>Delivery Location:</strong> ${po.delivery_location_name || 'N/A'}<br>
+                <strong>Status:</strong> <span class="badge bg-success">${po.status}</span>
             </div>
         </div>
     `;
-    $('#grDetailsSection').html(html);
+    $('#poDetailsSection').html(html);
 }
 
-function populateInvoiceDetails(gr) {
+function populateInvoiceDetails(po) {
     let html = '';
     let subtotal = 0;
     
-    if (gr.details && gr.details.length > 0) {
-        gr.details.forEach((detail, index) => {
-            const totalPrice = detail.qty_accepted * detail.unit_price;
+    if (po.details && po.details.length > 0) {
+        po.details.forEach((detail, index) => {
+            const totalPrice = detail.qty * (detail.unit_price || 0);
             subtotal += totalPrice;
             
             html += `
                 <tr>
                     <td>${index + 1}</td>
-                    <td>${detail.nomor_part || '-'}</td>
-                    <td>${detail.nama_part || '-'}</td>
-                    <td>${detail.nama_merek || '-'}</td>
-                    <td>${detail.qty_accepted}</td>
-                    <td class="text-end">Rp ${detail.unit_price.toLocaleString('id-ID')}</td>
+                    <td>${detail.sparepart ? detail.sparepart.nomor_part : '-'}</td>
+                    <td>${detail.sparepart ? detail.sparepart.nama_part : '-'}</td>
+                    <td>${detail.sparepart && detail.sparepart.brand ? detail.sparepart.brand.nama_brand : '-'}</td>
+                    <td>${detail.qty}</td>
+                    <td class="text-end">Rp ${(detail.unit_price || 0).toLocaleString('id-ID')}</td>
                     <td class="text-end">Rp ${totalPrice.toLocaleString('id-ID')}</td>
                 </tr>
             `;

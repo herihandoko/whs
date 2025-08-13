@@ -70,17 +70,6 @@
                         </select>
                     </div>
                     <div class="col-md-2 mb-1">
-                        <label class="form-label">Priority</label>
-                        <select name="priority" class="form-control filter-select" id="priority-filter">
-                            <option value="">Cari Priority...</option>
-                            @foreach($priorities as $key => $priority)
-                                <option value="{{ $key }}" {{ request('priority') == $key ? 'selected' : '' }}>
-                                    {{ $priority }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 mb-1">
                         <label class="form-label">Tanggal Invoice</label>
                         <input type="date" class="form-control" name="tanggal_invoice" value="{{ request('tanggal_invoice') }}">
                     </div>
@@ -114,12 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
             allowClear: true,
             width: '100%'
         });
-        jQuery('#priority-filter').select2({
-            theme: 'bootstrap-5',
-            placeholder: 'Cari Priority...',
-            allowClear: true,
-            width: '100%'
-        });
+
     }
 });
 </script> 
