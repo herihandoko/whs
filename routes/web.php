@@ -207,8 +207,8 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     Route::post('purchase-invoice/{purchase_invoice}/cancel', [App\Http\Controllers\PurchaseInvoiceController::class, 'cancel'])->name('purchase-invoice.cancel');
     Route::get('purchase-invoice/{purchase_invoice}/print', [App\Http\Controllers\PurchaseInvoiceController::class, 'print'])->name('purchase-invoice.print');
     Route::get('purchase-invoice/{purchase_invoice}/print-browser', [App\Http\Controllers\PurchaseInvoiceController::class, 'printBrowser'])->name('purchase-invoice.print-browser');
-    Route::get('purchase-invoice/get-gr-details/{id}', [App\Http\Controllers\PurchaseInvoiceController::class, 'getGRDetails'])->name('purchase-invoice.get-gr-details');
-    Route::resource('purchase-invoice', App\Http\Controllers\PurchaseInvoiceController::class);
+    Route::get('purchase-invoice/get-po-details/{id}', [App\Http\Controllers\PurchaseInvoiceController::class, 'getPODetails'])->name('purchase-invoice.get-po-details');
+Route::resource('purchase-invoice', App\Http\Controllers\PurchaseInvoiceController::class);
 
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');

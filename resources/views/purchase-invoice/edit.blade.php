@@ -232,26 +232,7 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group-enhanced">
-                                    <label for="priority" class="form-label-enhanced">
-                                        <i data-feather="flag" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Priority
-                                        <span class="required">*</span>
-                                    </label>
-                                    <select name="priority" id="priority" class="form-control form-control-enhanced select2 @error('priority') is-invalid @enderror" required>
-                                        <option value="">Pilih Priority</option>
-                                        @foreach($priorities as $key => $priority)
-                                            <option value="{{ $key }}" {{ $purchaseInvoice->priority == $key ? 'selected' : '' }}>
-                                                {{ $priority }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('priority')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
+
                         </div>
                         
                         <div class="row">
@@ -270,13 +251,12 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
-                                    <label for="tanggal_jatuh_tempo" class="form-label-enhanced">
-                                        <i data-feather="clock" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Tanggal Jatuh Tempo
-                                        <span class="required">*</span>
+                                    <label for="keterangan" class="form-label-enhanced">
+                                        <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Keterangan
                                     </label>
-                                    <input type="date" name="tanggal_jatuh_tempo" id="tanggal_jatuh_tempo" class="form-control form-control-enhanced @error('tanggal_jatuh_tempo') is-invalid @enderror" value="{{ $purchaseInvoice->tanggal_jatuh_tempo ? $purchaseInvoice->tanggal_jatuh_tempo->format('Y-m-d') : '' }}" required>
-                                    @error('tanggal_jatuh_tempo')
+                                    <textarea name="keterangan" id="keterangan" class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" rows="3" placeholder="Tambahkan keterangan jika diperlukan">{{ $purchaseInvoice->keterangan }}</textarea>
+                                    @error('keterangan')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -310,20 +290,7 @@
                             </div>
                         </div>
                         
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group-enhanced">
-                                    <label for="keterangan" class="form-label-enhanced">
-                                        <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Keterangan
-                                    </label>
-                                    <textarea name="keterangan" id="keterangan" class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" rows="3" placeholder="Tambahkan keterangan jika diperlukan">{{ $purchaseInvoice->keterangan }}</textarea>
-                                    @error('keterangan')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
+
                     </div>
 
                     <!-- Related Documents Section -->
@@ -516,19 +483,11 @@ $(document).ready(function() {
     // Form validation
     $('#purchaseInvoiceForm').on('submit', function(e) {
         const supplierId = $('#supplier_id').val();
-        const priority = $('#priority').val();
         const tanggalInvoice = $('#tanggal_invoice').val();
-        const tanggalJatuhTempo = $('#tanggal_jatuh_tempo').val();
         
-        if (!supplierId || !priority || !tanggalInvoice || !tanggalJatuhTempo) {
+        if (!supplierId || !tanggalInvoice) {
             e.preventDefault();
             alert('Please fill in all required fields.');
-            return false;
-        }
-        
-        if (new Date(tanggalJatuhTempo) < new Date(tanggalInvoice)) {
-            e.preventDefault();
-            alert('Due date must be after or equal to invoice date.');
             return false;
         }
     });

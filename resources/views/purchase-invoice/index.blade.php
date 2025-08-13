@@ -31,11 +31,9 @@
                                 <th>Nomor PO</th>
                                 <th>Supplier</th>
                                 <th>Tanggal Invoice</th>
-                                <th>Jatuh Tempo</th>
                                 <th>Total Amount</th>
                                 <th>Paid Amount</th>
                                 <th>Status</th>
-                                <th>Priority</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -64,15 +62,6 @@
                                 </td>
                                 <td>{{ $invoice->supplier_name }}</td>
                                 <td>{{ $invoice->tanggal_invoice ? $invoice->tanggal_invoice->format('d/m/Y') : '-' }}</td>
-                                <td>
-                                    @if($invoice->tanggal_jatuh_tempo)
-                                        <span class="{{ $invoice->isOverdue() ? 'text-danger fw-bold' : '' }}">
-                                            {{ $invoice->tanggal_jatuh_tempo->format('d/m/Y') }}
-                                        </span>
-                                    @else
-                                        -
-                                    @endif
-                                </td>
                                 <td class="fw-bold text-end">
                                     Rp {{ number_format($invoice->total_amount, 0, ',', '.') }}
                                 </td>
@@ -87,11 +76,6 @@
                                 <td>
                                     <span class="badge {{ $invoice->status_badge_class }}">
                                         {{ $invoice->status_label }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge {{ $invoice->priority_badge_class }}">
-                                        {{ $invoice->priority_label }}
                                     </span>
                                 </td>
                                 <td>
