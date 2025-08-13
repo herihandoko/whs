@@ -80,60 +80,9 @@
                                 </td>
                                 <td>
                                     @php
-                                        // Check if this OL has been processed via DO workflow
-                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
-                                        $hasGR = false;
-                                        if ($hasDO) {
-                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
-                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
-                                        }
-                                        
-                                        // For DO workflow, use status-based logic
-                                        if ($hasDO) {
-                                            if ($hasGR) {
-                                                $processingStatus = 'Processed';
-                                                $badgeClass = 'bg-success';
-                                                $title = 'Order List sudah diproses menjadi DO dan GR';
-                                            } else {
-                                                $processingStatus = 'Processed to DO';
-                                                $badgeClass = 'bg-info';
-                                                $title = 'Order List sudah diproses menjadi DO';
-                                            }
-                                        } else {
-                                            // For PO workflow, use quantity-based logic
-                                            $totalItems = $orderList->details->count();
-                                            $fullyProcessed = 0;
-                                            $partiallyProcessed = 0;
-                                            
-                                            foreach($orderList->details as $detail) {
-                                                $qtyPo = $detail->qty_po ?? 0;
-                                                $qtyRequested = $detail->jumlah_permintaan;
-                                                
-                                                if($qtyPo >= $qtyRequested) {
-                                                    $fullyProcessed++;
-                                                } elseif($qtyPo > 0) {
-                                                    $partiallyProcessed++;
-                                                }
-                                            }
-                                            
-                                            $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
-                                            
-                                            if($fullyProcessed == $totalItems) {
-                                                $processingStatus = 'Processed';
-                                                $badgeClass = 'bg-success';
-                                                $title = 'Semua items sudah diproses via PO';
-                                            } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {
-                                                $processingStatus = 'Partially Processed';
-                                                $badgeClass = 'bg-warning';
-                                                $title = "$fullyProcessed fully, $partiallyProcessed partial, $notProcessed not processed via PO";
-                                            } else {
-                                                $processingStatus = 'Not Processed';
-                                                $badgeClass = 'bg-secondary';
-                                                $title = 'Belum ada items yang diproses';
-                                            }
-                                        }
+                                        $processingStatus = $orderList->getProcessingStatus();
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
+                                    <span class="badge {{ $processingStatus['badge_class'] }}" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>

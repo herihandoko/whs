@@ -420,6 +420,35 @@
                 </div>
                 @endif
 
+                @if($purchaseOrder->status == 'acknowledged')
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title">Status Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}" 
+                                      style="display: inline;" class="approve-po-form">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-check me-1"></i> Approve PO
+                                    </button>
+                                </form>
+                                
+                                <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}" 
+                                      style="display: inline;" class="reject-po-form">
+                                    @csrf
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-times-circle me-1"></i> Reject PO
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 @if($purchaseOrder->status == 'approved')
                 <div class="row mt-3">
                     <div class="col-12">
