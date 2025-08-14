@@ -24,6 +24,10 @@ class OrderListDetail extends Model
         'jumlah_permintaan',
         'qty_po',
         'keterangan',
+        'is_non_inventory',
+        'manual_nomor_part',
+        'manual_nama_part',
+        'manual_nama_merek',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -32,6 +36,7 @@ class OrderListDetail extends Model
     protected $casts = [
         'jumlah_permintaan' => 'integer',
         'qty_po' => 'integer',
+        'is_non_inventory' => 'boolean',
     ];
 
     // Relationships
@@ -138,5 +143,29 @@ class OrderListDetail extends Model
     public function isPartiallyProcessed()
     {
         return $this->qty_po > 0 && $this->qty_po < $this->jumlah_permintaan;
+    }
+
+    // Check if item is non-inventory
+    public function isNonInventory()
+    {
+        return $this->is_non_inventory;
+    }
+
+    // Get display nomor part (from sparepart or manual)
+    public function getDisplayNomorPartAttribute()
+    {
+        return $this->is_non_inventory ? $this->manual_nomor_part : $this->nomor_part;
+    }
+
+    // Get display nama part (from sparepart or manual)
+    public function getDisplayNamaPartAttribute()
+    {
+        return $this->is_non_inventory ? $this->manual_nama_part : $this->nama_part;
+    }
+
+    // Get display nama merek (from sparepart or manual)
+    public function getDisplayNamaMerekAttribute()
+    {
+        return $this->is_non_inventory ? $this->manual_nama_merek : $this->nama_merek;
     }
 } 

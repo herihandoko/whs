@@ -21,9 +21,14 @@ class Sparepart extends Model
         'description_sparepart',
         'jenis_barang_id',
         'peringatan_stock',
+        'is_non_inventory',
         'created_by',
         'updated_by',
         'deleted_by'
+    ];
+
+    protected $casts = [
+        'is_non_inventory' => 'boolean',
     ];
 
     protected $appends = ['current_stock'];

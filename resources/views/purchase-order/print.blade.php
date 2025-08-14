@@ -291,10 +291,10 @@
                 <td></td>
             </tr>
             @endif
-            @if(($purchaseOrder->pph23_amount ?? 0) > 0)
+            @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
             <tr>
                 <td colspan="6" class="text-right"><strong>PPH 23:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
+                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
                 <td></td>
             </tr>
             @endif

@@ -188,38 +188,9 @@
                                                 <td>{{ $detail->remaining_qty }}</td>
                                                 <td>
                                                     @php
-                                                        // Check if this OL has been processed via DO workflow
-                                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
-                                                        $hasGR = false;
-                                                        if ($hasDO) {
-                                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
-                                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
-                                                        }
-                                                        
-                                                        // For DO workflow, use status-based logic
-                                                        if ($hasDO) {
-                                                            if ($hasGR) {
-                                                                $status = 'Processed';
-                                                                $badgeClass = 'bg-light-success';
-                                                            } else {
-                                                                $status = 'Processed to DO';
-                                                                $badgeClass = 'bg-light-info';
-                                                            }
-                                                        } else {
-                                                            // For PO workflow, use quantity-based logic
-                                                            if($detail->isFullyProcessed()) {
-                                                                $status = 'Processed';
-                                                                $badgeClass = 'bg-light-success';
-                                                            } elseif($detail->isPartiallyProcessed()) {
-                                                                $status = 'Partially Processed';
-                                                                $badgeClass = 'bg-light-warning';
-                                                            } else {
-                                                                $status = 'Not Processed';
-                                                                $badgeClass = 'bg-light-secondary';
-                                                            }
-                                                        }
+                                                        $processingStatus = $orderList->getProcessingStatus();
                                                     @endphp
-                                                    <span class="badge rounded-pill {{ $badgeClass }} me-1">{{ $status }}</span>
+                                                    <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                                 </td>
                                                 <td>{{ $detail->keterangan ?: '-' }}</td>
                                             </tr>

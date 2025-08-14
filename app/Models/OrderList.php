@@ -305,15 +305,151 @@ class OrderList extends Model
      */
     public function canBeUsedForDO()
     {
-        // OL can be used for DO if:
-        // 1. Status is submitted (ready for processing)
-        // 2. Not expired
-        // 3. Not cancelled
-        // 4. Not already processed to DO
         return $this->status === self::STATUS_SUBMITTED &&
                !$this->isExpired() &&
                $this->status !== self::STATUS_CANCELLED &&
                $this->status !== self::STATUS_PROCESSED_TO_DO;
+    }
+
+    /**
+     * Get Processing Status based on PO status and quantity
+     * This method considers both quantity processed and PO status
+     */
+    public function getProcessingStatus()
+    {
+        // Check if this OL has been processed via DO workflow
+        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $this->id)->exists();
+        $hasGR = false;
+        if ($hasDO) {
+            $do = \App\Models\DeliveryOrder::where('order_list_id', $this->id)->first();
+            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
+        }
+        
+        // For DO workflow, use status-based logic
+        if ($hasDO) {
+            if ($hasGR) {
+                return [
+                    'status' => 'Processed',
+                    'badge_class' => 'bg-success',
+                    'title' => 'Order List sudah diproses menjadi DO dan GR'
+                ];
+            } else {
+                return [
+                    'status' => 'Processed to DO',
+                    'badge_class' => 'bg-info',
+                    'title' => 'Order List sudah diproses menjadi DO'
+                ];
+            }
+        } else {
+            // For PO workflow, check both quantity and PO status
+            $totalItems = $this->details->count();
+            $fullyProcessed = 0;
+            $partiallyProcessed = 0;
+            $hasProcessedPO = false;
+            $hasDraftPO = false;
+            
+            // Check PO status for this OL
+            $relatedPOs = $this->purchaseOrders;
+            foreach ($relatedPOs as $po) {
+                if ($po->status === \App\Models\PurchaseOrder::STATUS_PROCESSED) {
+                    $hasProcessedPO = true;
+                } elseif ($po->status === \App\Models\PurchaseOrder::STATUS_DRAFT) {
+                    $hasDraftPO = true;
+                }
+            }
+            
+            // Count processed quantities
+            foreach($this->details as $detail) {
+                $qtyPo = $detail->qty_po ?? 0;
+                $qtyRequested = $detail->jumlah_permintaan;
+                
+                if($qtyPo >= $qtyRequested) {
+                    $fullyProcessed++;
+                } elseif($qtyPo > 0) {
+                    $partiallyProcessed++;
+                }
+            }
+            
+            $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
+            
+            // If there are POs but all are still Draft, show as "Not Processed"
+            if ($hasDraftPO && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
+                return [
+                    'status' => 'Not Processed',
+                    'badge_class' => 'bg-secondary',
+                    'title' => 'PO masih dalam status Draft, belum diproses'
+                ];
+            }
+            
+            // If there are Processed POs, use quantity-based logic
+            if ($hasProcessedPO) {
+                if($fullyProcessed == $totalItems) {
+                    return [
+                        'status' => 'Processed',
+                        'badge_class' => 'bg-success',
+                        'title' => 'Semua items sudah diproses via PO yang sudah Processed'
+                    ];
+                } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {
+                    return [
+                        'status' => 'Partially Processed',
+                        'badge_class' => 'bg-warning',
+                        'title' => "$fullyProcessed fully, $partiallyProcessed partial, $notProcessed not processed via PO"
+                    ];
+                }
+            }
+            
+            // Default: Not Processed
+            return [
+                'status' => 'Not Processed',
+                'badge_class' => 'bg-secondary',
+                'title' => 'Belum ada items yang diproses'
+            ];
+        }
+    }
+
+    /**
+     * Get related Purchase Orders
+     */
+    public function purchaseOrders()
+    {
+        return $this->belongsToMany(PurchaseOrder::class, 'purchase_order_order_list', 'order_list_id', 'purchase_order_id');
+    }
+
+    /**
+     * Check if order list has non-inventory items
+     */
+    public function hasNonInventoryItems()
+    {
+        return $this->details()->where('is_non_inventory', true)->exists();
+    }
+
+    /**
+     * Get order list type (Inventory, Non-Inventory, or Mixed)
+     */
+    public function getOrderListType()
+    {
+        $hasInventory = $this->details()->where('is_non_inventory', false)->exists();
+        $hasNonInventory = $this->details()->where('is_non_inventory', true)->exists();
+        
+        if ($hasInventory && $hasNonInventory) {
+            return [
+                'type' => 'Mixed',
+                'badge_class' => 'bg-warning',
+                'title' => 'Mengandung item inventory dan non-inventory'
+            ];
+        } elseif ($hasNonInventory) {
+            return [
+                'type' => 'Non-Inventory',
+                'badge_class' => 'bg-info',
+                'title' => 'Semua item adalah non-inventory'
+            ];
+        } else {
+            return [
+                'type' => 'Inventory',
+                'badge_class' => 'bg-success',
+                'title' => 'Semua item adalah inventory'
+            ];
+        }
     }
 
     // Get remaining quantity for specific sparepart
