@@ -415,6 +415,43 @@ class OrderList extends Model
         return $this->belongsToMany(PurchaseOrder::class, 'purchase_order_order_list', 'order_list_id', 'purchase_order_id');
     }
 
+    /**
+     * Check if order list has non-inventory items
+     */
+    public function hasNonInventoryItems()
+    {
+        return $this->details()->where('is_non_inventory', true)->exists();
+    }
+
+    /**
+     * Get order list type (Inventory, Non-Inventory, or Mixed)
+     */
+    public function getOrderListType()
+    {
+        $hasInventory = $this->details()->where('is_non_inventory', false)->exists();
+        $hasNonInventory = $this->details()->where('is_non_inventory', true)->exists();
+        
+        if ($hasInventory && $hasNonInventory) {
+            return [
+                'type' => 'Mixed',
+                'badge_class' => 'bg-warning',
+                'title' => 'Mengandung item inventory dan non-inventory'
+            ];
+        } elseif ($hasNonInventory) {
+            return [
+                'type' => 'Non-Inventory',
+                'badge_class' => 'bg-info',
+                'title' => 'Semua item adalah non-inventory'
+            ];
+        } else {
+            return [
+                'type' => 'Inventory',
+                'badge_class' => 'bg-success',
+                'title' => 'Semua item adalah inventory'
+            ];
+        }
+    }
+
     // Get remaining quantity for specific sparepart
     public function getRemainingQtyForSparepart($sparepartId)
     {

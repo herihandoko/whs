@@ -58,6 +58,7 @@
                                 <th>Unit Name</th>
                                 <th>Serial Number</th>
                                 <th>Category</th>
+                                <th>Type</th>
                                 <th>Processing Status</th>
                                 <th>Status</th>
                                 <th>Tanggal OL</th>
@@ -77,6 +78,12 @@
                                 <td>{{ $orderList->serial_number }}</td>
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }} me-1">{{ $orderList->category_label }}</span>
+                                </td>
+                                <td>
+                                    @php
+                                        $orderListType = $orderList->getOrderListType();
+                                    @endphp
+                                    <span class="badge rounded-pill {{ $orderListType['badge_class'] }} me-1" title="{{ $orderListType['title'] }}">{{ $orderListType['type'] }}</span>
                                 </td>
                                 <td>
                                     @php
@@ -125,7 +132,7 @@
                                             
                                             @if($orderList->status == 'draft')
                                                 @can('submit_order_list')
-                                                <a class="dropdown-item" href="{{ route('order-list.submit', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini ke HO?')">
+                                                <a class="dropdown-item" href="#" onclick="confirmSubmitOrderList({{ $orderList->id }})">
                                                     <i data-feather="send" class="me-50"></i>
                                                     <span>Submit ke HO</span>
                                                 </a>
@@ -211,6 +218,23 @@ function showCancelModal(orderListId) {
     document.getElementById('cancelForm').action = '{{ url("order-list") }}/' + orderListId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function confirmSubmitOrderList(orderListId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: 'Apakah Anda yakin ingin submit Order List ini ke HO?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '{{ url("order-list") }}/' + orderListId + '/submit';
+        }
+    });
 }
 
 
