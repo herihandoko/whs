@@ -26,6 +26,10 @@ class PurchaseOrderDetail extends Model
         'unit_price',
         'total_price',
         'keterangan',
+        'is_non_inventory',
+        'manual_nomor_part',
+        'manual_nama_part',
+        'manual_nama_merek',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -36,6 +40,7 @@ class PurchaseOrderDetail extends Model
         'qty_ordered' => 'integer',
         'unit_price' => 'decimal:2',
         'total_price' => 'decimal:2',
+        'is_non_inventory' => 'boolean',
     ];
 
     // Relationships
@@ -82,6 +87,39 @@ class PurchaseOrderDetail extends Model
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    // Check if this is a non-inventory item
+    public function isNonInventory()
+    {
+        return $this->is_non_inventory;
+    }
+
+    // Get display nomor part (from sparepart or manual)
+    public function getDisplayNomorPartAttribute()
+    {
+        if ($this->is_non_inventory) {
+            return $this->manual_nomor_part;
+        }
+        return $this->nomor_part;
+    }
+
+    // Get display nama part (from sparepart or manual)
+    public function getDisplayNamaPartAttribute()
+    {
+        if ($this->is_non_inventory) {
+            return $this->manual_nama_part;
+        }
+        return $this->nama_part;
+    }
+
+    // Get display nama merek (from sparepart or manual)
+    public function getDisplayNamaMerekAttribute()
+    {
+        if ($this->is_non_inventory) {
+            return $this->manual_nama_merek;
+        }
+        return $this->nama_merek;
     }
 
     // Calculate total price
