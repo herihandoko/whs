@@ -139,6 +139,7 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');
     Route::get('order-list/search-work-orders', [OrderListController::class, 'searchWorkOrders'])->name('order-list.search-work-orders');
     Route::get('order-list/sparepart/data', [OrderListController::class, 'getSparepartData'])->name('order-list.sparepart.data');
+    Route::get('order-list/sparepart/details', [OrderListController::class, 'getSparepartDetails'])->name('order-list.sparepart.details');
     Route::get('order-list/{id}/items', [OrderListController::class, 'getItems'])->name('order-list.items');
     Route::get('order-list/{id}/print', [OrderListController::class, 'print'])->name('order-list.print');
     Route::get('order-list/{id}/print-browser', [OrderListController::class, 'printBrowser'])->name('order-list.print-browser');

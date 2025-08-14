@@ -316,8 +316,8 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
-            'details.*.merek_id' => $isOthers ? 'nullable' : 'required|exists:master_merek,id',
+            'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
+            'details.*.merek_id' => 'required|exists:master_merek,id',
             'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
             'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
             'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
@@ -326,6 +326,10 @@ class PurchaseOrderController extends Controller
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
+            'details.*.is_non_inventory' => 'nullable|boolean',
+            'details.*.manual_nomor_part' => 'nullable|string|max:50',
+            'details.*.manual_nama_part' => 'nullable|string|max:255',
+            'details.*.manual_nama_merek' => 'nullable|string|max:100',
             'biaya_tambahan' => 'nullable|array',
             'biaya_tambahan.*.master_biaya_tambahan_id' => 'nullable|exists:master_biaya_tambahan,id',
             'biaya_tambahan.*.nama_biaya' => 'nullable|string|max:150',
@@ -460,6 +464,10 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
+                // Check if this is a non-inventory item (global setting or individual)
+                $isNonInventory = $request->has('global_non_inventory') || 
+                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+
                 if ($isManualInput) {
                     // Manual input for "OTHERS" jenis barang
                     PurchaseOrderDetail::create([
@@ -476,23 +484,75 @@ class PurchaseOrderController extends Controller
                         'created_by' => Auth::id(),
                     ]);
                 } else {
-                    // Sparepart dropdown for other jenis barang
-                    $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
-                    $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                    if ($isNonInventory) {
+                        // Non-inventory item - check if sparepart already exists
+                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                        $manualNamaPart = $detail['manual_nama_part'] ?? '';
+                        $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
+                        
+                        // Try to find existing sparepart with same nomor_part
+                        $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                             ->where('is_non_inventory', true)
+                                             ->first();
+                        
+                        if (!$sparepart) {
+                            // Create new sparepart if doesn't exist
+                            $sparepart = Sparepart::create([
+                                'nomor_part' => $manualNomorPart,
+                                'nama_part' => $manualNamaPart,
+                                'ukuran_sparepart' => '',
+                                'description_sparepart' => '',
+                                'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                                'peringatan_stock' => 0,
+                                'is_non_inventory' => true,
+                                'created_by' => Auth::id()
+                            ]);
+                        }
+                        
+                        // Get merek info for non-inventory items
+                        $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                        
+                        // Use the sparepart_id (either existing or newly created)
+                        PurchaseOrderDetail::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'sparepart_id' => $sparepart->id,
+                            'nomor_part' => $sparepart->nomor_part,
+                            'nama_part' => $sparepart->nama_part,
+                            'nama_merek' => $merek->nama_merek,
+                            'nama_satuan' => $satuan->nama_satuan,
+                            'qty_requested' => $detail['qty_requested'],
+                            'qty_ordered' => $detail['qty_ordered'],
+                            'unit_price' => $detail['unit_price'],
+                            'keterangan' => $detail['keterangan'] ?? null,
+                            'is_non_inventory' => true,
+                            'manual_nomor_part' => null,
+                            'manual_nama_part' => null,
+                            'manual_nama_merek' => null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    } else {
+                        // Inventory item - use existing sparepart data
+                        $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                        $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
 
-                    PurchaseOrderDetail::create([
-                        'purchase_order_id' => $purchaseOrder->id,
-                        'sparepart_id' => $detail['sparepart_id'],
-                        'nomor_part' => $sparepart->nomor_part,
-                        'nama_part' => $sparepart->nama_part,
-                        'nama_merek' => $merek->nama_merek,
-                        'nama_satuan' => $satuan->nama_satuan,
-                        'qty_requested' => $detail['qty_requested'],
-                        'qty_ordered' => $detail['qty_ordered'],
-                        'unit_price' => $detail['unit_price'],
-                        'keterangan' => $detail['keterangan'] ?? null,
-                        'created_by' => Auth::id(),
-                    ]);
+                        PurchaseOrderDetail::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'sparepart_id' => $detail['sparepart_id'],
+                            'nomor_part' => $sparepart->nomor_part,
+                            'nama_part' => $sparepart->nama_part,
+                            'nama_merek' => $merek->nama_merek,
+                            'nama_satuan' => $satuan->nama_satuan,
+                            'qty_requested' => $detail['qty_requested'],
+                            'qty_ordered' => $detail['qty_ordered'],
+                            'unit_price' => $detail['unit_price'],
+                            'keterangan' => $detail['keterangan'] ?? null,
+                            'is_non_inventory' => false,
+                            'manual_nomor_part' => null,
+                            'manual_nama_part' => null,
+                            'manual_nama_merek' => null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
                 }
             }
 
@@ -696,8 +756,8 @@ class PurchaseOrderController extends Controller
             'order_list_ids' => 'nullable|array',
             'order_list_ids.*' => 'exists:order_list,id',
             'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => $isOthers ? 'nullable' : 'required|exists:master_sparepart,id',
-            'details.*.merek_id' => $isOthers ? 'nullable' : 'required|exists:master_merek,id',
+            'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
+            'details.*.merek_id' => 'required|exists:master_merek,id',
             'details.*.nomor_part' => $isOthers ? 'required|string|max:50' : 'nullable|string|max:50',
             'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
             'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
@@ -706,6 +766,10 @@ class PurchaseOrderController extends Controller
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
+            'details.*.is_non_inventory' => 'nullable|boolean',
+            'details.*.manual_nomor_part' => 'nullable|string|max:50',
+            'details.*.manual_nama_part' => 'nullable|string|max:255',
+            'details.*.manual_nama_merek' => 'nullable|string|max:100',
             'biaya_tambahan' => 'nullable|array',
             'biaya_tambahan.*.master_biaya_tambahan_id' => 'nullable|exists:master_biaya_tambahan,id',
             'biaya_tambahan.*.nama_biaya' => 'nullable|string|max:150',
@@ -858,6 +922,10 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
+                // Check if this is a non-inventory item (global setting or individual)
+                $isNonInventory = $request->has('global_non_inventory') || 
+                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+
                 if ($isManualInput) {
                     // Manual input for "OTHERS" jenis barang
                     PurchaseOrderDetail::create([
@@ -874,23 +942,75 @@ class PurchaseOrderController extends Controller
                         'created_by' => Auth::id(),
                     ]);
                 } else {
-                    // Sparepart dropdown for other jenis barang
-                    $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
-                    $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                    if ($isNonInventory) {
+                        // Non-inventory item - check if sparepart already exists
+                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                        $manualNamaPart = $detail['manual_nama_part'] ?? '';
+                        $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
+                        
+                        // Try to find existing sparepart with same nomor_part
+                        $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                             ->where('is_non_inventory', true)
+                                             ->first();
+                        
+                        if (!$sparepart) {
+                            // Create new sparepart if doesn't exist
+                            $sparepart = Sparepart::create([
+                                'nomor_part' => $manualNomorPart,
+                                'nama_part' => $manualNamaPart,
+                                'ukuran_sparepart' => '',
+                                'description_sparepart' => '',
+                                'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                                'peringatan_stock' => 0,
+                                'is_non_inventory' => true,
+                                'created_by' => Auth::id()
+                            ]);
+                        }
+                        
+                        // Get merek info for non-inventory items
+                        $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
+                        
+                        // Use the sparepart_id (either existing or newly created)
+                        PurchaseOrderDetail::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'sparepart_id' => $sparepart->id,
+                            'nomor_part' => $sparepart->nomor_part,
+                            'nama_part' => $sparepart->nama_part,
+                            'nama_merek' => $merek->nama_merek,
+                            'nama_satuan' => $satuan->nama_satuan,
+                            'qty_requested' => $detail['qty_requested'],
+                            'qty_ordered' => $detail['qty_ordered'],
+                            'unit_price' => $detail['unit_price'],
+                            'keterangan' => $detail['keterangan'] ?? null,
+                            'is_non_inventory' => true,
+                            'manual_nomor_part' => null,
+                            'manual_nama_part' => null,
+                            'manual_nama_merek' => null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    } else {
+                        // Inventory item - use existing sparepart data
+                        $sparepart = Sparepart::with(['satuan'])->findOrFail($detail['sparepart_id']);
+                        $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
 
-                    PurchaseOrderDetail::create([
-                        'purchase_order_id' => $purchaseOrder->id,
-                        'sparepart_id' => $detail['sparepart_id'],
-                        'nomor_part' => $sparepart->nomor_part,
-                        'nama_part' => $sparepart->nama_part,
-                        'nama_merek' => $merek->nama_merek,
-                        'nama_satuan' => $satuan->nama_satuan,
-                        'qty_requested' => $detail['qty_requested'],
-                        'qty_ordered' => $detail['qty_ordered'],
-                        'unit_price' => $detail['unit_price'],
-                        'keterangan' => $detail['keterangan'] ?? null,
-                        'created_by' => Auth::id(),
-                    ]);
+                        PurchaseOrderDetail::create([
+                            'purchase_order_id' => $purchaseOrder->id,
+                            'sparepart_id' => $detail['sparepart_id'],
+                            'nomor_part' => $sparepart->nomor_part,
+                            'nama_part' => $sparepart->nama_part,
+                            'nama_merek' => $merek->nama_merek,
+                            'nama_satuan' => $satuan->nama_satuan,
+                            'qty_requested' => $detail['qty_requested'],
+                            'qty_ordered' => $detail['qty_ordered'],
+                            'unit_price' => $detail['unit_price'],
+                            'keterangan' => $detail['keterangan'] ?? null,
+                            'is_non_inventory' => false,
+                            'manual_nomor_part' => null,
+                            'manual_nama_part' => null,
+                            'manual_nama_merek' => null,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
                 }
             }
 

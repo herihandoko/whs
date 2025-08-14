@@ -662,6 +662,24 @@
                             <h5>Detail Items</h5>
                         </div>
                         
+                        <!-- Non-Inventory Items Option -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="form-check">
+                                    @php
+                                        $hasNonInventoryItems = $purchaseOrder->details()->where('is_non_inventory', true)->exists();
+                                    @endphp
+                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1" {{ $hasNonInventoryItems ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="global-non-inventory">
+                                        <strong>Non-Inventory Items</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block mt-1">
+                                        Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <div class="table-responsive">
                             <table class="table table-bordered table-sm" id="itemsTable">
                                 <thead>
@@ -817,6 +835,12 @@
             <div class="manual-input-fields" style="display: none;">
                 <input type="text" class="form-control" name="details[{index}][nomor_part]" placeholder="Nomor Part">
                 <input type="text" class="form-control mt-1" name="details[{index}][nama_part]" placeholder="Nama Part">
+            </div>
+            
+            <!-- Non-Inventory Manual Input Fields -->
+            <div class="non-inventory-input-fields" style="display: none;">
+                <input type="text" class="form-control" name="details[{index}][manual_nomor_part]" placeholder="Nomor Part">
+                <input type="text" class="form-control mt-1" name="details[{index}][manual_nama_part]" placeholder="Nama Part">
             </div>
         </td>
         <td>
@@ -1116,6 +1140,12 @@ function addItemRow(detail = null, idx = null) {
                 <input type="text" class="form-control" name="details[${idx}][nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}">
                 <input type="text" class="form-control mt-1" name="details[${idx}][nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}">
             </div>
+            
+            <!-- Non-Inventory Manual Input Fields -->
+            <div class="non-inventory-input-fields" style="display: none;">
+                <input type="text" class="form-control" name="details[${idx}][manual_nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}">
+                <input type="text" class="form-control mt-1" name="details[${idx}][manual_nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}">
+            </div>
         </td>
         <td>
             <!-- Merek Dropdown (for non-OTHERS) -->
@@ -1153,11 +1183,106 @@ function addItemRow(detail = null, idx = null) {
         </td>
     `;
     document.getElementById('itemsBody').appendChild(tr);
+    
+    // Check if non-inventory mode is active and apply it to the new row
+    const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    
+    if (isGlobalNonInventory) {
+        // Apply non-inventory mode to the new row
+        const sparepartSelect = tr.querySelector('.sparepart-select');
+        const merekSelect = tr.querySelector('.merek-select');
+        const manualInputFields = tr.querySelector('.manual-input-fields');
+        const manualMerekInput = tr.querySelector('.manual-merek-input');
+        const nonInventoryInputFields = tr.querySelector('.non-inventory-input-fields');
+        const nonInventoryMerekInput = tr.querySelector('.non-inventory-merek-input');
+        
+
+        
+        // Hide sparepart dropdown, show non-inventory manual inputs
+        if (sparepartSelect) {
+            sparepartSelect.style.display = 'none';
+            sparepartSelect.disabled = true;
+            sparepartSelect.required = false;
+        }
+        
+        // Keep merek dropdown visible
+        if (merekSelect) {
+            merekSelect.style.display = 'block';
+            merekSelect.disabled = false;
+            merekSelect.required = true;
+        }
+        
+        // Hide manual inputs for OTHERS, show non-inventory inputs
+        if (manualInputFields) manualInputFields.style.display = 'none';
+        if (manualMerekInput) manualMerekInput.style.display = 'none';
+        if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
+        if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+        
+        // Enable non-inventory inputs
+        if (nonInventoryInputFields) {
+            nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                input.disabled = false;
+                input.required = true;
+            });
+        }
+        if (nonInventoryMerekInput) {
+            nonInventoryMerekInput.disabled = true;
+            nonInventoryMerekInput.required = false;
+        }
+    }
+    
     // Inisialisasi Select2 untuk baris baru
     if (typeof $ !== 'undefined' && $.fn.select2) {
         $(tr).find('.sparepart-select').select2({ theme: 'bootstrap-5', width: '100%' });
         $(tr).find('.merek-select').select2({ theme: 'bootstrap-5', width: '100%' });
         $(tr).find('.satuan-select').select2({ theme: 'bootstrap-5', width: '100%' });
+    }
+    
+    // Apply global non-inventory setting to the new row
+    if (isGlobalNonInventory) {
+        // Apply non-inventory mode to the new row directly
+        const sparepartSelect = tr.querySelector('.sparepart-select');
+        const merekSelect = tr.querySelector('.merek-select');
+        const manualInputFields = tr.querySelector('.manual-input-fields');
+        const manualMerekInput = tr.querySelector('.manual-merek-input');
+        const nonInventoryInputFields = tr.querySelector('.non-inventory-input-fields');
+        const nonInventoryMerekInput = tr.querySelector('.non-inventory-merek-input');
+        
+        // Hide sparepart dropdown, show non-inventory manual inputs
+        if (sparepartSelect) {
+            sparepartSelect.style.display = 'none';
+            if ($(sparepartSelect).hasClass('select2-hidden-accessible')) {
+                $(sparepartSelect).select2('destroy');
+            }
+            sparepartSelect.disabled = true;
+            sparepartSelect.required = false;
+            $(sparepartSelect).val('').trigger('change');
+        }
+        
+        // Keep merek dropdown visible
+        if (merekSelect) {
+            merekSelect.style.display = 'block';
+            merekSelect.disabled = false;
+            merekSelect.required = true;
+        }
+        
+        // Hide manual inputs for OTHERS, show non-inventory inputs
+        if (manualInputFields) manualInputFields.style.display = 'none';
+        if (manualMerekInput) manualMerekInput.style.display = 'none';
+        if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
+        if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+        
+        // Enable non-inventory inputs
+        if (nonInventoryInputFields) {
+            nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                input.disabled = false;
+                input.required = true;
+            });
+        }
+        if (nonInventoryMerekInput) {
+            nonInventoryMerekInput.disabled = true;
+            nonInventoryMerekInput.required = false;
+        }
     }
 }
 
@@ -1203,19 +1328,71 @@ function addItem() {
     updateItemNumbers();
     attachEventListeners();
     
-    // Apply conditional display based on current jenis barang selection
-    const jenisBarangSelect = document.getElementById('jenis_barang_id');
-    if (jenisBarangSelect && jenisBarangSelect.value) {
-        handleJenisBarangChange();
-    } else {
-        // If no jenis barang selected yet, hide manual inputs for the new row
+    // Check if non-inventory mode is active
+    const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    
+    if (isGlobalNonInventory) {
+        // Apply non-inventory mode to the new row
         const lastRow = tbody.lastElementChild;
         if (lastRow) {
+            const sparepartSelect = lastRow.querySelector('.sparepart-select');
+            const merekSelect = lastRow.querySelector('.merek-select');
             const manualInputFields = lastRow.querySelector('.manual-input-fields');
             const manualMerekInput = lastRow.querySelector('.manual-merek-input');
+            var nonInventoryInputFields = lastRow.querySelector('.non-inventory-input-fields');
+            var nonInventoryMerekInput = lastRow.querySelector('.non-inventory-merek-input');
             
+            // Hide sparepart dropdown, show non-inventory manual inputs
+            if (sparepartSelect) {
+                sparepartSelect.style.display = 'none';
+                sparepartSelect.disabled = true;
+                sparepartSelect.required = false;
+            }
+            
+            // Keep merek dropdown visible
+            if (merekSelect) {
+                merekSelect.style.display = 'block';
+                merekSelect.disabled = false;
+                merekSelect.required = true;
+            }
+            
+            // Hide manual inputs for OTHERS, show non-inventory inputs
             if (manualInputFields) manualInputFields.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
+            if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
+            if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+            
+            // Enable non-inventory inputs
+            if (nonInventoryInputFields) {
+                nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                    input.disabled = false;
+                    input.required = true;
+                });
+            }
+            if (nonInventoryMerekInput) {
+                nonInventoryMerekInput.disabled = true;
+                nonInventoryMerekInput.required = false;
+            }
+        }
+    } else {
+        // Apply conditional display based on current jenis barang selection
+        const jenisBarangSelect = document.getElementById('jenis_barang_id');
+        if (jenisBarangSelect && jenisBarangSelect.value) {
+            handleJenisBarangChange();
+        } else {
+            // If no jenis barang selected yet, hide manual inputs for the new row
+            const lastRow = tbody.lastElementChild;
+            if (lastRow) {
+                const manualInputFields = lastRow.querySelector('.manual-input-fields');
+                const manualMerekInput = lastRow.querySelector('.manual-merek-input');
+                const nonInventoryInputFields = lastRow.querySelector('.non-inventory-input-fields');
+                const nonInventoryMerekInput = lastRow.querySelector('.non-inventory-merek-input');
+                
+                if (manualInputFields) manualInputFields.style.display = 'none';
+                if (manualMerekInput) manualMerekInput.style.display = 'none';
+                if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'none';
+                if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+            }
         }
     }
 }
@@ -2731,12 +2908,17 @@ document.addEventListener('DOMContentLoaded', function() {
             
             let validationErrors = [];
             
+            // Check if non-inventory mode is active
+            const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+            
             itemRows.forEach((row, index) => {
                 const sparepartSelect = row.querySelector('.sparepart-select');
                 const merekSelect = row.querySelector('.merek-select');
                 const manualMerekInput = row.querySelector('.manual-merek-input');
                 const nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
                 const namaPartInput = row.querySelector('input[name*="[nama_part]"]');
+                const manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
+                const manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
                 
                 if (isOthers) {
                     // For OTHERS, check manual inputs
@@ -2749,8 +2931,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (!manualMerekInput || !manualMerekInput.value.trim()) {
                         validationErrors.push(`Baris ${index + 1}: Nama Merek wajib diisi`);
                     }
+                } else if (isGlobalNonInventory) {
+                    // For non-inventory mode, check manual inputs
+                    if (!manualNomorPartInput || !manualNomorPartInput.value.trim()) {
+                        validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
+                    }
+                    if (!manualNamaPartInput || !manualNamaPartInput.value.trim()) {
+                        validationErrors.push(`Baris ${index + 1}: Nama Part wajib diisi`);
+                    }
+                    if (!merekSelect || !merekSelect.value) {
+                        validationErrors.push(`Baris ${index + 1}: Merek wajib dipilih`);
+                    }
                 } else {
-                    // For non-OTHERS, check dropdowns
+                    // For inventory mode, check dropdowns
                     if (!sparepartSelect || !sparepartSelect.value) {
                         validationErrors.push(`Baris ${index + 1}: Sparepart wajib dipilih`);
                     }
@@ -2845,6 +3038,197 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
+    }
+    
+    // Toggle global non-inventory setting for all items
+    function toggleGlobalNonInventory() {
+        var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+        var rows = document.querySelectorAll('.item-row');
+        var table = document.getElementById('itemsTable');
+        
+        // Keep Sparepart column header visible
+        var sparepartHeader = table.querySelector('thead tr th:nth-child(2)'); // Sparepart column
+        sparepartHeader.style.display = 'table-cell';
+        
+        rows.forEach(function(row) {
+            var sparepartSelect = row.querySelector('.sparepart-select');
+            var merekSelect = row.querySelector('.merek-select');
+            var manualInputFields = row.querySelector('.manual-input-fields');
+            var manualMerekInput = row.querySelector('.manual-merek-input');
+            var nonInventoryInputFields = row.querySelector('.non-inventory-input-fields');
+            var nonInventoryMerekInput = row.querySelector('.non-inventory-merek-input');
+            
+            // Keep Sparepart column cell visible
+            var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
+            sparepartCell.style.display = 'table-cell';
+            
+            if (isGlobalNonInventory) {
+                // Non-inventory mode - enable manual input for sparepart, keep dropdown for merek
+                // Hide sparepart dropdown, show non-inventory manual inputs
+                sparepartSelect.style.display = 'none';
+                if ($(sparepartSelect).hasClass('select2-hidden-accessible')) {
+                    $(sparepartSelect).select2('destroy');
+                }
+                sparepartSelect.disabled = true;
+                sparepartSelect.required = false;
+                $(sparepartSelect).val('').trigger('change');
+                
+                // Keep original merek dropdown visible and enabled
+                merekSelect.style.display = 'block';
+                merekSelect.disabled = false;
+                merekSelect.required = true;
+                
+                // Hide manual inputs for OTHERS, show non-inventory inputs
+                if (manualInputFields) manualInputFields.style.display = 'none';
+                if (manualMerekInput) manualMerekInput.style.display = 'none';
+                if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
+                if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+                
+                // Enable non-inventory inputs
+                if (nonInventoryInputFields) {
+                    nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                        input.disabled = false;
+                        input.required = true;
+                    });
+                }
+                if (nonInventoryMerekInput) {
+                    nonInventoryMerekInput.disabled = true;
+                    nonInventoryMerekInput.required = false;
+                }
+                
+                // Preserve existing data - copy from readonly to manual fields
+                var nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
+                var namaPartInput = row.querySelector('input[name*="[nama_part]"]');
+                var manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
+                var manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
+                
+                if (!manualNomorPartInput.value && nomorPartInput.value) {
+                    manualNomorPartInput.value = nomorPartInput.value;
+                }
+                if (!manualNamaPartInput.value && namaPartInput.value) {
+                    manualNamaPartInput.value = namaPartInput.value;
+                }
+            } else {
+                // Inventory mode - enable dropdown, disable manual input
+                sparepartSelect.style.display = 'block';
+                sparepartSelect.disabled = false;
+                sparepartSelect.required = true;
+                
+                // Show original merek dropdown, hide non-inventory merek dropdown
+                merekSelect.style.display = 'block';
+                merekSelect.disabled = false;
+                merekSelect.required = true;
+                
+                // Show manual inputs for OTHERS, hide non-inventory inputs
+                if (manualInputFields) manualInputFields.style.display = 'none';
+                if (manualMerekInput) manualMerekInput.style.display = 'none';
+                if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'none';
+                if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+                
+                // Hide non-inventory merek dropdown and clear its value
+                var nonInventoryMerekSelect = row.querySelector('.non-inventory-merek-select');
+                if (nonInventoryMerekSelect) {
+                    nonInventoryMerekSelect.style.display = 'none';
+                    nonInventoryMerekSelect.disabled = true;
+                    nonInventoryMerekSelect.required = false;
+                    nonInventoryMerekSelect.value = '';
+                }
+                
+                // Disable non-inventory inputs
+                if (nonInventoryInputFields) {
+                    nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                        input.disabled = true;
+                        input.required = false;
+                        input.value = '';
+                    });
+                }
+                if (nonInventoryMerekInput) {
+                    nonInventoryMerekInput.disabled = true;
+                    nonInventoryMerekInput.required = false;
+                    nonInventoryMerekInput.value = '';
+                }
+                
+                // Preserve existing data - copy from manual to readonly fields
+                var nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
+                var namaPartInput = row.querySelector('input[name*="[nama_part]"]');
+                var manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
+                var manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
+                
+                if (!nomorPartInput.value && manualNomorPartInput.value) {
+                    nomorPartInput.value = manualNomorPartInput.value;
+                }
+                if (!namaPartInput.value && manualNamaPartInput.value) {
+                    namaPartInput.value = manualNamaPartInput.value;
+                }
+                
+                // Re-initialize Select2 for sparepart if not already initialized
+                if (!$(sparepartSelect).hasClass('select2-hidden-accessible')) {
+                    $(sparepartSelect).select2({
+                        theme: 'bootstrap-5',
+                        width: '100%',
+                        placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                        allowClear: true,
+                        ajax: {
+                            url: '{{ route("purchase-order.sparepart.data") }}',
+                            dataType: 'json',
+                            delay: 250,
+                            data: function(params) {
+                                return {
+                                    search: params.term,
+                                    page: params.page || 1
+                                };
+                            },
+                            processResults: function(data, params) {
+                                params.page = params.page || 1;
+                                
+                                var results = [];
+                                data.forEach(function(item, index) {
+                                    results.push({
+                                        id: item.id,
+                                        text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
+                                        nomor_part: item.nomor_part,
+                                        nama_part: item.nama_part,
+                                        nama_merek: item.nama_merek || '-',
+                                        current_stock: item.current_stock || 0
+                                    });
+                                });
+                                
+                                return {
+                                    results: results,
+                                    pagination: {
+                                        more: false
+                                    }
+                                };
+                            },
+                            cache: true
+                        },
+                        language: {
+                            noResults: function() {
+                                return "Tidak ada sparepart yang ditemukan";
+                            },
+                            searching: function() {
+                                return "Mencari...";
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    }
+    
+    // Add event listener for global non-inventory checkbox
+    var globalNonInventoryCheckbox = document.getElementById('global-non-inventory');
+    if (globalNonInventoryCheckbox) {
+        globalNonInventoryCheckbox.addEventListener('change', function() {
+            toggleGlobalNonInventory();
+        });
+        
+        // Auto-trigger toggle if checkbox is checked on page load
+        if (globalNonInventoryCheckbox.checked) {
+            setTimeout(function() {
+                toggleGlobalNonInventory();
+            }, 100);
+        }
     }
 });
 </script>

@@ -58,6 +58,7 @@
                                 <th>Unit Name</th>
                                 <th>Serial Number</th>
                                 <th>Category</th>
+                                <th>Type</th>
                                 <th>Processing Status</th>
                                 <th>Status</th>
                                 <th>Tanggal OL</th>
@@ -80,60 +81,15 @@
                                 </td>
                                 <td>
                                     @php
-                                        // Check if this OL has been processed via DO workflow
-                                        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->exists();
-                                        $hasGR = false;
-                                        if ($hasDO) {
-                                            $do = \App\Models\DeliveryOrder::where('order_list_id', $orderList->id)->first();
-                                            $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
-                                        }
-                                        
-                                        // For DO workflow, use status-based logic
-                                        if ($hasDO) {
-                                            if ($hasGR) {
-                                                $processingStatus = 'Processed';
-                                                $badgeClass = 'bg-success';
-                                                $title = 'Order List sudah diproses menjadi DO dan GR';
-                                            } else {
-                                                $processingStatus = 'Processed to DO';
-                                                $badgeClass = 'bg-info';
-                                                $title = 'Order List sudah diproses menjadi DO';
-                                            }
-                                        } else {
-                                            // For PO workflow, use quantity-based logic
-                                            $totalItems = $orderList->details->count();
-                                            $fullyProcessed = 0;
-                                            $partiallyProcessed = 0;
-                                            
-                                            foreach($orderList->details as $detail) {
-                                                $qtyPo = $detail->qty_po ?? 0;
-                                                $qtyRequested = $detail->jumlah_permintaan;
-                                                
-                                                if($qtyPo >= $qtyRequested) {
-                                                    $fullyProcessed++;
-                                                } elseif($qtyPo > 0) {
-                                                    $partiallyProcessed++;
-                                                }
-                                            }
-                                            
-                                            $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
-                                            
-                                            if($fullyProcessed == $totalItems) {
-                                                $processingStatus = 'Processed';
-                                                $badgeClass = 'bg-success';
-                                                $title = 'Semua items sudah diproses via PO';
-                                            } elseif($fullyProcessed > 0 || $partiallyProcessed > 0) {
-                                                $processingStatus = 'Partially Processed';
-                                                $badgeClass = 'bg-warning';
-                                                $title = "$fullyProcessed fully, $partiallyProcessed partial, $notProcessed not processed via PO";
-                                            } else {
-                                                $processingStatus = 'Not Processed';
-                                                $badgeClass = 'bg-secondary';
-                                                $title = 'Belum ada items yang diproses';
-                                            }
-                                        }
+                                        $orderListType = $orderList->getOrderListType();
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}" title="{{ $title }}">{{ $processingStatus }}</span>
+                                    <span class="badge rounded-pill {{ $orderListType['badge_class'] }} me-1" title="{{ $orderListType['title'] }}">{{ $orderListType['type'] }}</span>
+                                </td>
+                                <td>
+                                    @php
+                                        $processingStatus = $orderList->getProcessingStatus();
+                                    @endphp
+                                    <span class="badge {{ $processingStatus['badge_class'] }}" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->status_badge_class }} me-1">{{ $orderList->status_label }}</span>
@@ -176,7 +132,7 @@
                                             
                                             @if($orderList->status == 'draft')
                                                 @can('submit_order_list')
-                                                <a class="dropdown-item" href="{{ route('order-list.submit', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin submit Order List ini ke HO?')">
+                                                <a class="dropdown-item" href="#" onclick="confirmSubmitOrderList({{ $orderList->id }})">
                                                     <i data-feather="send" class="me-50"></i>
                                                     <span>Submit ke HO</span>
                                                 </a>
@@ -262,6 +218,23 @@ function showCancelModal(orderListId) {
     document.getElementById('cancelForm').action = '{{ url("order-list") }}/' + orderListId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function confirmSubmitOrderList(orderListId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: 'Apakah Anda yakin ingin submit Order List ini ke HO?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '{{ url("order-list") }}/' + orderListId + '/submit';
+        }
+    });
 }
 
 

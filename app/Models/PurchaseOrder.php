@@ -40,6 +40,7 @@ class PurchaseOrder extends Model
         'calculated_discount_total',
         'calculated_subtotal_after_discount',
         'calculated_ppn_amount',
+        'calculated_pph23_amount',
         'calculated_grand_total',
         'rejection_reason',
         'total_amount',
@@ -157,6 +158,25 @@ class PurchaseOrder extends Model
         return $classes[$this->status] ?? 'badge-light-secondary';
     }
 
+    // Status Color (for bg- classes)
+    public function getStatusColorAttribute()
+    {
+        $colors = [
+            self::STATUS_DRAFT => 'warning',
+            self::STATUS_SUBMITTED => 'info',
+            self::STATUS_ACKNOWLEDGED => 'primary',
+            self::STATUS_PENDING_APPROVAL => 'warning',
+            self::STATUS_APPROVED => 'success',
+            self::STATUS_REJECTED => 'danger',
+            self::STATUS_PROCESSED => 'primary',
+            self::STATUS_PENDING_CONFIRMATION => 'warning',
+            self::STATUS_CLOSED => 'dark',
+            self::STATUS_CANCELLED => 'danger',
+        ];
+
+        return $colors[$this->status] ?? 'secondary';
+    }
+
     // Priority Badge Classes
     public function getPriorityBadgeClassAttribute()
     {
@@ -168,6 +188,19 @@ class PurchaseOrder extends Model
         ];
 
         return $classes[$this->priority] ?? 'badge-light-secondary';
+    }
+
+    // Priority Color (for bg- classes)
+    public function getPriorityColorAttribute()
+    {
+        $colors = [
+            self::PRIORITY_LOW => 'info',
+            self::PRIORITY_NORMAL => 'primary',
+            self::PRIORITY_HIGH => 'warning',
+            self::PRIORITY_URGENT => 'danger',
+        ];
+
+        return $colors[$this->priority] ?? 'secondary';
     }
 
     // Relationships

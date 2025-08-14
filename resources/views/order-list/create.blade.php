@@ -434,6 +434,31 @@
                         </div>
                     </div>
 
+                    <!-- Global Non-Inventory Setting -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">
+                                        <i data-feather="settings" class="me-2"></i>
+                                        Pengaturan Items
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1">
+                                        <label class="form-check-label" for="global-non-inventory">
+                                            <strong>Non-Inventory Items</strong>
+                                        </label>
+                                        <small class="form-text text-muted d-block mt-1">
+                                            Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Work Order Selection -->
                     <div class="row">
                         <div class="col-12">
@@ -880,6 +905,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
+
+    // Global non-inventory checkbox event listener
+    document.getElementById('global-non-inventory').addEventListener('change', function() {
+        toggleGlobalNonInventory();
+    });
     
     // Add event listener for tanggal_ol to calculate masa_aktif
     const tanggalOlInput = document.getElementById('tanggal_ol');
@@ -919,18 +949,23 @@ function addItem() {
     var row = document.createElement('tr');
     row.id = 'item-row-' + rowNumber;
     
+    // Check global non-inventory setting
+    var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    
     row.innerHTML = `
         <td class="text-center">${rowNumber}</td>
         <td>
-            <select class="form-select sparepart-select" name="details[${rowNumber}][sparepart_id]" required>
+            <select class="form-select sparepart-select" name="details[${rowNumber}][sparepart_id]" id="sparepart-select-${rowNumber}" ${isGlobalNonInventory ? 'disabled' : 'required'}>
                 <option value="">Pilih Sparepart</option>
             </select>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" readonly style="display: ${isGlobalNonInventory ? 'none' : 'block'};">
+            <input type="text" class="form-control manual-input" name="details[${rowNumber}][manual_nomor_part]" id="manual-nomor-part-${rowNumber}" placeholder="Nomor Part" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" ${isGlobalNonInventory ? 'required' : ''}>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" readonly>
+            <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" readonly style="display: ${isGlobalNonInventory ? 'none' : 'block'};">
+            <input type="text" class="form-control manual-input" name="details[${rowNumber}][manual_nama_part]" id="manual-nama-part-${rowNumber}" placeholder="Nama Part" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" ${isGlobalNonInventory ? 'required' : ''}>
         </td>
         <td>
             <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
@@ -954,6 +989,12 @@ function addItem() {
     `;
     
     tbody.appendChild(row);
+    
+    // Handle Sparepart column visibility for new row
+    if (isGlobalNonInventory) {
+        var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
+        sparepartCell.style.display = 'none';
+    }
     
     // Initialize QTY input formatting
     var qtyInput = row.querySelector('.qty-input');
@@ -983,7 +1024,7 @@ function addItem() {
     
     // Initialize Select2 for the new sparepart dropdown
     var newSparepartSelect = row.querySelector('.sparepart-select');
-    if (newSparepartSelect) {
+    if (newSparepartSelect && !isGlobalNonInventory) {
         // Destroy any existing Select2 instance
         if ($(newSparepartSelect).hasClass('select2-hidden-accessible')) {
             $(newSparepartSelect).select2('destroy');
@@ -1008,60 +1049,167 @@ function addItem() {
                 processResults: function(data, params) {
                     params.page = params.page || 1;
                     
-                    var results = [];
-                    if (data && data.length > 0) {
-                        data.forEach(function(item, index) {
-                            results.push({
-                                id: item.id,
-                                text: item.nomor_part + ' - ' + item.nama_part,
-                                nomor_part: item.nomor_part,
-                                nama_part: item.nama_part
-                            });
-                        });
-                    }
-                    
                     return {
-                        results: results,
+                        results: data.data.map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.nomor_part + ' - ' + item.nama_part
+                            };
+                        }),
                         pagination: {
-                            more: false
+                            more: data.next_page_url != null
                         }
                     };
                 },
                 cache: true
-            },
-            language: {
-                noResults: function() {
-                    return "Tidak ada sparepart yang ditemukan";
-                },
-                searching: function() {
-                    return "Mencari...";
-                }
             }
-        });
-
-        // Handle sparepart selection
-        $(newSparepartSelect).on('select2:select', function(e) {
+        }).on('select2:select', function(e) {
             var data = e.params.data;
-            var row = $(this).closest('tr');
+            var rowId = this.id.replace('sparepart-select-', '');
             
-            if (data && data.nomor_part) {
-                row.find('[name*="[nomor_part]"]').val(data.nomor_part);
-                row.find('[name*="[nama_part]"]').val(data.nama_part);
-            }
+            // Fetch sparepart details
+            fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
+                .then(response => response.json())
+                .then(sparepart => {
+                    document.getElementById('nomor-part-' + rowId).value = sparepart.nomor_part;
+                    document.getElementById('nama-part-' + rowId).value = sparepart.nama_part;
+                })
+                .catch(error => {
+                    console.error('Error fetching sparepart details:', error);
+                });
         });
+    }
+}
 
-        // Handle sparepart clear
-        $(newSparepartSelect).on('select2:clear', function(e) {
-            var row = $(this).closest('tr');
-            row.find('[name*="[nomor_part]"]').val('');
-            row.find('[name*="[nama_part]"]').val('');
-        });
+// Function to toggle global non-inventory setting for all items
+function toggleGlobalNonInventory() {
+    var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    var rows = document.querySelectorAll('#items-tbody tr');
+    var table = document.getElementById('items-table');
+    
+    // Toggle Sparepart column visibility
+    var sparepartHeader = table.querySelector('thead tr th:nth-child(2)'); // Sparepart column
+    if (isGlobalNonInventory) {
+        sparepartHeader.style.display = 'none';
+    } else {
+        sparepartHeader.style.display = 'table-cell';
     }
     
-    // Initialize feather icons
-    if (typeof feather !== 'undefined') {
-        feather.replace();
-    }
+    rows.forEach(function(row) {
+        var rowNumber = row.id.replace('item-row-', '');
+        var sparepartSelect = document.getElementById('sparepart-select-' + rowNumber);
+        var nomorPartInput = document.getElementById('nomor-part-' + rowNumber);
+        var namaPartInput = document.getElementById('nama-part-' + rowNumber);
+        var manualNomorPartInput = document.getElementById('manual-nomor-part-' + rowNumber);
+        var manualNamaPartInput = document.getElementById('manual-nama-part-' + rowNumber);
+        
+        // Toggle Sparepart column cell visibility
+        var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
+        if (isGlobalNonInventory) {
+            sparepartCell.style.display = 'none';
+        } else {
+            sparepartCell.style.display = 'table-cell';
+        }
+        
+        if (isGlobalNonInventory) {
+            // Non-inventory mode - enable manual input, disable dropdown
+            // Destroy Select2 if exists
+            if ($(sparepartSelect).hasClass('select2-hidden-accessible')) {
+                $(sparepartSelect).select2('destroy');
+            }
+            
+            sparepartSelect.disabled = true;
+            sparepartSelect.required = false;
+            $(sparepartSelect).val('').trigger('change');
+            
+            // Hide readonly inputs, show manual inputs
+            nomorPartInput.style.display = 'none';
+            namaPartInput.style.display = 'none';
+            manualNomorPartInput.style.display = 'block';
+            manualNamaPartInput.style.display = 'block';
+            
+            // Enable manual inputs
+            manualNomorPartInput.disabled = false;
+            manualNamaPartInput.disabled = false;
+            manualNomorPartInput.required = true;
+            manualNamaPartInput.required = true;
+            
+            // Clear values
+            nomorPartInput.value = '';
+            namaPartInput.value = '';
+        } else {
+            // Inventory mode - enable dropdown, disable manual input
+            sparepartSelect.disabled = false;
+            sparepartSelect.required = true;
+            
+            // Show readonly inputs, hide manual inputs
+            nomorPartInput.style.display = 'block';
+            namaPartInput.style.display = 'block';
+            manualNomorPartInput.style.display = 'none';
+            manualNamaPartInput.style.display = 'none';
+            
+            // Disable manual inputs
+            manualNomorPartInput.disabled = true;
+            manualNamaPartInput.disabled = true;
+            manualNomorPartInput.required = false;
+            manualNamaPartInput.required = false;
+            
+            // Clear manual values
+            manualNomorPartInput.value = '';
+            manualNamaPartInput.value = '';
+            
+            // Re-initialize Select2 if not already initialized
+            if (!$(sparepartSelect).hasClass('select2-hidden-accessible')) {
+                $(sparepartSelect).select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                    allowClear: true,
+                    ajax: {
+                        url: '{{ route("order-list.sparepart.data") }}',
+                        dataType: 'json',
+                        delay: 250,
+                        data: function(params) {
+                            return {
+                                search: params.term,
+                                page: params.page || 1
+                            };
+                        },
+                        processResults: function(data, params) {
+                            params.page = params.page || 1;
+                            
+                            return {
+                                results: data.data.map(function(item) {
+                                    return {
+                                        id: item.id,
+                                        text: item.nomor_part + ' - ' + item.nama_part
+                                    };
+                                }),
+                                pagination: {
+                                    more: data.next_page_url != null
+                                }
+                            };
+                        },
+                        cache: true
+                    }
+                }).on('select2:select', function(e) {
+                    var data = e.params.data;
+                    var rowId = this.id.replace('sparepart-select-', '');
+                    
+                    // Fetch sparepart details
+                    fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
+                        .then(response => response.json())
+                        .then(sparepart => {
+                            document.getElementById('nomor-part-' + rowId).value = sparepart.nomor_part;
+                            document.getElementById('nama-part-' + rowId).value = sparepart.nama_part;
+                        })
+                        .catch(error => {
+                            console.error('Error fetching sparepart details:', error);
+                        });
+                });
+            }
+        }
+    });
 }
 
 function removeItem(counter) {

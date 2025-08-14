@@ -344,7 +344,6 @@ class OrderListController extends Controller
                 'work_order_ids' => 'nullable|array',
                 'work_order_ids.*' => 'exists:permohonan_barang,id',
                 'details' => 'required|array|min:1',
-                'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
                 'details.*.satuan_id' => 'required|exists:master_satuan,id',
                 'details.*.jumlah_permintaan' => 'required|integer|min:1',
                 'details.*.keterangan' => 'nullable|string',
@@ -385,20 +384,55 @@ class OrderListController extends Controller
 
             // Create details
             foreach ($request->details as $index => $detail) {
-                $sparepart = Sparepart::find($detail['sparepart_id']);
-
-                OrderListDetail::create([
+                $detailData = [
                     'order_list_id' => $orderList->id,
-                    'sparepart_id' => $detail['sparepart_id'],
-                    'nomor_part' => $sparepart->nomor_part,
-                    'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => '-',
                     'satuan_id' => $detail['satuan_id'] ?? null,
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'qty_po' => 0,
                     'keterangan' => $detail['keterangan'] ?? null,
                     'created_by' => Auth::id()
-                ]);
+                ];
+
+                // Check if this is a non-inventory item (global setting or individual)
+                $isNonInventory = $request->has('global_non_inventory') || 
+                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+
+                if ($isNonInventory) {
+                    // Non-inventory item - create in master_sparepart first
+                    $sparepart = Sparepart::create([
+                        'nomor_part' => $detail['manual_nomor_part'] ?? '',
+                        'nama_part' => $detail['manual_nama_part'] ?? '',
+                        'ukuran_sparepart' => '',
+                        'description_sparepart' => '',
+                        'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                        'peringatan_stock' => 0,
+                        'is_non_inventory' => true,
+                        'created_by' => Auth::id()
+                    ]);
+                    
+                    // Use the created sparepart_id
+                    $detailData['is_non_inventory'] = true;
+                    $detailData['sparepart_id'] = $sparepart->id;
+                    $detailData['nomor_part'] = $sparepart->nomor_part;
+                    $detailData['nama_part'] = $sparepart->nama_part;
+                    $detailData['nama_merek'] = '-';
+                    $detailData['manual_nomor_part'] = null;
+                    $detailData['manual_nama_part'] = null;
+                    $detailData['manual_nama_merek'] = null;
+                } else {
+                    // Inventory item - use existing sparepart data
+                    $sparepart = Sparepart::find($detail['sparepart_id']);
+                    $detailData['is_non_inventory'] = false;
+                    $detailData['sparepart_id'] = $detail['sparepart_id'];
+                    $detailData['nomor_part'] = $sparepart->nomor_part;
+                    $detailData['nama_part'] = $sparepart->nama_part;
+                    $detailData['nama_merek'] = '-';
+                    $detailData['manual_nomor_part'] = null;
+                    $detailData['manual_nama_part'] = null;
+                    $detailData['manual_nama_merek'] = null;
+                }
+
+                OrderListDetail::create($detailData);
             }
 
             // Attach work orders if provided
@@ -485,34 +519,48 @@ class OrderListController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        \Log::info('Order List Update - Starting update for ID: ' . $id);
+        \Log::info('Order List Update - Request data: ' . json_encode($request->all()));
+        
         $orderList = OrderList::findOrFail($id);
+        \Log::info('Order List Update - Current status: ' . $orderList->status);
 
         if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+            \Log::warning('Order List Update - Invalid status for editing: ' . $orderList->status);
             return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
-        $request->validate([
-            'unit_code' => 'required|string|max:50',
-            'unit_name' => 'required|string|max:100',
-            'serial_number' => 'required|string|max:100',
-            'category' => 'required|in:urgent,normal',
-            'tanggal_ol' => 'required|date',
-            'masa_aktif' => 'required|date|after:tanggal_ol',
-            'keterangan' => 'nullable|string',
-            'work_order_ids' => 'nullable|array',
-            'work_order_ids.*' => 'exists:permohonan_barang,id',
-            'details' => 'required|array|min:1',
-            'details.*.sparepart_id' => 'required|exists:master_sparepart,id',
-            'details.*.satuan_id' => 'required|exists:master_satuan,id',
-            'details.*.jumlah_permintaan' => 'required|integer|min:1',
-            'details.*.keterangan' => 'nullable|string',
-            'action_type' => 'nullable|in:update,submit'
-        ]);
+        \Log::info('Order List Update - Starting validation...');
+        
+        try {
+            $request->validate([
+                'unit_code' => 'required|string|max:50',
+                'unit_name' => 'required|string|max:100',
+                'serial_number' => 'required|string|max:100',
+                'category' => 'required|in:urgent,normal',
+                'tanggal_ol' => 'required|date',
+                'masa_aktif' => 'required|date|after:tanggal_ol',
+                'keterangan' => 'nullable|string',
+                'work_order_ids' => 'nullable|array',
+                'work_order_ids.*' => 'exists:permohonan_barang,id',
+                'details' => 'required|array|min:1',
+                'details.*.satuan_id' => 'required|exists:master_satuan,id',
+                'details.*.jumlah_permintaan' => 'required|integer|min:1',
+                'details.*.keterangan' => 'nullable|string',
+                'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
+                'action_type' => 'nullable|in:update,submit'
+            ]);
+            \Log::info('Order List Update - Validation passed');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Order List Update - Validation failed: ' . json_encode($e->errors()));
+            throw $e;
+        }
 
         DB::beginTransaction();
         try {
             // Debug action_type
             \Log::info('Order List Update - Action Type: ' . $request->input('action_type'));
+            \Log::info('Order List Update - Details count: ' . count($request->details));
             
             // Determine if we should submit the order list
             $shouldSubmit = $request->input('action_type') === 'submit';
@@ -541,21 +589,69 @@ class OrderListController extends Controller
             $orderList->details()->delete();
 
             // Create new details
+            \Log::info('Order List Update - Processing details: ' . json_encode($request->details));
             foreach ($request->details as $index => $detail) {
-                $sparepart = Sparepart::find($detail['sparepart_id']);
-
-                OrderListDetail::create([
+                \Log::info('Order List Update - Processing detail ' . $index . ': ' . json_encode($detail));
+                $detailData = [
                     'order_list_id' => $orderList->id,
-                    'sparepart_id' => $detail['sparepart_id'],
-                    'nomor_part' => $sparepart->nomor_part,
-                    'nama_part' => $sparepart->nama_part,
-                    'nama_merek' => '-',
                     'satuan_id' => $detail['satuan_id'] ?? null,
                     'jumlah_permintaan' => $detail['jumlah_permintaan'],
                     'qty_po' => 0,
                     'keterangan' => $detail['keterangan'] ?? null,
                     'created_by' => Auth::id()
-                ]);
+                ];
+
+                // Check if this is a non-inventory item (global setting or individual)
+                $isNonInventory = $request->has('global_non_inventory') || 
+                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+
+                if ($isNonInventory) {
+                    // Non-inventory item - check if sparepart already exists
+                    $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                    $manualNamaPart = $detail['manual_nama_part'] ?? '';
+                    
+                    // Try to find existing sparepart with same nomor_part
+                    $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                         ->where('is_non_inventory', true)
+                                         ->first();
+                    
+                    if (!$sparepart) {
+                        // Create new sparepart if doesn't exist
+                        $sparepart = Sparepart::create([
+                            'nomor_part' => $manualNomorPart,
+                            'nama_part' => $manualNamaPart,
+                            'ukuran_sparepart' => '',
+                            'description_sparepart' => '',
+                            'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                            'peringatan_stock' => 0,
+                            'is_non_inventory' => true,
+                            'created_by' => Auth::id()
+                        ]);
+                    }
+                    
+                    // Use the sparepart_id (either existing or newly created)
+                    $detailData['is_non_inventory'] = true;
+                    $detailData['sparepart_id'] = $sparepart->id;
+                    $detailData['nomor_part'] = $sparepart->nomor_part;
+                    $detailData['nama_part'] = $sparepart->nama_part;
+                    $detailData['nama_merek'] = '-';
+                    $detailData['manual_nomor_part'] = null;
+                    $detailData['manual_nama_part'] = null;
+                    $detailData['manual_nama_merek'] = null;
+                } else {
+                    // Inventory item - use existing sparepart data
+                    $sparepart = Sparepart::find($detail['sparepart_id']);
+                    $detailData['is_non_inventory'] = false;
+                    $detailData['sparepart_id'] = $detail['sparepart_id'];
+                    $detailData['nomor_part'] = $sparepart->nomor_part;
+                    $detailData['nama_part'] = $sparepart->nama_part;
+                    $detailData['nama_merek'] = '-';
+                    $detailData['manual_nomor_part'] = null;
+                    $detailData['manual_nama_part'] = null;
+                    $detailData['manual_nama_merek'] = null;
+                }
+
+                OrderListDetail::create($detailData);
             }
 
             // Sync work orders
@@ -571,7 +667,10 @@ class OrderListController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
-            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            // Log error details
+            \Log::error('Order List Update - Error: ' . $e->getMessage());
+            \Log::error('Order List Update - Stack trace: ' . $e->getTraceAsString());
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage())->withInput();
         }
     }
 
@@ -830,7 +929,10 @@ class OrderListController extends Controller
 
         $spareparts = $query->limit(20)->get();
 
-        return response()->json($spareparts);
+        return response()->json([
+            'data' => $spareparts,
+            'next_page_url' => null
+        ]);
     }
 
     /**
@@ -959,5 +1061,25 @@ class OrderListController extends Controller
         $orderList = \App\Models\OrderList::with(['details.sparepart', 'creator', 'updater', 'unit', 'lokasi', 'workOrders'])->findOrFail($id);
 
         return view('order-list.print-browser', compact('orderList'));
+    }
+
+    /**
+     * Get sparepart details for AJAX
+     */
+    public function getSparepartDetails(Request $request)
+    {
+        $id = $request->get('id');
+        $sparepart = Sparepart::find($id);
+        
+        if (!$sparepart) {
+            return response()->json(['error' => 'Sparepart not found'], 404);
+        }
+        
+        return response()->json([
+            'id' => $sparepart->id,
+            'nomor_part' => $sparepart->nomor_part,
+            'nama_part' => $sparepart->nama_part,
+            'nama_merek' => '-'
+        ]);
     }
 }
