@@ -397,13 +397,8 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    console.log('Document ready, initializing form...');
-    
     // Check form configuration
     var $form = $('#gr-form');
-    console.log('Form action:', $form.attr('action'));
-    console.log('Form method:', $form.attr('method'));
-    console.log('CSRF token exists:', $form.find('input[name="_token"]').length > 0);
     
     // Global error handler
     window.addEventListener('error', function(e) {
@@ -418,6 +413,7 @@ $(document).ready(function() {
             placeholder: 'Cari Purchase Order...',
             allowClear: true,
             width: '100%',
+            minimumInputLength:0,
             ajax: {
                 url: '{{ route("goods-receipt.search-po") }}',
                 dataType: 'json',
@@ -461,13 +457,8 @@ $(document).ready(function() {
             templateSelection: formatPOSelection,
             minimumInputLength: 2
         });
-        console.log('Select2 initialized successfully');
-        
         // Check if Select2 is properly initialized
         var $select2 = $('.select2-purchase-order');
-        console.log('Select2 element exists:', $select2.length > 0);
-        console.log('Select2 data:', $select2.select2('data'));
-        
     } catch (error) {
         console.error('Error initializing Select2:', error);
     }
@@ -480,7 +471,6 @@ $(document).ready(function() {
             placeholder: 'Pilih Delivery Order...',
             allowClear: true
         });
-        console.log('DO Select2 initialized successfully');
     } catch (error) {
         console.error('Error initializing DO Select2:', error);
     }
@@ -488,8 +478,7 @@ $(document).ready(function() {
     // Handle workflow switching
     $('input[name="gr_source"]').change(function() {
         var source = $(this).val();
-        console.log('Workflow changed to:', source);
-        
+    
         // Hide all source sections
         $('.gr-source-section').hide();
         
@@ -571,14 +560,12 @@ $(document).ready(function() {
 
     // Reset counter when clearing selection
     $('.select2-purchase-order').on('clear', function() {
-        console.log('PO selection cleared');
         $('#po-counter').text('Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih');
     });
 
     // Load DO details when DO is selected
     $('.select2-delivery-order').on('change', function() {
         var doId = $(this).val();
-        console.log('DO selected:', doId);
         
         if (doId) {
             // Load DO details
@@ -592,28 +579,22 @@ $(document).ready(function() {
 
     // Form validation with SweetAlert2
     $('#gr-form').submit(function(e) {
-        console.log('Form submission started...');
         
         // Get the clicked button
         var actionType = e.submitter ? e.submitter.value : 'save';
-        console.log('Action type:', actionType);
         
         // Debug all form fields
-        console.log('All form fields:');
         $('#gr-form').find('input, select, textarea').each(function() {
             var $field = $(this);
-            console.log($field.attr('name') + ':', $field.val(), 'required:', $field.prop('required'));
         });
         
         // Get selected workflow
         var grSource = $('input[name="gr_source"]:checked').val();
-        console.log('GR Source:', grSource);
         
         // Check source-specific validation
         if (grSource === 'po') {
             // Check if PO is selected
             var poId = $('#purchase_order_id').val();
-            console.log('PO ID value:', poId);
             if (!poId) {
                 Swal.fire({
                     title: 'Error Validasi!',
@@ -629,7 +610,6 @@ $(document).ready(function() {
         } else if (grSource === 'do') {
             // Check if DO is selected
             var doId = $('#delivery_order_id').val();
-            console.log('DO ID value:', doId);
             if (!doId) {
                 Swal.fire({
                     title: 'Error Validasi!',
@@ -646,7 +626,6 @@ $(document).ready(function() {
         
         // Check if priority is selected
         var priority = $('#priority').val();
-        console.log('Priority value:', priority);
         if (!priority) {
             Swal.fire({
                 title: 'Error Validasi!',
@@ -706,15 +685,14 @@ $(document).ready(function() {
 
     // Fallback submit handler
     $('button[type="submit"]').click(function(e) {
-        console.log('Submit button clicked');
+
         var $form = $('#gr-form');
         
         if (!$form.length) {
             console.error('Form not found!');
             return;
         }
-        
-        console.log('Form found, triggering submit...');
+    
         $form.submit();
     });
 
@@ -760,7 +738,6 @@ $(document).ready(function() {
 
     // Priority selection handler
     $('#priority').change(function() {
-        console.log('Priority changed:', $(this).val());
         var selectedPriority = $(this).val();
         var $priorityContainer = $(this).closest('.form-group');
         
@@ -776,7 +753,6 @@ $(document).ready(function() {
             '</div>');
             
             $priorityContainer.append($badge);
-            console.log('Priority badge added:', badgeText);
         }
     });
     
@@ -830,8 +806,6 @@ function formatPOSelection(po) {
 }
 
 function loadPODetails(poId) {
-    console.log('Loading PO details for ID:', poId);
-    
     // Show loading state
     $('#po-details-container').html(`
         <div class="text-center">
@@ -848,7 +822,6 @@ function loadPODetails(poId) {
         dataType: 'json',
         timeout: 10000, // 10 seconds timeout
         success: function(response) {
-            console.log('PO details loaded successfully:', response);
             if (response.success) {
                 displayPODetails(response.data);
             } else {
@@ -884,8 +857,6 @@ function loadPODetails(poId) {
 }
 
 function loadDODetails(doId) {
-    console.log('Loading DO details for ID:', doId);
-    
     // Show loading state
     $('#do-details-container').html(`
         <div class="text-center">
@@ -902,7 +873,6 @@ function loadDODetails(doId) {
         dataType: 'json',
         timeout: 10000, // 10 seconds timeout
         success: function(response) {
-            console.log('DO details loaded successfully:', response);
             if (response.success) {
                 displayDODetails(response.data);
             } else {
@@ -938,12 +908,10 @@ function loadDODetails(doId) {
 }
 
 function displayDODetails(data) {
-    console.log('Displaying DO details:', data);
-    
+
     // Auto-set priority based on DO priority
     if (data.priority) {
         var doPriority = data.priority;
-        console.log('DO Priority:', doPriority);
         
         // Set priority dropdown
         $('#priority').val(doPriority).trigger('change');
@@ -1009,12 +977,9 @@ function displayDODetails(data) {
 }
 
 function displayPODetails(data) {
-    console.log('Displaying PO details:', data);
-    
     // Auto-set priority based on PO priority
     if (data.purchase_order && data.purchase_order.priority) {
         var poPriority = data.purchase_order.priority;
-        console.log('PO Priority:', poPriority);
         
         // Set priority dropdown
         $('#priority').val(poPriority).trigger('change');
@@ -1078,7 +1043,6 @@ function displayPODetails(data) {
     
     $('#po-details-container').html(html);
     $('#items-count').text(data.details.length + ' items').show();
-    console.log('PO details displayed successfully');
 }
 
 function showAutoPriorityMessage(source, priority) {
@@ -1107,8 +1071,6 @@ function showAutoPriorityMessage(source, priority) {
     } else {
         $('#priority').addClass('auto-selected-normal');
     }
-    
-    console.log('Auto-priority message shown for', source, 'with priority:', priority);
 }
 
 function formatNumber(num) {
