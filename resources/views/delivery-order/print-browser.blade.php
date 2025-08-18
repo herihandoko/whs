@@ -248,13 +248,9 @@
             <thead>
                 <tr>
                     <th>NO</th>
-                    <th>QTY ORDERED</th>
-                    <th>QTY DELIVERED</th>
-                    <th>QTY RECEIVED</th>
                     <th>PART NUMBER</th>
                     <th>PART NAME</th>
-                    <th>UNIT PRICE</th>
-                    <th>TOTAL PRICE</th>
+                    <th>QTY</th>
                     <th>REMARKS</th>
                 </tr>
             </thead>
@@ -262,13 +258,9 @@
                 @foreach ($deliveryOrder->details as $i => $detail)
                     <tr>
                         <td class="text-center">{{ $i + 1 }}</td>
-                        <td class="text-center">{{ $detail->qty_ordered }}</td>
-                        <td class="text-center">{{ $detail->qty_delivered }}</td>
-                        <td class="text-center">{{ $detail->qty_received }}</td>
                         <td>{{ $detail->nomor_part }}</td>
                         <td>{{ $detail->nama_part }}</td>
-                        <td class="text-right">{{ number_format($detail->unit_price, 0) }}</td>
-                        <td class="text-right">{{ number_format($detail->total_price, 0) }}</td>
+                        <td class="text-center">{{ $detail->qty_ordered }}</td>
                         <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
                     </tr>
                 @endforeach
