@@ -333,47 +333,40 @@
         <table style="margin-top:8px; width: 100%; border-collapse: collapse;">
             <tbody>
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>Subtotal:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
+                    <td style="width: 70%; text-align: right; padding: 4px;"><strong>Subtotal:</strong></td>
+                    <td style="width: 30%; text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>Discount:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Discount:</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>Subtotal setelah Discount:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Subtotal setelah Discount:</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
                 @endif
                 @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
                 @endif
                 @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>PPH 23:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>PPH 23:</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
                 @endif
                 @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
                 <tr>
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>Biaya Tambahan:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Biaya Tambahan:</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
                 @endif
                 <tr style="background-color: #f0f0f0;">
-                    <td colspan="6" style="text-align: right; padding: 4px;"><strong>GRAND TOTAL:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>GRAND TOTAL:</strong></td>
                     <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
-                    <td style="padding: 4px;"></td>
                 </tr>
             </tbody>
         </table>

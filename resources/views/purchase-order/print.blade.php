@@ -195,38 +195,9 @@
     <br>
     <strong style="font-size: 10px;">PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong>
     
-    @if($purchaseOrder->biayaTambahan->count() > 0)
+    <!-- 1. DETAIL ITEM ORDER -->
     <br>
-    <strong style="font-size: 10px;">BIAYA TAMBAHAN:</strong>
-    <table class="items-table" style="margin-top:8px;">
-        <thead>
-            <tr>
-                <th>NO</th>
-                <th>JENIS BIAYA</th>
-                <th>NOMINAL</th>
-                <th>KETERANGAN</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($purchaseOrder->biayaTambahan as $i => $biaya)
-                <tr>
-                    <td class="text-center">{{ $i + 1 }}</td>
-                    <td>{{ $biaya->nama_biaya }}</td>
-                    <td class="text-right">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
-                    <td class="remarks">{{ $biaya->keterangan ?? '' }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="2" class="text-right"><strong>Total Biaya Tambahan:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                <td></td>
-            </tr>
-        </tfoot>
-    </table>
-    @endif
-    
+    <strong style="font-size: 10px;">DETAIL ITEM ORDER:</strong>
     <table class="items-table" style="margin-top:8px;">
         <thead>
             <tr>
@@ -266,51 +237,74 @@
             </tr>
             @endif
         </tbody>
-        <tfoot>
+    </table>
+    
+    <!-- 2. BIAYA TAMBAHAN -->
+    @if($purchaseOrder->biayaTambahan->count() > 0)
+    <br>
+    <strong style="font-size: 10px;">BIAYA TAMBAHAN:</strong>
+    <table class="items-table" style="margin-top:8px;">
+        <thead>
             <tr>
-                <td colspan="6" class="text-right"><strong>Subtotal:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <th>NO</th>
+                <th>JENIS BIAYA</th>
+                <th>NOMINAL</th>
+                <th>KETERANGAN</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($purchaseOrder->biayaTambahan as $i => $biaya)
+                <tr>
+                    <td class="text-center">{{ $i + 1 }}</td>
+                    <td>{{ $biaya->nama_biaya }}</td>
+                    <td class="text-right">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
+                    <td class="remarks">{{ $biaya->keterangan ?? '' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+    
+    <!-- 3. KALKULASI PO -->
+    <table style="margin-top:8px; width: 100%; border-collapse: collapse;">
+        <tbody>
+            <tr>
+                <td style="width: 70%; text-align: right; padding: 4px;"><strong>Subtotal:</strong></td>
+                <td style="width: 30%; text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
             @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
             <tr>
-                <td colspan="6" class="text-right"><strong>Discount:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>Discount:</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
             <tr>
-                <td colspan="6" class="text-right"><strong>Subtotal setelah Discount:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>Subtotal setelah Discount:</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
             @endif
             @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
             <tr>
-                <td colspan="6" class="text-right"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
             @endif
             @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
             <tr>
-                <td colspan="6" class="text-right"><strong>PPH 23:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>PPH 23:</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
             @endif
             @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
             <tr>
-                <td colspan="6" class="text-right"><strong>Biaya Tambahan:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>Biaya Tambahan:</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
             </tr>
             @endif
             <tr style="background-color: #f0f0f0;">
-                <td colspan="6" class="text-right"><strong>GRAND TOTAL:</strong></td>
-                <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
-                <td></td>
+                <td style="text-align: right; padding: 4px;"><strong>GRAND TOTAL:</strong></td>
+                <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
             </tr>
-        </tfoot>
+        </tbody>
     </table>
     <br>
     <div style="margin-top: 5px;">
