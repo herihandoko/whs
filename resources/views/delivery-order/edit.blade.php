@@ -139,14 +139,7 @@
                                         <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ $deliveryOrder->tanggal_do ? $deliveryOrder->tanggal_do->format('Y-m-d') : '' }}" required>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label for="tanggal_estimasi_tiba" class="form-label">
-                                            Estimasi Tiba <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ $deliveryOrder->tanggal_estimasi_tiba ? $deliveryOrder->tanggal_estimasi_tiba->format('Y-m-d') : '' }}" required>
-                                    </div>
-                                </div>
+
                             </div>
                         </div>
                     </div>
@@ -306,14 +299,6 @@ $(document).ready(function() {
 
     // Form validation
     $('#do-form').submit(function() {
-        var tanggalDO = $('#tanggal_do').val();
-        var tanggalEstimasi = $('#tanggal_estimasi_tiba').val();
-        
-        if (tanggalDO && tanggalEstimasi && tanggalEstimasi < tanggalDO) {
-            alert('Estimasi tiba tidak boleh lebih awal dari tanggal DO');
-            return false;
-        }
-        
         return true;
     });
 });

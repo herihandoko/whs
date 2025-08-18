@@ -73,9 +73,7 @@ class DeliveryOrderController extends Controller
             $query->whereDate('tanggal_do', $request->tanggal_do);
         }
 
-        if ($request->filled('tanggal_estimasi_tiba')) {
-            $query->whereDate('tanggal_estimasi_tiba', $request->tanggal_estimasi_tiba);
-        }
+
 
         $deliveryOrders = $query->orderBy('created_at', 'desc')->paginate(10);
 
@@ -156,7 +154,6 @@ class DeliveryOrderController extends Controller
         $validationRules = [
             'nomor_do' => 'required|string|max:50|unique:delivery_orders,nomor_do',
             'tanggal_do' => 'required|date',
-            'tanggal_estimasi_tiba' => 'required|date|after_or_equal:tanggal_do',
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
             'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
             'receiving_lokasi_id' => 'required|exists:master_data_lokasi,id',
@@ -226,7 +223,7 @@ class DeliveryOrderController extends Controller
                         'supplier_phone' => null,
                         'supplier_email' => null,
                         'tanggal_do' => $request->tanggal_do,
-                        'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
+
                         'status' => DeliveryOrder::STATUS_DELIVERED,
                         'priority' => $request->priority,
                         'keterangan' => $request->keterangan,
@@ -318,7 +315,7 @@ class DeliveryOrderController extends Controller
                     'supplier_phone' => $supplier->telepon,
                     'supplier_email' => $supplier->email,
                     'tanggal_do' => $request->tanggal_do,
-                    'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
+
                     'status' => DeliveryOrder::STATUS_DELIVERED,
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
@@ -449,7 +446,7 @@ class DeliveryOrderController extends Controller
                 Rule::unique('delivery_orders', 'nomor_do')->ignore($deliveryOrder->id),
             ],
             'tanggal_do' => 'required|date',
-            'tanggal_estimasi_tiba' => 'required|date|after_or_equal:tanggal_do',
+
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
@@ -478,7 +475,7 @@ class DeliveryOrderController extends Controller
             $updateData = [
                 'nomor_do' => $request->nomor_do,
                 'tanggal_do' => $request->tanggal_do,
-                'tanggal_estimasi_tiba' => $request->tanggal_estimasi_tiba,
+
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,

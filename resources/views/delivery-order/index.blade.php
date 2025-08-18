@@ -54,7 +54,7 @@
                                 <th width="15%">Nomor PO</th>
                                 <th width="15%">Supplier</th>
                                 <th width="10%">Tanggal DO</th>
-                                <th width="10%">Estimasi Tiba</th>
+
                                 <th width="10%">Status</th>
                                 <th width="8%">Priority</th>
                                 <th width="12%">Total Items</th>
@@ -82,7 +82,7 @@
                                 </td>
                                 <td>{{ $deliveryOrder->supplier_name }}</td>
                                 <td>{{ $deliveryOrder->tanggal_do ? $deliveryOrder->tanggal_do->format('d/m/Y') : '-' }}</td>
-                                <td>{{ $deliveryOrder->tanggal_estimasi_tiba ? $deliveryOrder->tanggal_estimasi_tiba->format('d/m/Y') : '-' }}</td>
+
                                 <td>
                                     <span class="badge rounded-pill {{ $deliveryOrder->status_badge_class }}">
                                         {{ $deliveryOrder->status_label }}
