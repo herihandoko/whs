@@ -95,13 +95,13 @@
                                 <select class="form-control select2" id="unit_id" name="unit_id" required>
                                     <option value="">Pilih Unit</option>
                                     @foreach($units ?? [] as $unit)
-                                        <option value="{{ $unit->id }}" 
+                                        <option value="{{ $unit->kode_unit }}" 
                                                 data-nama-unit="{{ $unit->nama_unit }}"
                                                 data-serial-number="{{ $unit->serial_number }}"
                                                 data-brand="{{ $unit->brand ? $unit->brand->nama_brand : '' }}"
                                                 data-jenis-unit="{{ $unit->jenisUnit ? $unit->jenisUnit->nama_jenis_unit : '' }}"
-                                                {{ $stockOut->unit_id == $unit->id ? 'selected' : '' }}>
-                                            {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
+                                                {{ $stockOut->unit && $stockOut->unit->kode_unit == $unit->kode_unit ? 'selected' : '' }}>
+                                            {{ $unit->kode_unit }} - {{ $unit->nama_unit }} ({{ $unit->serial_number }})
                                         </option>
                                     @endforeach
                                 </select>
