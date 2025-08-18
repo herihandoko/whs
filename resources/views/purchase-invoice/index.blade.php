@@ -21,8 +21,8 @@
                 </div>
                 @endcan
             </div>
-            <div class="card-body">
-                <div class="table-responsive mt-2">
+            <div class="card-body" style="overflow-y: auto;">
+                <div class="table-responsive mt-2" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-striped">
                         <thead>
                             <tr>
@@ -79,67 +79,86 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <div class="btn-group" role="group">
-                                        @can('purchase-invoice-list')
-                                        <a href="{{ route('purchase-invoice.show', $invoice->id) }}" class="btn btn-sm btn-info" title="View">
-                                            <i data-feather="eye"></i>
-                                        </a>
-                                        @endcan
-                                        @can('purchase-invoice-edit')
-                                        @if(in_array($invoice->status, ['draft', 'rejected']))
-                                        <a href="{{ route('purchase-invoice.edit', $invoice->id) }}" class="btn btn-sm btn-warning" title="Edit">
-                                            <i data-feather="edit"></i>
-                                        </a>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-submit')
-                                        @if($invoice->canBeSubmitted())
-                                        <form action="{{ route('purchase-invoice.submit', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-primary" title="Submit" onclick="return confirm('Submit invoice for approval?')">
-                                                <i data-feather="send"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-acknowledge')
-                                        @if($invoice->canBeAcknowledged())
-                                        <form action="{{ route('purchase-invoice.acknowledge', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-info" title="Acknowledge" onclick="return confirm('Acknowledge this invoice?')">
-                                                <i data-feather="check-circle"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-approve')
-                                        @if($invoice->canBeApproved())
-                                        <form action="{{ route('purchase-invoice.approve', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-success" title="Approve" onclick="return confirm('Approve this invoice?')">
-                                                <i data-feather="thumbs-up"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-pay')
-                                        @if($invoice->canBePaid())
-                                        <button type="button" class="btn btn-sm btn-success" title="Pay" onclick="showPaymentModal({{ $invoice->id }}, {{ $invoice->remaining_amount }})">
-                                            <i data-feather="dollar-sign"></i>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm dropdown-toggle" type="button" 
+                                                data-bs-toggle="dropdown" aria-expanded="false"
+                                                style="background: none; border: none; color: #6c757d;">
+                                            <i class="fas fa-ellipsis-v"></i>
                                         </button>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-delete')
-                                        @if(in_array($invoice->status, ['draft', 'rejected']))
-                                        <form action="{{ route('purchase-invoice.destroy', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Delete this invoice?')">
-                                                <i data-feather="trash"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-invoice.show', $invoice->id) }}">
+                                                    <i class="fas fa-eye me-1"></i> Detail
+                                                </a>
+                                            </li>
+                                            @can('purchase-invoice-edit')
+                                            @if(in_array($invoice->status, ['draft', 'rejected']))
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-invoice.edit', $invoice->id) }}">
+                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                </a>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-submit')
+                                            @if($invoice->canBeSubmitted())
+                                            <li>
+                                                <form action="{{ route('purchase-invoice.submit', $invoice->id) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="fas fa-paper-plane me-1"></i> Submit
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-acknowledge')
+                                            @if($invoice->canBeAcknowledged())
+                                            <li>
+                                                <form action="{{ route('purchase-invoice.acknowledge', $invoice->id) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="fas fa-info-circle me-1"></i> Acknowledge
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-approve')
+                                            @if($invoice->canBeApproved())
+                                            <li>
+                                                <form action="{{ route('purchase-invoice.approve', $invoice->id) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="fas fa-check me-1"></i> Approve
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-pay')
+                                            @if($invoice->canBePaid())
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="showPaymentModal({{ $invoice->id }}, {{ $invoice->remaining_amount }})">
+                                                    <i class="fas fa-dollar-sign me-1"></i> Pay
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-delete')
+                                            @if(in_array($invoice->status, ['draft', 'rejected']))
+                                            <li>
+                                                <form action="{{ route('purchase-invoice.destroy', $invoice->id) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item" onclick="return confirm('Delete this invoice?')">
+                                                        <i class="fas fa-trash me-1"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>
