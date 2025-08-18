@@ -704,7 +704,7 @@ class PurchaseInvoiceController extends Controller
         ])->findOrFail($id);
 
         $pdf = Pdf::loadView('purchase-invoice.print', compact('purchaseInvoice'));
-        return $pdf->stream('Invoice-' . $purchaseInvoice->nomor_invoice . '.pdf');
+        return $pdf->stream('Invoice-' . str_replace(['/', '\\'], '-', $purchaseInvoice->nomor_invoice) . '.pdf');
     }
 
     /**
