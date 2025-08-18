@@ -71,6 +71,19 @@
         box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
     }
     
+    /* Revision readonly styling */
+    .form-control[readonly], .form-control[disabled] {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        cursor: not-allowed;
+    }
+    
+    .revision-readonly {
+        background-color: #fff3cd !important;
+        border-color: #ffeaa7 !important;
+        color: #856404 !important;
+    }
+    
     .info-badge {
         background: #e9ecef;
         color: #6c757d;
@@ -662,6 +675,16 @@
                             <h5>Detail Items</h5>
                         </div>
                         
+                        @if($purchaseOrder->isRevision())
+                        <!-- Revision Information -->
+                        <div class="alert alert-warning mb-3">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Revisi Purchase Order</h6>
+                            <p class="mb-1">Ini adalah revisi ke-{{ $purchaseOrder->revision_number }} dari PO {{ $purchaseOrder->originalPO->nomor_po }}</p>
+                            <p class="mb-1"><strong>Alasan Revisi:</strong> {{ $purchaseOrder->revision_reason }}</p>
+                            <p class="mb-0"><strong>Catatan:</strong> Hanya field "Qty Ordered" dan "Unit Price" yang dapat diedit. Field lainnya readonly.</p>
+                        </div>
+                        @endif
+                        
                         <!-- Non-Inventory Items Option -->
                         <div class="card mb-3">
                             <div class="card-body">
@@ -669,12 +692,15 @@
                                     @php
                                         $hasNonInventoryItems = $purchaseOrder->details()->where('is_non_inventory', true)->exists();
                                     @endphp
-                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1" {{ $hasNonInventoryItems ? 'checked' : '' }}>
+                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1" {{ $hasNonInventoryItems ? 'checked' : '' }} {{ $purchaseOrder->isRevision() ? 'disabled' : '' }}>
                                     <label class="form-check-label" for="global-non-inventory">
                                         <strong>Non-Inventory Items</strong>
                                     </label>
                                     <small class="form-text text-muted d-block mt-1">
                                         Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
+                                        @if($purchaseOrder->isRevision())
+                                        <br><strong class="text-warning">Disabled untuk revisi</strong>
+                                        @endif
                                     </small>
                                 </div>
                             </div>
@@ -1087,6 +1113,7 @@
             'qty_ordered' => (int)$d->qty_ordered,
             'unit_price' => (float)$d->unit_price,
             'keterangan' => $d->keterangan,
+            'is_revision' => $d->is_revision,
         ];
     });
 @endphp
@@ -1094,6 +1121,7 @@ var spareparts = @json($spareparts);
 var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
+var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
 
@@ -1119,7 +1147,8 @@ function addItemRow(detail = null, idx = null) {
         qty_requested: 1,
         qty_ordered: 1,
         unit_price: 0,
-        keterangan: ''
+        keterangan: '',
+        is_revision: false
     };
     const tr = document.createElement('tr');
     tr.className = 'item-row';
@@ -1127,7 +1156,7 @@ function addItemRow(detail = null, idx = null) {
         <td class="item-no">${itemCounter}</td>
         <td>
             <!-- Sparepart Dropdown (for non-OTHERS) -->
-            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]">
+            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]" ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
                 <option value="">Pilih Sparepart</option>
                 ${spareparts.map(sp => `<option value="${sp.id}" ${detail.sparepart_id == sp.id ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`).join('')}
             </select>
@@ -1137,34 +1166,34 @@ function addItemRow(detail = null, idx = null) {
             
             <!-- Manual Input Fields (for OTHERS) -->
             <div class="manual-input-fields" style="display: none;">
-                <input type="text" class="form-control" name="details[${idx}][nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}">
-                <input type="text" class="form-control mt-1" name="details[${idx}][nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}">
+                <input type="text" class="form-control" name="details[${idx}][nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
+                <input type="text" class="form-control mt-1" name="details[${idx}][nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
             </div>
             
             <!-- Non-Inventory Manual Input Fields -->
             <div class="non-inventory-input-fields" style="display: none;">
-                <input type="text" class="form-control" name="details[${idx}][manual_nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}">
-                <input type="text" class="form-control mt-1" name="details[${idx}][manual_nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}">
+                <input type="text" class="form-control" name="details[${idx}][manual_nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
+                <input type="text" class="form-control mt-1" name="details[${idx}][manual_nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
             </div>
         </td>
         <td>
             <!-- Merek Dropdown (for non-OTHERS) -->
-            <select class="form-control merek-select" name="details[${idx}][merek_id]">
+            <select class="form-control merek-select" name="details[${idx}][merek_id]" ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
                 <option value="">Pilih Merek</option>
                 ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek}</option>`).join('')}
             </select>
             
             <!-- Manual Merek Input (for OTHERS) -->
-            <input type="text" class="form-control manual-merek-input" name="details[${idx}][nama_merek]" placeholder="Nama Merek" value="${detail.nama_merek || ''}" style="display: none;">
+            <input type="text" class="form-control manual-merek-input" name="details[${idx}][nama_merek]" placeholder="Nama Merek" value="${detail.nama_merek || ''}" style="display: none;" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
         </td>
         <td>
-            <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required>
+            <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
                 <option value="">Pilih Satuan</option>
                 ${satuan.map(s => `<option value="${s.id}" ${(detail.satuan_id == s.id || (detail.satuan_id == null && detail.nama_satuan && detail.nama_satuan.toUpperCase() == s.nama_satuan.toUpperCase())) ? 'selected' : ''}>${s.kode_satuan}</option>`).join('')}
             </select>
         </td>
         <td>
-            <input type="text" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${formatNumber(detail.qty_requested)}" min="1" required oninput="formatNumberInput(this)">
+            <input type="text" class="form-control qty-requested" name="details[${idx}][qty_requested]" value="${formatNumber(detail.qty_requested)}" min="1" required oninput="formatNumberInput(this)" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
         </td>
         <td>
             <input type="text" class="form-control qty-ordered" name="details[${idx}][qty_ordered]" value="${formatNumber(detail.qty_ordered)}" min="1" required oninput="formatNumberInput(this)">
@@ -1176,7 +1205,7 @@ function addItemRow(detail = null, idx = null) {
             <input type="text" class="form-control total-price" value="${(detail.qty_ordered * detail.unit_price).toLocaleString('id-ID')}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${idx}][keterangan]" value="${detail.keterangan || ''}">
+            <input type="text" class="form-control" name="details[${idx}][keterangan]" value="${detail.keterangan || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
         </td>
         <td>
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(this)"><i class="fas fa-trash"></i></button>
@@ -1236,6 +1265,13 @@ function addItemRow(detail = null, idx = null) {
         $(tr).find('.sparepart-select').select2({ theme: 'bootstrap-5', width: '100%' });
         $(tr).find('.merek-select').select2({ theme: 'bootstrap-5', width: '100%' });
         $(tr).find('.satuan-select').select2({ theme: 'bootstrap-5', width: '100%' });
+    }
+    
+    // Apply revision readonly styling
+    if (isRevisionPO || detail.is_revision) {
+        tr.querySelectorAll('input[readonly], select[disabled]').forEach(element => {
+            element.classList.add('revision-readonly');
+        });
     }
     
     // Apply global non-inventory setting to the new row

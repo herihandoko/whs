@@ -143,7 +143,12 @@
                                     <br><small class="text-warning"><i class="fas fa-clock"></i> Due in {{ $po->getDaysUntilDue() }} days</small>
                                     @endif
                                 </td>
-                                <td>{{ $po->supplier->nama_supplier }}</td>
+                                <td>
+                                    {{ $po->supplier->nama_supplier }}
+                                    @if($po->isRevision())
+                                    <br><small class="text-warning"><i class="fas fa-edit"></i> Rev.{{ $po->revisi_no }}</small>
+                                    @endif
+                                </td>
                                 <td>
                                     {{ $po->tanggal_po->format('d/m/Y') }}
                                     <br><small class="text-muted">Due: {{ $po->tanggal_dibutuhkan->format('d/m/Y') }}</small>

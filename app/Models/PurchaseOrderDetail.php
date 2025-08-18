@@ -27,6 +27,7 @@ class PurchaseOrderDetail extends Model
         'total_price',
         'keterangan',
         'is_non_inventory',
+        'is_revision',
         'manual_nomor_part',
         'manual_nama_part',
         'manual_nama_merek',
@@ -41,6 +42,7 @@ class PurchaseOrderDetail extends Model
         'unit_price' => 'decimal:2',
         'total_price' => 'decimal:2',
         'is_non_inventory' => 'boolean',
+        'is_revision' => 'boolean',
     ];
 
     // Relationships
@@ -93,6 +95,34 @@ class PurchaseOrderDetail extends Model
     public function isNonInventory()
     {
         return $this->is_non_inventory;
+    }
+
+    // Check if this detail is from a revision
+    public function isRevision()
+    {
+        return $this->is_revision;
+    }
+
+    // Check if this detail can be edited (only qty_ordered and unit_price for revisions)
+    public function canBeEdited()
+    {
+        return $this->purchaseOrder->status === 'draft';
+    }
+
+    // Check if specific field can be edited
+    public function canEditField($field)
+    {
+        if (!$this->canBeEdited()) {
+            return false;
+        }
+
+        // For revision details, only qty_ordered and unit_price can be edited
+        if ($this->isRevision()) {
+            return in_array($field, ['qty_ordered', 'unit_price']);
+        }
+
+        // For normal details, all fields can be edited in draft status
+        return true;
     }
 
     // Get display nomor part (from sparepart or manual)
