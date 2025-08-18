@@ -189,16 +189,8 @@ Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'g
 
     // Goods Receipt Routes
     Route::post('goods-receipt/{goods_receipt}/submit', [GoodsReceiptController::class, 'submit'])->name('goods-receipt.submit');
-    Route::post('goods-receipt/{goods_receipt}/acknowledge', [GoodsReceiptController::class, 'acknowledge'])->name('goods-receipt.acknowledge');
-    Route::post('goods-receipt/{goods_receipt}/approve', [GoodsReceiptController::class, 'approve'])->name('goods-receipt.approve');
-    Route::post('goods-receipt/{goods_receipt}/reject', [GoodsReceiptController::class, 'reject'])->name('goods-receipt.reject');
-    Route::post('goods-receipt/{goods_receipt}/inspect', [GoodsReceiptController::class, 'inspect'])->name('goods-receipt.inspect');
-    Route::post('goods-receipt/{goods_receipt}/receive', [GoodsReceiptController::class, 'receive'])->name('goods-receipt.receive');
-    Route::post('goods-receipt/{goods_receipt}/close', [GoodsReceiptController::class, 'close'])->name('goods-receipt.close');
-    Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
-    Route::post('goods-receipt/{goods_receipt}/confirm-receipt-to-pusat', [GoodsReceiptController::class, 'confirmReceiptToPusat'])->name('goods-receipt.confirm-receipt-to-pusat');
     Route::get('goods-receipt/po/{id}/details', [GoodsReceiptController::class, 'getPODetails'])->name('goods-receipt.po.details');
-Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
+    Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
     Route::get('goods-receipt/search-po', [GoodsReceiptController::class, 'searchPO'])->name('goods-receipt.search-po');
     Route::resource('goods-receipt', GoodsReceiptController::class);
 

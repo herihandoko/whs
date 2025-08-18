@@ -267,7 +267,6 @@
                                             <th width="8%">Satuan</th>
                                             <th width="10%">Qty Ordered</th>
                                             <th width="10%">Qty Received</th>
-                                            <th width="10%">Qty Accepted</th>
                                             <th width="7%">Unit Price</th>
                                             <th width="10%">Total Price</th>
                                         </tr>
@@ -282,22 +281,28 @@
                                             <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
                                             <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
                                             <td class="text-center">
-                                                <input type="number" class="form-control form-control-sm text-center" 
+                                                <input type="number" class="form-control form-control-sm text-center qty-received-input" 
                                                        name="details[{{ $detail->id }}][qty_received]" 
                                                        value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}" 
-                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
-                                            </td>
-                                            <td class="text-center">
-                                                <input type="number" class="form-control form-control-sm text-center" 
-                                                       name="details[{{ $detail->id }}][qty_accepted]" 
-                                                       value="{{ old('details.' . $detail->id . '.qty_accepted', $detail->qty_accepted) }}" 
-                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
+                                                       min="0" max="{{ $detail->qty_ordered }}" step="1"
+                                                       data-item-id="{{ $detail->id }}"
+                                                       data-unit-price="{{ $detail->unit_price }}"
+                                                       required>
+                                                <input type="hidden" name="details[{{ $detail->id }}][unit_price]" value="{{ $detail->unit_price }}">
                                             </td>
                                             <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
-                                            <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
+                                            <td class="text-end item-total-price" data-item-id="{{ $detail->id }}">
+                                                {{ number_format($detail->qty_received * $detail->unit_price, 0) }}
+                                            </td>
                                         </tr>
                                         @endforeach
                                     </tbody>
+                                    <tfoot class="table-light">
+                                        <tr>
+                                            <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
+                                            <td colspan="2" class="text-end"><strong id="gr-total-amount">{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
                         </div>
@@ -348,152 +353,53 @@
             theme: 'bootstrap-5',
             width: '100%',
             placeholder: function() {
-                return $(this).data('placeholder') || 'Pilih opsi...';
-            }
-        });
-
-        // Form validation with SweetAlert2
-        $('#gr-form').on('submit', function(e) {
-            console.log('Form submitting...');
-            console.log('Form data:', $(this).serialize());
-            
-            // Get the clicked button
-            var actionType = e.submitter ? e.submitter.value : 'update';
-            console.log('Action type:', actionType);
-            
-            // Check if all required fields are filled
-            var requiredFields = $(this).find('[required]');
-            var missingFields = [];
-            
-            requiredFields.each(function() {
-                if (!$(this).val()) {
-                    missingFields.push($(this).attr('name'));
-                }
-            });
-            
-            if (missingFields.length > 0) {
-                console.error('Missing required fields:', missingFields);
-                Swal.fire({
-                    title: 'Error Validasi!',
-                    text: 'Mohon lengkapi field yang wajib diisi: ' + missingFields.join(', '),
-                    icon: 'error',
-                    confirmButtonColor: '#d33',
-                    confirmButtonText: 'OK'
-                });
-                e.preventDefault();
-                return false;
-            }
-            
-            // Show confirmation based on action type
-            if (actionType === 'submit') {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Konfirmasi Submit',
-                    text: 'Apakah Anda yakin ingin submit Goods Receipt ini?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya, Submit!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Show loading state
-                        $('button[name="action_type"][value="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
-                        // Submit form
-                        $('#gr-form')[0].submit();
-                    }
-                });
-                return false;
-            } else {
-                // Show loading state for update
-                $('button[name="action_type"][value="update"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
-            }
-            
-            console.log('Form validation passed, submitting...');
-        });
-
-        // Priority selection handler
-        $('#priority').change(function() {
-            var selectedPriority = $(this).val();
-            var $priorityContainer = $(this).closest('.mb-3');
-            
-            // Remove existing badge
-            $priorityContainer.find('.priority-display').remove();
-            
-            if (selectedPriority) {
-                var badgeClass = selectedPriority === 'urgent' ? 'urgent' : 'normal';
-                var badgeText = selectedPriority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
-                
-                var $badge = $('<div class="priority-display mt-2">' +
-                    '<span class="priority-badge ' + badgeClass + '">' + badgeText + '</span>' +
-                '</div>');
-                
-                $priorityContainer.append($badge);
-            }
-        });
-
-        // Display SweetAlert2 for backend errors and success messages
-        @if($errors->any())
-            Swal.fire({
-                title: 'Error Validasi!',
-                html: `
-                    <div class="text-left">
-                        <p>Mohon perbaiki error berikut:</p>
-                        <ul class="text-left">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                `,
-                icon: 'error',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        @if(session('success'))
-            Swal.fire({
-                title: 'Berhasil!',
-                text: '{{ session('success') }}',
-                icon: 'success',
-                confirmButtonColor: '#28a745',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        @if(session('error'))
-            Swal.fire({
-                title: 'Error!',
-                text: '{{ session('error') }}',
-                icon: 'error',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        // Show priority badge on page load if priority is already selected
-        $(document).ready(function() {
-            var currentPriority = $('#priority').val();
-            
-            // Handle supplier field based on GR source
-            var grSource = '{{ $goodsReceipt->delivery_order_id ? "do" : "po" }}';
-            if (grSource === 'do') {
-                $('#supplier_id').prop('required', false);
-                $('#supplier_required').hide();
-                $('#supplier_note').text('*Tidak diperlukan untuk GR dari Delivery Order');
-            } else {
-                $('#supplier_id').prop('required', true);
-                $('#supplier_required').show();
-                $('#supplier_note').text('*Hanya diperlukan untuk GR dari Purchase Order');
-            }
-            if (currentPriority) {
-                $('#priority').trigger('change');
+                return $(this).data('placeholder');
             }
         });
         
+        // Number formatting function
+        function number_format(number, decimals) {
+            try {
+                return new Intl.NumberFormat('id-ID').format(number);
+            } catch (error) {
+                return number || '0';
+            }
+        }
+        
+        // Real-time total calculation for items
+        $(document).on('input', '.qty-received-input', function() {
+            var itemId = $(this).data('item-id');
+            var unitPrice = parseFloat($(this).data('unit-price')) || 0;
+            var qtyReceived = parseInt($(this).val()) || 0;
 
+            var totalPrice = qtyReceived * unitPrice;
+            var $itemTotalPrice = $('.item-total-price[data-item-id="' + itemId + '"]');
+            $itemTotalPrice.text(number_format(totalPrice, 0));
+
+            // Recalculate grand total
+            var grandTotal = 0;
+            $('.item-total-price').each(function() {
+                var itemTotal = $(this).text().replace(/[^\d]/g, '');
+                grandTotal += parseInt(itemTotal) || 0;
+            });
+            $('#gr-total-amount').text(number_format(grandTotal, 0));
+        });
+
+        // Form validation
+        $('#gr-form').submit(function(e) {
+            var hasValidInput = false;
+            $('.qty-received-input').each(function() {
+                if (parseInt($(this).val()) > 0) {
+                    hasValidInput = true;
+                }
+            });
+            
+            if (!hasValidInput) {
+                e.preventDefault();
+                alert('Minimal harus ada 1 item dengan Qty Received yang diisi!');
+                return false;
+            }
+        });
     });
 </script>
 @endpush 

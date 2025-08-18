@@ -356,6 +356,26 @@
                         </div>
                     </div>
 
+                    <!-- GR Items Form (Editable) -->
+                    <div class="row mt-2" id="gr-items-form-section" style="display: none;">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-edit"></i> Form Penerimaan Barang
+                                        <span class="badge bg-success" id="gr-items-count">0 items</span>
+                                    </h5>
+                                    <small class="text-muted">Isi quantity yang diterima untuk setiap item</small>
+                                </div>
+                                <div class="card-body">
+                                    <div id="gr-items-form-container">
+                                        <!-- Dynamic form will be inserted here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- DO Details Preview -->
                     <div class="row mt-2" id="do-details-section" style="display: none;">
                         <div class="col-12">
@@ -506,10 +526,13 @@ $(document).ready(function() {
         $('#delivery_order_id').val('').trigger('change');
         $('#po-details-container').empty();
         $('#do-details-container').empty();
+        $('#gr-items-form-container').empty(); // Clear GR items form
         
         // Reset detail containers
         $('#po-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Purchase Order untuk melihat detail items</div>');
         $('#do-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items</div>');
+        $('#gr-items-count').text('0 items'); // Reset GR items count
+        $('#gr-items-form-section').hide(); // Hide GR items form
     });
 
     // Load PO details when PO is selected
@@ -553,6 +576,7 @@ $(document).ready(function() {
             $('#selected-po-info').hide();
             $('#po-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Purchase Order untuk melihat detail items</div>');
             $('#po-items-count').hide();
+            $('#gr-items-form-section').hide(); // Hide GR items form
             // Reset counter
             $('#po-counter').text('Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih');
         }
@@ -561,6 +585,7 @@ $(document).ready(function() {
     // Reset counter when clearing selection
     $('.select2-purchase-order').on('clear', function() {
         $('#po-counter').text('Tersedia {{ $purchaseOrders->count() }} PO yang dapat dipilih');
+        $('#gr-items-form-section').hide(); // Hide GR items form
     });
 
     // Load DO details when DO is selected
@@ -574,6 +599,7 @@ $(document).ready(function() {
             // Hide DO details
             $('#do-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items</div>');
             $('#do-items-count').hide();
+            $('#gr-items-form-section').hide(); // Hide GR items form
         }
     });
 
@@ -806,177 +832,184 @@ function formatPOSelection(po) {
 }
 
 function loadPODetails(poId) {
-    // Show loading state
-    $('#po-details-container').html(`
-        <div class="text-center">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="mt-2 text-muted">Memuat detail PO...</p>
-        </div>
-    `);
-    
     $.ajax({
         url: '{{ route("goods-receipt.po.details", ":id") }}'.replace(':id', poId),
         type: 'GET',
         dataType: 'json',
-        timeout: 10000, // 10 seconds timeout
         success: function(response) {
-            if (response.success) {
-                displayPODetails(response.data);
+            if (response.success && response.data) {
+                showPODetails(response.data);
+                createGRItemsForm(response.data, 'po');
             } else {
-                $('#po-details-container').html(`
-                    <div class="text-center text-danger">
-                        <i class="fas fa-exclamation-triangle"></i> 
-                        Error: ${response.message || 'Terjadi kesalahan saat memuat data'}
-                    </div>
-                `);
+                $('#po-details-container').html('<div class="alert alert-danger">Error loading PO details</div>');
             }
         },
         error: function(xhr, status, error) {
-            console.error('Error loading PO details:', {xhr, status, error});
-            let errorMessage = 'Terjadi kesalahan saat memuat detail PO';
-            
-            if (xhr.status === 404) {
-                errorMessage = 'Purchase Order tidak ditemukan';
-            } else if (xhr.status === 500) {
-                errorMessage = 'Server error - silakan coba lagi';
-            } else if (status === 'timeout') {
-                errorMessage = 'Request timeout - silakan coba lagi';
-            }
-            
-            $('#po-details-container').html(`
-                <div class="text-center text-danger">
-                    <i class="fas fa-exclamation-triangle"></i> 
-                    ${errorMessage}
-                    <br><small class="text-muted">Status: ${status}</small>
-                </div>
-            `);
+            console.error('Error loading PO details:', error);
+            $('#po-details-container').html('<div class="alert alert-danger">Error loading PO details: ' + error + '</div>');
         }
     });
 }
 
 function loadDODetails(doId) {
-    // Show loading state
-    $('#do-details-container').html(`
-        <div class="text-center">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="mt-2 text-muted">Memuat detail DO...</p>
-        </div>
-    `);
-    
     $.ajax({
         url: '{{ route("goods-receipt.do.details", ":id") }}'.replace(':id', doId),
         type: 'GET',
         dataType: 'json',
-        timeout: 10000, // 10 seconds timeout
         success: function(response) {
-            if (response.success) {
-                displayDODetails(response.data);
+            if (response.success && response.data) {
+                showDODetails(response.data);
+                createGRItemsForm(response.data, 'do');
             } else {
-                $('#do-details-container').html(`
-                    <div class="text-center text-danger">
-                        <i class="fas fa-exclamation-triangle"></i> 
-                        Error: ${response.message || 'Terjadi kesalahan saat memuat data'}
-                    </div>
-                `);
+                $('#do-details-container').html('<div class="alert alert-danger">Error loading DO details</div>');
             }
         },
         error: function(xhr, status, error) {
-            console.error('Error loading DO details:', {xhr, status, error});
-            let errorMessage = 'Terjadi kesalahan saat memuat detail DO';
-            
-            if (xhr.status === 404) {
-                errorMessage = 'Delivery Order tidak ditemukan';
-            } else if (xhr.status === 500) {
-                errorMessage = 'Server error - silakan coba lagi';
-            } else if (status === 'timeout') {
-                errorMessage = 'Request timeout - silakan coba lagi';
-            }
-            
-            $('#do-details-container').html(`
-                <div class="text-center text-danger">
-                    <i class="fas fa-exclamation-triangle"></i> 
-                    ${errorMessage}
-                    <br><small class="text-muted">Status: ${status}</small>
-                </div>
-            `);
+            console.error('Error loading DO details:', error);
+            $('#do-details-container').html('<div class="alert alert-danger">Error loading DO details: ' + error + '</div>');
         }
     });
 }
 
-function displayDODetails(data) {
-
-    // Auto-set priority based on DO priority
-    if (data.priority) {
-        var doPriority = data.priority;
-        
-        // Set priority dropdown
-        $('#priority').val(doPriority).trigger('change');
-        
-        // Show auto-selection message
-        showAutoPriorityMessage('DO', doPriority);
+function createGRItemsForm(data, source) {
+    let items = [];
+    let sourceType = '';
+    let sourceId = '';
+    
+    if (source === 'po') {
+        items = data.details || [];
+        sourceType = 'purchase_order';
+        sourceId = data.purchase_order.id;
+    } else if (source === 'do') {
+        items = data.details || [];
+        sourceType = 'delivery_order';
+        sourceId = data.delivery_order.id;
     }
     
-    // Update items count badge
-    $('#do-items-count').text(data.details.length + ' items').show();
+    if (items.length === 0) {
+        $('#gr-items-form-container').html('<div class="alert alert-warning">Tidak ada items yang dapat diproses</div>');
+        $('#gr-items-form-section').hide();
+        return;
+    }
     
     let html = `
-        <div class="row mb-2">
-            <div class="col-md-6">
-                <strong>Nomor DO:</strong> ${data.nomor_do}<br>
-                <strong>Status:</strong> <span class="badge bg-success">${data.status}</span><br>
-                <strong>Priority:</strong> <span class="badge bg-info">${data.priority}</span>
-            </div>
-            <div class="col-md-6">
-                <strong>Tanggal DO:</strong> ${new Date(data.tanggal_do).toLocaleDateString('id-ID')}<br>
-                <strong>Total Items:</strong> ${data.details.length} item(s)
-            </div>
-        </div>
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
-                <thead>
+                <thead class="table-light">
                     <tr>
-                        <th>No</th>
-                        <th>Nomor Part</th>
-                        <th>Nama Part</th>
-                        <th>Merek</th>
-                        <th>Qty Ordered</th>
-                        <th>Satuan</th>
-                        <th>Unit Price</th>
-                        <th>Total Price</th>
+                        <th width="5%">No</th>
+                        <th width="15%">Nomor Part</th>
+                        <th width="20%">Nama Part</th>
+                        <th width="10%">Merek</th>
+                        <th width="8%">Satuan</th>
+                        <th width="10%">Qty Ordered</th>
+                        <th width="10%">Qty Received</th>
+                        <th width="7%">Unit Price</th>
+                        <th width="10%">Total Price</th>
                     </tr>
                 </thead>
                 <tbody>
     `;
     
-    data.details.forEach(function(detail, index) {
+    items.forEach(function(item, index) {
+        // Calculate default qty_received (remaining qty for PO, or qty_delivered for DO)
+        let defaultQtyReceived = 0;
+        if (source === 'po') {
+            defaultQtyReceived = item.qty_remaining || 0;
+        } else if (source === 'do') {
+            defaultQtyReceived = item.qty_delivered || 0;
+        }
+        
+        // Ensure satuan_id is valid (use available satuan IDs: 11, 12, 13, 14, 15)
+        let satuanId = item.satuan_id || 11;
+        if (![11, 12, 13, 14, 15].includes(satuanId)) {
+            satuanId = 11; // Default to 11 if invalid
+        }
+        
         html += `
             <tr>
-                <td>${index + 1}</td>
-                <td>${detail.nomor_part}</td>
-                <td>${detail.nama_part}</td>
-                <td>${detail.nama_merek || '-'}</td>
-                <td>${detail.qty_ordered}</td>
-                <td>${detail.satuan ? detail.satuan.nama_satuan : '-'}</td>
-                <td>${formatNumber(detail.unit_price)}</td>
-                <td>${formatNumber(detail.total_price)}</td>
+                <td class="text-center">${index + 1}</td>
+                <td>${item.nomor_part || '-'}</td>
+                <td>${item.nama_part || '-'}</td>
+                <td>${item.nama_merek || '-'}</td>
+                <td>${item.satuan_nama || 'PCS'}</td>
+                <td class="text-center">${item.qty_ordered || 0}</td>
+                <td class="text-center">
+                    <input type="hidden" name="details[${index}][source_type]" value="${sourceType}">
+                    <input type="hidden" name="details[${index}][source_id]" value="${sourceId}">
+                    <input type="hidden" name="details[${index}][item_id]" value="${item.id}">
+                    <input type="hidden" name="details[${index}][sparepart_id]" value="${item.sparepart_id}">
+                    <input type="hidden" name="details[${index}][nomor_part]" value="${item.nomor_part}">
+                    <input type="hidden" name="details[${index}][nama_part]" value="${item.nama_part}">
+                    <input type="hidden" name="details[${index}][nama_merek]" value="${item.nama_merek}">
+                    <input type="hidden" name="details[${index}][satuan_id]" value="${satuanId}">
+                    <input type="hidden" name="details[${index}][qty_ordered]" value="${item.qty_ordered}">
+                    <input type="hidden" name="details[${index}][unit_price]" value="${item.unit_price}">
+                    <input type="number" 
+                           class="form-control form-control-sm text-center qty-received-input" 
+                           name="details[${index}][qty_received]" 
+                           value="${defaultQtyReceived}"
+                           min="0" 
+                           max="${item.qty_ordered || 999999}"
+                           step="1"
+                           data-item-index="${index}"
+                           data-unit-price="${item.unit_price}"
+                           required>
+                </td>
+                <td class="text-end">${formatNumber(item.unit_price)}</td>
+                <td class="text-end item-total-price" data-item-index="${index}">${formatNumber(defaultQtyReceived * item.unit_price)}</td>
             </tr>
         `;
     });
     
     html += `
                 </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
+                        <td colspan="2" class="text-end"><strong id="gr-total-amount">${formatNumber(calculateGRTotal())}</strong></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     `;
     
-    $('#do-details-container').html(html);
+    $('#gr-items-form-container').html(html);
+    $('#gr-items-count').text(items.length + ' items');
+    $('#gr-items-form-section').show();
+    
+    // Add event listeners for qty_received inputs
+    $('.qty-received-input').on('input', function() {
+        updateItemTotalPrice($(this));
+        updateGRTotalAmount();
+    });
 }
 
-function displayPODetails(data) {
+function updateItemTotalPrice($input) {
+    const itemIndex = $input.data('item-index');
+    const qtyReceived = parseInt($input.val()) || 0;
+    const unitPrice = parseFloat($input.data('unit-price')) || 0;
+    const totalPrice = qtyReceived * unitPrice;
+    
+    $(`.item-total-price[data-item-index="${itemIndex}"]`).text(formatNumber(totalPrice));
+}
+
+function calculateGRTotal() {
+    let total = 0;
+    $('.qty-received-input').each(function() {
+        const qtyReceived = parseInt($(this).val()) || 0;
+        const unitPrice = parseFloat($(this).data('unit-price')) || 0;
+        total += qtyReceived * unitPrice;
+    });
+    return total;
+}
+
+function updateGRTotalAmount() {
+    const total = calculateGRTotal();
+    $('#gr-total-amount').text(formatNumber(total));
+}
+
+function showPODetails(data) {
     // Auto-set priority based on PO priority
     if (data.purchase_order && data.purchase_order.priority) {
         var poPriority = data.purchase_order.priority;
@@ -1050,7 +1083,78 @@ function displayPODetails(data) {
     `;
     
     $('#po-details-container').html(html);
-    $('#items-count').text(data.details.length + ' items').show();
+}
+
+function showDODetails(data) {
+    // Auto-set priority based on DO priority
+    if (data.priority) {
+        var doPriority = data.priority;
+        
+        // Set priority dropdown
+        $('#priority').val(doPriority).trigger('change');
+        
+        // Show auto-selection message
+        showAutoPriorityMessage('DO', doPriority);
+    }
+    
+    // Update items count badge
+    $('#do-items-count').text(data.details.length + ' items').show();
+    
+    let html = `
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <strong>Nomor DO:</strong> ${data.nomor_do}<br>
+                <strong>Status:</strong> <span class="badge bg-success">${data.status}</span><br>
+                <strong>Priority:</strong> <span class="badge bg-info">${data.priority}</span>
+            </div>
+            <div class="col-md-6">
+                <strong>Tanggal DO:</strong> ${new Date(data.tanggal_do).toLocaleDateString('id-ID')}<br>
+                <strong>Total Items:</strong> ${data.details.length} item(s)
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nomor Part</th>
+                        <th>Nama Part</th>
+                        <th>Merek</th>
+                        <th>Qty Ordered</th>
+                        <th>Qty Delivered</th>
+                        <th>Qty Remaining</th>
+                        <th>Satuan</th>
+                        <th>Unit Price</th>
+                        <th>Total Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    data.details.forEach(function(detail, index) {
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${detail.nomor_part}</td>
+                <td>${detail.nama_part}</td>
+                <td>${detail.nama_merek || '-'}</td>
+                <td>${detail.qty_ordered}</td>
+                <td>${detail.qty_delivered || 0}</td>
+                <td>${detail.qty_remaining || 0}</td>
+                <td>${detail.satuan_nama}</td>
+                <td>${formatNumber(detail.unit_price)}</td>
+                <td>${formatNumber(detail.total_price)}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#do-details-container').html(html);
 }
 
 function showAutoPriorityMessage(source, priority) {
