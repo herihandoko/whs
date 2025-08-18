@@ -136,8 +136,10 @@
                                         <th width="8%">Satuan</th>
                                         <th width="10%">Qty Ordered</th>
                                         <th width="10%">Qty Received</th>
-                                        <th width="7%">Unit Price</th>
-                                        <th width="10%">Total Price</th>
+                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                            <th width="7%">Unit Price</th>
+                                            <th width="10%">Total Price</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -150,19 +152,23 @@
                                         <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
                                         <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
                                         <td class="text-center">{{ number_format($detail->qty_received, 0) }}</td>
-                                        <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
-                                        <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
+                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                            <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
+                                            <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
+                                        @endif
                                     </tr>
                                     @empty
                                     <tr>
-                                        <td colspan="9" class="text-center">Tidak ada data item</td>
+                                        <td colspan="{{ auth()->user()->roles->where('name', 'site')->count() ? '7' : '9' }}" class="text-center">Tidak ada data item</td>
                                     </tr>
                                     @endforelse
                                 </tbody>
                                 <tfoot class="table-light">
                                     <tr>
-                                        <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
-                                        <td colspan="2" class="text-end"><strong>{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                        <td colspan="{{ auth()->user()->roles->where('name', 'site')->count() ? '7' : '7' }}" class="text-end"><strong>Total Amount:</strong></td>
+                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                            <td colspan="2" class="text-end"><strong>{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                        @endif
                                     </tr>
                                 </tfoot>
                             </table>

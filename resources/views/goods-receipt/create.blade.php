@@ -892,6 +892,9 @@ function createGRItemsForm(data, source) {
         return;
     }
     
+    // Check if user has site role to hide price columns
+    const isSiteRole = {{ auth()->user()->roles->where('name', 'site')->count() > 0 ? 'true' : 'false' }};
+    
     let html = `
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
@@ -904,8 +907,7 @@ function createGRItemsForm(data, source) {
                         <th width="8%">Satuan</th>
                         <th width="10%">Qty Ordered</th>
                         <th width="10%">Qty Received</th>
-                        <th width="7%">Unit Price</th>
-                        <th width="10%">Total Price</th>
+                        ${!isSiteRole ? '<th width="7%">Unit Price</th><th width="10%">Total Price</th>' : ''}
                     </tr>
                 </thead>
                 <tbody>
@@ -956,8 +958,8 @@ function createGRItemsForm(data, source) {
                            data-unit-price="${item.unit_price}"
                            required>
                 </td>
-                <td class="text-end">${formatNumber(item.unit_price)}</td>
-                <td class="text-end item-total-price" data-item-index="${index}">${formatNumber(defaultQtyReceived * item.unit_price)}</td>
+                ${!isSiteRole ? `<td class="text-end">${formatNumber(item.unit_price)}</td>
+                <td class="text-end item-total-price" data-item-index="${index}">${formatNumber(defaultQtyReceived * item.unit_price)}</td>` : ''}
             </tr>
         `;
     });
@@ -966,8 +968,8 @@ function createGRItemsForm(data, source) {
                 </tbody>
                 <tfoot class="table-light">
                     <tr>
-                        <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
-                        <td colspan="2" class="text-end"><strong id="gr-total-amount">${formatNumber(calculateGRTotal())}</strong></td>
+                        <td colspan="${isSiteRole ? '7' : '7'}" class="text-end"><strong>Total Amount:</strong></td>
+                        ${!isSiteRole ? `<td colspan="2" class="text-end"><strong id="gr-total-amount">${formatNumber(calculateGRTotal())}</strong></td>` : ''}
                     </tr>
                 </tfoot>
             </table>
@@ -1090,6 +1092,9 @@ function showDODetails(data) {
     const doInfo = data.delivery_order || {};
     const details = data.details || [];
     
+    // Check if user has site role to hide price columns
+    const isSiteRole = {{ auth()->user()->roles->where('name', 'site')->count() > 0 ? 'true' : 'false' }};
+    
     // Auto-set priority based on DO priority
     if (doInfo.priority) {
         var doPriority = doInfo.priority;
@@ -1128,8 +1133,7 @@ function showDODetails(data) {
                         <th>Qty Delivered</th>
                         <th>Qty Remaining</th>
                         <th>Satuan</th>
-                        <th>Unit Price</th>
-                        <th>Total Price</th>
+                        ${!isSiteRole ? '<th>Unit Price</th><th>Total Price</th>' : ''}
                     </tr>
                 </thead>
                 <tbody>
@@ -1146,8 +1150,8 @@ function showDODetails(data) {
                 <td>${detail.qty_delivered || 0}</td>
                 <td>${detail.qty_remaining || 0}</td>
                 <td>${detail.satuan_nama || 'PCS'}</td>
-                <td>${formatNumber(detail.unit_price || 0)}</td>
-                <td>${formatNumber(detail.total_price || 0)}</td>
+                ${!isSiteRole ? `<td>${formatNumber(detail.unit_price || 0)}</td>
+                <td>${formatNumber(detail.total_price || 0)}</td>` : ''}
             </tr>
         `;
     });

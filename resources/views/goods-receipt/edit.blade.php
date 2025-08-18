@@ -346,8 +346,10 @@
                                                         <th>Qty Delivered</th>
                                                         <th>Qty Remaining</th>
                                                         <th>Satuan</th>
-                                                        <th>Unit Price</th>
-                                                        <th>Total Price</th>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <th>Unit Price</th>
+                                                            <th>Total Price</th>
+                                                        @endif
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -361,8 +363,10 @@
                                                         <td>{{ $detail->qty_delivered ?: 0 }}</td>
                                                         <td>{{ ($detail->qty_ordered - ($detail->qty_delivered ?: 0)) }}</td>
                                                         <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
-                                                        <td>{{ number_format($detail->unit_price, 0) }}</td>
-                                                        <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td>{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @endif
                                                     </tr>
                                                     @endforeach
                                                 </tbody>
@@ -410,8 +414,10 @@
                                                         <td>{{ $detail->qty_received }}</td>
                                                         <td>{{ ($detail->qty_ordered - $detail->qty_received) }}</td>
                                                         <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
-                                                        <td>{{ number_format($detail->unit_price, 0) }}</td>
-                                                        <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td>{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @endif
                                                     </tr>
                                                     @endforeach
                                                 </tbody>
@@ -446,8 +452,10 @@
                                                     <th width="8%">Satuan</th>
                                                     <th width="10%">Qty Ordered</th>
                                                     <th width="10%">Qty Received</th>
-                                                    <th width="7%">Unit Price</th>
-                                                    <th width="10%">Total Price</th>
+                                                    @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                        <th width="7%">Unit Price</th>
+                                                        <th width="10%">Total Price</th>
+                                                    @endif
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -473,10 +481,12 @@
                                                                    required>
                                                             <input type="hidden" name="details[{{ $detail->id }}][unit_price]" value="{{ $detail->unit_price }}">
                                                         </td>
-                                                        <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
-                                                        <td class="text-end item-total-price" data-item-id="{{ $detail->id }}">
-                                                            {{ number_format($detail->qty_received * $detail->unit_price, 0) }}
-                                                        </td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td class="text-end item-total-price" data-item-id="{{ $detail->id }}">
+                                                                {{ number_format($detail->qty_received * $detail->unit_price, 0) }}
+                                                            </td>
+                                                        @endif
                                                     </tr>
                                                     @endforeach
                                                 @else
@@ -489,8 +499,10 @@
                                             </tbody>
                                             <tfoot class="table-light">
                                                 <tr>
-                                                    <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
-                                                    <td colspan="2" class="text-end"><strong id="gr-total-amount">{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                                    <td colspan="{{ auth()->user()->roles->where('name', 'site')->count() ? '7' : '7' }}" class="text-end"><strong>Total Amount:</strong></td>
+                                                    @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                        <td colspan="2" class="text-end"><strong id="gr-total-amount">{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                                    @endif
                                                 </tr>
                                             </tfoot>
                                         </table>
