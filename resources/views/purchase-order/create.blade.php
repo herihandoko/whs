@@ -1166,19 +1166,67 @@ function addItem() {
     updateItemNumbers();
     attachEventListeners();
     
-    // Apply conditional display based on current jenis barang selection
-    const jenisBarangSelect = document.getElementById('jenis_barang_id');
-    if (jenisBarangSelect && jenisBarangSelect.value) {
-        handleJenisBarangChange();
-    } else {
-        // If no jenis barang selected yet, hide manual inputs for the new row
+    // Check if non-inventory mode is active
+    const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    
+    if (isGlobalNonInventory) {
+        // Apply non-inventory mode to the new row
         const lastRow = tbody.lastElementChild;
         if (lastRow) {
+            const sparepartSelect = lastRow.querySelector('.sparepart-select');
+            const merekSelect = lastRow.querySelector('.merek-select');
             const manualInputFields = lastRow.querySelector('.manual-input-fields');
             const manualMerekInput = lastRow.querySelector('.manual-merek-input');
+            var nonInventoryInputFields = lastRow.querySelector('.non-inventory-input-fields');
+            var nonInventoryMerekInput = lastRow.querySelector('.non-inventory-merek-input');
             
+            // Hide sparepart dropdown, show non-inventory manual inputs
+            if (sparepartSelect) {
+                sparepartSelect.style.display = 'none';
+                sparepartSelect.disabled = true;
+                sparepartSelect.required = false;
+            }
+            
+            // Keep merek dropdown visible
+            if (merekSelect) {
+                merekSelect.style.display = 'block';
+                merekSelect.disabled = false;
+                merekSelect.required = true;
+            }
+            
+            // Hide manual inputs for OTHERS, show non-inventory inputs
             if (manualInputFields) manualInputFields.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
+            if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
+            if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
+            
+            // Enable non-inventory inputs
+            if (nonInventoryInputFields) {
+                nonInventoryInputFields.querySelectorAll('input').forEach(input => {
+                    input.disabled = false;
+                    input.required = true;
+                });
+            }
+            if (nonInventoryMerekInput) {
+                nonInventoryMerekInput.disabled = true;
+                nonInventoryMerekInput.required = false;
+            }
+        }
+    } else {
+        // Apply conditional display based on current jenis barang selection
+        const jenisBarangSelect = document.getElementById('jenis_barang_id');
+        if (jenisBarangSelect && jenisBarangSelect.value) {
+            handleJenisBarangChange();
+        } else {
+            // If no jenis barang selected yet, hide manual inputs for the new row
+            const lastRow = tbody.lastElementChild;
+            if (lastRow) {
+                const manualInputFields = lastRow.querySelector('.manual-input-fields');
+                const manualMerekInput = lastRow.querySelector('.manual-merek-input');
+                
+                if (manualInputFields) manualInputFields.style.display = 'none';
+                if (manualMerekInput) manualMerekInput.style.display = 'none';
+            }
         }
     }
 }
@@ -1204,9 +1252,12 @@ function attachEventListeners() {
     const lastRow = rows[rows.length - 1];
     
     if (lastRow) {
-        // Initialize Select2 for sparepart dropdown with AJAX
+        // Check if non-inventory mode is active
+        const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+        
+        // Initialize Select2 for sparepart dropdown with AJAX (only if not in non-inventory mode)
         const sparepartSelect = lastRow.querySelector('.sparepart-select');
-        if (sparepartSelect && typeof $ !== 'undefined' && $.fn.select2) {
+        if (sparepartSelect && typeof $ !== 'undefined' && $.fn.select2 && !isGlobalNonInventory) {
             $(sparepartSelect).select2({
                 theme: 'bootstrap-5',
                 width: '100%',

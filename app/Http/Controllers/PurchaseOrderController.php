@@ -128,6 +128,35 @@ class PurchaseOrderController extends Controller
             $query->where('priority', $request->priority);
         }
 
+        // Filter by type (inventory/non-inventory/mixed)
+        if ($request->filled('type')) {
+            $type = $request->type;
+            
+            switch ($type) {
+                case 'inventory':
+                    $query->whereDoesntHave('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    });
+                    break;
+                case 'non_inventory':
+                    $query->whereDoesntHave('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    });
+                    break;
+                case 'mixed':
+                    $query->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    });
+                    break;
+            }
+        }
+
         // Filter by supplier
         if ($request->filled('supplier_id')) {
             $query->where('supplier_id', $request->supplier_id);
