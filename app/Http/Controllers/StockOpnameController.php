@@ -1,0 +1,648 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\StockOpname;
+use App\Models\StockOpnameDetail;
+use App\Models\Inventory;
+use App\Models\MasterDataLokasi;
+use App\Services\LocationAccessService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Spatie\Activitylog\Models\Activity;
+
+class StockOpnameController extends Controller
+{
+    protected $locationService;
+
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('role:super-admin|admin|manager|supervisor|site');
+        $this->locationService = new LocationAccessService();
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $query = StockOpname::with(['lokasi', 'creator', 'approver']);
+
+        // Apply location-based filtering using service
+        $this->locationService->applyLocationFilter($query, 'lokasi_id');
+
+        // Apply search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nomor_opname', 'like', "%{$search}%")
+                  ->orWhere('title', 'like', "%{$search}%");
+            });
+        }
+
+        // Apply status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Apply type filter
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        // Apply date range filter
+        if ($request->filled('date_from')) {
+            $query->where('tanggal_opname', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->where('tanggal_opname', '<=', $request->date_to);
+        }
+
+        // Apply specific location filter (super-admin can pick any accessible location)
+        if ($request->filled('lokasi_id_hidden')) {
+            $locationId = $request->lokasi_id_hidden;
+            if ($this->locationService->hasAccessToLocation($locationId)) {
+                $query->where('lokasi_id', $locationId);
+            }
+        }
+
+        $stockOpnames = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        // Get accessible locations for filter dropdown
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        return view('stock-opname.index', compact('stockOpnames', 'lokasi'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $user = Auth::user();
+
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        return view('stock-opname.create', compact('lokasi'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $user = Auth::user();
+
+        $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'tanggal_opname' => 'required|date',
+            'type' => 'required|in:monthly,quarterly,yearly,special',
+            'lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'notes' => 'nullable|string'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Generate nomor opname
+            $nomorOpname = $this->generateOpnameNumber();
+
+            // Create stock opname
+            $stockOpname = StockOpname::create([
+                'nomor_opname' => $nomorOpname,
+                'title' => $request->title,
+                'description' => $request->description,
+                'tanggal_opname' => $request->tanggal_opname,
+                'type' => $request->type,
+                'lokasi_id' => $request->lokasi_id,
+                'notes' => $request->notes,
+                'status' => StockOpname::STATUS_DRAFT,
+                'created_by' => $user->id
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil dibuat!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error creating stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat membuat Stock Opname: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        $stockOpname->load(['lokasi', 'creator', 'approver', 'details.sparepart', 'details.counter', 'details.verifier']);
+
+        return view('stock-opname.show', compact('stockOpname'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        // Only allow editing if status is draft
+        if ($stockOpname->status !== StockOpname::STATUS_DRAFT) {
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('error', 'Stock Opname tidak dapat diedit karena status bukan draft.');
+        }
+
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        return view('stock-opname.edit', compact('stockOpname', 'lokasi'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        // Only allow updating if status is draft
+        if ($stockOpname->status !== StockOpname::STATUS_DRAFT) {
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('error', 'Stock Opname tidak dapat diupdate karena status bukan draft.');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'tanggal_opname' => 'required|date',
+            'type' => 'required|in:monthly,quarterly,yearly,special',
+            'lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'notes' => 'nullable|string'
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        try {
+            $stockOpname->update([
+                'title' => $request->title,
+                'description' => $request->description,
+                'tanggal_opname' => $request->tanggal_opname,
+                'type' => $request->type,
+                'lokasi_id' => $request->lokasi_id,
+                'notes' => $request->notes
+            ]);
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil diupdate!');
+
+        } catch (\Exception $e) {
+            Log::error('Error updating stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat mengupdate Stock Opname: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        // Only allow deletion if status is draft
+        if ($stockOpname->status !== StockOpname::STATUS_DRAFT) {
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('error', 'Stock Opname tidak dapat dihapus karena status bukan draft.');
+        }
+
+        try {
+            $stockOpname->delete();
+            return redirect()->route('stock-opname.index')
+                ->with('success', 'Stock Opname berhasil dihapus!');
+
+        } catch (\Exception $e) {
+            Log::error('Error deleting stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menghapus Stock Opname: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Start the stock opname process.
+     */
+    public function start(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        if (!$stockOpname->canBeStarted()) {
+            return redirect()->back()
+                ->with('error', 'Stock Opname tidak dapat dimulai.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Update status to in_progress
+            $stockOpname->update([
+                'status' => StockOpname::STATUS_IN_PROGRESS
+            ]);
+
+            // Get all inventory items for this location
+            $inventoryItems = Inventory::where('lokasi_id', $stockOpname->lokasi_id)
+                ->with(['sparepart.satuan'])
+                ->get();
+
+            // Create stock opname details
+            foreach ($inventoryItems as $inventory) {
+                StockOpnameDetail::create([
+                    'stock_opname_id' => $stockOpname->id,
+                    'sparepart_id' => $inventory->sparepart_id,
+                    'inventory_id' => $inventory->id,
+                    'system_quantity' => $inventory->quantity,
+                    'physical_quantity' => 0,
+                    'variance' => 0,
+                    'adjusted_quantity' => $inventory->quantity,
+                    // Prefer explicit inventory unit; fallback to sparepart.satuan name; default 'PCS'
+                    'unit' => ($inventory->unit ?: ($inventory->sparepart->satuan->nama_satuan ?? 'PCS')),
+                    'status' => StockOpnameDetail::STATUS_PENDING,
+                    'notes' => null
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil dimulai!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error starting stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat memulai Stock Opname: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Complete the stock opname process.
+     */
+    public function complete(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        if (!$stockOpname->canBeCompleted()) {
+            return redirect()->back()
+                ->with('error', 'Stock Opname tidak dapat diselesaikan.');
+        }
+
+        try {
+            $stockOpname->update([
+                'status' => StockOpname::STATUS_COMPLETED,
+                'tanggal_selesai' => now()
+            ]);
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil diselesaikan!');
+
+        } catch (\Exception $e) {
+            Log::error('Error completing stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat menyelesaikan Stock Opname: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Cancel the stock opname process.
+     */
+    public function cancel(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        if (!$stockOpname->canBeCancelled()) {
+            return redirect()->back()
+                ->with('error', 'Stock Opname tidak dapat dibatalkan.');
+        }
+
+        try {
+            $stockOpname->update([
+                'status' => StockOpname::STATUS_CANCELLED
+            ]);
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil dibatalkan!');
+
+        } catch (\Exception $e) {
+            Log::error('Error cancelling stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat membatalkan Stock Opname: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Approve the stock opname.
+     */
+    public function approve(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        if (!$stockOpname->canBeApproved()) {
+            return redirect()->back()
+                ->with('error', 'Stock Opname tidak dapat diapprove.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $stockOpname->update([
+                'status' => 'approved',
+                'approved_by' => Auth::id(),
+                'approved_at' => now()
+            ]);
+
+            // Apply adjustments to inventory
+            $details = $stockOpname->details()->where('status', StockOpnameDetail::STATUS_VERIFIED)->get();
+            
+            foreach ($details as $detail) {
+                if ($detail->variance != 0) {
+                    // Update inventory quantity
+                    $inventory = Inventory::find($detail->inventory_id);
+                    if ($inventory) {
+                        $inventory->update([
+                            'quantity' => $detail->adjusted_quantity
+                        ]);
+                    }
+                }
+            }
+
+            DB::commit();
+
+            return redirect()->route('stock-opname.show', $stockOpname->id)
+                ->with('success', 'Stock Opname berhasil diapprove!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error approving stock opname: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat approve Stock Opname: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update physical quantity for a detail.
+     */
+    public function updatePhysicalQuantity(Request $request, StockOpnameDetail $detail)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($detail->stockOpname->lokasi_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke lokasi ini.'
+            ], 403);
+        }
+
+        // $validator = Validator::make($request->all(), [
+        //     'physical_quantity' => 'required|numeric|min:0',
+        //     'mark_as_counted' => 'boolean'
+        // ]);
+
+        // if ($validator->fails()) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => 'Validasi gagal',
+        //         'errors' => $validator->errors()
+        //     ], 422);
+        // }
+
+        try {
+            $physicalQty = $request->physical_quantity ?? 0 ;
+            $variance = $physicalQty - $detail->system_quantity;
+            
+            $updateData = [
+                'physical_quantity' => $physicalQty,
+                'variance' => $variance,
+                'adjusted_quantity' => $physicalQty
+            ];
+
+            // If marking as counted, update status
+            if ($request->boolean('mark_as_counted')) {
+                $updateData['status'] = StockOpnameDetail::STATUS_COUNTED;
+                $updateData['counted_by'] = Auth::id();
+                $updateData['counted_at'] = now();
+            }
+
+            $detail->update($updateData);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Physical quantity berhasil diupdate!'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error updating physical quantity: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengupdate physical quantity: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Apply adjustment to a detail.
+     */
+    public function applyAdjustment(Request $request, StockOpnameDetail $detail)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($detail->stockOpname->lokasi_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke lokasi ini.'
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'adjusted_quantity' => 'required|numeric|min:0',
+            'notes' => 'nullable|string'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $adjustedQty = $request->adjusted_quantity;
+            $variance = $adjustedQty - $detail->system_quantity;
+            
+            $detail->update([
+                'adjusted_quantity' => $adjustedQty,
+                'variance' => $variance,
+                'status' => StockOpnameDetail::STATUS_ADJUSTED,
+                'notes' => $request->notes
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Adjustment berhasil diapply!'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error applying adjustment: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat apply adjustment: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Verify a detail.
+     */
+    public function verifyDetail(Request $request, StockOpnameDetail $detail)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($detail->stockOpname->lokasi_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke lokasi ini.'
+            ], 403);
+        }
+
+        try {
+            $detail->update([
+                'status' => StockOpnameDetail::STATUS_VERIFIED,
+                'verified_by' => Auth::id(),
+                'verified_at' => now()
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Detail berhasil diverifikasi!'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error verifying detail: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat verifikasi: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Print stock opname (PDF).
+     */
+    public function print(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        $stockOpname->load(['lokasi', 'creator', 'approver', 'details.sparepart', 'details.counter', 'details.verifier']);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('stock-opname.print', compact('stockOpname'));
+        
+        return $pdf->stream('stock-opname-' . str_replace(['/', '\\'], '-', $stockOpname->nomor_opname) . '.pdf');
+    }
+
+    /**
+     * Print browser version.
+     */
+    public function printBrowser(StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses ke lokasi ini.');
+        }
+
+        $stockOpname->load(['lokasi', 'creator', 'approver', 'details.sparepart', 'details.counter', 'details.verifier']);
+
+        return view('stock-opname.print-browser', compact('stockOpname'));
+    }
+
+    /**
+     * Generate opname number.
+     */
+    private function generateOpnameNumber()
+    {
+        $year = date('Y');
+        $month = date('m');
+        
+        // Get the last opname number for this year and month
+        $lastOpname = StockOpname::whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->orderBy('id', 'desc')
+            ->first();
+        
+        if ($lastOpname) {
+            // Extract the sequence number and increment
+            $lastNumber = (int) substr($lastOpname->nomor_opname, -4);
+            $sequence = $lastNumber + 1;
+        } else {
+            $sequence = 1;
+        }
+        
+        return sprintf('%04d/OPNAME/%s/%s', $sequence, $month, $year);
+    }
+}

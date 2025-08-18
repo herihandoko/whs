@@ -206,6 +206,18 @@ Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'g
     Route::get('purchase-invoice/get-po-details/{id}', [App\Http\Controllers\PurchaseInvoiceController::class, 'getPODetails'])->name('purchase-invoice.get-po-details');
 Route::resource('purchase-invoice', App\Http\Controllers\PurchaseInvoiceController::class);
 
+// Stock Opname Routes
+Route::post('stock-opname/{stockOpname}/start', [App\Http\Controllers\StockOpnameController::class, 'start'])->name('stock-opname.start');
+Route::post('stock-opname/{stockOpname}/complete', [App\Http\Controllers\StockOpnameController::class, 'complete'])->name('stock-opname.complete');
+Route::post('stock-opname/{stockOpname}/cancel', [App\Http\Controllers\StockOpnameController::class, 'cancel'])->name('stock-opname.cancel');
+Route::post('stock-opname/{stockOpname}/approve', [App\Http\Controllers\StockOpnameController::class, 'approve'])->name('stock-opname.approve');
+Route::post('stock-opname-detail/{detail}/update-physical-quantity', [App\Http\Controllers\StockOpnameController::class, 'updatePhysicalQuantity'])->name('stock-opname.update-physical-quantity');
+Route::post('stock-opname-detail/{detail}/apply-adjustment', [App\Http\Controllers\StockOpnameController::class, 'applyAdjustment'])->name('stock-opname.apply-adjustment');
+Route::post('stock-opname-detail/{detail}/verify', [App\Http\Controllers\StockOpnameController::class, 'verifyDetail'])->name('stock-opname.verify-detail');
+Route::get('stock-opname/{stockOpname}/print', [App\Http\Controllers\StockOpnameController::class, 'print'])->name('stock-opname.print');
+Route::get('stock-opname/{stockOpname}/print-browser', [App\Http\Controllers\StockOpnameController::class, 'printBrowser'])->name('stock-opname.print-browser');
+Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::class);
+
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');
     Route::get('documentation/{filename}', [DocumentationController::class, 'show'])->name('documentation.show');
