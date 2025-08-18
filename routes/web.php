@@ -41,6 +41,7 @@ use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\DeliveryOrderController;
 use App\Http\Controllers\GoodsReceiptController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -445,6 +446,18 @@ Route::post('test-backup-create', function() {
         return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
     }
 })->name('test-backup-create');
+
+// Reports Routes
+Route::prefix('reports')->name('reports.')->group(function () {
+    Route::get('/mutasi-stock', [ReportController::class, 'mutasiStock'])->name('mutasi-stock');
+    Route::get('/rekap-pengeluaran-unit', [ReportController::class, 'rekapPengeluaranUnit'])->name('rekap-pengeluaran-unit');
+    Route::get('/detail-pengeluaran-unit', [ReportController::class, 'detailPengeluaranUnit'])->name('detail-pengeluaran-unit');
+    
+    // Print routes
+    Route::get('/mutasi-stock/print', [ReportController::class, 'printMutasiStock'])->name('mutasi-stock.print');
+    Route::get('/rekap-pengeluaran-unit/print', [ReportController::class, 'printRekapPengeluaranUnit'])->name('rekap-pengeluaran-unit.print');
+    Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
+});
 
 // Autocomplete API Routes
 Route::prefix('api/autocomplete')->group(function () {

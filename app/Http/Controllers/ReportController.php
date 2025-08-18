@@ -1,0 +1,483 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Inventory;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptDetail;
+use App\Models\StockOut;
+use App\Models\StockOutItem;
+use App\Models\OrderList;
+use App\Models\OrderListDetail;
+use App\Models\StockOpname;
+use App\Models\StockOpnameDetail;
+use App\Models\Sparepart;
+use App\Models\MasterUnit;
+use App\Models\MasterDataLokasi;
+use App\Services\LocationAccessService;
+use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Spatie\Permission\Traits\HasRoles;
+
+class ReportController extends Controller
+{
+    use HasRoles;
+    
+    protected $locationService;
+
+    public function __construct(LocationAccessService $locationService)
+    {
+        $this->locationService = $locationService;
+        $this->middleware('permission:view_reports');
+    }
+
+    /**
+     * Stock Mutation Report
+     */
+    public function mutasiStock(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $sparepartId = $request->get('sparepart_id');
+        $search = $request->get('search');
+
+        // Build query for stock mutation
+        $query = DB::table('inventory as i')
+            ->leftJoin('master_sparepart as s', 'i.sparepart_id', '=', 's.id')
+            ->leftJoin('master_data_lokasi as l', 'i.lokasi_id', '=', 'l.id')
+            ->select([
+                'i.id',
+                'i.sparepart_id',
+                's.nomor_part',
+                's.nama_part',
+                'i.lokasi_id',
+                'l.lokasi_nama',
+                'i.quantity as stock_akhir',
+                'i.unit'
+            ]);
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('i.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('i.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($sparepartId) {
+            $query->where('i.sparepart_id', $sparepartId);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('s.nomor_part', 'like', "%{$search}%")
+                  ->orWhere('s.nama_part', 'like', "%{$search}%");
+            });
+        }
+
+        $inventoryItems = $query->get();
+
+        // Calculate stock movements for each item
+        foreach ($inventoryItems as $item) {
+            // Stock awal (sebelum periode)
+            $item->stock_awal = $this->getStockAwal($item->sparepart_id, $item->lokasi_id, $startDate);
+            
+            // Stock masuk (dalam periode)
+            $item->stock_masuk = $this->getStockMasuk($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            
+            // Stock keluar (dalam periode)
+            $item->stock_keluar = $this->getStockKeluar($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            
+            // Adjustment (dalam periode)
+            $item->adjustment = $this->getAdjustment($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            
+            // Stock akhir (setelah periode)
+            $item->stock_akhir_calculated = $item->stock_awal + $item->stock_masuk - $item->stock_keluar + $item->adjustment;
+        }
+
+        // Get spareparts for filter
+        $spareparts = Sparepart::orderBy('nama_part')->get();
+
+        return view('reports.mutasi-stock', compact(
+            'inventoryItems',
+            'lokasi',
+            'spareparts',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'sparepartId',
+            'search'
+        ));
+    }
+
+    /**
+     * Unit Expenditure Summary Report
+     */
+    public function rekapPengeluaranUnit(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $unitId = $request->get('unit_id');
+        $search = $request->get('search');
+
+        // Build query for unit expenditure summary
+        $query = DB::table('order_list as ol')
+            ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
+            ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->where('ol.status', '!=', 'cancelled')
+            ->select([
+                'ol.unit_code as kode_unit',
+                'ol.unit_name as nama_unit',
+                'ol.serial_number',
+                'l.lokasi_nama',
+                DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
+                DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
+                DB::raw('SUM(old.jumlah_permintaan * 0) as total_value')
+            ])
+            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('ol.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($unitId) {
+            $query->where('ol.unit_code', $unitId);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('ol.unit_code', 'like', "%{$search}%")
+                  ->orWhere('ol.unit_name', 'like', "%{$search}%")
+                  ->orWhere('ol.serial_number', 'like', "%{$search}%");
+            });
+        }
+
+        $unitExpenditures = $query->get();
+
+        // Get units for filter
+        $units = MasterUnit::orderBy('nama_unit')->get();
+
+        return view('reports.rekap-pengeluaran-unit', compact(
+            'unitExpenditures',
+            'lokasi',
+            'units',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'unitId',
+            'search'
+        ));
+    }
+
+    /**
+     * Unit Expenditure Detail Report
+     */
+    public function detailPengeluaranUnit(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $unitId = $request->get('unit_id');
+        $status = $request->get('status');
+        $search = $request->get('search');
+
+        // Build query for unit expenditure details
+        $query = DB::table('order_list as ol')
+            ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
+            ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->join('users as c', 'ol.created_by', '=', 'c.id')
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->select([
+                'ol.id',
+                'ol.nomor_ol',
+                'ol.tanggal_ol',
+                'ol.status',
+                'ol.category',
+                'ol.unit_code as kode_unit',
+                'ol.unit_name as nama_unit',
+                'ol.serial_number',
+                'l.lokasi_nama',
+                's.nomor_part',
+                's.nama_part',
+                'old.jumlah_permintaan as quantity',
+                DB::raw('0 as harga'),
+                DB::raw('"PCS" as unit'),
+                DB::raw('0 as total_value'),
+                'c.name as created_by_name'
+            ])
+            ->orderBy('ol.tanggal_ol', 'desc')
+            ->orderBy('ol.nomor_ol', 'desc');
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('ol.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($unitId) {
+            $query->where('ol.unit_code', $unitId);
+        }
+
+        if ($status) {
+            $query->where('ol.status', $status);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('ol.nomor_ol', 'like', "%{$search}%")
+                  ->orWhere('ol.unit_code', 'like', "%{$search}%")
+                  ->orWhere('ol.unit_name', 'like', "%{$search}%")
+                  ->orWhere('s.nomor_part', 'like', "%{$search}%")
+                  ->orWhere('s.nama_part', 'like', "%{$search}%");
+            });
+        }
+
+        $expenditureDetails = $query->paginate(50);
+
+        // Get units for filter
+        $units = MasterUnit::orderBy('nama_unit')->get();
+
+        // Get status options
+        $statusOptions = OrderList::getStatusLabels();
+
+        return view('reports.detail-pengeluaran-unit', compact(
+            'expenditureDetails',
+            'lokasi',
+            'units',
+            'statusOptions',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'unitId',
+            'status',
+            'search'
+        ));
+    }
+
+    /**
+     * Print Stock Mutation Report
+     */
+    public function printMutasiStock(Request $request)
+    {
+        // Similar logic as mutasiStock but for PDF
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $sparepartId = $request->get('sparepart_id');
+
+        // Build query (similar to mutasiStock method)
+        $query = DB::table('inventory as i')
+            ->leftJoin('master_sparepart as s', 'i.sparepart_id', '=', 's.id')
+            ->leftJoin('master_data_lokasi as l', 'i.lokasi_id', '=', 'l.id')
+            ->select([
+                'i.id',
+                'i.sparepart_id',
+                's.nomor_part',
+                's.nama_part',
+                'i.lokasi_id',
+                'l.lokasi_nama',
+                'i.quantity as stock_akhir',
+                'i.unit'
+            ]);
+
+        if ($lokasiId) {
+            $query->where('i.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('i.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($sparepartId) {
+            $query->where('i.sparepart_id', $sparepartId);
+        }
+
+        $inventoryItems = $query->get();
+
+        // Calculate stock movements
+        foreach ($inventoryItems as $item) {
+            $item->stock_awal = $this->getStockAwal($item->sparepart_id, $item->lokasi_id, $startDate);
+            $item->stock_masuk = $this->getStockMasuk($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            $item->stock_keluar = $this->getStockKeluar($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            $item->adjustment = $this->getAdjustment($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
+            $item->stock_akhir_calculated = $item->stock_awal + $item->stock_masuk - $item->stock_keluar + $item->adjustment;
+        }
+
+        $pdf = Pdf::loadView('reports.print.mutasi-stock', compact('inventoryItems', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-mutasi-stock.pdf');
+    }
+
+    /**
+     * Print Unit Expenditure Summary Report
+     */
+    public function printRekapPengeluaranUnit(Request $request)
+    {
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+
+        $query = DB::table('order_list as ol')
+            ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
+            ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->where('ol.status', '!=', 'cancelled')
+            ->select([
+                'ol.unit_code as kode_unit',
+                'ol.unit_name as nama_unit',
+                'ol.serial_number',
+                'l.lokasi_nama',
+                DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
+                DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
+                DB::raw('SUM(old.jumlah_permintaan * 0) as total_value')
+            ])
+            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
+
+        if ($lokasiId) {
+            $query->where('ol.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        $unitExpenditures = $query->get();
+
+        $pdf = Pdf::loadView('reports.print.rekap-pengeluaran-unit', compact('unitExpenditures', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-rekap-pengeluaran-unit.pdf');
+    }
+
+    /**
+     * Print Unit Expenditure Detail Report
+     */
+    public function printDetailPengeluaranUnit(Request $request)
+    {
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $unitId = $request->get('unit_id');
+        $status = $request->get('status');
+
+        $query = DB::table('order_list as ol')
+            ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
+            ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->join('users as c', 'ol.created_by', '=', 'c.id')
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->select([
+                'ol.nomor_ol',
+                'ol.tanggal_ol',
+                'ol.status',
+                'ol.unit_code as kode_unit',
+                'ol.unit_name as nama_unit',
+                'ol.serial_number',
+                'l.lokasi_nama',
+                's.nomor_part',
+                's.nama_part',
+                'old.jumlah_permintaan as quantity',
+                DB::raw('0 as harga'),
+                DB::raw('"PCS" as unit'),
+                DB::raw('0 as total_value'),
+                'c.name as created_by_name'
+            ])
+            ->orderBy('ol.tanggal_ol', 'desc')
+            ->orderBy('ol.nomor_ol', 'desc');
+
+        if ($lokasiId) {
+            $query->where('ol.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($unitId) {
+            $query->where('ol.unit_code', $unitId);
+        }
+
+        if ($status) {
+            $query->where('ol.status', $status);
+        }
+
+        $expenditureDetails = $query->get();
+
+        $pdf = Pdf::loadView('reports.print.detail-pengeluaran-unit', compact('expenditureDetails', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-detail-pengeluaran-unit.pdf');
+    }
+
+    /**
+     * Helper methods for stock calculations
+     */
+    private function getStockAwal($sparepartId, $lokasiId, $startDate)
+    {
+        // Get stock at the beginning of the period
+        $stockAwal = Inventory::where('sparepart_id', $sparepartId)
+            ->where('lokasi_id', $lokasiId)
+            ->value('quantity') ?? 0;
+
+        // Subtract movements that happened before the start date
+        $stockMasukSebelum = $this->getStockMasuk($sparepartId, $lokasiId, '1900-01-01', Carbon::parse($startDate)->subDay());
+        $stockKeluarSebelum = $this->getStockKeluar($sparepartId, $lokasiId, '1900-01-01', Carbon::parse($startDate)->subDay());
+        $adjustmentSebelum = $this->getAdjustment($sparepartId, $lokasiId, '1900-01-01', Carbon::parse($startDate)->subDay());
+
+        return $stockAwal - $stockMasukSebelum + $stockKeluarSebelum - $adjustmentSebelum;
+    }
+
+    private function getStockMasuk($sparepartId, $lokasiId, $startDate, $endDate)
+    {
+        return GoodsReceiptDetail::join('goods_receipts as gr', 'goods_receipt_details.goods_receipt_id', '=', 'gr.id')
+            ->where('goods_receipt_details.sparepart_id', $sparepartId)
+            ->where('gr.lokasi_id', $lokasiId)
+            ->whereBetween('gr.tanggal_gr', [$startDate, $endDate])
+            ->where('gr.status', 'approved')
+            ->sum('goods_receipt_details.qty_received');
+    }
+
+    private function getStockKeluar($sparepartId, $lokasiId, $startDate, $endDate)
+    {
+        // Stock out from StockOut
+        $stockOutQuantity = StockOutItem::join('stock_outs as so', 'stock_out_items.stock_out_id', '=', 'so.id')
+            ->where('stock_out_items.sparepart_id', $sparepartId)
+            ->where('so.lokasi_id', $lokasiId)
+            ->whereBetween('so.tanggal', [$startDate, $endDate])
+            ->where('so.status', 'approved')
+            ->sum('stock_out_items.qty');
+
+        // Stock out from OrderList
+        $orderListQuantity = OrderListDetail::join('order_list as ol', 'order_list_detail.order_list_id', '=', 'ol.id')
+            ->where('order_list_detail.sparepart_id', $sparepartId)
+            ->where('ol.lokasi_id', $lokasiId)
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->whereIn('ol.status', ['submitted', 'processed_to_po', 'processed_to_do', 'closed'])
+            ->sum('order_list_detail.jumlah_permintaan');
+
+        return $stockOutQuantity + $orderListQuantity;
+    }
+
+    private function getAdjustment($sparepartId, $lokasiId, $startDate, $endDate)
+    {
+        return StockOpnameDetail::join('stock_opnames as so', 'stock_opname_details.stock_opname_id', '=', 'so.id')
+            ->where('stock_opname_details.sparepart_id', $sparepartId)
+            ->where('so.lokasi_id', $lokasiId)
+            ->whereBetween('so.tanggal_opname', [$startDate, $endDate])
+            ->where('so.status', 'approved')
+            ->sum(DB::raw('stock_opname_details.adjusted_quantity - stock_opname_details.system_quantity'));
+    }
+}
