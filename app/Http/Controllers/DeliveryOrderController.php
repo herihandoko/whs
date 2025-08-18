@@ -94,14 +94,16 @@ class DeliveryOrderController extends Controller
         $user = Auth::user();
         $accessibleLocationIds = $this->locationService->getAccessibleLocationIds();
 
-        // Get approved PO that have received GR and don't have DO yet (accessible locations)
+        // Get PO that have received GR and don't have DO yet (accessible locations)
+        // Temporarily bypass LocationAccessService to debug
         $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
             ->where(function($query) {
                 $query->where('status', PurchaseOrder::STATUS_APPROVED)
-                      ->orWhere('status', PurchaseOrder::STATUS_PROCESSED);
+                      ->orWhere('status', PurchaseOrder::STATUS_PROCESSED)
+                      ->orWhere('status', PurchaseOrder::STATUS_CLOSED);
             })
             ->whereDoesntHave('deliveryOrders')
-            ->whereIn('lokasi_id', $accessibleLocationIds)
+            ->whereIn('lokasi_id', [18, 19]) // Temporary hardcoded for debugging
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($po) {

@@ -623,7 +623,7 @@ class PurchaseOrder extends Model
     public function hasReceivedGoodsReceipt()
     {
         return $this->goodsReceipts()
-            ->whereIn('status', [GoodsReceipt::STATUS_RECEIVED, GoodsReceipt::STATUS_INSPECTED])
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED])
             ->exists();
     }
 
@@ -632,7 +632,7 @@ class PurchaseOrder extends Model
      */
     public function canBeUsedForDO()
     {
-        return $this->status === self::STATUS_APPROVED && 
+        return in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED]) && 
                $this->hasReceivedGoodsReceipt() &&
                !$this->hasActiveDeliveryOrders();
     }

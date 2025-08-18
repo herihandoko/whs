@@ -292,6 +292,69 @@ class GoodsReceiptController extends Controller
 
             DB::commit();
 
+            // If GR is created with submit action, handle inventory update and PO closing
+            if ($request->action_type === 'submit') {
+                // Update inventory for each received item (use receiving location)
+                foreach ($goodsReceipt->details as $detail) {
+                    if ($detail->qty_received > 0) {
+                        $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
+                        
+                        $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                            ->where('lokasi_id', $receivingLokasiId)
+                            ->first();
+
+                        if ($inventory) {
+                            $inventory->addStock($detail->qty_received, "Barang masuk dari GR: {$goodsReceipt->nomor_gr}");
+                        } else {
+                            // Create new inventory record if doesn't exist
+                            Inventory::create([
+                                'sparepart_id' => $detail->sparepart_id,
+                                'lokasi_id' => $receivingLokasiId,
+                                'quantity' => $detail->qty_received,
+                                'min_stock' => 0,
+                                'unit' => $detail->satuan->nama_satuan ?? 'PCS',
+                                'keterangan' => "Auto created from GR: {$goodsReceipt->nomor_gr}",
+                                'created_by' => Auth::id(),
+                            ]);
+                        }
+                    }
+                }
+
+                // Handle PO closing logic based on location
+                $purchaseOrder = $goodsReceipt->purchaseOrder;
+                if ($purchaseOrder) {
+                    // Check if GR is submitted at the same location as PO (Pusat)
+                    if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                        // Scenario 1: Supplier → Pusat
+                        // Close PO directly
+                        $purchaseOrder->update([
+                            'status' => PurchaseOrder::STATUS_CLOSED,
+                            'updated_by' => Auth::id(),
+                        ]);
+                        
+                        activity()
+                            ->performedOn($purchaseOrder)
+                            ->log('Purchase Order closed after GR submitted at Pusat');
+                            
+                    } else {
+                        // Scenario 2: Supplier → Cabang
+                        // Set PO to pending confirmation
+                        $purchaseOrder->update([
+                            'status' => 'pending_confirmation',
+                            'updated_by' => Auth::id(),
+                        ]);
+                        
+                        activity()
+                            ->performedOn($purchaseOrder)
+                            ->log('Purchase Order pending confirmation from Cabang');
+                    }
+                }
+
+                activity()
+                    ->performedOn($goodsReceipt)
+                    ->log('Goods Receipt submitted and inventory updated');
+            }
+
             activity()
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt created');
@@ -299,6 +362,15 @@ class GoodsReceiptController extends Controller
             $message = 'Goods Receipt berhasil dibuat.';
             if ($request->action_type === 'submit') {
                 $message = 'Goods Receipt berhasil dibuat dan disubmit.';
+                
+                // Add message based on PO status
+                if (isset($purchaseOrder)) {
+                    if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                        $message .= ' Purchase Order telah ditutup.';
+                    } else {
+                        $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
+                    }
+                }
             }
 
             return redirect()->route('goods-receipt.show', $goodsReceipt)
