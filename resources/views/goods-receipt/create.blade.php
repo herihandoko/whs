@@ -202,6 +202,7 @@
                                         </label>
                                     </div>
                                 </div>
+                                @if(!auth()->user()->roles->where('name', 'ho')->count())
                                 <div class="col-md-6">
                                     <div class="form-check p-3 border rounded h-100">
                                         <input class="form-check-input" type="radio" name="gr_source" id="gr_source_do" value="do">
@@ -212,6 +213,7 @@
                                         </label>
                                     </div>
                                 </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -495,6 +497,11 @@ $(document).ready(function() {
         console.error('Error initializing DO Select2:', error);
     }
 
+    // Auto-select PO for HO role (since DO option is hidden)
+    @if(auth()->user()->roles->where('name', 'ho')->count())
+        $('#gr_source_po').prop('checked', true).trigger('change');
+    @endif
+    
     // Handle workflow switching
     $('input[name="gr_source"]').change(function() {
         var source = $(this).val();
