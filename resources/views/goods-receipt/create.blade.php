@@ -356,6 +356,25 @@
                         </div>
                     </div>
 
+                    <!-- DO Details Preview -->
+                    <div class="row mt-2" id="do-details-section" style="display: none;">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-list"></i> Detail Items dari DO 
+                                        <span class="badge bg-primary" id="do-items-count" style="display: none;">0 items</span>
+                                    </h5>
+                                </div>
+                                <div class="card-body" id="do-details-container">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- GR Items Form (Editable) -->
                     <div class="row mt-2" id="gr-items-form-section" style="display: none;">
                         <div class="col-12">
@@ -370,25 +389,6 @@
                                 <div class="card-body">
                                     <div id="gr-items-form-container">
                                         <!-- Dynamic form will be inserted here -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DO Details Preview -->
-                    <div class="row mt-2" id="do-details-section" style="display: none;">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-list"></i> Detail Items dari DO 
-                                        <span class="badge bg-primary" id="do-items-count" style="display: none;">0 items</span>
-                                    </h5>
-                                </div>
-                                <div class="card-body" id="do-details-container">
-                                    <div class="text-center text-muted">
-                                        <i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items
                                     </div>
                                 </div>
                             </div>
@@ -912,12 +912,12 @@ function createGRItemsForm(data, source) {
     `;
     
     items.forEach(function(item, index) {
-        // Calculate default qty_received (remaining qty for PO, or qty_delivered for DO)
+        // Calculate default qty_received (remaining qty for PO, or qty_ordered for DO)
         let defaultQtyReceived = 0;
         if (source === 'po') {
             defaultQtyReceived = item.qty_remaining || 0;
         } else if (source === 'do') {
-            defaultQtyReceived = item.qty_delivered || 0;
+            defaultQtyReceived = item.qty_ordered || 0;
         }
         
         // Ensure satuan_id is valid (use available satuan IDs: 11, 12, 13, 14, 15)
@@ -1086,9 +1086,13 @@ function showPODetails(data) {
 }
 
 function showDODetails(data) {
+    // Extract DO info from nested structure
+    const doInfo = data.delivery_order || {};
+    const details = data.details || [];
+    
     // Auto-set priority based on DO priority
-    if (data.priority) {
-        var doPriority = data.priority;
+    if (doInfo.priority) {
+        var doPriority = doInfo.priority;
         
         // Set priority dropdown
         $('#priority').val(doPriority).trigger('change');
@@ -1098,18 +1102,18 @@ function showDODetails(data) {
     }
     
     // Update items count badge
-    $('#do-items-count').text(data.details.length + ' items').show();
+    $('#do-items-count').text(details.length + ' items').show();
     
     let html = `
         <div class="row mb-2">
             <div class="col-md-6">
-                <strong>Nomor DO:</strong> ${data.nomor_do}<br>
-                <strong>Status:</strong> <span class="badge bg-success">${data.status}</span><br>
-                <strong>Priority:</strong> <span class="badge bg-info">${data.priority}</span>
+                <strong>Nomor DO:</strong> ${doInfo.nomor_do || 'N/A'}<br>
+                <strong>Status:</strong> <span class="badge bg-success">${doInfo.status || 'N/A'}</span><br>
+                <strong>Priority:</strong> <span class="badge bg-info">${doInfo.priority || 'N/A'}</span>
             </div>
             <div class="col-md-6">
-                <strong>Tanggal DO:</strong> ${new Date(data.tanggal_do).toLocaleDateString('id-ID')}<br>
-                <strong>Total Items:</strong> ${data.details.length} item(s)
+                <strong>Tanggal DO:</strong> ${doInfo.tanggal_do ? new Date(doInfo.tanggal_do).toLocaleDateString('id-ID') : 'N/A'}<br>
+                <strong>Total Items:</strong> ${details.length} item(s)
             </div>
         </div>
         <div class="table-responsive">
@@ -1131,19 +1135,19 @@ function showDODetails(data) {
                 <tbody>
     `;
     
-    data.details.forEach(function(detail, index) {
+    details.forEach(function(detail, index) {
         html += `
             <tr>
                 <td>${index + 1}</td>
-                <td>${detail.nomor_part}</td>
-                <td>${detail.nama_part}</td>
+                <td>${detail.nomor_part || '-'}</td>
+                <td>${detail.nama_part || '-'}</td>
                 <td>${detail.nama_merek || '-'}</td>
-                <td>${detail.qty_ordered}</td>
+                <td>${detail.qty_ordered || 0}</td>
                 <td>${detail.qty_delivered || 0}</td>
                 <td>${detail.qty_remaining || 0}</td>
-                <td>${detail.satuan_nama}</td>
-                <td>${formatNumber(detail.unit_price)}</td>
-                <td>${formatNumber(detail.total_price)}</td>
+                <td>${detail.satuan_nama || 'PCS'}</td>
+                <td>${formatNumber(detail.unit_price || 0)}</td>
+                <td>${formatNumber(detail.total_price || 0)}</td>
             </tr>
         `;
     });

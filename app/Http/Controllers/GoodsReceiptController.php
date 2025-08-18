@@ -107,10 +107,13 @@ class GoodsReceiptController extends Controller
                 return false; // All items fully received
             });
 
-        // Get DOs that can be used for GR creation (approved and delivered DOs to current location)
+        // Get DOs that can be used for GR creation (approved and delivered DOs)
         $deliveryOrders = DeliveryOrder::whereIn('status', [DeliveryOrder::STATUS_APPROVED, DeliveryOrder::STATUS_DELIVERED])
             ->whereDoesntHave('goodsReceipts')
-            ->where('receiving_lokasi_id', Auth::user()->id_lokasi) // DOs delivered to current location
+            ->where(function($query) {
+                $query->where('receiving_lokasi_id', Auth::user()->id_lokasi) // Same location
+                      ->orWhere('receiving_lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
+            })
             ->with(['details.sparepart.satuan', 'orderList', 'purchaseOrder'])
             ->orderBy('created_at', 'desc')
             ->get();
