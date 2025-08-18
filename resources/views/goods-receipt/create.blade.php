@@ -1012,6 +1012,8 @@ function displayPODetails(data) {
                         <th>Nama Part</th>
                         <th>Merek</th>
                         <th>Qty Ordered</th>
+                        <th>Qty Received</th>
+                        <th>Qty Remaining</th>
                         <th>Satuan</th>
                         <th>Unit Price</th>
                         <th>Total Price</th>
@@ -1021,13 +1023,19 @@ function displayPODetails(data) {
     `;
     
     data.details.forEach(function(detail, index) {
+        // Highlight remaining qty if there's remaining
+        const remainingClass = detail.qty_remaining > 0 ? 'table-warning' : '';
+        const remainingText = detail.qty_remaining > 0 ? `<strong class="text-primary">${detail.qty_remaining}</strong>` : '0';
+        
         html += `
-            <tr>
+            <tr class="${remainingClass}">
                 <td>${index + 1}</td>
                 <td>${detail.nomor_part}</td>
                 <td>${detail.nama_part}</td>
                 <td>${detail.nama_merek || '-'}</td>
                 <td>${detail.qty_ordered}</td>
+                <td>${detail.qty_received || 0}</td>
+                <td>${remainingText}</td>
                 <td>${detail.satuan_nama}</td>
                 <td>${formatNumber(detail.unit_price)}</td>
                 <td>${formatNumber(detail.total_price)}</td>

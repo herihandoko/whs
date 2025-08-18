@@ -87,16 +87,28 @@ class GoodsReceiptController extends Controller
      */
     public function create()
     {
-        // Get approved and processed POs that don't have GR yet (same location + cross-location)
+        // Get approved and processed POs that have remaining qty to be received
         $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
-            ->whereDoesntHave('goodsReceipts')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
                       ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
             })
-            ->with(['supplier', 'details.sparepart.satuan'])
+            ->with(['supplier', 'details.sparepart.satuan', 'goodsReceipts.details'])
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->filter(function($po) {
+                // Check if PO has any remaining qty to be received
+                foreach ($po->details as $detail) {
+                    $totalReceived = $po->goodsReceipts->sum(function($gr) use ($detail) {
+                        return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
+                    });
+                    
+                    if ($totalReceived < $detail->qty_ordered) {
+                        return true; // PO has remaining qty
+                    }
+                }
+                return false; // All items fully received
+            });
 
         // Get DOs that can be used for GR creation (approved and delivered DOs to current location)
         $deliveryOrders = DeliveryOrder::whereIn('status', [DeliveryOrder::STATUS_APPROVED, DeliveryOrder::STATUS_DELIVERED])
@@ -170,26 +182,36 @@ class GoodsReceiptController extends Controller
 
                 // Create GR details from PO details
                 foreach ($purchaseOrder->details as $poDetail) {
-                    GoodsReceiptDetail::create([
-                        'goods_receipt_id' => $goodsReceipt->id,
-                        'delivery_order_detail_id' => null,
-                        'purchase_order_detail_id' => $poDetail->id,
-                        'sparepart_id' => $poDetail->sparepart_id,
-                        'nomor_part' => $poDetail->nomor_part,
-                        'nama_part' => $poDetail->nama_part,
-                        'nama_merek' => $poDetail->nama_merek,
-                        'satuan_id' => $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11,
-                        'qty_ordered' => $poDetail->qty_ordered,
-                        'qty_delivered' => 0,
-                        'qty_received' => 0,
-                        'qty_inspected' => 0,
-                        'qty_accepted' => 0,
-                        'qty_rejected' => 0,
-                        'unit_price' => $poDetail->unit_price,
-                        'total_price' => 0,
-                        'inspection_status' => GoodsReceiptDetail::INSPECTION_STATUS_PENDING,
-                        'created_by' => Auth::id(),
-                    ]);
+                    // Calculate total received qty for this detail
+                    $totalReceived = $purchaseOrder->goodsReceipts->sum(function($gr) use ($poDetail) {
+                        return $gr->details->where('purchase_order_detail_id', $poDetail->id)->sum('qty_received');
+                    });
+                    
+                    $remainingQty = $poDetail->qty_ordered - $totalReceived;
+                    
+                    // Only create GR detail if there's remaining qty
+                    if ($remainingQty > 0) {
+                        GoodsReceiptDetail::create([
+                            'goods_receipt_id' => $goodsReceipt->id,
+                            'delivery_order_detail_id' => null,
+                            'purchase_order_detail_id' => $poDetail->id,
+                            'sparepart_id' => $poDetail->sparepart_id,
+                            'nomor_part' => $poDetail->nomor_part,
+                            'nama_part' => $poDetail->nama_part,
+                            'nama_merek' => $poDetail->nama_merek,
+                            'satuan_id' => $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11,
+                            'qty_ordered' => $remainingQty, // Use remaining qty instead of full qty
+                            'qty_delivered' => 0,
+                            'qty_received' => 0,
+                            'qty_inspected' => 0,
+                            'qty_accepted' => 0,
+                            'qty_rejected' => 0,
+                            'unit_price' => $poDetail->unit_price,
+                            'total_price' => 0,
+                            'inspection_status' => GoodsReceiptDetail::INSPECTION_STATUS_PENDING,
+                            'created_by' => Auth::id(),
+                        ]);
+                    }
                 }
 
             } else if ($request->gr_source === 'do') {
@@ -885,10 +907,17 @@ class GoodsReceiptController extends Controller
     public function getPODetails($id)
     {
         try {
-            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier', 'goodsReceipts.details'])
                 ->findOrFail($id);
 
-            $details = $purchaseOrder->details->map(function($detail) {
+            $details = $purchaseOrder->details->map(function($detail) use ($purchaseOrder) {
+                // Calculate total received qty for this detail
+                $totalReceived = $purchaseOrder->goodsReceipts->sum(function($gr) use ($detail) {
+                    return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
+                });
+                
+                $remainingQty = $detail->qty_ordered - $totalReceived;
+                
                 return [
                     'id' => $detail->id,
                     'sparepart_id' => $detail->sparepart_id,
@@ -898,6 +927,8 @@ class GoodsReceiptController extends Controller
                     'satuan_id' => $detail->sparepart->satuan_id ?? 1,
                     'satuan_nama' => $detail->sparepart->satuan->nama_satuan ?? 'PCS',
                     'qty_ordered' => $detail->qty_ordered,
+                    'qty_received' => $totalReceived,
+                    'qty_remaining' => $remainingQty,
                     'unit_price' => $detail->unit_price,
                     'total_price' => $detail->total_price,
                     'keterangan' => $detail->keterangan,
@@ -943,7 +974,6 @@ class GoodsReceiptController extends Controller
             }
 
             $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
-                ->whereDoesntHave('goodsReceipts')
                 ->where(function($query) use ($keyword) {
                     $query->where('nomor_po', 'like', '%' . $keyword . '%')
                           ->orWhere('supplier_name', 'like', '%' . $keyword . '%')
@@ -951,9 +981,22 @@ class GoodsReceiptController extends Controller
                               $q->where('nama_supplier', 'like', '%' . $keyword . '%');
                           });
                 })
-                ->with(['supplier'])
+                ->with(['supplier', 'goodsReceipts.details'])
                 ->limit(20)
-                ->get();
+                ->get()
+                ->filter(function($po) {
+                    // Check if PO has any remaining qty to be received
+                    foreach ($po->details as $detail) {
+                        $totalReceived = $po->goodsReceipts->sum(function($gr) use ($detail) {
+                            return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
+                        });
+                        
+                        if ($totalReceived < $detail->qty_ordered) {
+                            return true; // PO has remaining qty
+                        }
+                    }
+                    return false; // All items fully received
+                });
 
             $results = $purchaseOrders->map(function($po) {
                 return [
