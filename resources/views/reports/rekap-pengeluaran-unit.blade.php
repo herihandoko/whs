@@ -1,0 +1,263 @@
+@extends('layouts.admin')
+
+@section('title', 'Rekap Laporan Pengeluaran Unit')
+
+@section('content')
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Filter Laporan</h4>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <form method="GET" action="{{ route('reports.rekap-pengeluaran-unit') }}">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="start_date">Tanggal Awal</label>
+                                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                                           value="{{ $startDate }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="end_date">Tanggal Akhir</label>
+                                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                                           value="{{ $endDate }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="lokasi_id">Lokasi</label>
+                                    <select class="form-control" id="lokasi_id" name="lokasi_id">
+                                        <option value="">Semua Lokasi</option>
+                                        @foreach($lokasi as $lokasiItem)
+                                            <option value="{{ $lokasiItem->id }}" 
+                                                    {{ $lokasiId == $lokasiItem->id ? 'selected' : '' }}>
+                                                {{ $lokasiItem->lokasi_nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="unit_id">Unit</label>
+                                    <select class="form-control" id="unit_id" name="unit_id">
+                                        <option value="">Semua Unit</option>
+                                        @foreach($units as $unit)
+                                            <option value="{{ $unit->id }}" 
+                                                    {{ $unitId == $unit->id ? 'selected' : '' }}>
+                                                {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="search">Cari (Kode Unit/Nama Unit/Serial Number)</label>
+                                    <input type="text" class="form-control" id="search" name="search" 
+                                           value="{{ $search }}" placeholder="Masukkan kode unit, nama unit, atau serial number...">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>&nbsp;</label>
+                                    <div>
+                                        <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
+                                            <i class="fa fa-search"></i> Filter
+                                        </button>
+                                        <a href="{{ route('reports.rekap-pengeluaran-unit') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                                            <i class="fa fa-refresh"></i> Reset
+                                        </a>
+                                        <a href="{{ route('reports.rekap-pengeluaran-unit.print', request()->query()) }}" 
+                                        class="btn btn-info waves-effect waves-float waves-light" target="_blank">
+                                            <i class="fa fa-print"></i> Print
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Data Rekap Pengeluaran Unit</h4>
+                <div class="heading-elements">
+                    <span class="badge badge-primary">Total: {{ $unitExpenditures->count() }} unit</span>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    @if($unitExpenditures->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Kode Unit</th>
+                                        <th>Nama Unit</th>
+                                        <th>Serial Number</th>
+                                        <th>Lokasi</th>
+                                        <th class="text-right">Jumlah Transaksi</th>
+                                        <th class="text-right">Total Quantity</th>
+                                        <th class="text-right">Total Value</th>
+                                        <th class="text-right">Rata-rata per Transaksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($unitExpenditures as $index => $unit)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $unit->kode_unit }}</td>
+                                        <td>{{ $unit->nama_unit }}</td>
+                                        <td>{{ $unit->serial_number }}</td>
+                                        <td>{{ $unit->lokasi_nama }}</td>
+                                        <td class="text-right">{{ number_format($unit->jumlah_transaksi, 0) }}</td>
+                                        <td class="text-right">{{ number_format($unit->total_quantity, 0) }}</td>
+                                        <td class="text-right">Rp {{ number_format($unit->total_value, 0) }}</td>
+                                        <td class="text-right">Rp {{ number_format($unit->total_value / max($unit->jumlah_transaksi, 1), 0) }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr class="font-weight-bold">
+                                        <td colspan="5" class="text-center">TOTAL</td>
+                                        <td class="text-right">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+                                        <td class="text-right">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
+                                        <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
+                                        <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value') / max($unitExpenditures->sum('jumlah_transaksi'), 1), 0) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    @else
+                        <div class="text-center py-4">
+                            <i class="feather icon-truck" style="font-size: 48px; color: #ccc;"></i>
+                            <h5 class="mt-2">Tidak ada data</h5>
+                            <p class="text-muted">Tidak ada data pengeluaran unit untuk periode yang dipilih.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row">
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card">
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="media d-flex">
+                        <div class="align-self-center">
+                            <i class="feather icon-truck primary font-large-2 float-left"></i>
+                        </div>
+                        <div class="media-body text-right">
+                            <h3>{{ number_format($unitExpenditures->count(), 0) }}</h3>
+                            <span>Total Unit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card">
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="media d-flex">
+                        <div class="align-self-center">
+                            <i class="feather icon-file-text success font-large-2 float-left"></i>
+                        </div>
+                        <div class="media-body text-right">
+                            <h3>{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</h3>
+                            <span>Total Transaksi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card">
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="media d-flex">
+                        <div class="align-self-center">
+                            <i class="feather icon-package warning font-large-2 float-left"></i>
+                        </div>
+                        <div class="media-body text-right">
+                            <h3>{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</h3>
+                            <span>Total Quantity</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 col-12">
+        <div class="card">
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="media d-flex">
+                        <div class="align-self-center">
+                            <i class="feather icon-dollar-sign danger font-large-2 float-left"></i>
+                        </div>
+                        <div class="media-body text-right">
+                            <h3>Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</h3>
+                            <span>Total Value</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Initialize date pickers
+    $('#start_date, #end_date').on('change', function() {
+        // Ensure end date is not before start date
+        if ($('#start_date').val() && $('#end_date').val()) {
+            if ($('#end_date').val() < $('#start_date').val()) {
+                Swal.fire('Error', 'Tanggal akhir tidak boleh sebelum tanggal awal', 'error');
+                $('#end_date').val($('#start_date').val());
+            }
+        }
+    });
+
+    // Auto-submit form when filters change
+    $('#lokasi_id, #unit_id').on('change', function() {
+        $(this).closest('form').submit();
+    });
+
+    // Show loading when form is submitted
+    $('form').on('submit', function() {
+        Swal.fire({
+            title: 'Loading...',
+            text: 'Memproses data laporan',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    });
+});
+</script>
+@endpush

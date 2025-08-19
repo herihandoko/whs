@@ -128,6 +128,35 @@ class PurchaseOrderController extends Controller
             $query->where('priority', $request->priority);
         }
 
+        // Filter by type (inventory/non-inventory/mixed)
+        if ($request->filled('type')) {
+            $type = $request->type;
+            
+            switch ($type) {
+                case 'inventory':
+                    $query->whereDoesntHave('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    });
+                    break;
+                case 'non_inventory':
+                    $query->whereDoesntHave('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    });
+                    break;
+                case 'mixed':
+                    $query->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', true);
+                    })->whereHas('details', function($q) {
+                        $q->where('is_non_inventory', false);
+                    });
+                    break;
+            }
+        }
+
         // Filter by supplier
         if ($request->filled('supplier_id')) {
             $query->where('supplier_id', $request->supplier_id);
@@ -322,7 +351,7 @@ class PurchaseOrderController extends Controller
             'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
             'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
-            'details.*.qty_requested' => 'required|integer|min:1',
+            'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
@@ -762,7 +791,7 @@ class PurchaseOrderController extends Controller
             'details.*.nama_part' => $isOthers ? 'required|string|max:255' : 'nullable|string|max:255',
             'details.*.nama_merek' => $isOthers ? 'required|string|max:100' : 'nullable|string|max:100',
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
-            'details.*.qty_requested' => 'required|integer|min:1',
+            'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
             'details.*.keterangan' => 'nullable|string',
@@ -1353,6 +1382,87 @@ class PurchaseOrderController extends Controller
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Show revision form
+     */
+    public function showRevisionForm(PurchaseOrder $purchaseOrder)
+    {
+        if (!$purchaseOrder->canBeRevised()) {
+            return redirect()->back()
+                ->with('error', 'Purchase Order ini tidak dapat direvisi.');
+        }
+
+        return view('purchase-order.revision-form', compact('purchaseOrder'));
+    }
+
+    /**
+     * Create revision
+     */
+    public function createRevision(Request $request, PurchaseOrder $purchaseOrder)
+    {
+        try {
+            $request->validate([
+                'revision_reason' => 'required|string|max:500',
+                'details' => 'required|array'
+            ]);
+
+            if (!$purchaseOrder->canBeRevised()) {
+                return redirect()->back()
+                    ->with('error', 'Purchase Order ini tidak dapat direvisi.');
+            }
+
+            // Prepare updated details
+            $updatedDetails = [];
+            foreach ($request->details as $detailId => $detailData) {
+                $originalDetail = $purchaseOrder->details()->find($detailId);
+                if ($originalDetail) {
+                    $changes = [];
+                    
+                    // Check if qty_ordered changed
+                    if (isset($detailData['qty_ordered']) && $detailData['qty_ordered'] != $originalDetail->qty_ordered) {
+                        $changes['qty_ordered'] = (int) $detailData['qty_ordered'];
+                    }
+                    
+                    // Check if unit_price changed
+                    if (isset($detailData['unit_price']) && $detailData['unit_price'] != $originalDetail->unit_price) {
+                        $changes['unit_price'] = (float) $detailData['unit_price'];
+                    }
+                    
+                    if (!empty($changes)) {
+                        $updatedDetails[$detailId] = $changes;
+                    }
+                }
+            }
+
+            if (empty($updatedDetails)) {
+                return redirect()->back()
+                    ->with('error', 'Tidak ada perubahan yang dilakukan.');
+            }
+
+            // Create revision
+            $purchaseOrder->createRevision($request->revision_reason, $updatedDetails);
+            
+            return redirect()->route('purchase-order.show', $purchaseOrder->id)
+                ->with('success', 'Revisi Purchase Order berhasil dibuat.');
+                
+        } catch (\Exception $e) {
+            Log::error('Error creating PO revision: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->with('error', 'Terjadi kesalahan saat membuat revisi Purchase Order.');
+        }
+    }
+
+    /**
+     * Show revision history
+     */
+    public function revisionHistory(PurchaseOrder $purchaseOrder)
+    {
+        $revisions = $purchaseOrder->revisionHistory()->orderBy('revisi_no', 'desc')->get();
+        
+        return view('purchase-order.revision-history', compact('purchaseOrder', 'revisions'));
     }
 
     /**

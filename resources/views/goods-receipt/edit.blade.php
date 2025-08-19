@@ -3,7 +3,67 @@
 @section('title', 'Edit Goods Receipt')
 
 @push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
 <style>
+    .select2-container--bootstrap-5 .select2-selection {
+        height: 38px;
+        border: 1px solid #dce7f1;
+        border-radius: 0.375rem;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        line-height: 36px;
+        padding-left: 12px;
+        color: #6e6b7b;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+    .select2-dropdown {
+        border: 1px solid #dce7f1;
+        border-radius: 0.375rem;
+        box-shadow: 0 0.5rem 1.5rem 0.5rem rgba(0, 0, 0, 0.075);
+    }
+    .select2-results__option {
+        padding: 8px 12px;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    .select2-results__option:last-child {
+        border-bottom: none;
+    }
+    .select2-results__option--highlighted[aria-selected] {
+        background-color: #7367f0;
+        color: white;
+    }
+    .select2-results__option[aria-selected=true] {
+        background-color: #f8f9fa;
+    }
+    .select2-search__field {
+        border: 1px solid #dce7f1 !important;
+        border-radius: 0.375rem !important;
+        padding: 8px 12px !important;
+    }
+    .select2-search__field:focus {
+        border-color: #7367f0 !important;
+        box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25) !important;
+    }
+    
+    /* Custom styling for PO/DO info card */
+    .source-info-card {
+        background: #f8f9fa;
+        color: #212529;
+        border: 1px solid #dce7f1;
+        border-radius: 0.5rem;
+    }
+    .source-info-card .alert-info {
+        background: transparent;
+        border: none;
+        color: #212529;
+    }
+    .source-info-card strong {
+        color: #495057;
+    }
+    
     /* Priority dropdown styling */
     #priority option.priority-normal {
         background-color: #e3f2fd;
@@ -85,16 +145,15 @@
                 <form action="{{ route('goods-receipt.update', $goodsReceipt) }}" method="POST" id="gr-form">
                     @csrf
                     @method('PUT')
-                    <input type="hidden" name="_debug" value="1">
                     
-                    <!-- Workflow Information (Read-only) -->
+                    <!-- Source Information (Read-only) -->
                     <div class="row mb-3">
                         <div class="col-12">
                             <h6 class="mb-2">
                                 <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
                                 Informasi Sumber Goods Receipt
                             </h6>
-                            <div class="alert alert-info">
+                            <div class="alert alert-info source-info-card">
                                 @if($goodsReceipt->delivery_order_id)
                                     <strong>Sumber: Delivery Order</strong><br>
                                     <small>Delivery Order: {{ $goodsReceipt->deliveryOrder->nomor_do ?? 'N/A' }} - {{ $goodsReceipt->deliveryOrder->sendingLokasi->lokasi_nama ?? 'N/A' }} → {{ $goodsReceipt->deliveryOrder->receivingLokasi->lokasi_nama ?? 'N/A' }}</small>
@@ -249,81 +308,219 @@
                         </div>
                     </div>
 
-                    <!-- Items Table -->
-                    <div class="row mb-3">
+                    <!-- Source Details Preview -->
+                    <div class="row mt-2">
                         <div class="col-12">
-                            <h6 class="mb-2">
-                                <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
-                                Detail Items dari {{ $goodsReceipt->delivery_order_id ? 'Delivery Order' : 'Purchase Order' }}
-                            </h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered" id="items-table">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th width="5%">No</th>
-                                            <th width="15%">Nomor Part</th>
-                                            <th width="25%">Nama Part</th>
-                                            <th width="10%">Merek</th>
-                                            <th width="8%">Satuan</th>
-                                            <th width="10%">Qty Ordered</th>
-                                            <th width="10%">Qty Received</th>
-                                            <th width="10%">Qty Accepted</th>
-                                            <th width="7%">Unit Price</th>
-                                            <th width="10%">Total Price</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($goodsReceipt->details as $index => $detail)
-                                        <tr>
-                                            <td class="text-center">{{ $index + 1 }}</td>
-                                            <td>{{ $detail->nomor_part }}</td>
-                                            <td>{{ $detail->nama_part }}</td>
-                                            <td>{{ $detail->nama_merek }}</td>
-                                            <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
-                                            <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
-                                            <td class="text-center">
-                                                <input type="number" class="form-control form-control-sm text-center" 
-                                                       name="details[{{ $detail->id }}][qty_received]" 
-                                                       value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}" 
-                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
-                                            </td>
-                                            <td class="text-center">
-                                                <input type="number" class="form-control form-control-sm text-center" 
-                                                       name="details[{{ $detail->id }}][qty_accepted]" 
-                                                       value="{{ old('details.' . $detail->id . '.qty_accepted', $detail->qty_accepted) }}" 
-                                                       min="0" max="{{ $detail->qty_ordered }}" step="1">
-                                            </td>
-                                            <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
-                                            <td class="text-end">{{ number_format($detail->total_price, 0) }}</td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-list"></i> Detail Items dari {{ $goodsReceipt->delivery_order_id ? 'Delivery Order' : 'Purchase Order' }}
+                                        <span class="badge bg-primary">{{ $goodsReceipt->details->count() }} items</span>
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    @if($goodsReceipt->delivery_order_id)
+                                        <!-- DO Details -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-6">
+                                                <strong>Nomor DO:</strong> {{ $goodsReceipt->deliveryOrder->nomor_do ?? 'N/A' }}<br>
+                                                <strong>Status:</strong> <span class="badge bg-success">{{ $goodsReceipt->deliveryOrder->status ?? 'N/A' }}</span><br>
+                                                <strong>Priority:</strong> <span class="badge bg-info">{{ $goodsReceipt->deliveryOrder->priority ?? 'N/A' }}</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Tanggal DO:</strong> {{ $goodsReceipt->deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($goodsReceipt->deliveryOrder->tanggal_do)->format('d/m/Y') : 'N/A' }}<br>
+                                                <strong>Total Items:</strong> {{ $goodsReceipt->details->count() }} item(s)
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- DO Items Table -->
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>No</th>
+                                                        <th>Nomor Part</th>
+                                                        <th>Nama Part</th>
+                                                        <th>Merek</th>
+                                                        <th>Qty Ordered</th>
+                                                        <th>Qty Delivered</th>
+                                                        <th>Qty Remaining</th>
+                                                        <th>Satuan</th>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <th>Unit Price</th>
+                                                            <th>Total Price</th>
+                                                        @endif
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($goodsReceipt->details as $index => $detail)
+                                                    <tr>
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <td>{{ $detail->nomor_part }}</td>
+                                                        <td>{{ $detail->nama_part }}</td>
+                                                        <td>{{ $detail->nama_merek ?: '-' }}</td>
+                                                        <td>{{ $detail->qty_ordered }}</td>
+                                                        <td>{{ $detail->qty_delivered ?: 0 }}</td>
+                                                        <td>{{ ($detail->qty_ordered - ($detail->qty_delivered ?: 0)) }}</td>
+                                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td>{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @endif
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @elseif($goodsReceipt->purchase_order_id)
+                                        <!-- PO Details -->
+                                        <div class="row mb-2">
+                                            <div class="col-md-6">
+                                                <strong>Nomor PO:</strong> {{ $goodsReceipt->purchaseOrder->nomor_po ?? 'N/A' }}<br>
+                                                <strong>Status:</strong> <span class="badge bg-success">{{ $goodsReceipt->purchaseOrder->status ?? 'N/A' }}</span><br>
+                                                <strong>Supplier:</strong> {{ $goodsReceipt->purchaseOrder->supplier_name ?? 'N/A' }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Tanggal PO:</strong> {{ $goodsReceipt->purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($goodsReceipt->purchaseOrder->tanggal_po)->format('d/m/Y') : 'N/A' }}<br>
+                                                <strong>Total Items:</strong> {{ $goodsReceipt->details->count() }} item(s)
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- PO Items Table -->
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>No</th>
+                                                        <th>Nomor Part</th>
+                                                        <th>Nama Part</th>
+                                                        <th>Merek</th>
+                                                        <th>Qty Ordered</th>
+                                                        <th>Qty Received</th>
+                                                        <th>Qty Remaining</th>
+                                                        <th>Satuan</th>
+                                                        <th>Unit Price</th>
+                                                        <th>Total Price</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($goodsReceipt->details as $index => $detail)
+                                                    <tr>
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <td>{{ $detail->nomor_part }}</td>
+                                                        <td>{{ $detail->nama_part }}</td>
+                                                        <td>{{ $detail->nama_merek ?: '-' }}</td>
+                                                        <td>{{ $detail->qty_ordered }}</td>
+                                                        <td>{{ $detail->qty_received }}</td>
+                                                        <td>{{ ($detail->qty_ordered - $detail->qty_received) }}</td>
+                                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td>{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td>{{ number_format($detail->total_price, 0) }}</td>
+                                                        @endif
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Remarks -->
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <label for="remarks" class="form-label">Remarks</label>
-                                <textarea class="form-control" id="remarks" name="remarks" rows="3">{{ old('remarks', $goodsReceipt->remarks) }}</textarea>
+                    <!-- GR Items Form (Editable) -->
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-edit"></i> Form Penerimaan Barang
+                                        <span class="badge bg-success">{{ $goodsReceipt->details->count() }} items</span>
+                                    </h5>
+                                    <small class="text-muted">Edit quantity yang diterima untuk setiap item</small>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th width="5%">No</th>
+                                                    <th width="15%">Nomor Part</th>
+                                                    <th width="20%">Nama Part</th>
+                                                    <th width="10%">Merek</th>
+                                                    <th width="8%">Satuan</th>
+                                                    <th width="10%">Qty Ordered</th>
+                                                    <th width="10%">Qty Received</th>
+                                                    @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                        <th width="7%">Unit Price</th>
+                                                        <th width="10%">Total Price</th>
+                                                    @endif
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if($goodsReceipt->details->count() > 0)
+                                                    @foreach($goodsReceipt->details as $index => $detail)
+                                                    <tr>
+                                                        <td class="text-center">{{ $index + 1 }}</td>
+                                                        <td>{{ $detail->nomor_part }}</td>
+                                                        <td>{{ $detail->nama_part }}</td>
+                                                        <td>{{ $detail->nama_merek }}</td>
+                                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
+                                                        <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
+                                                        <td class="text-center">
+                                                            <input type="number" 
+                                                                   class="form-control form-control-sm text-center qty-received-input" 
+                                                                   name="details[{{ $detail->id }}][qty_received]" 
+                                                                   value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}" 
+                                                                   min="0" 
+                                                                   max="{{ $detail->qty_ordered }}" 
+                                                                   step="1"
+                                                                   data-item-id="{{ $detail->id }}"
+                                                                   data-unit-price="{{ $detail->unit_price }}"
+                                                                   required>
+                                                            <input type="hidden" name="details[{{ $detail->id }}][unit_price]" value="{{ $detail->unit_price }}">
+                                                        </td>
+                                                        @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                            <td class="text-end">{{ number_format($detail->unit_price, 0) }}</td>
+                                                            <td class="text-end item-total-price" data-item-id="{{ $detail->id }}">
+                                                                {{ number_format($detail->qty_received * $detail->unit_price, 0) }}
+                                                            </td>
+                                                        @endif
+                                                    </tr>
+                                                    @endforeach
+                                                @else
+                                                    <tr>
+                                                        <td colspan="9" class="text-center text-muted">
+                                                            <i class="fas fa-info-circle"></i> Tidak ada detail items yang ditemukan
+                                                        </td>
+                                                    </tr>
+                                                @endif
+                                            </tbody>
+                                            <tfoot class="table-light">
+                                                <tr>
+                                                    <td colspan="{{ auth()->user()->roles->where('name', 'site')->count() ? '7' : '7' }}" class="text-end"><strong>Total Amount:</strong></td>
+                                                    @if(!auth()->user()->roles->where('name', 'site')->count())
+                                                        <td colspan="2" class="text-end"><strong id="gr-total-amount">{{ number_format($goodsReceipt->total_amount, 0) }}</strong></td>
+                                                    @endif
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit Buttons -->
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="d-flex justify-content-left">
-                                <button type="submit" name="action_type" value="update" class="btn btn-secondary me-2">
-                                    <i class="fas fa-save"></i> Simpan Perubahan
-                                </button>
-                                <button type="submit" name="action_type" value="submit" class="btn btn-primary">
-                                    <i class="fas fa-paper-plane"></i> Submit Goods Receipt
-                                </button>
-                            </div>
+                    <div class="row mt-3">
+                        <div class="col-12 text-left">
+                            <button type="submit" name="action_type" value="update" class="btn btn-secondary me-2">
+                                <i class="fas fa-save"></i> Simpan Perubahan
+                            </button>
+                            <button type="submit" name="action_type" value="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Submit Goods Receipt
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -333,167 +530,62 @@
 </div>
 @endsection
 
-@push('styles')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
-@endpush
-
-@push('scripts')
+@push('js')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize Select2
-        $('.select2').select2({
-            theme: 'bootstrap-5',
-            width: '100%',
-            placeholder: function() {
-                return $(this).data('placeholder') || 'Pilih opsi...';
-            }
+$(document).ready(function() {
+    // Initialize Select2
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: function() {
+            return $(this).data('placeholder');
+        }
+    });
+    
+    // Number formatting function
+    function formatNumber(number) {
+        try {
+            return new Intl.NumberFormat('id-ID').format(number);
+        } catch (error) {
+            return number || '0';
+        }
+    }
+    
+    // Real-time total calculation for items
+    $(document).on('input', '.qty-received-input', function() {
+        var itemId = $(this).data('item-id');
+        var unitPrice = parseFloat($(this).data('unit-price')) || 0;
+        var qtyReceived = parseInt($(this).val()) || 0;
+
+        var totalPrice = qtyReceived * unitPrice;
+        var $itemTotalPrice = $('.item-total-price[data-item-id="' + itemId + '"]');
+        $itemTotalPrice.text(formatNumber(totalPrice));
+
+        // Recalculate grand total
+        var grandTotal = 0;
+        $('.item-total-price').each(function() {
+            var itemTotal = $(this).text().replace(/[^\d]/g, '');
+            grandTotal += parseInt(itemTotal) || 0;
         });
+        $('#gr-total-amount').text(formatNumber(grandTotal));
+    });
 
-        // Form validation with SweetAlert2
-        $('#gr-form').on('submit', function(e) {
-            console.log('Form submitting...');
-            console.log('Form data:', $(this).serialize());
-            
-            // Get the clicked button
-            var actionType = e.submitter ? e.submitter.value : 'update';
-            console.log('Action type:', actionType);
-            
-            // Check if all required fields are filled
-            var requiredFields = $(this).find('[required]');
-            var missingFields = [];
-            
-            requiredFields.each(function() {
-                if (!$(this).val()) {
-                    missingFields.push($(this).attr('name'));
-                }
-            });
-            
-            if (missingFields.length > 0) {
-                console.error('Missing required fields:', missingFields);
-                Swal.fire({
-                    title: 'Error Validasi!',
-                    text: 'Mohon lengkapi field yang wajib diisi: ' + missingFields.join(', '),
-                    icon: 'error',
-                    confirmButtonColor: '#d33',
-                    confirmButtonText: 'OK'
-                });
-                e.preventDefault();
-                return false;
-            }
-            
-            // Show confirmation based on action type
-            if (actionType === 'submit') {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Konfirmasi Submit',
-                    text: 'Apakah Anda yakin ingin submit Goods Receipt ini?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya, Submit!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Show loading state
-                        $('button[name="action_type"][value="submit"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
-                        // Submit form
-                        $('#gr-form')[0].submit();
-                    }
-                });
-                return false;
-            } else {
-                // Show loading state for update
-                $('button[name="action_type"][value="update"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
-            }
-            
-            console.log('Form validation passed, submitting...');
-        });
-
-        // Priority selection handler
-        $('#priority').change(function() {
-            var selectedPriority = $(this).val();
-            var $priorityContainer = $(this).closest('.mb-3');
-            
-            // Remove existing badge
-            $priorityContainer.find('.priority-display').remove();
-            
-            if (selectedPriority) {
-                var badgeClass = selectedPriority === 'urgent' ? 'urgent' : 'normal';
-                var badgeText = selectedPriority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
-                
-                var $badge = $('<div class="priority-display mt-2">' +
-                    '<span class="priority-badge ' + badgeClass + '">' + badgeText + '</span>' +
-                '</div>');
-                
-                $priorityContainer.append($badge);
-            }
-        });
-
-        // Display SweetAlert2 for backend errors and success messages
-        @if($errors->any())
-            Swal.fire({
-                title: 'Error Validasi!',
-                html: `
-                    <div class="text-left">
-                        <p>Mohon perbaiki error berikut:</p>
-                        <ul class="text-left">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                `,
-                icon: 'error',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        @if(session('success'))
-            Swal.fire({
-                title: 'Berhasil!',
-                text: '{{ session('success') }}',
-                icon: 'success',
-                confirmButtonColor: '#28a745',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        @if(session('error'))
-            Swal.fire({
-                title: 'Error!',
-                text: '{{ session('error') }}',
-                icon: 'error',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK'
-            });
-        @endif
-
-        // Show priority badge on page load if priority is already selected
-        $(document).ready(function() {
-            var currentPriority = $('#priority').val();
-            
-            // Handle supplier field based on GR source
-            var grSource = '{{ $goodsReceipt->delivery_order_id ? "do" : "po" }}';
-            if (grSource === 'do') {
-                $('#supplier_id').prop('required', false);
-                $('#supplier_required').hide();
-                $('#supplier_note').text('*Tidak diperlukan untuk GR dari Delivery Order');
-            } else {
-                $('#supplier_id').prop('required', true);
-                $('#supplier_required').show();
-                $('#supplier_note').text('*Hanya diperlukan untuk GR dari Purchase Order');
-            }
-            if (currentPriority) {
-                $('#priority').trigger('change');
+    // Form validation
+    $('#gr-form').submit(function(e) {
+        var hasValidInput = false;
+        $('.qty-received-input').each(function() {
+            if (parseInt($(this).val()) > 0) {
+                hasValidInput = true;
             }
         });
         
-
+        if (!hasValidInput) {
+            e.preventDefault();
+            alert('Minimal harus ada 1 item dengan Qty Received yang diisi!');
+            return false;
+        }
     });
+});
 </script>
 @endpush 

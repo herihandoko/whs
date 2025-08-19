@@ -3,23 +3,9 @@
 @section('title', 'Purchase Invoice Detail')
 
 @push('styles')
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
-    .info-row {
-        margin-bottom: 0.5rem;
-    }
-    .info-label {
-        font-weight: 600;
-        color: #495057;
-        min-width: 150px;
-        display: inline-block;
-    }
-    .info-value {
-        color: #212529;
-    }
-    .amount-text {
-        font-weight: 600;
-        color: #2c3e50;
-    }
     .status-badge {
         font-size: 0.875rem;
         padding: 0.375rem 0.75rem;
@@ -43,25 +29,8 @@
 @endpush
 
 @section('content')
-<div class="app-content content">
-    <div class="content-wrapper">
-        <div class="content-header row">
-            <div class="content-header-left col-md-6 col-12 mb-2">
-                <h3 class="content-header-title">Purchase Invoice Detail</h3>
-            </div>
-            <div class="content-header-right col-md-6 col-12">
-                <div class="breadcrumbs-top float-md-right">
-                    <div class="breadcrumb-wrapper mr-1">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-                            <li class="breadcrumb-item"><a href="{{ route('purchase-invoice.index') }}">Purchase Invoice</a></li>
-                            <li class="breadcrumb-item active">Detail</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+<div class="row">
+    <div class="col-12">
         <div class="content-body">
             <!-- Invoice Header -->
             <div class="row">
@@ -86,79 +55,137 @@
                             </div>
                         </div>
                         <div class="card-body">
+                            <!-- Header Information -->
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="info-row">
-                                        <span class="info-label">Nomor Invoice:</span>
-                                        <span class="info-value"><strong>{{ $purchaseInvoice->nomor_invoice }}</strong></span>
-                                    </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Status:</span>
-                                        <span class="info-value">
-                                            <span class="badge {{ $purchaseInvoice->status_badge_class }} status-badge">
-                                                {{ $purchaseInvoice->status_label }}
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Tanggal Invoice:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->tanggal_invoice ? $purchaseInvoice->tanggal_invoice->format('d/m/Y') : '-' }}</span>
-                                    </div>
-                                    @if($purchaseInvoice->tanggal_pembayaran)
-                                    <div class="info-row">
-                                        <span class="info-label">Tanggal Pembayaran:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->tanggal_pembayaran->format('d/m/Y') }}</span>
-                                    </div>
-                                    @endif
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td width="30%"><strong>Nomor Invoice:</strong></td>
+                                            <td><strong>{{ $purchaseInvoice->nomor_invoice }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Status:</strong></td>
+                                            <td>
+                                                <span class="badge {{ $purchaseInvoice->status_badge_class }} status-badge">
+                                                    {{ $purchaseInvoice->status_label }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Tanggal Invoice:</strong></td>
+                                            <td>{{ $purchaseInvoice->tanggal_invoice ? $purchaseInvoice->tanggal_invoice->format('d/m/Y') : '-' }}</td>
+                                        </tr>
+                                        @if($purchaseInvoice->tanggal_pembayaran)
+                                        <tr>
+                                            <td><strong>Tanggal Pembayaran:</strong></td>
+                                            <td>{{ $purchaseInvoice->tanggal_pembayaran->format('d/m/Y') }}</td>
+                                        </tr>
+                                        @endif
+                                        <tr>
+                                            <td><strong>Supplier:</strong></td>
+                                            <td>{{ $purchaseInvoice->supplier_name }}</td>
+                                        </tr>
+                                        @if($purchaseInvoice->supplier_address)
+                                        <tr>
+                                            <td><strong>Alamat:</strong></td>
+                                            <td>{{ $purchaseInvoice->supplier_address }}</td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->supplier_phone)
+                                        <tr>
+                                            <td><strong>Telepon:</strong></td>
+                                            <td>{{ $purchaseInvoice->supplier_phone }}</td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->supplier_email)
+                                        <tr>
+                                            <td><strong>Email:</strong></td>
+                                            <td>{{ $purchaseInvoice->supplier_email }}</td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->sending_lokasi_id && $purchaseInvoice->receiving_lokasi_id)
+                                        <tr>
+                                            <td><strong>Route:</strong></td>
+                                            <td>
+                                                <span class="badge bg-info">
+                                                    {{ $purchaseInvoice->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
+                                                    <i class="fas fa-arrow-right"></i> 
+                                                    {{ $purchaseInvoice->receivingLokasi->lokasi_nama ?? 'Unknown' }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        @endif
+                                    </table>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="info-row">
-                                        <span class="info-label">Supplier:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->supplier_name }}</span>
-                                    </div>
-                                    @if($purchaseInvoice->supplier_address)
-                                    <div class="info-row">
-                                        <span class="info-label">Alamat:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->supplier_address }}</span>
-                                    </div>
-                                    @endif
-                                    @if($purchaseInvoice->supplier_phone)
-                                    <div class="info-row">
-                                        <span class="info-label">Telepon:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->supplier_phone }}</span>
-                                    </div>
-                                    @endif
-                                    @if($purchaseInvoice->supplier_email)
-                                    <div class="info-row">
-                                        <span class="info-label">Email:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->supplier_email }}</span>
-                                    </div>
-                                    @endif
-                                    @if($purchaseInvoice->sending_lokasi_id && $purchaseInvoice->receiving_lokasi_id)
-                                    <div class="info-row">
-                                        <span class="info-label">Route:</span>
-                                        <span class="info-value">
-                                            <span class="badge bg-info">
-                                                {{ $purchaseInvoice->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
-                                                <i class="fas fa-arrow-right"></i> 
-                                                {{ $purchaseInvoice->receivingLokasi->lokasi_nama ?? 'Unknown' }}
-                                            </span>
-                                        </span>
-                                    </div>
-                                    @endif
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td width="30%"><strong>Priority:</strong></td>
+                                            <td>
+                                                <span class="badge {{ $purchaseInvoice->priority_badge_class }} priority-badge">
+                                                    {{ $purchaseInvoice->priority_label }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Tanggal Jatuh Tempo:</strong></td>
+                                            <td>{{ $purchaseInvoice->tanggal_jatuh_tempo ? $purchaseInvoice->tanggal_jatuh_tempo->format('d/m/Y') : '-' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Subtotal:</strong></td>
+                                            <td><strong>Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Discount:</strong></td>
+                                            <td>
+                                                {{ $purchaseInvoice->discount_percentage }}% 
+                                                (Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }})
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Tax:</strong></td>
+                                            <td>
+                                                {{ $purchaseInvoice->tax_percentage }}% 
+                                                (Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }})
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Total Amount:</strong></td>
+                                            <td><strong>Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Paid Amount:</strong></td>
+                                            <td><strong>Rp {{ number_format($purchaseInvoice->paid_amount, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Remaining Amount:</strong></td>
+                                            <td><strong>Rp {{ number_format($purchaseInvoice->remaining_amount, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Created By:</strong></td>
+                                            <td>{{ $purchaseInvoice->creator ? $purchaseInvoice->creator->name : '-' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Created At:</strong></td>
+                                            <td>{{ $purchaseInvoice->created_at->format('d/m/Y H:i') }}</td>
+                                        </tr>
+                                        @if($purchaseInvoice->keterangan)
+                                        <tr>
+                                            <td><strong>Keterangan:</strong></td>
+                                            <td>{{ $purchaseInvoice->keterangan }}</td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->remarks)
+                                        <tr>
+                                            <td><strong>Remarks:</strong></td>
+                                            <td>{{ $purchaseInvoice->remarks }}</td>
+                                        </tr>
+                                        @endif
+                                    </table>
                                 </div>
                             </div>
                             
-                            @if($purchaseInvoice->keterangan)
-                            <div class="row mt-3">
-                                <div class="col-12">
-                                    <div class="info-row">
-                                        <span class="info-label">Keterangan:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->keterangan }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
+
                         </div>
                     </div>
                 </div>
@@ -172,46 +199,40 @@
                             <h4 class="card-title">Related Documents</h4>
                         </div>
                         <div class="card-body">
-                            <div class="row">
+                            <table class="table table-borderless">
                                 @if($purchaseInvoice->purchaseOrder)
-                                <div class="col-md-4">
-                                    <div class="info-row">
-                                        <span class="info-label">Purchase Order:</span>
-                                        <span class="info-value">
-                                            <a href="{{ route('purchase-order.show', $purchaseInvoice->purchaseOrder->id) }}" target="_blank">
-                                                {{ $purchaseInvoice->purchaseOrder->nomor_po }}
-                                            </a>
-                                        </span>
-                                    </div>
-                                </div>
+                                <tr>
+                                    <td width="20%"><strong>Purchase Order:</strong></td>
+                                    <td>
+                                        <a href="{{ route('purchase-order.show', $purchaseInvoice->purchaseOrder->id) }}" target="_blank" class="text-info">
+                                            {{ $purchaseInvoice->purchaseOrder->nomor_po }}
+                                        </a>
+                                    </td>
+                                </tr>
                                 @endif
                                 
                                 @if($purchaseInvoice->deliveryOrder)
-                                <div class="col-md-4">
-                                    <div class="info-row">
-                                        <span class="info-label">Delivery Order:</span>
-                                        <span class="info-value">
-                                            <a href="{{ route('delivery-order.show', $purchaseInvoice->deliveryOrder->id) }}" target="_blank">
-                                                {{ $purchaseInvoice->deliveryOrder->nomor_do }}
-                                            </a>
-                                        </span>
-                                    </div>
-                                </div>
+                                <tr>
+                                    <td><strong>Delivery Order:</strong></td>
+                                    <td>
+                                        <a href="{{ route('delivery-order.show', $purchaseInvoice->deliveryOrder->id) }}" target="_blank" class="text-info">
+                                            {{ $purchaseInvoice->deliveryOrder->nomor_do }}
+                                        </a>
+                                    </td>
+                                </tr>
                                 @endif
                                 
                                 @if($purchaseInvoice->goodsReceipt)
-                                <div class="col-md-4">
-                                    <div class="info-row">
-                                        <span class="info-label">Goods Receipt:</span>
-                                        <span class="info-value">
-                                            <a href="{{ route('goods-receipt.show', $purchaseInvoice->goodsReceipt->id) }}" target="_blank">
-                                                {{ $purchaseInvoice->goodsReceipt->nomor_gr }}
-                                            </a>
-                                        </span>
-                                    </div>
-                                </div>
+                                <tr>
+                                    <td><strong>Goods Receipt:</strong></td>
+                                    <td>
+                                        <a href="{{ route('goods-receipt.show', $purchaseInvoice->goodsReceipt->id) }}" target="_blank" class="text-info">
+                                            {{ $purchaseInvoice->goodsReceipt->nomor_gr }}
+                                        </a>
+                                    </td>
+                                </tr>
                                 @endif
-                            </div>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -225,54 +246,50 @@
                             <h4 class="card-title">Financial Information</h4>
                         </div>
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="info-row">
-                                        <span class="info-label">Subtotal:</span>
-                                        <span class="info-value amount-text">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</span>
-                                    </div>
-                                    @if($purchaseInvoice->discount_amount > 0)
-                                    <div class="info-row">
-                                        <span class="info-label">Discount ({{ $purchaseInvoice->discount_percentage }}%):</span>
-                                        <span class="info-value amount-text">- Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</span>
-                                    </div>
-                                    @endif
-                                    @if($purchaseInvoice->tax_amount > 0)
-                                    <div class="info-row">
-                                        <span class="info-label">Tax ({{ $purchaseInvoice->tax_percentage }}%):</span>
-                                        <span class="info-value amount-text">+ Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</span>
-                                    </div>
-                                    @endif
-                                    <div class="info-row">
-                                        <span class="info-label">Total Amount:</span>
-                                        <span class="info-value amount-text"><strong>Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info-row">
-                                        <span class="info-label">Paid Amount:</span>
-                                        <span class="info-value amount-text">Rp {{ number_format($purchaseInvoice->paid_amount, 0, ',', '.') }}</span>
-                                    </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Remaining Amount:</span>
-                                        <span class="info-value amount-text {{ $purchaseInvoice->remaining_amount > 0 ? 'text-danger' : 'text-success' }}">
-                                            Rp {{ number_format($purchaseInvoice->remaining_amount, 0, ',', '.') }}
-                                        </span>
-                                    </div>
-                                    @if($purchaseInvoice->payment_method)
-                                    <div class="info-row">
-                                        <span class="info-label">Payment Method:</span>
-                                        <span class="info-value">{{ ucfirst(str_replace('_', ' ', $purchaseInvoice->payment_method)) }}</span>
-                                    </div>
-                                    @endif
-                                    @if($purchaseInvoice->payment_reference)
-                                    <div class="info-row">
-                                        <span class="info-label">Payment Reference:</span>
-                                        <span class="info-value">{{ $purchaseInvoice->payment_reference }}</span>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td width="20%"><strong>Subtotal:</strong></td>
+                                    <td><strong>Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</strong></td>
+                                </tr>
+                                @if($purchaseInvoice->discount_amount > 0)
+                                <tr>
+                                    <td><strong>Discount ({{ $purchaseInvoice->discount_percentage }}%):</strong></td>
+                                    <td class="text-danger">- Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                @if($purchaseInvoice->tax_amount > 0)
+                                <tr>
+                                    <td><strong>Tax ({{ $purchaseInvoice->tax_percentage }}%):</strong></td>
+                                    <td class="text-success">+ Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <td><strong>Total Amount:</strong></td>
+                                    <td><strong>Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Paid Amount:</strong></td>
+                                    <td>Rp {{ number_format($purchaseInvoice->paid_amount, 0, ',', '.') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Remaining Amount:</strong></td>
+                                    <td class="{{ $purchaseInvoice->remaining_amount > 0 ? 'text-danger' : 'text-success' }}">
+                                        <strong>Rp {{ number_format($purchaseInvoice->remaining_amount, 0, ',', '.') }}</strong>
+                                    </td>
+                                </tr>
+                                @if($purchaseInvoice->payment_method)
+                                <tr>
+                                    <td><strong>Payment Method:</strong></td>
+                                    <td>{{ ucfirst(str_replace('_', ' ', $purchaseInvoice->payment_method)) }}</td>
+                                </tr>
+                                @endif
+                                @if($purchaseInvoice->payment_reference)
+                                <tr>
+                                    <td><strong>Payment Reference:</strong></td>
+                                    <td>{{ $purchaseInvoice->payment_reference }}</td>
+                                </tr>
+                                @endif
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -338,34 +355,25 @@
                             <div class="action-buttons">
                                 @can('purchase-invoice-submit')
                                 @if($purchaseInvoice->canBeSubmitted())
-                                <form action="{{ route('purchase-invoice.submit', $purchaseInvoice->id) }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <button type="submit" class="btn btn-primary" onclick="return confirm('Submit invoice for approval?')">
-                                        <i class="fas fa-paper-plane"></i> Submit
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-primary" onclick="confirmSubmit({{ $purchaseInvoice->id }})">
+                                    <i class="fas fa-paper-plane"></i> Submit
+                                </button>
                                 @endif
                                 @endcan
                                 
                                 @can('purchase-invoice-acknowledge')
                                 @if($purchaseInvoice->canBeAcknowledged())
-                                <form action="{{ route('purchase-invoice.acknowledge', $purchaseInvoice->id) }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <button type="submit" class="btn btn-info" onclick="return confirm('Acknowledge this invoice?')">
-                                        <i class="fas fa-check-circle"></i> Acknowledge
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-info" onclick="confirmAcknowledge({{ $purchaseInvoice->id }})">
+                                    <i class="fas fa-check-circle"></i> Acknowledge
+                                </button>
                                 @endif
                                 @endcan
                                 
                                 @can('purchase-invoice-approve')
                                 @if($purchaseInvoice->canBeApproved())
-                                <form action="{{ route('purchase-invoice.approve', $purchaseInvoice->id) }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <button type="submit" class="btn btn-success" onclick="return confirm('Approve this invoice?')">
-                                        <i class="fas fa-thumbs-up"></i> Approve
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-success" onclick="confirmApprove({{ $purchaseInvoice->id }})">
+                                    <i class="fas fa-thumbs-up"></i> Approve
+                                </button>
                                 @endif
                                 @endcan
                                 
@@ -379,13 +387,9 @@
                                 
                                 @can('purchase-invoice-delete')
                                 @if(in_array($purchaseInvoice->status, ['draft', 'rejected']))
-                                <form action="{{ route('purchase-invoice.destroy', $purchaseInvoice->id) }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this invoice?')">
-                                        <i class="fas fa-trash"></i> Delete
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-danger" onclick="confirmDelete({{ $purchaseInvoice->id }})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
                                 @endif
                                 @endcan
                                 
@@ -449,12 +453,15 @@
 @endsection
 
 @push('scripts')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 <script>
 $(document).ready(function() {
     // Set default payment date
     $('#tanggal_pembayaran').val(new Date().toISOString().split('T')[0]);
 });
 
+// Payment Modal
 function showPaymentModal(invoiceId, remainingAmount) {
     $('#paymentForm').attr('action', `/purchase-invoice/${invoiceId}/pay`);
     $('#paid_amount').val(remainingAmount);
@@ -469,5 +476,127 @@ $('#paid_amount').on('input', function() {
         $(this).val(parseFloat(value).toFixed(2));
     }
 });
+
+// Submit Confirmation
+function confirmSubmit(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: 'Apakah Anda yakin ingin submit invoice ini untuk approval?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/submit`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Acknowledge Confirmation
+function confirmAcknowledge(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Acknowledge',
+        text: 'Apakah Anda yakin ingin acknowledge invoice ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Acknowledge!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/acknowledge`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Approve Confirmation
+function confirmApprove(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Approve',
+        text: 'Apakah Anda yakin ingin approve invoice ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Approve!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/approve`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Delete Confirmation
+function confirmDelete(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: 'Apakah Anda yakin ingin menghapus invoice ini?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const methodField = document.createElement('input');
+            methodField.type = 'hidden';
+            methodField.name = '_method';
+            methodField.value = 'DELETE';
+            
+            form.appendChild(csrfToken);
+            form.appendChild(methodField);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
 </script>
 @endpush 

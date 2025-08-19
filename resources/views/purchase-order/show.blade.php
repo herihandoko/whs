@@ -56,6 +56,16 @@
                         </a>
                         @endif
                         @endcan
+                        @if($purchaseOrder->canBeRevised())
+                        <a href="{{ route('purchase-order.revision-form', $purchaseOrder->id) }}" class="dt-button btn btn-warning me-1">
+                            <i class="fas fa-edit"></i> Revisi
+                        </a>
+                        @endif
+                        @if($purchaseOrder->revisionHistory()->count() > 0)
+                        <a href="{{ route('purchase-order.revision-history', $purchaseOrder->id) }}" class="dt-button btn btn-info me-1">
+                            <i class="fas fa-history"></i> History Revisi
+                        </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -112,9 +122,29 @@
                                 <td><strong>Attendance:</strong></td>
                                 <td>{{ $purchaseOrder->attendance ?? '-' }}</td>
                             </tr>
+                            @if($purchaseOrder->isRevision())
+                            <tr>
+                                <td><strong>Revisi:</strong></td>
+                                <td>
+                                    <span class="badge bg-warning">Revisi ke-{{ $purchaseOrder->revisi_no }}</span>
+                                </td>
+                            </tr>
+                            @endif
                         </table>
                     </div>
                 </div>
+
+                @if($purchaseOrder->isRevision())
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Informasi Revisi</h6>
+                            <p class="mb-1">Ini adalah revisi ke-{{ $purchaseOrder->revisi_no }} dari PO yang sama</p>
+                            <p class="mb-0">History revisi dapat dilihat di menu "History Revisi"</p>
+                        </div>
+                    </div>
+                </div>
+                @endif
 
                 @if($purchaseOrder->keterangan)
                 <div class="row mt-2">

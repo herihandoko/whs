@@ -259,6 +259,51 @@
         <br>
         <strong style="font-size: 10px;">PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong>
         
+        <!-- 1. DETAIL ITEM ORDER -->
+        <br>
+        <strong style="font-size: 10px;">DETAIL ITEM ORDER:</strong>
+        <table class="items-table" style="margin-top:8px;">
+            <thead>
+                <tr>
+                    <th>NO</th>
+                    <th>QTY</th>
+                    <th>PART NUMBER</th>
+                    <th>PART NAME</th>
+                    <th>MEREK</th>
+                    <th>UNIT PRICE</th>
+                    <th>TOTAL PRICE</th>
+                    <th>REMARKS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if($purchaseOrder->details->count() > 0)
+                <tr>
+                    <td colspan="8" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
+                </tr>
+                @foreach ($purchaseOrder->details as $i => $detail)
+                    <tr>
+                        <td class="text-center">{{ $i + 1 }}</td>
+                        <td class="text-center">
+                            {{ $detail->qty_ordered }}
+                            {{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}
+                        </td>
+                        <td>{{ $detail->nomor_part }}</td>
+                        <td>{{ $detail->nama_part }}</td>
+                        <td>{{ $detail->nama_merek ?? '-' }}</td>
+                        <td class="text-right">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                        <td class="text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                        <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                    </tr>
+                @endforeach
+                @else
+                <tr>
+                    <td colspan="8" class="text-center">No data found</td>
+                </tr>
+                @endif
+            </tbody>
+        </table>
+        
+        <!-- 2. BIAYA TAMBAHAN -->
         @if($purchaseOrder->biayaTambahan->count() > 0)
         <br>
         <strong style="font-size: 10px;">BIAYA TAMBAHAN:</strong>
@@ -281,101 +326,49 @@
                     </tr>
                 @endforeach
             </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="2" class="text-right"><strong>Total Biaya Tambahan:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                    <td></td>
-                </tr>
-            </tfoot>
         </table>
         @endif
         
-        <table class="items-table" style="margin-top:8px;">
-            <thead>
-                <tr>
-                    <th>NO</th>
-                    <th>QTY</th>
-                    <th>PART NUMBER</th>
-                    <th>PART NAME</th>
-                    <th>MEREK</th>
-                    <th>UNIT PRICE</th>
-                    <th>TOTAL PRICE</th>
-                    <th>REMARKS</th>
-                </tr>
-            </thead>
+        <!-- 3. KALKULASI PO -->
+        <table style="margin-top:8px; width: 100%; border-collapse: collapse;">
             <tbody>
-                @if($purchaseOrder->details->count() > 0)
                 <tr>
-                    <td colspan="8" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
-                </tr>
-                <tr>
-                    @foreach ($purchaseOrder->details as $i => $detail)
-                        <tr>
-                            <td class="text-center">{{ $i + 1 }}</td>
-                            <td class="text-center">
-                                {{ $detail->qty_ordered }}
-                                {{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}
-                            </td>
-                            <td>{{ $detail->nomor_part }}</td>
-                            <td>{{ $detail->nama_part }}</td>
-                            <td>{{ $detail->nama_merek ?? '-' }}</td>
-                            <td class="text-right">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                            <td class="text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
-                            <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
-                        </tr>
-                    @endforeach
-                @else
-                <tr>
-                    <td colspan="8" class="text-center">No data found</td>
-                </tr>
-                @endif
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="6" class="text-right"><strong>Subtotal:</strong></td>
-                    <td class="text-right" style="text-align: right;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="width: 70%; text-align: right; padding: 4px;"><strong>Subtotal:</strong></td>
+                    <td style="width: 30%; text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
-                    <td colspan="6" class="text-right"><strong>Discount:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Discount:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 <tr>
-                    <td colspan="6" class="text-right"><strong>Subtotal setelah Discount:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Subtotal setelah Discount:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 @endif
                 @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
                 <tr>
-                    <td colspan="6" class="text-right"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 @endif
                 @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
                 <tr>
-                    <td colspan="6" class="text-right"><strong>PPH 23:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>PPH 23:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
                 @endif
                 @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
                 <tr>
-                    <td colspan="6" class="text-right"><strong>Biaya Tambahan:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Biaya Tambahan:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
                 </tr>
                 @endif
                 <tr style="background-color: #f0f0f0;">
-                    <td colspan="6" class="text-right"><strong>GRAND TOTAL:</strong></td>
-                    <td class="text-right"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
-                    <td></td>
+                    <td style="text-align: right; padding: 4px;"><strong>GRAND TOTAL:</strong></td>
+                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
                 </tr>
-            </tfoot>
+            </tbody>
         </table>
         <br>
             <div style="margin-top: 5px;">

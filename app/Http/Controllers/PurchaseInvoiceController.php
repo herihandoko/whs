@@ -21,7 +21,7 @@ class PurchaseInvoiceController extends Controller
     /**
      * Generate Invoice Number
      */
-    private function generateInvoiceNumber()
+    public function generateInvoiceNumber()
     {
         $year = date('y');
         $currentUser = auth()->user();
@@ -126,7 +126,7 @@ class PurchaseInvoiceController extends Controller
     public function create()
     {
         // Get processed POs that don't have invoice yet (same location + cross-location)
-        $purchaseOrders = PurchaseOrder::where('status', PurchaseOrder::STATUS_APPROVED)
+        $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_CLOSED])
             ->whereDoesntHave('purchaseInvoices')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
@@ -138,6 +138,15 @@ class PurchaseInvoiceController extends Controller
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $invoiceNumber = $this->generateInvoiceNumber();
+
+        // Debug log
+        Log::info('Purchase Invoice Create: Data prepared', [
+            'purchase_orders_count' => $purchaseOrders->count(),
+            'suppliers_count' => $suppliers->count(),
+            'invoice_number' => $invoiceNumber,
+            'user_id' => Auth::id(),
+            'user_lokasi_id' => Auth::user()->id_lokasi
+        ]);
 
         return view('purchase-invoice.create', compact('purchaseOrders', 'suppliers', 'invoiceNumber'));
     }
@@ -164,6 +173,13 @@ class PurchaseInvoiceController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
@@ -186,9 +202,9 @@ class PurchaseInvoiceController extends Controller
                 'supplier_phone' => $supplier->telepon,
                 'supplier_email' => $supplier->email,
                 'tanggal_invoice' => $request->tanggal_invoice,
-                'tanggal_jatuh_tempo' => null,
+                'tanggal_jatuh_tempo' => $request->tanggal_invoice, // Default to invoice date
                 'status' => PurchaseInvoice::STATUS_DRAFT,
-                'priority' => null,
+                'priority' => PurchaseInvoice::PRIORITY_NORMAL,
                 'discount_percentage' => $request->discount_percentage ?? 0,
                 'tax_percentage' => $request->tax_percentage ?? 0,
                 'keterangan' => $request->keterangan,
@@ -202,6 +218,10 @@ class PurchaseInvoiceController extends Controller
 
             // Create Invoice details from PO details
             foreach ($purchaseOrder->details as $poDetail) {
+                $qtyInvoiced = $poDetail->qty_ordered;
+                $unitPrice = $poDetail->unit_price ?? 0;
+                $totalPrice = $qtyInvoiced * $unitPrice;
+                
                 PurchaseInvoiceDetail::create([
                     'purchase_invoice_id' => $purchaseInvoice->id,
                     'purchase_order_detail_id' => $poDetail->id,
@@ -210,11 +230,13 @@ class PurchaseInvoiceController extends Controller
                     'sparepart_id' => $poDetail->sparepart_id,
                     'nomor_part' => $poDetail->sparepart->nomor_part,
                     'nama_part' => $poDetail->sparepart->nama_part,
-                    'nama_merek' => $poDetail->sparepart->brand ? $poDetail->sparepart->brand->nama_brand : '',
-                    'satuan_id' => $poDetail->satuan_id,
-                    'qty_invoiced' => $poDetail->qty,
-                    'qty_received' => $poDetail->qty,
-                    'unit_price' => $poDetail->unit_price ?? 0,
+                    'nama_merek' => $poDetail->nama_merek ?? '',
+                    'satuan_id' => $poDetail->sparepart->satuan_id ?? 11, // Default to 11 if not available
+                    'qty_invoiced' => $qtyInvoiced,
+                    'qty_received' => $qtyInvoiced,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $totalPrice,
+                    'total_price' => $totalPrice,
                     'discount_percentage' => 0,
                     'tax_percentage' => 0,
                     'keterangan' => $poDetail->keterangan,
@@ -231,12 +253,27 @@ class PurchaseInvoiceController extends Controller
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice created');
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Purchase Invoice berhasil dibuat.',
+                    'redirect' => route('purchase-invoice.index')
+                ]);
+            }
             return redirect()->route('purchase-invoice.index')
                 ->with('success', 'Purchase Invoice berhasil dibuat.');
 
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Purchase Invoice Store Error: ' . $e->getMessage());
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ], 500);
+            }
+            
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
                 ->withInput();
@@ -289,6 +326,12 @@ class PurchaseInvoiceController extends Controller
     public function update(Request $request, PurchaseInvoice $purchaseInvoice)
     {
         if (!in_array($purchaseInvoice->status, [PurchaseInvoice::STATUS_DRAFT, PurchaseInvoice::STATUS_REJECTED])) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invoice tidak dapat diedit karena status bukan draft atau rejected.'
+                ], 422);
+            }
             return redirect()->route('purchase-invoice.index')
                 ->with('error', 'Invoice tidak dapat diedit karena status bukan draft atau rejected.');
         }
@@ -303,6 +346,13 @@ class PurchaseInvoiceController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
@@ -319,8 +369,8 @@ class PurchaseInvoiceController extends Controller
                 'supplier_phone' => $supplier->telepon,
                 'supplier_email' => $supplier->email,
                 'tanggal_invoice' => $request->tanggal_invoice,
-                'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo,
-                'priority' => $request->priority,
+                'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo ?? $request->tanggal_invoice,
+                'priority' => $request->priority ?? $purchaseInvoice->priority,
                 'discount_percentage' => $request->discount_percentage ?? 0,
                 'tax_percentage' => $request->tax_percentage ?? 0,
                 'keterangan' => $request->keterangan,
@@ -337,11 +387,26 @@ class PurchaseInvoiceController extends Controller
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice updated');
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Purchase Invoice berhasil diperbarui.',
+                    'redirect' => route('purchase-invoice.index')
+                ]);
+            }
             return redirect()->route('purchase-invoice.index')
                 ->with('success', 'Purchase Invoice berhasil diperbarui.');
 
         } catch (\Exception $e) {
             DB::rollback();
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                ], 500);
+            }
+            
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
                 ->withInput();
@@ -597,7 +662,7 @@ class PurchaseInvoiceController extends Controller
     public function getPODetails($id)
     {
         try {
-            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'details.sparepart.brand', 'supplier'])
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])
                 ->findOrFail($id);
 
             // Add delivery location name
@@ -639,7 +704,7 @@ class PurchaseInvoiceController extends Controller
         ])->findOrFail($id);
 
         $pdf = Pdf::loadView('purchase-invoice.print', compact('purchaseInvoice'));
-        return $pdf->stream('Invoice-' . $purchaseInvoice->nomor_invoice . '.pdf');
+        return $pdf->stream('Invoice-' . str_replace(['/', '\\'], '-', $purchaseInvoice->nomor_invoice) . '.pdf');
     }
 
     /**

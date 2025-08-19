@@ -402,23 +402,23 @@
                                         </tr>
                                         <tr>
                                             <td><strong>Tax ({{ $purchaseInvoice->tax_percentage }}%):</strong></td>
-                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->tax, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="tax_amount_display">Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Discount ({{ $purchaseInvoice->discount_percentage }}%):</strong></td>
-                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->discount, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="discount_amount_display">Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
-                                            <td class="text-end"><strong>Rp {{ number_format($purchaseInvoice->total, 0, ',', '.') }}</strong></td>
+                                            <td class="text-end"><strong id="total_amount_display">Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
                                         </tr>
                                         <tr>
                                             <td><strong>Paid:</strong></td>
-                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->paid, 0, ',', '.') }}</td>
+                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->paid_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr class="table-warning">
                                             <td><strong>Remaining:</strong></td>
-                                            <td class="text-end"><strong>Rp {{ number_format($purchaseInvoice->remaining, 0, ',', '.') }}</strong></td>
+                                            <td class="text-end"><strong id="remaining_amount_display">Rp {{ number_format($purchaseInvoice->remaining_amount, 0, ',', '.') }}</strong></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -445,6 +445,8 @@
 @push('css')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 @endpush
 
 @push('styles')
@@ -471,6 +473,8 @@
 @endpush
 
 @push('scripts')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 <script>
 $(document).ready(function() {
     $('.select2').select2({
@@ -480,24 +484,104 @@ $(document).ready(function() {
         allowClear: true
     });
     
-    // Form validation
+    // Form submit handler with SweetAlert error handling
     $('#purchaseInvoiceForm').on('submit', function(e) {
-        const supplierId = $('#supplier_id').val();
-        const tanggalInvoice = $('#tanggal_invoice').val();
+        e.preventDefault();
         
-        if (!supplierId || !tanggalInvoice) {
-            e.preventDefault();
-            alert('Please fill in all required fields.');
-            return false;
-        }
+        // Show loading state
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.html();
+        submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
+        
+        // Submit form via AJAX
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: response.message || 'Purchase Invoice berhasil diperbarui.',
+                        confirmButtonText: 'OK'
+                    }).then((result) => {
+                        window.location.href = response.redirect || '/purchase-invoice';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: response.message || 'Terjadi kesalahan saat memperbarui.',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Terjadi kesalahan saat memperbarui.';
+                
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    } else if (xhr.responseJSON.errors) {
+                        // Handle validation errors
+                        const errors = xhr.responseJSON.errors;
+                        const errorList = Object.keys(errors).map(key => errors[key].join(', ')).join('\n');
+                        errorMessage = 'Validation Error:\n' + errorList;
+                    }
+                } else if (xhr.responseText) {
+                    // Try to extract error from response text
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        errorMessage = response.message || errorMessage;
+                    } catch (e) {
+                        errorMessage = xhr.responseText || errorMessage;
+                    }
+                }
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: errorMessage,
+                    confirmButtonText: 'OK'
+                });
+            },
+            complete: function() {
+                // Restore button state
+                submitBtn.html(originalText).prop('disabled', false);
+            }
+        });
     });
 });
 
-// Number formatting
+// Auto calculate totals when discount or tax percentage changes
 $('#discount_percentage, #tax_percentage').on('input', function() {
     let value = parseFloat($(this).val());
     if (value < 0) $(this).val(0);
     if (value > 100) $(this).val(100);
+    
+    // Auto calculate totals
+    calculateTotals();
 });
+
+// Calculate totals function
+function calculateTotals() {
+    const subtotal = {{ $purchaseInvoice->subtotal ?? 0 }};
+    const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
+    const taxPercentage = parseFloat($('#tax_percentage').val()) || 0;
+    
+    const discountAmount = (subtotal * discountPercentage) / 100;
+    const taxAmount = ((subtotal - discountAmount) * taxPercentage) / 100;
+    const totalAmount = subtotal - discountAmount + taxAmount;
+    
+    // Update display
+    $('#tax_amount_display').text('Rp ' + taxAmount.toLocaleString('id-ID'));
+    $('#discount_amount_display').text('Rp ' + discountAmount.toLocaleString('id-ID'));
+    $('#total_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
+    $('#remaining_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
+}
 </script>
 @endpush 

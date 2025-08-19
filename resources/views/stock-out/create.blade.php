@@ -203,16 +203,23 @@
                                 <label for="unit_id" class="form-label">Unit <span class="text-danger">*</span></label>
                                 <select class="form-control select2" id="unit_id" name="unit_id" required>
                                     <option value="">Pilih Unit</option>
-                                    @foreach($units ?? [] as $unit)
-                                        <option value="{{ $unit->id }}" 
-                                                data-nama-unit="{{ $unit->nama_unit }}"
-                                                data-serial-number="{{ $unit->serial_number }}"
-                                                data-brand="{{ $unit->brand ? $unit->brand->nama_brand : '' }}"
-                                                data-jenis-unit="{{ $unit->jenisUnit ? $unit->jenisUnit->nama_jenis_unit : '' }}">
-                                            {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
-                                        </option>
-                                    @endforeach
+                                    @if(isset($units) && $units->count() > 0)
+                                        @foreach($units as $unit)
+                                            <option value="{{ $unit->kode_unit }}" 
+                                                    data-nama-unit="{{ $unit->nama_unit }}"
+                                                    data-serial-number="{{ $unit->serial_number }}"
+                                                    data-brand="{{ $unit->brand ? $unit->brand->nama_brand : '' }}"
+                                                    data-jenis-unit="{{ $unit->jenisUnit ? $unit->jenisUnit->nama_jenis_unit : '' }}">
+                                                {{ $unit->kode_unit }} - {{ $unit->nama_unit }} ({{ $unit->serial_number }})
+                                            </option>
+                                        @endforeach
+                                    @else
+                                        <option value="" disabled>No units available</option>
+                                    @endif
                                 </select>
+                                @if(!isset($units) || $units->count() == 0)
+                                    <small class="text-danger">No units found for this location</small>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">

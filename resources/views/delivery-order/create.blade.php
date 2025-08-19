@@ -223,14 +223,7 @@
                                                 <input type="date" class="form-control" id="tanggal_do" name="tanggal_do" value="{{ date('Y-m-d') }}" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label for="tanggal_estimasi_tiba" class="form-label">
-                                                    Estimasi Tiba <span class="text-danger">*</span>
-                                                </label>
-                                                <input type="date" class="form-control" id="tanggal_estimasi_tiba" name="tanggal_estimasi_tiba" value="{{ date('Y-m-d', strtotime('+7 days')) }}" required>
-                                            </div>
-                                        </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -684,7 +677,7 @@ $(document).ready(function() {
         var missingFields = [];
         
         // Common required fields
-        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'tanggal_estimasi_tiba', 'sending_lokasi_id', 'receiving_lokasi_id'];
+        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'sending_lokasi_id', 'receiving_lokasi_id'];
         
         commonRequiredFields.forEach(function(fieldName) {
             var field = $('#' + fieldName);
@@ -729,16 +722,16 @@ $(document).ready(function() {
         $('#do-form').submit();
     });
     
-    // Debug form submission
-    $('#do-form').on('submit', function(e) {
-        console.log('Form submitting...');
-        console.log('Form data:', $(this).serialize());
-        
-        var selectedSource = $('input[name="do_source"]:checked').val();
-        var missingFields = [];
-        
-        // Common required fields
-        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'tanggal_estimasi_tiba', 'sending_lokasi_id', 'receiving_lokasi_id'];
+            // Debug form submission
+        $('#do-form').on('submit', function(e) {
+            console.log('Form submitting...');
+            console.log('Form data:', $(this).serialize());
+            
+            var selectedSource = $('input[name="do_source"]:checked').val();
+            var missingFields = [];
+            
+            // Common required fields
+            var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'sending_lokasi_id', 'receiving_lokasi_id'];
         
         commonRequiredFields.forEach(function(fieldName) {
             var field = $('#' + fieldName);

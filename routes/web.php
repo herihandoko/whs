@@ -41,6 +41,7 @@ use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\DeliveryOrderController;
 use App\Http\Controllers\GoodsReceiptController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -156,8 +157,11 @@ Route::middleware('auth')->group(function () {
     Route::post('purchase-order/{purchase_order}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
     Route::post('purchase-order/{purchase_order}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
     Route::post('purchase-order/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
-    Route::get('purchase-order/{id}/print', [PurchaseOrderController::class, 'print'])->name('purchase-order.print');
-    Route::get('purchase-order/{id}/print-browser', [PurchaseOrderController::class, 'printBrowser'])->name('purchase-order.print-browser');
+Route::get('purchase-order/{purchase_order}/revision-form', [PurchaseOrderController::class, 'showRevisionForm'])->name('purchase-order.revision-form');
+Route::post('purchase-order/{purchase_order}/create-revision', [PurchaseOrderController::class, 'createRevision'])->name('purchase-order.create-revision');
+Route::get('purchase-order/{purchase_order}/revision-history', [PurchaseOrderController::class, 'revisionHistory'])->name('purchase-order.revision-history');
+Route::get('purchase-order/{id}/print', [PurchaseOrderController::class, 'print'])->name('purchase-order.print');
+Route::get('purchase-order/{id}/print-browser', [PurchaseOrderController::class, 'printBrowser'])->name('purchase-order.print-browser');
     Route::get('purchase-order/sparepart/{id}/info', [PurchaseOrderController::class, 'getSparepartInfo'])->name('purchase-order.sparepart.info');
     Route::get('purchase-order/order-list/{id}/items', [PurchaseOrderController::class, 'getOrderListItems'])->name('purchase-order.order-list.items');
     Route::get('purchase-order/sparepart/data', [PurchaseOrderController::class, 'getSparepartData'])->name('purchase-order.sparepart.data');
@@ -186,16 +190,8 @@ Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'g
 
     // Goods Receipt Routes
     Route::post('goods-receipt/{goods_receipt}/submit', [GoodsReceiptController::class, 'submit'])->name('goods-receipt.submit');
-    Route::post('goods-receipt/{goods_receipt}/acknowledge', [GoodsReceiptController::class, 'acknowledge'])->name('goods-receipt.acknowledge');
-    Route::post('goods-receipt/{goods_receipt}/approve', [GoodsReceiptController::class, 'approve'])->name('goods-receipt.approve');
-    Route::post('goods-receipt/{goods_receipt}/reject', [GoodsReceiptController::class, 'reject'])->name('goods-receipt.reject');
-    Route::post('goods-receipt/{goods_receipt}/inspect', [GoodsReceiptController::class, 'inspect'])->name('goods-receipt.inspect');
-    Route::post('goods-receipt/{goods_receipt}/receive', [GoodsReceiptController::class, 'receive'])->name('goods-receipt.receive');
-    Route::post('goods-receipt/{goods_receipt}/close', [GoodsReceiptController::class, 'close'])->name('goods-receipt.close');
-    Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
-    Route::post('goods-receipt/{goods_receipt}/confirm-receipt-to-pusat', [GoodsReceiptController::class, 'confirmReceiptToPusat'])->name('goods-receipt.confirm-receipt-to-pusat');
     Route::get('goods-receipt/po/{id}/details', [GoodsReceiptController::class, 'getPODetails'])->name('goods-receipt.po.details');
-Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
+    Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
     Route::get('goods-receipt/search-po', [GoodsReceiptController::class, 'searchPO'])->name('goods-receipt.search-po');
     Route::resource('goods-receipt', GoodsReceiptController::class);
 
@@ -210,6 +206,18 @@ Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'get
     Route::get('purchase-invoice/{purchase_invoice}/print-browser', [App\Http\Controllers\PurchaseInvoiceController::class, 'printBrowser'])->name('purchase-invoice.print-browser');
     Route::get('purchase-invoice/get-po-details/{id}', [App\Http\Controllers\PurchaseInvoiceController::class, 'getPODetails'])->name('purchase-invoice.get-po-details');
 Route::resource('purchase-invoice', App\Http\Controllers\PurchaseInvoiceController::class);
+
+// Stock Opname Routes
+Route::post('stock-opname/{stockOpname}/start', [App\Http\Controllers\StockOpnameController::class, 'start'])->name('stock-opname.start');
+Route::post('stock-opname/{stockOpname}/complete', [App\Http\Controllers\StockOpnameController::class, 'complete'])->name('stock-opname.complete');
+Route::post('stock-opname/{stockOpname}/cancel', [App\Http\Controllers\StockOpnameController::class, 'cancel'])->name('stock-opname.cancel');
+Route::post('stock-opname/{stockOpname}/approve', [App\Http\Controllers\StockOpnameController::class, 'approve'])->name('stock-opname.approve');
+Route::post('stock-opname-detail/{detail}/update-physical-quantity', [App\Http\Controllers\StockOpnameController::class, 'updatePhysicalQuantity'])->name('stock-opname.update-physical-quantity');
+Route::post('stock-opname-detail/{detail}/apply-adjustment', [App\Http\Controllers\StockOpnameController::class, 'applyAdjustment'])->name('stock-opname.apply-adjustment');
+Route::post('stock-opname-detail/{detail}/verify', [App\Http\Controllers\StockOpnameController::class, 'verifyDetail'])->name('stock-opname.verify-detail');
+Route::get('stock-opname/{stockOpname}/print', [App\Http\Controllers\StockOpnameController::class, 'print'])->name('stock-opname.print');
+Route::get('stock-opname/{stockOpname}/print-browser', [App\Http\Controllers\StockOpnameController::class, 'printBrowser'])->name('stock-opname.print-browser');
+Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::class);
 
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');
@@ -438,6 +446,18 @@ Route::post('test-backup-create', function() {
         return response()->json(['success' => false, 'message' => 'Backup failed: ' . $e->getMessage()]);
     }
 })->name('test-backup-create');
+
+// Reports Routes
+Route::prefix('reports')->name('reports.')->group(function () {
+    Route::get('/mutasi-stock', [ReportController::class, 'mutasiStock'])->name('mutasi-stock');
+    Route::get('/rekap-pengeluaran-unit', [ReportController::class, 'rekapPengeluaranUnit'])->name('rekap-pengeluaran-unit');
+    Route::get('/detail-pengeluaran-unit', [ReportController::class, 'detailPengeluaranUnit'])->name('detail-pengeluaran-unit');
+    
+    // Print routes
+    Route::get('/mutasi-stock/print', [ReportController::class, 'printMutasiStock'])->name('mutasi-stock.print');
+    Route::get('/rekap-pengeluaran-unit/print', [ReportController::class, 'printRekapPengeluaranUnit'])->name('rekap-pengeluaran-unit.print');
+    Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
+});
 
 // Autocomplete API Routes
 Route::prefix('api/autocomplete')->group(function () {

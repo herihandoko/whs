@@ -119,9 +119,10 @@
                                 <th width="8%">Tanggal PO</th>
                                 <th width="8%">Status</th>
                                 <th width="6%">Priority</th>
+                                <th width="8%">Type</th>
                                 <th width="10%">Total Amount</th>
-                                <th width="15%">Attendance</th>
-                                <th width="15%">Action</th>
+                                <th width="12%">Attendance</th>
+                                <th width="12%">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -142,7 +143,12 @@
                                     <br><small class="text-warning"><i class="fas fa-clock"></i> Due in {{ $po->getDaysUntilDue() }} days</small>
                                     @endif
                                 </td>
-                                <td>{{ $po->supplier->nama_supplier }}</td>
+                                <td>
+                                    {{ $po->supplier->nama_supplier }}
+                                    @if($po->isRevision())
+                                    <br><small class="text-warning"><i class="fas fa-edit"></i> Rev.{{ $po->revisi_no }}</small>
+                                    @endif
+                                </td>
                                 <td>
                                     {{ $po->tanggal_po->format('d/m/Y') }}
                                     <br><small class="text-muted">Due: {{ $po->tanggal_dibutuhkan->format('d/m/Y') }}</small>
@@ -159,6 +165,25 @@
                                     <span class="badge rounded-pill {{ $po->priority_badge_class }}">
                                         {{ $po->priority_label }}
                                     </span>
+                                </td>
+                                <td>
+                                    @php
+                                        $hasNonInventoryItems = $po->details()->where('is_non_inventory', true)->exists();
+                                        $hasInventoryItems = $po->details()->where('is_non_inventory', false)->exists();
+                                    @endphp
+                                    @if($hasNonInventoryItems && $hasInventoryItems)
+                                        <span class="badge rounded-pill bg-warning">
+                                            <i class="fas fa-layer-group me-1"></i>Mixed
+                                        </span>
+                                    @elseif($hasNonInventoryItems)
+                                        <span class="badge rounded-pill bg-info">
+                                            <i class="fas fa-box-open me-1"></i>Non-Inventory
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill bg-success">
+                                            <i class="fas fa-boxes me-1"></i>Inventory
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="text-end">
                                     Rp {{ number_format($po->total_amount, 0, ',', '.') }}
