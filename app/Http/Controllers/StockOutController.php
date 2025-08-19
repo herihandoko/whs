@@ -128,15 +128,16 @@ class StockOutController extends Controller
         ->orderBy('nama_part')
         ->get();
         
-        // Get units for the current location
+        // Get units for the current location (same as WO)
         $units = \App\Models\MasterUnit::with(['brand', 'jenisUnit'])
-            ->where('lokasi_id', $lokasiId)
             ->orderBy('nama_unit')
             ->get();
         
         $lokasi = MasterDataLokasi::find($user->id_lokasi);
         $nomorBarangKeluar = $this->generateGINumber();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
+        
+
         
         return view('stock-out.create', compact('kelompoks', 'spareparts', 'workOrders', 'lokasi', 'nomorBarangKeluar', 'satuan', 'units'));
     }
@@ -153,7 +154,7 @@ class StockOutController extends Controller
 
         $request->validate([
             'tanggal' => 'required|date',
-            'unit_id' => 'required|exists:master_unit,id',
+            'unit_id' => 'required|exists:master_unit,kode_unit',
             'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar',
             'keterangan' => 'nullable|string',
             'action_type' => 'nullable|in:save,submit',
@@ -170,11 +171,17 @@ class StockOutController extends Controller
 
         DB::beginTransaction();
         try {
+            // Get unit by kode_unit
+            $unit = \App\Models\MasterUnit::where('kode_unit', $request->unit_id)->first();
+            if (!$unit) {
+                throw new \Exception('Unit tidak ditemukan');
+            }
+            
             $stockOut = StockOut::create([
                 'nomor_transaksi' => 'SO-' . date('YmdHis'),
                 'nomor_barang_keluar' => $request->nomor_barang_keluar,
                 'tanggal' => $request->tanggal,
-                'unit_id' => $request->unit_id,
+                'unit_id' => $unit->id,
                 'kelompok_id' => null, // Tidak lagi menggunakan kelompok
                 'lokasi_id' => $lokasiId,
                 'keterangan' => $request->keterangan,
@@ -255,9 +262,8 @@ class StockOutController extends Controller
         ->orderBy('nama_part')
         ->get();
         
-        // Get units for the current location
+        // Get units for the current location (same as create)
         $units = \App\Models\MasterUnit::with(['brand', 'jenisUnit'])
-            ->where('lokasi_id', $lokasiId)
             ->orderBy('nama_unit')
             ->get();
         
@@ -274,7 +280,7 @@ class StockOutController extends Controller
     {
         $request->validate([
             'tanggal' => 'required|date',
-            'unit_id' => 'required|exists:master_unit,id',
+            'unit_id' => 'required|exists:master_unit,kode_unit',
             'nomor_barang_keluar' => 'required|string|max:50|unique:stock_outs,nomor_barang_keluar,' . $id,
             'keterangan' => 'nullable|string',
             'action_type' => 'nullable|in:update,submit',
@@ -307,10 +313,16 @@ class StockOutController extends Controller
 
         DB::beginTransaction();
         try {
+            // Get unit by kode_unit
+            $unit = \App\Models\MasterUnit::where('kode_unit', $request->unit_id)->first();
+            if (!$unit) {
+                throw new \Exception('Unit tidak ditemukan');
+            }
+            
             $stockOut->update([
                 'nomor_barang_keluar' => $request->nomor_barang_keluar,
                 'tanggal' => $request->tanggal,
-                'unit_id' => $request->unit_id,
+                'unit_id' => $unit->id,
                 'keterangan' => $request->keterangan,
                 'status' => $status,
             ]);

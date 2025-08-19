@@ -37,9 +37,15 @@ document.addEventListener('DOMContentLoaded', function() {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Add loading animation to buttons (exclude submit buttons and form buttons)
+    // Add loading animation to buttons (exclude submit buttons, form buttons, and ANY buttons inside modals)
     document.querySelectorAll('.btn:not([type="submit"]):not(.btn-submit):not(.btn-primary[type="submit"])').forEach(function(button) {
         button.addEventListener('click', function(e) {
+            // Ignore any button inside Bootstrap modals to prevent blocking modal close actions
+            const isInModal = !!this.closest('.modal');
+            if (isInModal) {
+                return;
+            }
+
             // Only apply to navigation buttons, not form submit buttons
             if (this.type !== 'submit' && !this.closest('form') && !this.classList.contains('btn-primary')) {
                 if (!this.classList.contains('btn-sm')) {
@@ -47,14 +53,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (this.onclick && this.onclick.toString().includes('confirm')) {
                         return;
                     }
-                    
+
+                    // Also skip explicit modal dismiss buttons
+                    if (this.getAttribute('data-dismiss') === 'modal' || this.getAttribute('data-bs-dismiss') === 'modal' || this.classList.contains('close') || this.classList.contains('btn-close')) {
+                        return;
+                    }
+
                     // Store original content
                     this.setAttribute('data-original-content', this.innerHTML);
                     this.innerHTML = '<span class="loading-spinner"></span> Loading...';
                     this.disabled = true;
-                    
+
                     // Reset button after a short delay for links that open in new window
-                    if (this.tagName === 'A' && (this.getAttribute('target') === '_blank' || this.getAttribute('href').includes('print'))) {
+                    if (this.tagName === 'A' && (this.getAttribute('target') === '_blank' || (this.getAttribute('href') || '').includes('print'))) {
                         setTimeout(() => {
                             this.innerHTML = this.getAttribute('data-original-content');
                             this.disabled = false;

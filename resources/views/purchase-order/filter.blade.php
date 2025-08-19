@@ -36,6 +36,15 @@
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Type</label>
+                    <select name="type" class="form-control">
+                        <option value="">Semua Type</option>
+                        <option value="inventory" {{ request('type') == 'inventory' ? 'selected' : '' }}>Inventory</option>
+                        <option value="non_inventory" {{ request('type') == 'non_inventory' ? 'selected' : '' }}>Non-Inventory</option>
+                        <option value="mixed" {{ request('type') == 'mixed' ? 'selected' : '' }}>Mixed</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Tanggal PO</label>
                     <input type="date" class="form-control" name="tanggal_po" value="{{ request('tanggal_po') }}">
                 </div>

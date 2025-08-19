@@ -3,6 +3,8 @@
 @section('title', 'Buat Purchase Invoice')
 
 @section('content')
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
     /* Standard styling for better UX */
     .form-section {
@@ -179,6 +181,7 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('purchase-invoice.store') }}" id="purchaseInvoiceForm">
                     @csrf
+                    <input type="hidden" name="nomor_invoice" value="{{ $invoiceNumber }}">
                     
                     <!-- Basic Information Section -->
                     <div class="form-section">
@@ -372,6 +375,8 @@
 @endpush
 
 @push('scripts')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 <script>
 $(document).ready(function() {
     $('.select2').select2({
@@ -396,6 +401,78 @@ $(document).ready(function() {
             updateTotals();
         }
     });
+    
+    // Form submit handler with SweetAlert error handling
+    $('#purchaseInvoiceForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.html();
+        submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...').prop('disabled', true);
+        
+        // Submit form via AJAX
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: response.message || 'Purchase Invoice berhasil dibuat.',
+                        confirmButtonText: 'OK'
+                    }).then((result) => {
+                        window.location.href = response.redirect || '/purchase-invoice';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: response.message || 'Terjadi kesalahan saat menyimpan.',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            },
+            error: function(xhr) {
+                let errorMessage = 'Terjadi kesalahan saat menyimpan.';
+                
+                if (xhr.responseJSON) {
+                    if (xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    } else if (xhr.responseJSON.errors) {
+                        // Handle validation errors
+                        const errors = xhr.responseJSON.errors;
+                        const errorList = Object.keys(errors).map(key => errors[key].join(', ')).join('\n');
+                        errorMessage = 'Validation Error:\n' + errorList;
+                    }
+                } else if (xhr.responseText) {
+                    // Try to extract error from response text
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        errorMessage = response.message || errorMessage;
+                    } catch (e) {
+                        errorMessage = xhr.responseText || errorMessage;
+                    }
+                }
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: errorMessage,
+                    confirmButtonText: 'OK'
+                });
+            },
+            complete: function() {
+                // Restore button state
+                submitBtn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
 });
 
 function loadPODetails(poId) {
@@ -408,11 +485,21 @@ function loadPODetails(poId) {
                 populateInvoiceDetails(response.data);
                 $('#poDetailsSection').show();
             } else {
-                alert('Error loading PO details: ' + response.message);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: 'Error loading PO details: ' + response.message,
+                    confirmButtonText: 'OK'
+                });
             }
         },
         error: function(xhr) {
-            alert('Error loading PO details. Please try again.');
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: 'Error loading PO details. Please try again.',
+                confirmButtonText: 'OK'
+            });
         }
     });
 }
@@ -440,7 +527,7 @@ function populateInvoiceDetails(po) {
     
     if (po.details && po.details.length > 0) {
         po.details.forEach((detail, index) => {
-            const totalPrice = detail.qty * (detail.unit_price || 0);
+            const totalPrice = detail.qty_ordered * (detail.unit_price || 0);
             subtotal += totalPrice;
             
             html += `
@@ -448,8 +535,8 @@ function populateInvoiceDetails(po) {
                     <td>${index + 1}</td>
                     <td>${detail.sparepart ? detail.sparepart.nomor_part : '-'}</td>
                     <td>${detail.sparepart ? detail.sparepart.nama_part : '-'}</td>
-                    <td>${detail.sparepart && detail.sparepart.brand ? detail.sparepart.brand.nama_brand : '-'}</td>
-                    <td>${detail.qty}</td>
+                    <td>${detail.nama_merek || '-'}</td>
+                    <td>${detail.qty_ordered}</td>
                     <td class="text-end">Rp ${(detail.unit_price || 0).toLocaleString('id-ID')}</td>
                     <td class="text-end">Rp ${totalPrice.toLocaleString('id-ID')}</td>
                 </tr>

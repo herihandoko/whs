@@ -60,10 +60,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-2 mb-1">
-                        <label class="form-label">Estimasi Tiba</label>
-                        <input type="date" class="form-control" name="tanggal_estimasi_tiba" value="{{ request('tanggal_estimasi_tiba') }}">
-                    </div>
+
                     <div class="col-md-10 mb-1 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary mr-1">
                             <i class="fas fa-search"></i> Filter

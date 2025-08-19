@@ -26,13 +26,8 @@ class GoodsReceiptDetail extends Model
         'qty_ordered',
         'qty_delivered',
         'qty_received',
-        'qty_inspected',
-        'qty_accepted',
-        'qty_rejected',
         'unit_price',
         'total_price',
-        'inspection_status',
-        'inspection_notes',
         'keterangan',
         'created_by',
         'updated_by',
@@ -43,48 +38,11 @@ class GoodsReceiptDetail extends Model
         'qty_ordered' => 'integer',
         'qty_delivered' => 'integer',
         'qty_received' => 'integer',
-        'qty_inspected' => 'integer',
-        'qty_accepted' => 'integer',
-        'qty_rejected' => 'integer',
         'unit_price' => 'decimal:2',
         'total_price' => 'decimal:2',
     ];
 
-    // Inspection Status Constants
-    const INSPECTION_STATUS_PENDING = 'pending';
-    const INSPECTION_STATUS_PASSED = 'passed';
-    const INSPECTION_STATUS_FAILED = 'failed';
-    const INSPECTION_STATUS_PARTIAL = 'partial';
 
-    // Inspection Status Labels
-    public static function getInspectionStatusLabels()
-    {
-        return [
-            self::INSPECTION_STATUS_PENDING => 'Pending',
-            self::INSPECTION_STATUS_PASSED => 'Passed',
-            self::INSPECTION_STATUS_FAILED => 'Failed',
-            self::INSPECTION_STATUS_PARTIAL => 'Partial',
-        ];
-    }
-
-    // Get Inspection Status Label
-    public function getInspectionStatusLabelAttribute()
-    {
-        return self::getInspectionStatusLabels()[$this->inspection_status] ?? $this->inspection_status;
-    }
-
-    // Inspection Status Badge Classes
-    public function getInspectionStatusBadgeClassAttribute()
-    {
-        $classes = [
-            self::INSPECTION_STATUS_PENDING => 'bg-secondary',
-            self::INSPECTION_STATUS_PASSED => 'bg-success',
-            self::INSPECTION_STATUS_FAILED => 'bg-danger',
-            self::INSPECTION_STATUS_PARTIAL => 'bg-warning',
-        ];
-
-        return $classes[$this->inspection_status] ?? 'bg-secondary';
-    }
 
     // Relationships
     public function goodsReceipt()
@@ -139,13 +97,8 @@ class GoodsReceiptDetail extends Model
                 'qty_ordered',
                 'qty_delivered',
                 'qty_received',
-                'qty_inspected',
-                'qty_accepted',
-                'qty_rejected',
                 'unit_price',
                 'total_price',
-                'inspection_status',
-                'inspection_notes',
                 'keterangan'
             ])
             ->logOnlyDirty()
@@ -155,7 +108,7 @@ class GoodsReceiptDetail extends Model
     // Calculate total price
     public function calculateTotalPrice()
     {
-        $this->total_price = $this->qty_accepted * $this->unit_price;
+        $this->total_price = $this->qty_received * $this->unit_price;
         $this->save();
         return $this->total_price;
     }
@@ -172,17 +125,7 @@ class GoodsReceiptDetail extends Model
         return $this->qty_received >= $this->qty_delivered;
     }
 
-    // Check if item is fully inspected
-    public function isFullyInspected()
-    {
-        return $this->qty_inspected >= $this->qty_received;
-    }
 
-    // Check if item is fully accepted
-    public function isFullyAccepted()
-    {
-        return $this->qty_accepted >= $this->qty_inspected;
-    }
 
     // Get remaining quantity to deliver
     public function getRemainingToDeliver()
@@ -196,32 +139,5 @@ class GoodsReceiptDetail extends Model
         return max(0, $this->qty_delivered - $this->qty_received);
     }
 
-    // Get remaining quantity to inspect
-    public function getRemainingToInspect()
-    {
-        return max(0, $this->qty_received - $this->qty_inspected);
-    }
 
-    // Get remaining quantity to accept
-    public function getRemainingToAccept()
-    {
-        return max(0, $this->qty_inspected - $this->qty_accepted);
-    }
-
-    // Update inspection status based on quantities
-    public function updateInspectionStatus()
-    {
-        if ($this->qty_inspected == 0) {
-            $this->inspection_status = self::INSPECTION_STATUS_PENDING;
-        } elseif ($this->qty_accepted == $this->qty_inspected && $this->qty_rejected == 0) {
-            $this->inspection_status = self::INSPECTION_STATUS_PASSED;
-        } elseif ($this->qty_accepted == 0 && $this->qty_rejected == $this->qty_inspected) {
-            $this->inspection_status = self::INSPECTION_STATUS_FAILED;
-        } else {
-            $this->inspection_status = self::INSPECTION_STATUS_PARTIAL;
-        }
-        
-        $this->save();
-        return $this->inspection_status;
-    }
 } 

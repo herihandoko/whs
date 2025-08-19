@@ -63,7 +63,7 @@
         .signature-table td {
             height: 60px;
             vertical-align: bottom;
-            text-align: center;
+            text-align: left !important;
             font-size: 10px;
         }
 
@@ -121,7 +121,7 @@
         .signature-table td {
             height: 60px;
             vertical-align: bottom;
-            text-align: center;
+            text-align: left !important;
             font-size: 10px;
         }
     </style>
@@ -171,9 +171,9 @@
             <td>ATTN</td>
             <td>:</td>
             <td>{{ $deliveryOrder->creator ? $deliveryOrder->creator->name : '-' }}</td>
-            <td>ESTIMATED ARRIVAL</td>
-            <td>:</td>
-            <td>{{ $deliveryOrder->tanggal_estimasi_tiba ? \Carbon\Carbon::parse($deliveryOrder->tanggal_estimasi_tiba)->format('d M Y') : '-' }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
         </tr>
         <tr>
             <td></td>
@@ -190,13 +190,9 @@
         <thead>
             <tr>
                 <th>NO</th>
-                <th>QTY ORDERED</th>
-                <th>QTY DELIVERED</th>
-                <th>QTY RECEIVED</th>
                 <th>PART NUMBER</th>
                 <th>PART NAME</th>
-                <th>UNIT PRICE</th>
-                <th>TOTAL PRICE</th>
+                <th>QTY</th>
                 <th>REMARKS</th>
             </tr>
         </thead>
@@ -204,13 +200,9 @@
             @foreach ($deliveryOrder->details as $i => $detail)
                 <tr>
                     <td class="text-center">{{ $i + 1 }}</td>
-                    <td class="text-center">{{ $detail->qty_ordered }}</td>
-                    <td class="text-center">{{ $detail->qty_delivered }}</td>
-                    <td class="text-center">{{ $detail->qty_received }}</td>
                     <td>{{ $detail->nomor_part }}</td>
                     <td>{{ $detail->nama_part }}</td>
-                    <td class="text-right">{{ number_format($detail->unit_price, 0) }}</td>
-                    <td class="text-right">{{ number_format($detail->total_price, 0) }}</td>
+                    <td class="text-center">{{ $detail->qty_ordered }}</td>
                     <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
                 </tr>
             @endforeach
@@ -219,45 +211,15 @@
     <br>
     <table class="signature-table">
         <tr>
-            <td align="center" width="25%">CREATED BY</td>
-            <td align="center" width="25%">APPROVED BY</td>
-            <td align="center" width="25%">DELIVERED BY</td>
-            <td align="center" width="25%">RECEIVED BY</td>
+            <td style="text-align: left !important;" width="100%">CREATED BY</td>
         </tr>
         <tr>
-            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 25%;">
+            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: left !important; width: 100%;">
                 @if ($deliveryOrder->creator)
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    <div style="border-bottom: 1px solid #000; width: 200px; height: 40px;"></div>
                     <div style="font-size: 10px; margin-top: 5px;">
                         {{ $deliveryOrder->creator->name ?? '' }}<br><span
                             style="font-size:10px;">{{ $deliveryOrder->created_at ? $deliveryOrder->created_at->format('d M Y H:i') : '' }}</span>
-                    </div>
-                @endif
-            </td>
-            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 25%;">
-                @if ($deliveryOrder->approver)
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        {{ $deliveryOrder->approver->name ?? '' }}<br><span
-                            style="font-size:10px;">{{ $deliveryOrder->approved_at ? $deliveryOrder->approved_at->format('d M Y H:i') : '' }}</span>
-                    </div>
-                @endif
-            </td>
-            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 25%;">
-                @if ($deliveryOrder->deliverer)
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        {{ $deliveryOrder->deliverer->name ?? '' }}<br><span
-                            style="font-size:10px;">{{ $deliveryOrder->delivered_at ? $deliveryOrder->delivered_at->format('d M Y H:i') : '' }}</span>
-                    </div>
-                @endif
-            </td>
-            <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 25%;">
-                @if ($deliveryOrder->receiver)
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        {{ $deliveryOrder->receiver->name ?? '' }}<br><span
-                            style="font-size:10px;">{{ $deliveryOrder->received_at ? $deliveryOrder->received_at->format('d M Y H:i') : '' }}</span>
                     </div>
                 @endif
             </td>

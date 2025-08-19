@@ -2,6 +2,11 @@
 
 @section('title', 'Purchase Invoice')
 
+@push('css')
+<!-- SweetAlert2 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -21,8 +26,8 @@
                 </div>
                 @endcan
             </div>
-            <div class="card-body">
-                <div class="table-responsive mt-2">
+            <div class="card-body" style="overflow-y: auto;">
+                <div class="table-responsive mt-2" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-striped">
                         <thead>
                             <tr>
@@ -79,67 +84,73 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <div class="btn-group" role="group">
-                                        @can('purchase-invoice-list')
-                                        <a href="{{ route('purchase-invoice.show', $invoice->id) }}" class="btn btn-sm btn-info" title="View">
-                                            <i data-feather="eye"></i>
-                                        </a>
-                                        @endcan
-                                        @can('purchase-invoice-edit')
-                                        @if(in_array($invoice->status, ['draft', 'rejected']))
-                                        <a href="{{ route('purchase-invoice.edit', $invoice->id) }}" class="btn btn-sm btn-warning" title="Edit">
-                                            <i data-feather="edit"></i>
-                                        </a>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-submit')
-                                        @if($invoice->canBeSubmitted())
-                                        <form action="{{ route('purchase-invoice.submit', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-primary" title="Submit" onclick="return confirm('Submit invoice for approval?')">
-                                                <i data-feather="send"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-acknowledge')
-                                        @if($invoice->canBeAcknowledged())
-                                        <form action="{{ route('purchase-invoice.acknowledge', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-info" title="Acknowledge" onclick="return confirm('Acknowledge this invoice?')">
-                                                <i data-feather="check-circle"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-approve')
-                                        @if($invoice->canBeApproved())
-                                        <form action="{{ route('purchase-invoice.approve', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-success" title="Approve" onclick="return confirm('Approve this invoice?')">
-                                                <i data-feather="thumbs-up"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-pay')
-                                        @if($invoice->canBePaid())
-                                        <button type="button" class="btn btn-sm btn-success" title="Pay" onclick="showPaymentModal({{ $invoice->id }}, {{ $invoice->remaining_amount }})">
-                                            <i data-feather="dollar-sign"></i>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm dropdown-toggle" type="button" 
+                                                data-bs-toggle="dropdown" aria-expanded="false"
+                                                style="background: none; border: none; color: #6c757d;">
+                                            <i class="fas fa-ellipsis-v"></i>
                                         </button>
-                                        @endif
-                                        @endcan
-                                        @can('purchase-invoice-delete')
-                                        @if(in_array($invoice->status, ['draft', 'rejected']))
-                                        <form action="{{ route('purchase-invoice.destroy', $invoice->id) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Delete this invoice?')">
-                                                <i data-feather="trash"></i>
-                                            </button>
-                                        </form>
-                                        @endif
-                                        @endcan
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-invoice.show', $invoice->id) }}">
+                                                    <i class="fas fa-eye me-1"></i> Detail
+                                                </a>
+                                            </li>
+                                            @can('purchase-invoice-edit')
+                                            @if(in_array($invoice->status, ['draft', 'rejected']))
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('purchase-invoice.edit', $invoice->id) }}">
+                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                </a>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-submit')
+                                            @if($invoice->canBeSubmitted())
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="confirmSubmit({{ $invoice->id }})">
+                                                    <i class="fas fa-paper-plane me-1"></i> Submit
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-acknowledge')
+                                            @if($invoice->canBeAcknowledged())
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="confirmAcknowledge({{ $invoice->id }})">
+                                                    <i class="fas fa-info-circle me-1"></i> Acknowledge
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-approve')
+                                            @if($invoice->canBeApproved())
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="confirmApprove({{ $invoice->id }})">
+                                                    <i class="fas fa-check me-1"></i> Approve
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-pay')
+                                            @if($invoice->canBePaid())
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="showPaymentModal({{ $invoice->id }}, {{ $invoice->remaining_amount }})">
+                                                    <i class="fas fa-dollar-sign me-1"></i> Pay
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                            @can('purchase-invoice-delete')
+                                            @if(in_array($invoice->status, ['draft', 'rejected']))
+                                            <li>
+                                                <button type="button" class="dropdown-item" onclick="confirmDelete({{ $invoice->id }})">
+                                                    <i class="fas fa-trash me-1"></i> Delete
+                                                </button>
+                                            </li>
+                                            @endif
+                                            @endcan
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>
@@ -162,12 +173,137 @@
 @endsection
 
 @push('scripts')
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
 <script>
+// Payment Modal
 function showPaymentModal(invoiceId, remainingAmount) {
     $('#paymentForm').attr('action', `/purchase-invoice/${invoiceId}/pay`);
     $('#paid_amount').val(remainingAmount);
     $('#remainingAmount').text('Rp ' + remainingAmount.toLocaleString('id-ID'));
     $('#paymentModal').modal('show');
+}
+
+// Submit Confirmation
+function confirmSubmit(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: 'Apakah Anda yakin ingin submit invoice ini untuk approval?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/submit`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Acknowledge Confirmation
+function confirmAcknowledge(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Acknowledge',
+        text: 'Apakah Anda yakin ingin acknowledge invoice ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Acknowledge!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/acknowledge`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Approve Confirmation
+function confirmApprove(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Approve',
+        text: 'Apakah Anda yakin ingin approve invoice ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Approve!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/approve`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Delete Confirmation
+function confirmDelete(invoiceId) {
+    Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: 'Apakah Anda yakin ingin menghapus invoice ini?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            const methodField = document.createElement('input');
+            methodField.type = 'hidden';
+            methodField.name = '_method';
+            methodField.value = 'DELETE';
+            
+            form.appendChild(csrfToken);
+            form.appendChild(methodField);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
 }
 </script>
 @endpush 

@@ -154,10 +154,7 @@
                                                 <td width="150"><strong>Tanggal DO</strong></td>
                                                 <td>: {{ $deliveryOrder->tanggal_do ? $deliveryOrder->tanggal_do->format('d/m/Y') : '-' }}</td>
                                             </tr>
-                                            <tr>
-                                                <td><strong>Estimasi Tiba</strong></td>
-                                                <td>: {{ $deliveryOrder->tanggal_estimasi_tiba ? $deliveryOrder->tanggal_estimasi_tiba->format('d/m/Y') : '-' }}</td>
-                                            </tr>
+
                                             <tr>
                                                 <td><strong>Aktual Tiba</strong></td>
                                                 <td>: {{ $deliveryOrder->tanggal_aktual_tiba ? $deliveryOrder->tanggal_aktual_tiba->format('d/m/Y') : '-' }}</td>

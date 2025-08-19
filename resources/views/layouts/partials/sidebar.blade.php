@@ -183,6 +183,14 @@
                         </a>
                     </li>
                     @endcan
+                    @can('view_stock_opname')
+                    <li class="nav-item {{ request()->is('stock-opname*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('stock-opname.index') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Stock Opname</span>
+                        </a>
+                    </li>
+                    @endcan
                 </ul>
             </li>
             @endcanany
@@ -324,6 +332,45 @@
             </li>
 
             <!-- Navigation Header: System -->
+            <!-- Reports -->
+            @can('view_reports')
+            <li class="navigation-header">
+                <span data-i18n="Reports">Laporan</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
+                    <circle cx="12" cy="12" r="1"></circle>
+                    <circle cx="19" cy="12" r="1"></circle>
+                    <circle cx="5" cy="12" r="1"></circle>
+                </svg>
+            </li>
+
+            <li class="nav-item has-sub {{ request()->is('reports*') ? 'open' : '' }}">
+                <a class="d-flex align-items-center" href="#">
+                    <i data-feather="file-text"></i>
+                    <span class="menu-title text-truncate">Laporan</span>
+                </a>
+                <ul class="menu-content">
+                    <li class="nav-item {{ request()->is('reports/mutasi-stock*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('reports.mutasi-stock') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Mutasi Stock</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('reports/rekap-pengeluaran-unit*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('reports.rekap-pengeluaran-unit') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Rekap Pengeluaran Unit</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('reports/detail-pengeluaran-unit*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('reports.detail-pengeluaran-unit') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Detail Pengeluaran Unit</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            @endcan
+
             @canany(['view_activities', 'manage_configs', 'view_users', 'view_roles', 'view_permissions'])
             <li class="navigation-header">
                 <span data-i18n="System">Sistem</span>

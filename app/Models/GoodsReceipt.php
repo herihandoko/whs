@@ -63,13 +63,6 @@ class GoodsReceipt extends Model
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
-    const STATUS_ACKNOWLEDGED = 'acknowledged';
-    const STATUS_APPROVED = 'approved';
-    const STATUS_REJECTED = 'rejected';
-    const STATUS_INSPECTED = 'inspected';
-    const STATUS_RECEIVED = 'received';
-    const STATUS_CLOSED = 'closed';
-    const STATUS_CANCELLED = 'cancelled';
 
     // Priority Constants
     const PRIORITY_LOW = 'low';
@@ -83,13 +76,6 @@ class GoodsReceipt extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
-            self::STATUS_ACKNOWLEDGED => 'Acknowledged',
-            self::STATUS_APPROVED => 'Approved',
-            self::STATUS_REJECTED => 'Rejected',
-            self::STATUS_INSPECTED => 'Inspected',
-            self::STATUS_RECEIVED => 'Received',
-            self::STATUS_CLOSED => 'Closed',
-            self::STATUS_CANCELLED => 'Cancelled',
         ];
     }
 
@@ -119,14 +105,7 @@ class GoodsReceipt extends Model
     {
         $classes = [
             self::STATUS_DRAFT => 'bg-secondary',
-            self::STATUS_SUBMITTED => 'bg-info',
-            self::STATUS_ACKNOWLEDGED => 'bg-primary',
-            self::STATUS_APPROVED => 'bg-success',
-            self::STATUS_REJECTED => 'bg-danger',
-            self::STATUS_INSPECTED => 'bg-warning',
-            self::STATUS_RECEIVED => 'bg-success',
-            self::STATUS_CLOSED => 'bg-dark',
-            self::STATUS_CANCELLED => 'bg-danger',
+            self::STATUS_SUBMITTED => 'bg-success',
         ];
 
         return $classes[$this->status] ?? 'bg-secondary';
@@ -186,26 +165,6 @@ class GoodsReceipt extends Model
         return $this->belongsTo(User::class, 'deleted_by');
     }
 
-    public function approver()
-    {
-        return $this->belongsTo(User::class, 'approved_by');
-    }
-
-    public function acknowledger()
-    {
-        return $this->belongsTo(User::class, 'acknowledged_by');
-    }
-
-    public function rejecter()
-    {
-        return $this->belongsTo(User::class, 'rejected_by');
-    }
-
-    public function receiver()
-    {
-        return $this->belongsTo(User::class, 'received_by');
-    }
-
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
@@ -227,17 +186,7 @@ class GoodsReceipt extends Model
                 'priority',
                 'keterangan',
                 'remarks',
-                'inspection_notes',
-                'rejection_reason',
-                'total_amount',
-                'approved_by',
-                'approved_at',
-                'acknowledged_by',
-                'acknowledged_at',
-                'rejected_by',
-                'rejected_at',
-                'received_by',
-                'received_at'
+                'total_amount'
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
@@ -275,48 +224,6 @@ class GoodsReceipt extends Model
         return $this->status === self::STATUS_DRAFT;
     }
 
-    // Check if GR can be acknowledged
-    public function canBeAcknowledged()
-    {
-        return $this->status === self::STATUS_SUBMITTED;
-    }
-
-    // Check if GR can be approved
-    public function canBeApproved()
-    {
-        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
-    }
-
-    // Check if GR can be rejected
-    public function canBeRejected()
-    {
-        return in_array($this->status, [self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED]);
-    }
-
-    // Check if GR can be inspected
-    public function canBeInspected()
-    {
-        return $this->status === self::STATUS_APPROVED;
-    }
-
-    // Check if GR can be received
-    public function canBeReceived()
-    {
-        return $this->status === self::STATUS_INSPECTED;
-    }
-
-    // Check if GR can be closed
-    public function canBeClosed()
-    {
-        return in_array($this->status, [self::STATUS_RECEIVED, self::STATUS_INSPECTED]);
-    }
-
-    // Check if GR can be cancelled
-    public function canBeCancelled()
-    {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
-    }
-
     // Calculate total amount
     public function calculateTotalAmount()
     {
@@ -345,21 +252,6 @@ class GoodsReceipt extends Model
     public function scopeSubmitted($query)
     {
         return $query->where('status', self::STATUS_SUBMITTED);
-    }
-
-    public function scopeApproved($query)
-    {
-        return $query->where('status', self::STATUS_APPROVED);
-    }
-
-    public function scopeInspected($query)
-    {
-        return $query->where('status', self::STATUS_INSPECTED);
-    }
-
-    public function scopeReceived($query)
-    {
-        return $query->where('status', self::STATUS_RECEIVED);
     }
 
     public function scopeBySupplier($query, $supplierId)

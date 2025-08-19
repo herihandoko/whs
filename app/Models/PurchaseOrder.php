@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseOrder extends Model
 {
@@ -18,46 +19,23 @@ class PurchaseOrder extends Model
     protected $fillable = [
         'nomor_po',
         'supplier_id',
-        'jenis_barang_id',
-        'is_manual_input',
         'supplier_name',
         'supplier_address',
         'supplier_phone',
         'supplier_email',
         'tanggal_po',
-        'tanggal_dibutuhkan',
         'status',
         'priority',
         'keterangan',
         'remarks',
-        'payment_remarks',
-        'attendance',
-        'ppn_percentage',
-        'pph23_percentage',
-        'discount_percentage',
-        'discount_amount',
-        'calculated_subtotal',
-        'calculated_discount_total',
-        'calculated_subtotal_after_discount',
-        'calculated_ppn_amount',
-        'calculated_pph23_amount',
-        'calculated_grand_total',
-        'rejection_reason',
         'total_amount',
         'currency',
         'lokasi_id',
-        'delivery_location_id',
         'created_by',
         'updated_by',
         'deleted_by',
-        'approved_by',
-        'approved_at',
-        'acknowledged_by',
-        'acknowledged_at',
-        'rejected_by',
-        'rejected_at',
-        'confirmed_by',
-        'confirmed_at'
+        'revisi_no',
+        'revisi_form'
     ];
 
     protected $casts = [
@@ -75,6 +53,7 @@ class PurchaseOrder extends Model
         'calculated_ppn_amount' => 'decimal:2',
         'calculated_grand_total' => 'decimal:2',
         'is_manual_input' => 'boolean',
+        'revisi_no' => 'integer',
         'approved_at' => 'datetime',
         'acknowledged_at' => 'datetime',
         'rejected_at' => 'datetime',
@@ -277,6 +256,112 @@ class PurchaseOrder extends Model
     public function confirmer()
     {
         return $this->belongsTo(User::class, 'confirmed_by');
+    }
+
+    public function revisionHistory()
+    {
+        return $this->hasMany(PurchaseOrderRevisionHistory::class, 'purchase_order_id');
+    }
+
+    public function isRevision()
+    {
+        return $this->revisi_no > 0;
+    }
+
+    public function isOriginal()
+    {
+        return $this->revisi_no == 0;
+    }
+
+    public function getRevisionDisplayAttribute()
+    {
+        if ($this->revisi_no == 0) {
+            return "Original";
+        } else {
+            return "Revisi ke-{$this->revisi_no}";
+        }
+    }
+
+    public function canBeRevised()
+    {
+        // PO bisa direvisi jika sudah approved atau processed
+        return in_array($this->status, [
+            self::STATUS_APPROVED,
+            self::STATUS_PROCESSED,
+            self::STATUS_PENDING_CONFIRMATION,
+            self::STATUS_CLOSED
+        ]);
+    }
+
+    public function createRevision($revisionReason = null, $updatedDetails = [])
+    {
+        DB::beginTransaction();
+        
+        try {
+            // Increment revision number
+            $this->revisi_no = $this->revisi_no + 1;
+            $this->save();
+            
+            // Save revision history for each detail that was changed
+            foreach ($updatedDetails as $detailId => $changes) {
+                $detail = $this->details()->find($detailId);
+                if ($detail) {
+                    PurchaseOrderRevisionHistory::create([
+                        'purchase_order_id' => $this->id,
+                        'revisi_no' => $this->revisi_no,
+                        'sparepart_id' => $detail->sparepart_id,
+                        'nomor_part' => $detail->nomor_part,
+                        'nama_part' => $detail->nama_part,
+                        'nama_merek' => $detail->nama_merek,
+                        'qty_requested' => $detail->qty_requested,
+                        'qty_ordered_before' => $detail->qty_ordered,
+                        'qty_ordered_after' => $changes['qty_ordered'] ?? $detail->qty_ordered,
+                        'unit_price_before' => $detail->unit_price,
+                        'unit_price_after' => $changes['unit_price'] ?? $detail->unit_price,
+                        'total_price_before' => $detail->total_price,
+                        'total_price_after' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
+                        'revision_reason' => $revisionReason,
+                        'revised_by' => auth()->id(),
+                        'revised_at' => now(),
+                    ]);
+                    
+                    // Update the detail
+                    $detail->update([
+                        'qty_ordered' => $changes['qty_ordered'] ?? $detail->qty_ordered,
+                        'unit_price' => $changes['unit_price'] ?? $detail->unit_price,
+                        'total_price' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
+                    ]);
+                }
+            }
+            
+            // Recalculate PO totals
+            $this->recalculateTotals();
+            
+            DB::commit();
+            return $this;
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+            throw $e;
+        }
+    }
+
+    private function recalculateTotals()
+    {
+        $subtotal = $this->details()->sum('total_price');
+        $discountAmount = ($subtotal * $this->discount_percentage) / 100;
+        $subtotalAfterDiscount = $subtotal - $discountAmount;
+        $ppnAmount = ($subtotalAfterDiscount * $this->ppn_percentage) / 100;
+        $grandTotal = $subtotalAfterDiscount + $ppnAmount;
+        
+        $this->update([
+            'calculated_subtotal' => $subtotal,
+            'calculated_discount_total' => $discountAmount,
+            'calculated_subtotal_after_discount' => $subtotalAfterDiscount,
+            'calculated_ppn_amount' => $ppnAmount,
+            'calculated_grand_total' => $grandTotal,
+            'total_amount' => $grandTotal,
+        ]);
     }
 
     // Activity Log
@@ -538,7 +623,7 @@ class PurchaseOrder extends Model
     public function hasReceivedGoodsReceipt()
     {
         return $this->goodsReceipts()
-            ->whereIn('status', [GoodsReceipt::STATUS_RECEIVED, GoodsReceipt::STATUS_INSPECTED])
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED])
             ->exists();
     }
 
@@ -547,7 +632,7 @@ class PurchaseOrder extends Model
      */
     public function canBeUsedForDO()
     {
-        return $this->status === self::STATUS_APPROVED && 
+        return in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED]) && 
                $this->hasReceivedGoodsReceipt() &&
                !$this->hasActiveDeliveryOrders();
     }
