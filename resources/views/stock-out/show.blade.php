@@ -13,16 +13,14 @@
                         <a href="{{ route('stock-outs.edit', $stockOut->id) }}" class="btn btn-primary btn-sm">
                             <i data-feather="edit"></i> Edit
                         </a>
+                        <form action="{{ route('stock-outs.submit', $stockOut->id) }}" method="POST" style="display: inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-success btn-sm" onclick="return confirmSubmit()">
+                                <i data-feather="check"></i> Submit
+                            </button>
+                        </form>
                     @endif
-                    @if($stockOut->status === 'submitted')
-                        <button type="button" class="btn btn-success btn-sm" onclick="approveStockOut()">
-                            <i data-feather="check"></i> Approve
-                        </button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="rejectStockOut()">
-                            <i data-feather="x"></i> Reject
-                        </button>
-                    @endif
-                    @if(in_array($stockOut->status, ['draft', 'submitted']))
+                    @if(in_array($stockOut->status, ['draft', 'approved']))
                         <button type="button" class="btn btn-dark btn-sm" onclick="cancelStockOut()">
                             <i data-feather="slash"></i> Cancel
                         </button>
@@ -214,56 +212,7 @@
     </div>
 </div>
 
-<!-- Approve Modal -->
-<div class="modal fade" id="approveModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Approve Barang Keluar</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form action="{{ route('stock-outs.approve', $stockOut->id) }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <p>Apakah Anda yakin ingin approve transaksi barang keluar ini?</p>
-                    <p><strong>Nomor:</strong> {{ $stockOut->nomor_barang_keluar }}</p>
-                    <p class="text-warning"><i data-feather="alert-triangle" class="me-1"></i> Setelah diapprove, stok akan berkurang secara otomatis.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Ya, Approve</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
-<!-- Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Reject Barang Keluar</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form action="{{ route('stock-outs.reject', $stockOut->id) }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <p>Apakah Anda yakin ingin reject transaksi barang keluar ini?</p>
-                    <p><strong>Nomor:</strong> {{ $stockOut->nomor_barang_keluar }}</p>
-                    <div class="mb-3">
-                        <label for="rejection_reason" class="form-label">Alasan Reject <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" required placeholder="Masukkan alasan reject..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Ya, Reject</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 <!-- Cancel Modal -->
 <div class="modal fade" id="cancelModal" tabindex="-1">
@@ -295,65 +244,17 @@
 
 @push('scripts')
 <script>
-function approveStockOut() {
-    Swal.fire({
-        title: 'Konfirmasi Approve',
-        text: 'Apakah Anda yakin ingin approve transaksi barang keluar ini? Setelah diapprove, stok akan berkurang secara otomatis.',
+
+function confirmSubmit() {
+    return Swal.fire({
+        title: 'Konfirmasi Submit',
+        text: 'Apakah Anda yakin ingin submit transaksi barang keluar ini? Setelah disubmit, stok akan berkurang secara otomatis.',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Approve',
+        confirmButtonText: 'Ya, Submit',
         cancelButtonText: 'Batal'
     }).then((result) => {
-        if (result.isConfirmed) {
-            document.querySelector('form[action*="approve"]').submit();
-        }
-    });
-}
-
-function rejectStockOut() {
-    Swal.fire({
-        title: 'Reject Barang Keluar',
-        html: `
-            <p>Apakah Anda yakin ingin reject transaksi ini?</p>
-            <p><strong>Nomor:</strong> {{ $stockOut->nomor_barang_keluar }}</p>
-            <div class="mb-3">
-                <label for="swal-rejection-reason" class="form-label">Alasan Reject <span class="text-danger">*</span></label>
-                <textarea class="form-control" id="swal-rejection-reason" rows="3" placeholder="Masukkan alasan reject..."></textarea>
-            </div>
-        `,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Reject',
-        cancelButtonText: 'Batal',
-        preConfirm: () => {
-            const reason = document.getElementById('swal-rejection-reason').value;
-            if (!reason.trim()) {
-                Swal.showValidationMessage('Alasan reject harus diisi');
-                return false;
-            }
-            return reason;
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '{{ route("stock-outs.reject", $stockOut->id) }}';
-            
-            const csrfToken = document.createElement('input');
-            csrfToken.type = 'hidden';
-            csrfToken.name = '_token';
-            csrfToken.value = '{{ csrf_token() }}';
-            
-            const reasonInput = document.createElement('input');
-            reasonInput.type = 'hidden';
-            reasonInput.name = 'rejection_reason';
-            reasonInput.value = result.value;
-            
-            form.appendChild(csrfToken);
-            form.appendChild(reasonInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
+        return result.isConfirmed;
     });
 }
 

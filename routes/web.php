@@ -264,8 +264,7 @@ Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::clas
     Route::get('stock-outs/search-spareparts', [StockOutController::class, 'searchSpareparts'])->name('stock-outs.search-spareparts');
     Route::get('stock-outs/sparepart-list/{kelompokId}', [StockOutController::class, 'sparepartList']);
     Route::get('stock-outs/work-order/{id}/details', [StockOutController::class, 'getWODetails'])->name('stock-outs.wo.details');
-    Route::post('stock-outs/{stockOut}/approve', [StockOutController::class, 'approve'])->name('stock-outs.approve');
-    Route::post('stock-outs/{stockOut}/reject', [StockOutController::class, 'reject'])->name('stock-outs.reject');
+    Route::post('stock-outs/{stockOut}/submit', [StockOutController::class, 'submit'])->name('stock-outs.submit');
     Route::post('stock-outs/{stockOut}/cancel', [StockOutController::class, 'cancel'])->name('stock-outs.cancel');
     Route::resource('stock-outs', StockOutController::class);
 
@@ -450,11 +449,13 @@ Route::post('test-backup-create', function() {
 // Reports Routes
 Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/mutasi-stock', [ReportController::class, 'mutasiStock'])->name('mutasi-stock');
+    Route::get('/mutasi-pembelian', [ReportController::class, 'mutasiPembelian'])->middleware('permission:view_mutasi_pembelian')->name('mutasi-pembelian');
     Route::get('/rekap-pengeluaran-unit', [ReportController::class, 'rekapPengeluaranUnit'])->name('rekap-pengeluaran-unit');
     Route::get('/detail-pengeluaran-unit', [ReportController::class, 'detailPengeluaranUnit'])->name('detail-pengeluaran-unit');
     
     // Print routes
     Route::get('/mutasi-stock/print', [ReportController::class, 'printMutasiStock'])->name('mutasi-stock.print');
+    Route::get('/mutasi-pembelian/print', [ReportController::class, 'printMutasiPembelian'])->middleware('permission:view_mutasi_pembelian')->name('mutasi-pembelian.print');
     Route::get('/rekap-pengeluaran-unit/print', [ReportController::class, 'printRekapPengeluaranUnit'])->name('rekap-pengeluaran-unit.print');
     Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
 });

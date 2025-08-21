@@ -113,7 +113,7 @@
                                 <select class="form-select @error('unit_code') is-invalid @enderror" 
                                         id="unit_code" name="unit_code" required
                                         data-placeholder="Pilih Unit (ketik untuk mencari...)"
-                                        data-allow-clear="true">
+                                        data-allow-clear="true" autofocus>
                                     <option value="">Pilih Unit</option>
                                     @foreach($units as $unit)
                                         <option value="{{ $unit->kode_unit }}" 
@@ -740,7 +740,6 @@ function getSatuanOptions(selectedId) {
     });
     return html;
 }
-
 
 </script>
 @endpush

@@ -355,6 +355,14 @@
                             <span class="menu-title text-truncate">Mutasi Stock</span>
                         </a>
                     </li>
+                    @can('view_mutasi_pembelian')
+                    <li class="nav-item {{ request()->is('reports/mutasi-pembelian*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('reports.mutasi-pembelian') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
+                            <span class="menu-title text-truncate">Mutasi Pembelian</span>
+                        </a>
+                    </li>
+                    @endcan
                     <li class="nav-item {{ request()->is('reports/rekap-pengeluaran-unit*') ? 'active' : '' }}">
                         <a class="d-flex align-items-center" href="{{ route('reports.rekap-pengeluaran-unit') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>

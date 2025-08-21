@@ -367,6 +367,125 @@ class ReportController extends Controller
     }
 
     /**
+     * Purchase Mutation Report
+     */
+    public function mutasiPembelian(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $supplierId = $request->get('supplier_id');
+        $search = $request->get('search');
+
+        // Build query for purchase mutation
+        $query = DB::table('purchase_order_details as pod')
+            ->join('purchase_orders as po', 'pod.purchase_order_id', '=', 'po.id')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->select([
+                'po.tanggal_po',
+                'pod.nomor_part',
+                'pod.nama_part',
+                'pod.nama_merek',
+                'po.nomor_po',
+                's.nama_supplier as supplier_name',
+                'pod.qty_ordered as qty',
+                'pod.unit_price as harga_satuan',
+                'pod.total_price as total_harga',
+                'l.lokasi_nama'
+            ])
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed']);
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($supplierId) {
+            $query->where('po.supplier_id', $supplierId);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('pod.nomor_part', 'like', "%{$search}%")
+                  ->orWhere('pod.nama_part', 'like', "%{$search}%")
+                  ->orWhere('po.nomor_po', 'like', "%{$search}%")
+                  ->orWhere('s.nama_supplier', 'like', "%{$search}%");
+            });
+        }
+
+        $purchaseItems = $query->orderBy('po.tanggal_po', 'desc')->get();
+
+        // Get suppliers for filter
+        $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
+
+        return view('reports.mutasi-pembelian', compact(
+            'purchaseItems',
+            'lokasi',
+            'suppliers',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'supplierId',
+            'search'
+        ));
+    }
+
+    /**
+     * Print Purchase Mutation Report
+     */
+    public function printMutasiPembelian(Request $request)
+    {
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $supplierId = $request->get('supplier_id');
+
+        // Build query (similar to mutasiPembelian method)
+        $query = DB::table('purchase_order_details as pod')
+            ->join('purchase_orders as po', 'pod.purchase_order_id', '=', 'po.id')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->select([
+                'po.tanggal_po',
+                'pod.nomor_part',
+                'pod.nama_part',
+                'pod.nama_merek',
+                'po.nomor_po',
+                's.nama_supplier as supplier_name',
+                'pod.qty_ordered as qty',
+                'pod.unit_price as harga_satuan',
+                'pod.total_price as total_harga',
+                'l.lokasi_nama'
+            ])
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed']);
+
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($supplierId) {
+            $query->where('po.supplier_id', $supplierId);
+        }
+
+        $purchaseItems = $query->orderBy('po.tanggal_po', 'desc')->get();
+
+        $pdf = Pdf::loadView('reports.print.mutasi-pembelian', compact('purchaseItems', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-mutasi-pembelian.pdf');
+    }
+
+    /**
      * Print Unit Expenditure Detail Report
      */
     public function printDetailPengeluaranUnit(Request $request)
