@@ -452,12 +452,16 @@ Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/mutasi-pembelian', [ReportController::class, 'mutasiPembelian'])->middleware('permission:view_mutasi_pembelian')->name('mutasi-pembelian');
     Route::get('/rekap-pengeluaran-unit', [ReportController::class, 'rekapPengeluaranUnit'])->name('rekap-pengeluaran-unit');
     Route::get('/detail-pengeluaran-unit', [ReportController::class, 'detailPengeluaranUnit'])->name('detail-pengeluaran-unit');
+    Route::get('/rekap-supplier', [ReportController::class, 'rekapSupplier'])->name('rekap-supplier');
+    Route::get('/detail-supplier', [ReportController::class, 'detailSupplier'])->name('detail-supplier');
     
     // Print routes
     Route::get('/mutasi-stock/print', [ReportController::class, 'printMutasiStock'])->name('mutasi-stock.print');
     Route::get('/mutasi-pembelian/print', [ReportController::class, 'printMutasiPembelian'])->middleware('permission:view_mutasi_pembelian')->name('mutasi-pembelian.print');
     Route::get('/rekap-pengeluaran-unit/print', [ReportController::class, 'printRekapPengeluaranUnit'])->name('rekap-pengeluaran-unit.print');
     Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
+    Route::get('/rekap-supplier/print', [ReportController::class, 'printRekapSupplier'])->name('rekap-supplier.print');
+    Route::get('/detail-supplier/print', [ReportController::class, 'printDetailSupplier'])->name('detail-supplier.print');
 });
 
 // Autocomplete API Routes

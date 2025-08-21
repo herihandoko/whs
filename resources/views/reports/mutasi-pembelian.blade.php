@@ -117,8 +117,10 @@
                                         <th>PO</th>
                                         <th>Supplier</th>
                                         <th class="text-right">Qty</th>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <th class="text-right">Harga Satuan</th>
                                         <th class="text-right">Total Harga</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -132,8 +134,10 @@
                                         <td>{{ $item->nomor_po }}</td>
                                         <td>{{ $item->supplier_name }}</td>
                                         <td class="text-right">{{ number_format($item->qty, 0) }}</td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">{{ number_format($item->harga_satuan, 0) }}</td>
                                         <td class="text-right font-weight-bold">{{ number_format($item->total_harga, 0) }}</td>
+                                        @endif
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -141,8 +145,10 @@
                                     <tr style="background: #f8f9fa; font-weight: bold;">
                                         <td colspan="7" class="text-right">TOTAL:</td>
                                         <td class="text-right">{{ number_format($purchaseItems->sum('qty'), 0) }}</td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">-</td>
                                         <td class="text-right">{{ number_format($purchaseItems->sum('total_harga'), 0) }}</td>
+                                        @endif
                                     </tr>
                                 </tfoot>
                             </table>

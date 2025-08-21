@@ -141,8 +141,10 @@
                                         <th style="width: 8%; font-size: 9px;">Part Number</th>
                                         <th style="width: 12%; font-size: 9px;">Nama Part</th>
                                         <th style="width: 5%; font-size: 9px;" class="text-center">Qty</th>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <th style="width: 8%; font-size: 9px;" class="text-center">Harga</th>
                                         <th style="width: 8%; font-size: 9px;" class="text-center">Total Value</th>
+                                        @endif
                                         <th style="width: 4%; font-size: 9px;">Unit</th>
                                         <th style="width: 6%; font-size: 9px;">Created By</th>
                                         <th style="width: 8%; font-size: 9px;">Nomor PO</th>
@@ -180,12 +182,14 @@
                                         <td><strong>{{ $detail->nomor_part }}</strong></td>
                                         <td>{{ $detail->nama_part }}</td>
                                         <td class="text-center">
-                                            <span class="badge badge-info" style="font-size: 8px;">{{ number_format($detail->quantity, 0) }}</span>
+                                            <span class="badge badge-info" style="font-size: 8px; color: #000;">{{ number_format($detail->quantity, 0) }}</span>
                                         </td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">Rp {{ number_format($detail->harga, 0) }}</td>
                                         <td class="text-right">
                                             <strong>Rp {{ number_format($detail->total_value, 0) }}</strong>
                                         </td>
+                                        @endif
                                         <td class="text-center">{{ $detail->unit }}</td>
                                         <td>{{ $detail->created_by_name }}</td>
                                         <td style="font-size: 8px;" title="{{ $detail->nomor_pos ?? '-' }}">

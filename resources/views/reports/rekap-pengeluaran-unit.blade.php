@@ -111,9 +111,11 @@
                                         <th style="width: 10%; font-size: 10px;">Serial Number</th>
                                         <th style="width: 12%; font-size: 10px;">Lokasi</th>
                                         <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah OL</th>
-                                        <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah PO</th>
-                                        <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th>
-                                        <th style="width: 12%; font-size: 10px;" class="text-center">Total Value</th>
+                                                                                        <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah PO</th>
+                                                <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th>
+                                                @if(!Auth::user()->hasRole('site'))
+                                                <th style="width: 12%; font-size: 10px;" class="text-center">Total Value</th>
+                                                @endif
                                         <th style="width: 14%; font-size: 10px;">Nomor PO</th>
                                     </tr>
                                 </thead>
@@ -126,17 +128,19 @@
                                         <td>{{ $unit->serial_number }}</td>
                                         <td>{{ $unit->lokasi_nama }}</td>
                                         <td class="text-center">
-                                            <span class="badge badge-info">{{ number_format($unit->jumlah_transaksi, 0) }}</span>
+                                            <span class="badge badge-info" style="color: #000;">{{ number_format($unit->jumlah_transaksi, 0) }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge badge-success">{{ number_format($unit->jumlah_po ?? 0, 0) }}</span>
+                                            <span class="badge badge-success" style="color: #000;">{{ number_format($unit->jumlah_po ?? 0, 0) }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <strong>{{ number_format($unit->total_quantity, 0) }}</strong>
+                                            <strong style="color: #000;">{{ number_format($unit->total_quantity, 0) }}</strong>
                                         </td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">
-                                            <strong>Rp {{ number_format($unit->total_value, 0) }}</strong>
+                                            <strong style="color: #000;">Rp {{ number_format($unit->total_value, 0) }}</strong>
                                         </td>
+                                        @endif
                                         <td style="font-size: 9px;" title="{{ $unit->nomor_pos ?? '-' }}">
                                             @if($unit->nomor_pos && $unit->nomor_pos != '-')
                                                 @php
@@ -159,7 +163,9 @@
                                         <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
                                         <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
                                         <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
+                                        @endif
                                         <td></td>
                                     </tr>
                                 </tfoot>

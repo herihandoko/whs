@@ -629,4 +629,273 @@ class ReportController extends Controller
             ->where('so.status', 'approved')
             ->sum(DB::raw('stock_opname_details.adjusted_quantity - stock_opname_details.system_quantity'));
     }
+
+    /**
+     * Supplier Summary Report
+     */
+    public function rekapSupplier(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $search = $request->get('search');
+
+        // Build query for supplier summary
+        $query = DB::table('purchase_orders as po')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->leftJoin('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed'])
+            ->select([
+                's.id as supplier_id',
+                's.nama_supplier',
+                's.alamat',
+                's.telepon',
+                's.email',
+                'l.lokasi_nama',
+                DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
+                DB::raw('SUM(pod.qty_ordered) as total_quantity'),
+                DB::raw('SUM(pod.total_price) as total_value'),
+                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
+            ])
+            ->groupBy('s.id', 's.nama_supplier', 's.alamat', 's.telepon', 's.email', 'l.lokasi_nama');
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('s.nama_supplier', 'like', "%{$search}%")
+                  ->orWhere('s.alamat_supplier', 'like', "%{$search}%")
+                  ->orWhere('po.nomor_po', 'like', "%{$search}%");
+            });
+        }
+
+        $supplierSummaries = $query->get();
+
+        return view('reports.rekap-supplier', compact(
+            'supplierSummaries',
+            'lokasi',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'search'
+        ));
+    }
+
+    /**
+     * Print Supplier Summary Report
+     */
+    public function printRekapSupplier(Request $request)
+    {
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+
+        $query = DB::table('purchase_orders as po')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->leftJoin('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed'])
+            ->select([
+                's.id as supplier_id',
+                's.nama_supplier',
+                's.alamat',
+                's.telepon',
+                's.email',
+                'l.lokasi_nama',
+                DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
+                DB::raw('SUM(pod.qty_ordered) as total_quantity'),
+                DB::raw('SUM(pod.total_price) as total_value'),
+                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
+            ])
+            ->groupBy('s.id', 's.nama_supplier', 's.alamat', 's.telepon', 's.email', 'l.lokasi_nama');
+
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        $supplierSummaries = $query->get();
+
+        $pdf = Pdf::loadView('reports.print.rekap-supplier', compact('supplierSummaries', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-rekap-supplier.pdf');
+    }
+
+    /**
+     * Supplier Detail Report
+     */
+    public function detailSupplier(Request $request)
+    {
+        // Get accessible locations
+        $lokasi = $this->locationService->getAccessibleLocations();
+
+        // Get filter parameters
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $supplierId = $request->get('supplier_id');
+        $status = $request->get('status');
+        $search = $request->get('search');
+        $nomorPo = $request->get('nomor_po');
+
+        // Build query for supplier details
+        $query = DB::table('purchase_orders as po')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->join('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
+            ->join('users as c', 'po.created_by', '=', 'c.id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed'])
+            ->select([
+                'po.id',
+                'po.nomor_po',
+                'po.tanggal_po',
+                'po.status',
+                'po.priority',
+                's.nama_supplier',
+                's.alamat',
+                's.telepon',
+                's.email',
+                'l.lokasi_nama',
+                'pod.nomor_part',
+                'pod.nama_part',
+                'pod.nama_merek',
+                'pod.qty_ordered as quantity',
+                'pod.unit_price as harga_satuan',
+                'pod.total_price as total_harga',
+                'pod.nama_satuan as unit',
+                'c.name as created_by_name'
+            ])
+            ->orderBy('po.tanggal_po', 'desc')
+            ->orderBy('po.nomor_po', 'desc');
+
+        // Apply filters
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($supplierId) {
+            $query->where('po.supplier_id', $supplierId);
+        }
+
+        if ($status) {
+            $query->where('po.status', $status);
+        }
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('po.nomor_po', 'like', "%{$search}%")
+                  ->orWhere('s.nama_supplier', 'like', "%{$search}%")
+                  ->orWhere('pod.nomor_part', 'like', "%{$search}%")
+                  ->orWhere('pod.nama_part', 'like', "%{$search}%");
+            });
+        }
+
+        if ($nomorPo) {
+            $query->where('po.nomor_po', $nomorPo);
+        }
+
+        $supplierDetails = $query->paginate(50);
+
+        // Get suppliers for filter
+        $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
+
+        // Get status options
+        $statusOptions = [
+            'draft' => 'Draft',
+            'submitted' => 'Submitted',
+            'approved' => 'Approved',
+            'processed' => 'Processed',
+            'closed' => 'Closed',
+            'cancelled' => 'Cancelled'
+        ];
+
+        return view('reports.detail-supplier', compact(
+            'supplierDetails',
+            'lokasi',
+            'suppliers',
+            'statusOptions',
+            'startDate',
+            'endDate',
+            'lokasiId',
+            'supplierId',
+            'status',
+            'search',
+            'nomorPo'
+        ));
+    }
+
+    /**
+     * Print Supplier Detail Report
+     */
+    public function printDetailSupplier(Request $request)
+    {
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $lokasiId = $request->get('lokasi_id');
+        $supplierId = $request->get('supplier_id');
+        $nomorPo = $request->get('nomor_po');
+
+        $query = DB::table('purchase_orders as po')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
+            ->join('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
+            ->join('users as c', 'po.created_by', '=', 'c.id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed'])
+            ->select([
+                'po.nomor_po',
+                'po.tanggal_po',
+                'po.status',
+                'po.priority',
+                's.nama_supplier',
+                's.alamat',
+                's.telepon',
+                's.email',
+                'l.lokasi_nama',
+                'pod.nomor_part',
+                'pod.nama_part',
+                'pod.nama_merek',
+                'pod.qty_ordered as quantity',
+                'pod.unit_price as harga_satuan',
+                'pod.total_price as total_harga',
+                'pod.nama_satuan as unit',
+                'c.name as created_by_name'
+            ])
+            ->orderBy('po.tanggal_po', 'desc')
+            ->orderBy('po.nomor_po', 'desc');
+
+        if ($lokasiId) {
+            $query->where('po.lokasi_id', $lokasiId);
+        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+            $query->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        if ($supplierId) {
+            $query->where('po.supplier_id', $supplierId);
+        }
+
+        if ($nomorPo) {
+            $query->where('po.nomor_po', $nomorPo);
+        }
+
+        $supplierDetails = $query->get();
+
+        $pdf = Pdf::loadView('reports.print.detail-supplier', compact('supplierDetails', 'startDate', 'endDate'));
+        return $pdf->stream('laporan-detail-supplier.pdf');
+    }
 }
