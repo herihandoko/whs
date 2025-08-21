@@ -102,42 +102,65 @@
                 <div class="card-body">
                     @if($unitExpenditures->count() > 0)
                         <div class="table-responsive">
-                            <table class="table table-striped table-bordered">
+                            <table class="table table-striped table-bordered" style="font-size: 11px; white-space: nowrap;">
                                 <thead>
-                                    <tr>
-                                        <th>No</th>
-                                        <th>Kode Unit</th>
-                                        <th>Nama Unit</th>
-                                        <th>Serial Number</th>
-                                        <th>Lokasi</th>
-                                        <th class="text-right">Jumlah Transaksi</th>
-                                        <th class="text-right">Total Quantity</th>
-                                        <th class="text-right">Total Value</th>
-                                        <th class="text-right">Rata-rata per Transaksi</th>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <th style="width: 3%; font-size: 10px;">No</th>
+                                        <th style="width: 8%; font-size: 10px;">Kode Unit</th>
+                                        <th style="width: 15%; font-size: 10px;">Nama Unit</th>
+                                        <th style="width: 10%; font-size: 10px;">Serial Number</th>
+                                        <th style="width: 12%; font-size: 10px;">Lokasi</th>
+                                        <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah OL</th>
+                                        <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah PO</th>
+                                        <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th>
+                                        <th style="width: 12%; font-size: 10px;" class="text-center">Total Value</th>
+                                        <th style="width: 14%; font-size: 10px;">Nomor PO</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach($unitExpenditures as $index => $unit)
                                     <tr>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td>{{ $unit->kode_unit }}</td>
+                                        <td class="text-center">{{ $index + 1 }}</td>
+                                        <td><strong>{{ $unit->kode_unit }}</strong></td>
                                         <td>{{ $unit->nama_unit }}</td>
                                         <td>{{ $unit->serial_number }}</td>
                                         <td>{{ $unit->lokasi_nama }}</td>
-                                        <td class="text-right">{{ number_format($unit->jumlah_transaksi, 0) }}</td>
-                                        <td class="text-right">{{ number_format($unit->total_quantity, 0) }}</td>
-                                        <td class="text-right">Rp {{ number_format($unit->total_value, 0) }}</td>
-                                        <td class="text-right">Rp {{ number_format($unit->total_value / max($unit->jumlah_transaksi, 1), 0) }}</td>
+                                        <td class="text-center">
+                                            <span class="badge badge-info">{{ number_format($unit->jumlah_transaksi, 0) }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-success">{{ number_format($unit->jumlah_po ?? 0, 0) }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <strong>{{ number_format($unit->total_quantity, 0) }}</strong>
+                                        </td>
+                                        <td class="text-right">
+                                            <strong>Rp {{ number_format($unit->total_value, 0) }}</strong>
+                                        </td>
+                                        <td style="font-size: 9px;" title="{{ $unit->nomor_pos ?? '-' }}">
+                                            @if($unit->nomor_pos && $unit->nomor_pos != '-')
+                                                @php
+                                                    $poArray = explode(', ', $unit->nomor_pos);
+                                                @endphp
+                                                @foreach($poArray as $index => $po)
+                                                    <a href="{{ route('reports.detail-pengeluaran-unit', array_merge(request()->query(), ['nomor_po' => trim($po)])) }}" 
+                                                       class="text-primary" style="text-decoration: underline;">{{ trim($po) }}</a>@if($index < count($poArray) - 1), @endif
+                                                @endforeach
+                                            @else
+                                                -
+                                            @endif
+                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
                                 <tfoot>
-                                    <tr class="font-weight-bold">
+                                    <tr style="background-color: #e9ecef; font-weight: bold;">
                                         <td colspan="5" class="text-center">TOTAL</td>
-                                        <td class="text-right">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
-                                        <td class="text-right">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
+                                        <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+                                        <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
+                                        <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
                                         <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
-                                        <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value') / max($unitExpenditures->sum('jumlah_transaksi'), 1), 0) }}</td>
+                                        <td></td>
                                     </tr>
                                 </tfoot>
                             </table>

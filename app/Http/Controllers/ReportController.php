@@ -137,8 +137,11 @@ class ReportController extends Controller
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
+            ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
             ->where('ol.status', '!=', 'cancelled')
+            ->whereNotNull('po.id')
             ->select([
                 'ol.unit_code as kode_unit',
                 'ol.unit_name as nama_unit',
@@ -146,7 +149,9 @@ class ReportController extends Controller
                 'l.lokasi_nama',
                 DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
                 DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
-                DB::raw('SUM(old.jumlah_permintaan * 0) as total_value')
+                DB::raw('COALESCE(po.total_amount, 0) as total_value'),
+                DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
+                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
             ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
 
@@ -201,6 +206,7 @@ class ReportController extends Controller
         $unitId = $request->get('unit_id');
         $status = $request->get('status');
         $search = $request->get('search');
+        $nomorPo = $request->get('nomor_po');
 
         // Build query for unit expenditure details
         $query = DB::table('order_list as ol')
@@ -208,6 +214,12 @@ class ReportController extends Controller
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
             ->join('users as c', 'ol.created_by', '=', 'c.id')
+            ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
+            ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
+            ->leftJoin('purchase_order_details as pod', function($join) {
+                $join->on('po.id', '=', 'pod.purchase_order_id')
+                     ->on('old.sparepart_id', '=', 'pod.sparepart_id');
+            })
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
             ->select([
                 'ol.id',
@@ -222,11 +234,13 @@ class ReportController extends Controller
                 's.nomor_part',
                 's.nama_part',
                 'old.jumlah_permintaan as quantity',
-                DB::raw('0 as harga'),
+                DB::raw('COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) as harga'),
                 DB::raw('"PCS" as unit'),
-                DB::raw('0 as total_value'),
-                'c.name as created_by_name'
+                DB::raw('COALESCE(po.total_amount, 0) as total_value'),
+                'c.name as created_by_name',
+                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
+            ->groupBy('ol.id', 'ol.nomor_ol', 'ol.tanggal_ol', 'ol.status', 'ol.category', 'ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'old.jumlah_permintaan', 'c.name')
             ->orderBy('ol.tanggal_ol', 'desc')
             ->orderBy('ol.nomor_ol', 'desc');
 
@@ -255,6 +269,10 @@ class ReportController extends Controller
             });
         }
 
+        if ($nomorPo) {
+            $query->where('po.nomor_po', $nomorPo);
+        }
+
         $expenditureDetails = $query->paginate(50);
 
         // Get units for filter
@@ -273,7 +291,8 @@ class ReportController extends Controller
             'lokasiId',
             'unitId',
             'status',
-            'search'
+            'search',
+            'nomorPo'
         ));
     }
 
@@ -341,8 +360,11 @@ class ReportController extends Controller
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
+            ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
             ->where('ol.status', '!=', 'cancelled')
+            ->whereNotNull('po.id')
             ->select([
                 'ol.unit_code as kode_unit',
                 'ol.unit_name as nama_unit',
@@ -350,7 +372,9 @@ class ReportController extends Controller
                 'l.lokasi_nama',
                 DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
                 DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
-                DB::raw('SUM(old.jumlah_permintaan * 0) as total_value')
+                DB::raw('COALESCE(po.total_amount, 0) as total_value'),
+                DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
+                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
             ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
 
@@ -501,6 +525,12 @@ class ReportController extends Controller
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
             ->join('users as c', 'ol.created_by', '=', 'c.id')
+            ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
+            ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
+            ->leftJoin('purchase_order_details as pod', function($join) {
+                $join->on('po.id', '=', 'pod.purchase_order_id')
+                     ->on('old.sparepart_id', '=', 'pod.sparepart_id');
+            })
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
             ->select([
                 'ol.nomor_ol',
@@ -513,9 +543,9 @@ class ReportController extends Controller
                 's.nomor_part',
                 's.nama_part',
                 'old.jumlah_permintaan as quantity',
-                DB::raw('0 as harga'),
+                DB::raw('COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) as harga'),
                 DB::raw('"PCS" as unit'),
-                DB::raw('0 as total_value'),
+                DB::raw('COALESCE(po.total_amount, 0) as total_value'),
                 'c.name as created_by_name'
             ])
             ->orderBy('ol.tanggal_ol', 'desc')

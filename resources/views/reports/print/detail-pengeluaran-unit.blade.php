@@ -12,9 +12,14 @@
     <meta charset="UTF-8">
     <title>Laporan Detail Pengeluaran Unit Print</title>
     <style>
+        @page {
+            size: A4 landscape;
+            margin: 1cm;
+        }
+        
         body {
             font-family: Arial, sans-serif;
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .header-table,
@@ -30,20 +35,21 @@
 
         .info-table td {
             padding: 2px 4px;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .items-table th,
         .items-table td {
             border: 1px solid #000;
-            padding: 4px;
+            padding: 3px;
             text-align: left;
-            font-size: 10px;
+            font-size: 8px;
+            white-space: nowrap;
         }
 
         .items-table th {
             background: #f0f0f0;
-            font-size: 10px;
+            font-size: 8px;
         }
 
         .text-center {
@@ -56,15 +62,15 @@
 
         .signature-table {
             width: 100%;
-            margin-top: 40px;
-            font-size: 10px;
+            margin-top: 30px;
+            font-size: 9px;
         }
 
         .signature-table td {
-            height: 60px;
+            height: 50px;
             vertical-align: bottom;
             text-align: center;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .remarks {
@@ -91,12 +97,12 @@
         .title {
             text-align: center;
             font-weight: bold;
-            font-size: 16px;
+            font-size: 14px;
         }
 
         .info {
             width: 200px;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .info-row {
@@ -177,7 +183,7 @@
         </tr>
     </table>
     <br>
-    <strong style="font-size: 10px;">DETAIL PENGELUARAN UNIT:</strong>
+    <strong style="font-size: 9px;">DETAIL PENGELUARAN UNIT:</strong>
     <table class="items-table" style="margin-top:8px;">
         <thead>
             <tr>
@@ -194,6 +200,7 @@
                 <th>QUANTITY</th>
                 <th>UNIT</th>
                 <th>CREATED BY</th>
+                <th>NOMOR PO</th>
             </tr>
         </thead>
         <tbody>
@@ -212,6 +219,7 @@
                 <td class="text-center">{{ number_format($item->quantity, 0) }}</td>
                 <td class="text-center">{{ $item->unit ?? '-' }}</td>
                 <td>{{ $item->created_by_name ?? '-' }}</td>
+                <td style="font-size: 8px;">{{ $item->nomor_pos ?? '-' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -219,7 +227,7 @@
             <tr style="background: #f0f0f0; font-weight: bold;">
                 <td colspan="10" class="text-center">TOTAL</td>
                 <td class="text-center">{{ number_format($expenditureDetails->sum('quantity'), 0) }}</td>
-                <td colspan="2">-</td>
+                <td colspan="3">-</td>
             </tr>
         </tfoot>
     </table>
