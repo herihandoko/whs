@@ -167,7 +167,7 @@ class StockOutController extends Controller
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
         $actionType = $request->input('action_type', 'save');
-        $status = ($actionType === 'submit') ? StockOut::STATUS_SUBMITTED : StockOut::STATUS_DRAFT;
+        $status = ($actionType === 'submit') ? StockOut::STATUS_APPROVED : StockOut::STATUS_DRAFT; // Langsung approved jika submit
 
         DB::beginTransaction();
         try {
@@ -195,17 +195,40 @@ class StockOutController extends Controller
                 $qty = (int) $item['qty'];
                 
                 if ($qty > 0) {
-                    // Cek stok hanya jika status submitted (untuk validasi)
-                    if ($status === StockOut::STATUS_SUBMITTED) {
+                    // Cek dan kurangi stok langsung jika status approved
+                    if ($status === StockOut::STATUS_APPROVED) {
+                        Log::info('Processing stock reduction for StockOut', [
+                            'stock_out_id' => $stockOut->id,
+                            'sparepart_id' => $sparepartId,
+                            'lokasi_id' => $lokasiId,
+                            'qty' => $qty
+                        ]);
+                        
                         $inventory = Inventory::where('sparepart_id', $sparepartId)
                             ->where('lokasi_id', $lokasiId)
                             ->first();
                         
-                        if (!$inventory || $inventory->quantity < $qty) {
-                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId);
+                        if (!$inventory) {
+                            throw new \Exception('Inventory tidak ditemukan untuk sparepart: ' . $sparepartId . ' di lokasi: ' . $lokasiId);
                         }
                         
-                        // Stok tidak dikurangi di sini, akan dikurangi saat approve
+                        if ($inventory->quantity < $qty) {
+                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId . '. Tersedia: ' . $inventory->quantity . ', Dibutuhkan: ' . $qty);
+                        }
+                        
+                        Log::info('Before stock reduction', [
+                            'inventory_id' => $inventory->id,
+                            'current_quantity' => $inventory->quantity,
+                            'reduction_qty' => $qty
+                        ]);
+                        
+                        // Langsung kurangi stok saat submit
+                        $inventory->reduceStock($qty, 'Barang keluar: ' . $stockOut->nomor_barang_keluar);
+                        
+                        Log::info('After stock reduction', [
+                            'inventory_id' => $inventory->id,
+                            'new_quantity' => $inventory->quantity
+                        ]);
                     }
                     
                     StockOutItem::create([
@@ -221,8 +244,8 @@ class StockOutController extends Controller
 
             DB::commit();
             
-            $message = ($status === StockOut::STATUS_SUBMITTED) 
-                ? 'Transaksi barang keluar berhasil disubmit.' 
+            $message = ($status === StockOut::STATUS_APPROVED) 
+                ? 'Transaksi barang keluar berhasil disubmit dan stok telah berkurang.' 
                 : 'Transaksi barang keluar berhasil disimpan sebagai draft.';
                 
             return redirect()->route('stock-outs.index')->with('success', $message);
@@ -293,10 +316,10 @@ class StockOutController extends Controller
         $user = Auth::user();
         $lokasiId = $user->id_lokasi;
         $actionType = $request->input('action_type', 'update');
-        $status = ($actionType === 'submit') ? StockOut::STATUS_SUBMITTED : $stockOut->status;
+        $status = ($actionType === 'submit') ? StockOut::STATUS_APPROVED : $stockOut->status; // Langsung approved jika submit
 
-        // Jika status berubah dari draft ke submitted, cek stok
-        if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_SUBMITTED) {
+        // Jika status berubah dari draft ke approved, cek dan kurangi stok
+        if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_APPROVED) {
             foreach ($request->items as $item) {
                 $sparepartId = $item['sparepart_id'];
                 $qty = (int) $item['qty'];
@@ -336,17 +359,42 @@ class StockOutController extends Controller
                 $qty = (int) $item['qty'];
                 
                 if ($qty > 0) {
-                    // Cek stok jika status berubah ke submitted (untuk validasi)
-                    if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_SUBMITTED) {
+                    // Cek dan kurangi stok jika status berubah ke approved
+                    if ($stockOut->status === StockOut::STATUS_DRAFT && $status === StockOut::STATUS_APPROVED) {
+                        Log::info('Processing stock reduction for StockOut update', [
+                            'stock_out_id' => $stockOut->id,
+                            'sparepart_id' => $sparepartId,
+                            'lokasi_id' => $lokasiId,
+                            'qty' => $qty,
+                            'old_status' => $stockOut->status,
+                            'new_status' => $status
+                        ]);
+                        
                         $inventory = Inventory::where('sparepart_id', $sparepartId)
                             ->where('lokasi_id', $lokasiId)
                             ->first();
                         
-                        if (!$inventory || $inventory->quantity < $qty) {
-                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId);
+                        if (!$inventory) {
+                            throw new \Exception('Inventory tidak ditemukan untuk sparepart: ' . $sparepartId . ' di lokasi: ' . $lokasiId);
                         }
                         
-                        // Stok tidak dikurangi di sini, akan dikurangi saat approve
+                        if ($inventory->quantity < $qty) {
+                            throw new \Exception('Stok tidak cukup untuk sparepart: ' . $sparepartId . '. Tersedia: ' . $inventory->quantity . ', Dibutuhkan: ' . $qty);
+                        }
+                        
+                        Log::info('Before stock reduction (update)', [
+                            'inventory_id' => $inventory->id,
+                            'current_quantity' => $inventory->quantity,
+                            'reduction_qty' => $qty
+                        ]);
+                        
+                        // Langsung kurangi stok saat submit
+                        $inventory->reduceStock($qty, 'Barang keluar: ' . $stockOut->nomor_barang_keluar);
+                        
+                        Log::info('After stock reduction (update)', [
+                            'inventory_id' => $inventory->id,
+                            'new_quantity' => $inventory->quantity
+                        ]);
                     }
                     
                     StockOutItem::create([
@@ -362,8 +410,8 @@ class StockOutController extends Controller
 
             DB::commit();
             
-            $message = ($status === StockOut::STATUS_SUBMITTED) 
-                ? 'Transaksi barang keluar berhasil disubmit.' 
+            $message = ($status === StockOut::STATUS_APPROVED) 
+                ? 'Transaksi barang keluar berhasil disubmit dan stok telah berkurang.' 
                 : 'Transaksi barang keluar berhasil diperbarui.';
                 
             return redirect()->route('stock-outs.index')->with('success', $message);
@@ -396,13 +444,15 @@ class StockOutController extends Controller
         }
     }
 
+
+
     /**
-     * Approve stock out
+     * Submit stock out (change from draft to approved)
      */
-    public function approve(StockOut $stockOut)
+    public function submit(StockOut $stockOut)
     {
-        if (!$stockOut->canBeApproved()) {
-            return redirect()->back()->with('error', 'Transaksi tidak dapat diapprove.');
+        if (!$stockOut->canBeSubmitted()) {
+            return redirect()->back()->with('error', 'Transaksi tidak dapat disubmit.');
         }
         
         $user = Auth::user();
@@ -410,46 +460,52 @@ class StockOutController extends Controller
         
         DB::beginTransaction();
         try {
-            // Kurangi stok untuk setiap item
+            // Update status to approved
+            $stockOut->update(['status' => StockOut::STATUS_APPROVED]);
+            
+            // Reduce stock for each item
             foreach ($stockOut->items as $item) {
+                Log::info('Processing stock reduction for StockOut submit', [
+                    'stock_out_id' => $stockOut->id,
+                    'sparepart_id' => $item->sparepart_id,
+                    'lokasi_id' => $lokasiId,
+                    'qty' => $item->qty
+                ]);
+                
                 $inventory = Inventory::where('sparepart_id', $item->sparepart_id)
                     ->where('lokasi_id', $lokasiId)
                     ->first();
                 
-                if ($inventory) {
-                    $inventory->reduceStock($item->qty, 'Barang keluar approved: ' . $stockOut->nomor_barang_keluar);
+                if (!$inventory) {
+                    throw new \Exception('Inventory tidak ditemukan untuk sparepart: ' . $item->sparepart->nomor_part . ' di lokasi: ' . $lokasiId);
                 }
+                
+                if ($inventory->quantity < $item->qty) {
+                    throw new \Exception('Stok tidak cukup untuk sparepart: ' . $item->sparepart->nomor_part . '. Tersedia: ' . $inventory->quantity . ', Dibutuhkan: ' . $item->qty);
+                }
+                
+                Log::info('Before stock reduction (submit)', [
+                    'inventory_id' => $inventory->id,
+                    'current_quantity' => $inventory->quantity,
+                    'reduction_qty' => $item->qty
+                ]);
+                
+                // Reduce stock
+                $inventory->reduceStock($item->qty, 'Barang keluar: ' . $stockOut->nomor_barang_keluar);
+                
+                Log::info('After stock reduction (submit)', [
+                    'inventory_id' => $inventory->id,
+                    'new_quantity' => $inventory->quantity
+                ]);
             }
             
-            $stockOut->update(['status' => StockOut::STATUS_APPROVED]);
-            
             DB::commit();
-            return redirect()->back()->with('success', 'Transaksi barang keluar berhasil diapprove dan stok telah berkurang.');
+            return redirect()->back()->with('success', 'Transaksi barang keluar berhasil disubmit dan stok telah berkurang.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Gagal approve transaksi: ' . $e->getMessage());
+            Log::error('Error submitting StockOut: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal submit transaksi: ' . $e->getMessage());
         }
-    }
-
-    /**
-     * Reject stock out
-     */
-    public function reject(Request $request, StockOut $stockOut)
-    {
-        $request->validate([
-            'rejection_reason' => 'required|string|max:500'
-        ]);
-        
-        if (!$stockOut->canBeRejected()) {
-            return redirect()->back()->with('error', 'Transaksi tidak dapat direject.');
-        }
-        
-        $stockOut->update([
-            'status' => StockOut::STATUS_REJECTED,
-            'keterangan' => $request->rejection_reason
-        ]);
-        
-        return redirect()->back()->with('success', 'Transaksi barang keluar berhasil direject.');
     }
 
     /**

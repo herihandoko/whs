@@ -12,9 +12,14 @@
     <meta charset="UTF-8">
     <title>Laporan Rekap Pengeluaran Unit Print</title>
     <style>
+        @page {
+            size: A4 landscape;
+            margin: 1cm;
+        }
+        
         body {
             font-family: Arial, sans-serif;
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .header-table,
@@ -30,20 +35,21 @@
 
         .info-table td {
             padding: 2px 4px;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .items-table th,
         .items-table td {
             border: 1px solid #000;
-            padding: 4px;
+            padding: 3px;
             text-align: left;
-            font-size: 10px;
+            font-size: 8px;
+            white-space: nowrap;
         }
 
         .items-table th {
             background: #f0f0f0;
-            font-size: 10px;
+            font-size: 8px;
         }
 
         .text-center {
@@ -56,15 +62,15 @@
 
         .signature-table {
             width: 100%;
-            margin-top: 40px;
-            font-size: 10px;
+            margin-top: 30px;
+            font-size: 9px;
         }
 
         .signature-table td {
-            height: 60px;
+            height: 50px;
             vertical-align: bottom;
             text-align: center;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .remarks {
@@ -91,12 +97,12 @@
         .title {
             text-align: center;
             font-weight: bold;
-            font-size: 16px;
+            font-size: 14px;
         }
 
         .info {
             width: 200px;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .info-row {
@@ -163,21 +169,29 @@
             <td>TOTAL TRANSAKSI</td>
             <td>:</td>
             <td>{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+            <td>TOTAL PO</td>
+            <td>:</td>
+            <td>{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
+        </tr>
+        <tr>
             <td>TOTAL QUANTITY</td>
             <td>:</td>
             <td>{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
-        </tr>
-        <tr>
             <td>TOTAL VALUE</td>
             <td>:</td>
-            <td>{{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
+            <td>Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
+        </tr>
+        <tr>
             <td>DICETAK PADA</td>
             <td>:</td>
             <td>{{ now()->format('d M Y H:i:s') }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
         </tr>
     </table>
     <br>
-    <strong style="font-size: 10px;">REKAP PENGELUARAN UNIT:</strong>
+    <strong style="font-size: 9px;">REKAP PENGELUARAN UNIT:</strong>
     <table class="items-table" style="margin-top:8px;">
         <thead>
             <tr>
@@ -186,10 +200,11 @@
                 <th>NAMA UNIT</th>
                 <th>SERIAL NUMBER</th>
                 <th>LOKASI</th>
-                <th>JUMLAH TRANSAKSI</th>
+                <th>JUMLAH OL</th>
+                <th>JUMLAH PO</th>
                 <th>TOTAL QUANTITY</th>
                 <th>TOTAL VALUE</th>
-                <th>RATA-RATA PER TRANSAKSI</th>
+                <th>NOMOR PO</th>
             </tr>
         </thead>
         <tbody>
@@ -201,9 +216,10 @@
                 <td>{{ $item->serial_number ?? '-' }}</td>
                 <td>{{ $item->lokasi_nama ?? '-' }}</td>
                 <td class="text-center">{{ number_format($item->jumlah_transaksi, 0) }}</td>
+                <td class="text-center">{{ number_format($item->jumlah_po ?? 0, 0) }}</td>
                 <td class="text-center">{{ number_format($item->total_quantity, 0) }}</td>
-                <td class="text-center">{{ number_format($item->total_value, 0) }}</td>
-                <td class="text-center">{{ $item->jumlah_transaksi > 0 ? number_format($item->total_quantity / $item->jumlah_transaksi, 2) : '0.00' }}</td>
+                <td class="text-center">Rp {{ number_format($item->total_value, 0) }}</td>
+                <td style="font-size: 8px; word-wrap: break-word; max-width: 120px;">{{ $item->nomor_pos ?? '-' }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -211,9 +227,10 @@
             <tr style="background: #f0f0f0; font-weight: bold;">
                 <td colspan="5" class="text-center">TOTAL</td>
                 <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+                <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
                 <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
-                <td class="text-center">-</td>
+                <td class="text-center">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
+                <td></td>
             </tr>
         </tfoot>
     </table>

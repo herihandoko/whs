@@ -62,28 +62,16 @@ class StockOut extends Model
         return $this->status === self::STATUS_DRAFT;
     }
 
-    public function canBeApproved()
-    {
-        return $this->status === self::STATUS_SUBMITTED;
-    }
-
-    public function canBeRejected()
-    {
-        return $this->status === self::STATUS_SUBMITTED;
-    }
-
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_APPROVED]);
     }
 
     public static function getStatusLabels()
     {
         return [
             self::STATUS_DRAFT => 'Draft',
-            self::STATUS_SUBMITTED => 'Submitted',
             self::STATUS_APPROVED => 'Approved',
-            self::STATUS_REJECTED => 'Rejected',
             self::STATUS_CANCELLED => 'Cancelled',
         ];
     }

@@ -159,7 +159,7 @@
             <td>{{ $permohonan->created_at ? $permohonan->created_at->format('d M Y') : '-' }}</td>
             <td>MODEL</td>
             <td>:</td>
-            <td>{{ $permohonan->unit ? $permohonan->unit->nama_unit : '-' }}</td>
+            <td>{{ ($permohonan->unit && $permohonan->unit->brand ? $permohonan->unit->brand->nama_brand . ' | ' : '') }}{{ $permohonan->unit ? $permohonan->unit->nama_unit : '-' }}</td>
         </tr>
         <tr>
             <td>ATTN</td>

@@ -76,6 +76,21 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="nomor_po">Filter Nomor PO</label>
+                                    <input type="text" class="form-control" id="nomor_po" name="nomor_po" 
+                                           value="{{ $nomorPo }}" placeholder="Masukkan nomor PO...">
+                                    @if($nomorPo)
+                                        <small class="text-info">Menampilkan data untuk PO: <strong>{{ $nomorPo }}</strong></small>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <!-- Space for future filters if needed -->
+                            </div>
+                        </div>
                         <div class="row mt-2">
                             <div class="col-md-12">
                                 <div class="form-group">
@@ -112,37 +127,40 @@
                 <div class="card-body">
                     @if($expenditureDetails->count() > 0)
                         <div class="table-responsive">
-                            <table class="table table-striped table-bordered">
+                            <table class="table table-striped table-bordered" style="font-size: 10px; white-space: nowrap;">
                                 <thead>
-                                    <tr>
-                                        <th>No</th>
-                                        <th>Tanggal</th>
-                                        <th>Nomor OL</th>
-                                        <th>Status</th>
-                                        <th>Kode Unit</th>
-                                        <th>Nama Unit</th>
-                                        <th>Serial Number</th>
-                                        <th>Lokasi</th>
-                                        <th>Part Number</th>
-                                        <th>Nama Part</th>
-                                        <th class="text-right">Quantity</th>
-                                        <th class="text-right">Harga</th>
-                                        <th class="text-right">Total Value</th>
-                                        <th>Unit</th>
-                                        <th>Created By</th>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <th style="width: 3%; font-size: 9px;">No</th>
+                                        <th style="width: 6%; font-size: 9px;">Tanggal</th>
+                                        <th style="width: 8%; font-size: 9px;">Nomor OL</th>
+                                        <th style="width: 6%; font-size: 9px;">Status</th>
+                                        <th style="width: 6%; font-size: 9px;">Kode Unit</th>
+                                        <th style="width: 12%; font-size: 9px;">Nama Unit</th>
+                                        <th style="width: 8%; font-size: 9px;">Serial Number</th>
+                                        <th style="width: 8%; font-size: 9px;">Lokasi</th>
+                                        <th style="width: 8%; font-size: 9px;">Part Number</th>
+                                        <th style="width: 12%; font-size: 9px;">Nama Part</th>
+                                        <th style="width: 5%; font-size: 9px;" class="text-center">Qty</th>
+                                        @if(!Auth::user()->hasRole('site'))
+                                        <th style="width: 8%; font-size: 9px;" class="text-center">Harga</th>
+                                        <th style="width: 8%; font-size: 9px;" class="text-center">Total Value</th>
+                                        @endif
+                                        <th style="width: 4%; font-size: 9px;">Unit</th>
+                                        <th style="width: 6%; font-size: 9px;">Created By</th>
+                                        <th style="width: 8%; font-size: 9px;">Nomor PO</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach($expenditureDetails as $index => $detail)
                                     <tr>
-                                        <td>{{ ($expenditureDetails->currentPage() - 1) * $expenditureDetails->perPage() + $index + 1 }}</td>
-                                        <td>{{ \Carbon\Carbon::parse($detail->tanggal_ol)->format('d/m/Y') }}</td>
+                                        <td class="text-center">{{ ($expenditureDetails->currentPage() - 1) * $expenditureDetails->perPage() + $index + 1 }}</td>
+                                        <td class="text-center">{{ \Carbon\Carbon::parse($detail->tanggal_ol)->format('d/m/Y') }}</td>
                                         <td>
-                                            <a href="{{ route('order-list.show', $detail->id) }}" target="_blank">
-                                                {{ $detail->nomor_ol }}
+                                            <a href="{{ route('order-list.show', $detail->id) }}" target="_blank" class="text-primary">
+                                                <strong>{{ $detail->nomor_ol }}</strong>
                                             </a>
                                         </td>
-                                        <td>
+                                        <td class="text-center">
                                             @php
                                                 $statusClasses = [
                                                     'draft' => 'badge-light-secondary',
@@ -155,19 +173,28 @@
                                                 ];
                                                 $statusClass = $statusClasses[$detail->status] ?? 'badge-light-secondary';
                                             @endphp
-                                            <span class="badge {{ $statusClass }}">{{ ucfirst(str_replace('_', ' ', $detail->status)) }}</span>
+                                            <span class="badge {{ $statusClass }}" style="font-size: 8px;">{{ ucfirst(str_replace('_', ' ', $detail->status)) }}</span>
                                         </td>
-                                        <td>{{ $detail->kode_unit }}</td>
+                                        <td><strong>{{ $detail->kode_unit }}</strong></td>
                                         <td>{{ $detail->nama_unit }}</td>
                                         <td>{{ $detail->serial_number }}</td>
                                         <td>{{ $detail->lokasi_nama }}</td>
-                                        <td>{{ $detail->nomor_part }}</td>
+                                        <td><strong>{{ $detail->nomor_part }}</strong></td>
                                         <td>{{ $detail->nama_part }}</td>
-                                        <td class="text-right">{{ number_format($detail->quantity, 0) }}</td>
+                                        <td class="text-center">
+                                            <span class="badge badge-info" style="font-size: 8px; color: #000;">{{ number_format($detail->quantity, 0) }}</span>
+                                        </td>
+                                        @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">Rp {{ number_format($detail->harga, 0) }}</td>
-                                        <td class="text-right font-weight-bold">Rp {{ number_format($detail->total_value, 0) }}</td>
-                                        <td>{{ $detail->unit }}</td>
+                                        <td class="text-right">
+                                            <strong>Rp {{ number_format($detail->total_value, 0) }}</strong>
+                                        </td>
+                                        @endif
+                                        <td class="text-center">{{ $detail->unit }}</td>
                                         <td>{{ $detail->created_by_name }}</td>
+                                        <td style="font-size: 8px;" title="{{ $detail->nomor_pos ?? '-' }}">
+                                            {{ $detail->nomor_pos ?? '-' }}
+                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>

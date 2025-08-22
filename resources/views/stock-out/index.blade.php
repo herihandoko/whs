@@ -86,23 +86,7 @@
                                                 </button>
                                             </form>
                                             @endif
-                                            @if($out->status === 'submitted')
-                                            <form action="{{ route('stock-outs.approve', $out->id) }}" method="POST" class="d-inline approve-form">
-                                                @csrf
-                                                <button type="submit" class="dropdown-item">
-                                                    <i data-feather="check" class="me-50"></i>
-                                                    <span>Approve</span>
-                                                </button>
-                                            </form>
-                                            <form action="{{ route('stock-outs.reject', $out->id) }}" method="POST" class="d-inline reject-form">
-                                                @csrf
-                                                <button type="submit" class="dropdown-item">
-                                                    <i data-feather="x" class="me-50"></i>
-                                                    <span>Reject</span>
-                                                </button>
-                                            </form>
-                                            @endif
-                                            @if(in_array($out->status, ['draft', 'submitted']))
+                                            @if(in_array($out->status, ['draft', 'approved']))
                                             <form action="{{ route('stock-outs.cancel', $out->id) }}" method="POST" class="d-inline cancel-form">
                                                 @csrf
                                                 <button type="submit" class="dropdown-item">
@@ -152,50 +136,7 @@ $(document).ready(function() {
         });
     });
 
-    // Approve confirmation
-    $('.approve-form').on('submit', function(e) {
-        e.preventDefault();
-        Swal.fire({
-            title: 'Konfirmasi',
-            text: 'Apakah Anda yakin ingin approve transaksi barang keluar ini? Stok akan berkurang setelah approval.',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Approve',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                this.submit();
-            }
-        });
-    });
 
-    // Reject confirmation
-    $('.reject-form').on('submit', function(e) {
-        e.preventDefault();
-        Swal.fire({
-            title: 'Alasan Reject',
-            input: 'textarea',
-            inputPlaceholder: 'Masukkan alasan reject...',
-            inputValidator: (value) => {
-                if (!value) {
-                    return 'Alasan reject harus diisi!';
-                }
-            },
-            showCancelButton: true,
-            confirmButtonText: 'Reject',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const form = this;
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'rejection_reason';
-                input.value = result.value;
-                form.appendChild(input);
-                form.submit();
-            }
-        });
-    });
 
     // Cancel confirmation
     $('.cancel-form').on('submit', function(e) {
