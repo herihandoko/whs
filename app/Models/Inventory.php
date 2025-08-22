@@ -156,20 +156,22 @@ class Inventory extends Model
     }
 
     // Stock Management Methods
-    public function addStock($quantity)
+    public function addStock($quantity, $keterangan = null)
     {
         $this->quantity += $quantity;
         $this->updated_by = auth()->id();
         $this->save();
         
+        $logMessage = $keterangan ? "Added {$quantity} stock to inventory: {$keterangan}" : "Added {$quantity} stock to inventory";
+        
         activity()
             ->performedOn($this)
-            ->log("Added {$quantity} stock to inventory");
+            ->log($logMessage);
         
         return $this;
     }
 
-    public function reduceStock($quantity)
+    public function reduceStock($quantity, $keterangan = null)
     {
         if ($this->quantity < $quantity) {
             throw new \Exception("Insufficient stock. Available: {$this->quantity}, Requested: {$quantity}");
@@ -179,9 +181,11 @@ class Inventory extends Model
         $this->updated_by = auth()->id();
         $this->save();
         
+        $logMessage = $keterangan ? "Reduced {$quantity} stock from inventory: {$keterangan}" : "Reduced {$quantity} stock from inventory";
+        
         activity()
             ->performedOn($this)
-            ->log("Reduced {$quantity} stock from inventory");
+            ->log($logMessage);
         
         return $this;
     }

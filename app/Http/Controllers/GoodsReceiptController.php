@@ -297,17 +297,19 @@ class GoodsReceiptController extends Controller
 
             // If GR is created with submit action, handle inventory update and PO closing
             if ($request->action_type === 'submit') {
-                // Update inventory for each received item (use receiving location)
+                // Update inventory for each received item
                 foreach ($goodsReceipt->details as $detail) {
                     if ($detail->qty_received > 0) {
                         $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
+                        $sendingLokasiId = $goodsReceipt->sending_lokasi_id;
                         
-                        $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                        // Add stock to receiving location
+                        $receivingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                             ->where('lokasi_id', $receivingLokasiId)
                             ->first();
 
-                        if ($inventory) {
-                            $inventory->addStock($detail->qty_received, "Barang masuk dari GR: {$goodsReceipt->nomor_gr}");
+                        if ($receivingInventory) {
+                            $receivingInventory->addStock($detail->qty_received, "Barang masuk dari GR: {$goodsReceipt->nomor_gr}");
                         } else {
                             // Create new inventory record if doesn't exist
                             Inventory::create([
@@ -319,6 +321,19 @@ class GoodsReceiptController extends Controller
                                 'keterangan' => "Auto created from GR: {$goodsReceipt->nomor_gr}",
                                 'created_by' => Auth::id(),
                             ]);
+                        }
+                        
+                        // Reduce stock from sending location (for cross-location transfers)
+                        if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
+                            $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                                ->where('lokasi_id', $sendingLokasiId)
+                                ->first();
+                                
+                            if ($sendingInventory) {
+                                $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                            } else {
+                                Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                            }
                         }
                     }
                 }
@@ -590,17 +605,19 @@ class GoodsReceiptController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            // Update inventory for each received item (use receiving location)
+            // Update inventory for each received item
             foreach ($goodsReceipt->details as $detail) {
                 if ($detail->qty_received > 0) {
                     $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
+                    $sendingLokasiId = $goodsReceipt->sending_lokasi_id;
                     
-                    $inventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                    // Add stock to receiving location
+                    $receivingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                         ->where('lokasi_id', $receivingLokasiId)
                         ->first();
 
-                    if ($inventory) {
-                        $inventory->addStock($detail->qty_received, "Barang masuk dari GR: {$goodsReceipt->nomor_gr}");
+                    if ($receivingInventory) {
+                        $receivingInventory->addStock($detail->qty_received, "Barang masuk dari GR: {$goodsReceipt->nomor_gr}");
                     } else {
                         // Create new inventory record if doesn't exist
                         Inventory::create([
@@ -612,6 +629,19 @@ class GoodsReceiptController extends Controller
                             'keterangan' => "Auto created from GR: {$goodsReceipt->nomor_gr}",
                             'created_by' => Auth::id(),
                         ]);
+                    }
+                    
+                    // Reduce stock from sending location (for cross-location transfers)
+                    if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
+                        $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                            ->where('lokasi_id', $sendingLokasiId)
+                            ->first();
+                            
+                        if ($sendingInventory) {
+                            $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                        } else {
+                            Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                        }
                     }
                 }
             }
@@ -817,7 +847,8 @@ class GoodsReceiptController extends Controller
                 return response()->json(['results' => []]);
             }
 
-            $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
+            // $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
+            $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_PROCESSED])
                 ->where(function($query) use ($keyword) {
                     $query->where('nomor_po', 'like', '%' . $keyword . '%')
                           ->orWhere('supplier_name', 'like', '%' . $keyword . '%')

@@ -165,7 +165,7 @@
             <td>{{ $orderList->tanggal_ol ? \Carbon\Carbon::parse($orderList->tanggal_ol)->format('d M Y') : '-' }}</td>
             <td>MODEL</td>
             <td>:</td>
-            <td>{{ $orderList->unit_name ?? '-' }}</td>
+            <td>{{ ($orderList->unit && $orderList->unit->brand ? $orderList->unit->brand->nama_brand . ' | ' : '') }}{{ $orderList->unit_name ?? '-' }}</td>
         </tr>
         <tr>
             <td>ATTN</td>
