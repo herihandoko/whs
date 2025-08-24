@@ -221,6 +221,24 @@
                 <td>DATE</td>
                 <td>:</td>
                 <td>{{ $deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($deliveryOrder->tanggal_do)->format('d M Y') : '-' }}</td>
+                <td>SOURCE</td>
+                <td>:</td>
+                <td>
+                    @if($deliveryOrder->order_list_id)
+                        Order List ({{ $deliveryOrder->orderList->nomor_ol ?? 'N/A' }})
+                    @elseif($deliveryOrder->purchase_order_id)
+                        Purchase Order ({{ $deliveryOrder->purchaseOrder->nomor_po ?? 'N/A' }})
+                    @elseif(!$deliveryOrder->order_list_id && !$deliveryOrder->purchase_order_id)
+                        Manual Input
+                    @else
+                        -
+                    @endif
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
                 <td>PO NUMBER</td>
                 <td>:</td>
                 <td>{{ $deliveryOrder->purchaseOrder ? $deliveryOrder->purchaseOrder->nomor_po : '-' }}</td>
@@ -241,6 +259,16 @@
                 <td>:</td>
                 <td>{{ ucfirst($deliveryOrder->priority ?? '-') }}</td>
             </tr>
+            @if($deliveryOrder->jalur_pengiriman)
+            <tr>
+                <td>SHIPPING</td>
+                <td>:</td>
+                <td>{{ \App\Models\DeliveryOrder::getJalurPengirimanLabels()[$deliveryOrder->jalur_pengiriman] ?? $deliveryOrder->jalur_pengiriman }}</td>
+                <td>COURIER</td>
+                <td>:</td>
+                <td>{{ $deliveryOrder->jasa_pengiriman ?? '-' }}</td>
+            </tr>
+            @endif
         </table>
         <br>
         <strong style="font-size: 10px;">DELIVERY ORDER: {{ $deliveryOrder->nomor_do }}</strong>

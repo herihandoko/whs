@@ -79,7 +79,7 @@
                                         Pilih Sumber Delivery Order
                                     </h6>
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="form-check p-3 border rounded h-100">
                                                 <input class="form-check-input" type="radio" name="do_source" id="do_source_ol" value="ol" checked>
                                                 <label class="form-check-label" for="do_source_ol">
@@ -89,13 +89,23 @@
                                                 </label>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="form-check p-3 border rounded h-100">
                                                 <input class="form-check-input" type="radio" name="do_source" id="do_source_po" value="po">
                                                 <label class="form-check-label" for="do_source_po">
                                                     <strong>Purchase Order (Stok HO Tidak Ada)</strong>
                                                     <br>
                                                     <small class="text-muted">Site buat OL → Submit ke HO → HO cek stok → TIDAK ADA → Buat PO → GR (Barang Masuk) → Buat DO</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check p-3 border rounded h-100">
+                                                <input class="form-check-input" type="radio" name="do_source" id="do_source_manual" value="manual">
+                                                <label class="form-check-label" for="do_source_manual">
+                                                    <strong>Manual Input (Input Manual)</strong>
+                                                    <br>
+                                                    <small class="text-muted">Pilih item secara manual tanpa tergantung OL/PO</small>
                                                 </label>
                                             </div>
                                         </div>
@@ -155,6 +165,22 @@
                                                     </option>
                                                 @endforeach
                                             </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Manual Input Source Section -->
+                            <div id="manual-source-section" class="do-source-section" style="display: none;">
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <h6 class="mb-2">
+                                            <i data-feather="edit" class="me-1" style="width: 16px; height: 16px;"></i>
+                                            Sumber: Manual Input
+                                        </h6>
+                                        <div class="alert alert-info">
+                                            <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                                            <strong>Manual Input:</strong> Anda dapat menambahkan item secara manual tanpa tergantung Order List atau Purchase Order.
                                         </div>
                                     </div>
                                 </div>
@@ -263,12 +289,43 @@
                                         <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
                                         <span id="details-title-ol" class="details-title">Detail Items (akan diisi otomatis dari OL)</span>
                                         <span id="details-title-po" class="details-title" style="display: none;">Detail Items (akan diisi otomatis dari PO)</span>
+                                        <span id="details-title-manual" class="details-title" style="display: none;">Detail Items (Input Manual)</span>
                                     </h6>
                                     <div id="ol-details-preview">
                                         <p class="text-muted">Pilih Order List untuk melihat detail items</p>
                                     </div>
                                     <div id="po-details-preview" style="display: none;">
                                         <p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>
+                                    </div>
+                                    <div id="manual-details-preview" style="display: none;">
+                                        <div class="alert alert-info mb-3">
+                                            <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                                            <strong>Manual Input:</strong> Klik tombol "Tambah Item" di bawah untuk menambahkan item secara manual.
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm" id="manual-items-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th width="5%">No</th>
+                                                        <th width="25%">Part Number</th>
+                                                        <th width="30%">Nama Part</th>
+                                                        <th width="15%">Merek</th>
+                                                        <th width="15%">Satuan</th>
+                                                        <th width="10%">Qty</th>
+                                                        <th width="5%">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="manual-items-tbody">
+                                                    <!-- Manual items will be added here -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="mt-3">
+                                            <button type="button" class="btn btn-success btn-sm" id="add-manual-item-btn">
+                                                <i data-feather="plus" class="me-1" style="width: 14px; height: 14px;"></i>
+                                                Tambah Item
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -311,13 +368,51 @@
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                                <small class="text-muted" id="location-filter-info">
+                                                    <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
+                                                    Lokasi tujuan akan difilter otomatis berdasarkan lokasi pengirim yang dipilih
+                                                </small>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-
+                            <!-- Shipping Information -->
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <h6 class="mb-2">
+                                        <i data-feather="truck" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Informasi Pengiriman
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="jalur_pengiriman" class="form-label">
+                                                    Jalur Pengiriman
+                                                </label>
+                                                <select class="form-control select2" id="jalur_pengiriman" name="jalur_pengiriman">
+                                                    <option value="">Pilih Jalur Pengiriman</option>
+                                                    @foreach(\App\Models\DeliveryOrder::getJalurPengirimanLabels() as $value => $label)
+                                                        <option value="{{ $value }}" {{ old('jalur_pengiriman') == $value ? 'selected' : '' }}>
+                                                            {{ $label }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="jasa_pengiriman" class="form-label">
+                                                    Jasa Pengiriman
+                                                </label>
+                                                <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman" 
+                                                       value="{{ old('jasa_pengiriman') }}" placeholder="Contoh: JNE, TIKI, SiCepat, dll">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
                             <!-- Action Buttons -->
                             <div class="row mb-3">
@@ -383,6 +478,73 @@ $(document).ready(function() {
         }
     });
 
+    // Location validation: Lokasi pengirim tidak boleh sama dengan lokasi tujuan
+    function validateLocations() {
+        var sendingLocation = $('#sending_lokasi_id').val();
+        var receivingLocation = $('#receiving_lokasi_id').val();
+        
+        // Remove existing error styling
+        $('#sending_lokasi_id, #receiving_lokasi_id').removeClass('is-invalid');
+        $('.location-error-message').remove();
+        
+        if (sendingLocation && receivingLocation && sendingLocation === receivingLocation) {
+            // Add error styling
+            $('#receiving_lokasi_id').addClass('is-invalid');
+            
+            // Add error message
+            $('#receiving_lokasi_id').after('<div class="invalid-feedback location-error-message">Lokasi tujuan tidak boleh sama dengan lokasi pengirim</div>');
+            
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Dynamic location filtering: Filter receiving location based on sending location
+    $('#sending_lokasi_id').on('change', function() {
+        var selectedSendingLocation = $(this).val();
+        var receivingLocationSelect = $('#receiving_lokasi_id');
+        var currentReceivingLocation = receivingLocationSelect.val();
+        
+        // Reset receiving location select
+        receivingLocationSelect.empty();
+        receivingLocationSelect.append('<option value="">Pilih Lokasi Tujuan</option>');
+        
+        // Add all locations except the selected sending location
+        @foreach($locations as $location)
+            if ('{{ $location->id }}' !== selectedSendingLocation) {
+                receivingLocationSelect.append('<option value="{{ $location->id }}">{{ $location->lokasi_nama }}</option>');
+            }
+        @endforeach
+        
+        // If current receiving location is the same as sending location, clear it
+        if (currentReceivingLocation === selectedSendingLocation) {
+            receivingLocationSelect.val('');
+        } else if (currentReceivingLocation) {
+            // Try to maintain current selection if it's still valid
+            receivingLocationSelect.val(currentReceivingLocation);
+        }
+        
+        // Trigger change event to update Select2
+        receivingLocationSelect.trigger('change');
+        
+        // Validate locations
+        validateLocations();
+    });
+
+    // Validate locations on change
+    $('#receiving_lokasi_id').on('change', function() {
+        validateLocations();
+    });
+
+    // Initial filtering on page load (if sending location is already selected)
+    $(document).ready(function() {
+        var initialSendingLocation = $('#sending_lokasi_id').val();
+        if (initialSendingLocation) {
+            $('#sending_lokasi_id').trigger('change');
+        }
+    });
+
     // Handle workflow selection
     $('input[name="do_source"]').on('change', function() {
         var source = $(this).val();
@@ -426,14 +588,59 @@ $(document).ready(function() {
             $('#supplier_id').prop('required', true);
             $('#supplier_required').show();
             $('#supplier_note').text('*Hanya diperlukan untuk DO dari Purchase Order');
+        } else if (source === 'manual') {
+            $('#manual-source-section').show();
+            $('#purchase_order_id').prop('required', false);
+            $('#order_list_id').prop('required', false);
+            
+            // Update details preview
+            $('#details-title-manual').show();
+            $('#details-title-ol').hide();
+            $('#details-title-po').hide();
+            $('#manual-details-preview').show();
+            $('#ol-details-preview').hide();
+            $('#po-details-preview').hide();
+            
+            // Update supplier field
+            $('#supplier_id').prop('required', false);
+            $('#supplier_required').hide();
+            $('#supplier_note').text('*Tidak diperlukan untuk DO Manual Input');
         }
         
         // Clear selections when switching
         $('#order_list_id, #purchase_order_id').val('').trigger('change');
         $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
         $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
-        $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
-        $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
+        $('#manual-details-preview').html(`
+            <div class="alert alert-info mb-3">
+                <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                <strong>Manual Input:</strong> Klik tombol "Tambah Item" di bawah untuk menambahkan item secara manual.
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm" id="manual-items-table">
+                    <thead>
+                        <tr>
+                            <th width="5%">No</th>
+                            <th width="25%">Part Number</th>
+                            <th width="30%">Nama Part</th>
+                            <th width="15%">Merek</th>
+                            <th width="15%">Satuan</th>
+                            <th width="10%">Qty</th>
+                            <th width="5%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manual-items-tbody">
+                        <!-- Manual items will be added here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3">
+                <button type="button" class="btn btn-success btn-sm" id="add-manual-item-btn">
+                    <i data-feather="plus" class="me-1" style="width: 14px; height: 14px;"></i>
+                    Tambah Item
+                </button>
+            </div>
+        `);
     });
 
     // Auto-fill supplier and location when PO is selected (compatible with Select2)
@@ -548,7 +755,7 @@ $(document).ready(function() {
                 if (response.ol && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-sm">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th></tr></thead>';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th><th>Qty to Deliver</th></tr></thead>';
                     html += '<tbody>';
                     
                     response.details.forEach(function(detail, index) {
@@ -558,10 +765,12 @@ $(document).ready(function() {
                         html += '<td>' + (detail.nama_part || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.jumlah_permintaan + '</td>';
+                        html += '<td><input type="number" class="form-control form-control-sm ol-qty-deliver" name="ol_items[' + index + '][qty_deliver]" value="' + detail.jumlah_permintaan + '" min="1" max="' + detail.jumlah_permintaan + '" style="width: 80px;" data-original-qty="' + detail.jumlah_permintaan + '"></td>';
                         html += '</tr>';
                     });
                     
                     html += '</tbody></table>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Requested)</small></div>';
                     html += '</div>';
                     
                     $('#ol-details-preview').html(html);
@@ -599,7 +808,7 @@ $(document).ready(function() {
                 if (response.po && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-striped">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
                     html += '<tbody>';
                     
                     response.details.forEach(function(detail, index) {
@@ -610,12 +819,14 @@ $(document).ready(function() {
                         html += '<td>' + (detail.nama_merek || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.qty_ordered + '</td>';
+                        html += '<td><input type="number" class="form-control form-control-sm po-qty-deliver" name="po_items[' + index + '][qty_deliver]" value="' + detail.qty_ordered + '" min="1" max="' + detail.qty_ordered + '" style="width: 80px;" data-original-qty="' + detail.qty_ordered + '"></td>';
                         html += '<td>' + formatCurrency(detail.unit_price) + '</td>';
                         html += '<td>' + formatCurrency(detail.total_price) + '</td>';
                         html += '</tr>';
                     });
                     
                     html += '</tbody></table>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Ordered)</small></div>';
                     html += '<div class="mt-2"><strong>Total Amount: ' + formatCurrency(response.po.total_amount) + '</strong></div>';
                     html += '</div>';
                     
@@ -698,11 +909,43 @@ $(document).ready(function() {
             if (!$('#supplier_id').val()) {
                 missingFields.push('supplier_id');
             }
+        } else if (selectedSource === 'manual') {
+            // Check if at least one manual item is added
+            if ($('#manual-items-tbody tr').length === 0) {
+                missingFields.push('manual_items');
+            } else {
+                // Validate each manual item
+                $('#manual-items-tbody tr').each(function(index) {
+                    var sparepart = $(this).find('.manual-sparepart-select').val();
+                    var merek = $(this).find('.manual-merek-select').val();
+                    var satuan = $(this).find('.manual-satuan-select').val();
+                    var qty = $(this).find('.manual-qty').val();
+                    
+                    if (!sparepart) {
+                        missingFields.push('manual_items[' + index + '][sparepart_id]');
+                    }
+                    if (!merek) {
+                        missingFields.push('manual_items[' + index + '][merek_id]');
+                    }
+                    if (!satuan) {
+                        missingFields.push('manual_items[' + index + '][satuan_id]');
+                    }
+                    if (!qty || qty <= 0) {
+                        missingFields.push('manual_items[' + index + '][qty]');
+                    }
+                });
+            }
         }
         
         if (missingFields.length > 0) {
             console.error('Missing required fields:', missingFields);
             alert('Mohon lengkapi semua field yang diperlukan: ' + missingFields.join(', '));
+            return false;
+        }
+        
+        // Validate locations
+        if (!validateLocations()) {
+            alert('Lokasi tujuan tidak boleh sama dengan lokasi pengirim');
             return false;
         }
         
@@ -722,8 +965,8 @@ $(document).ready(function() {
         $('#do-form').submit();
     });
     
-            // Debug form submission
-        $('#do-form').on('submit', function(e) {
+    // Debug form submission
+    $('#do-form').on('submit', function(e) {
             console.log('Form submitting...');
             console.log('Form data:', $(this).serialize());
             
@@ -752,6 +995,32 @@ $(document).ready(function() {
             if (!$('#supplier_id').val()) {
                 missingFields.push('supplier_id');
             }
+        } else if (selectedSource === 'manual') {
+            // Check if at least one manual item is added
+            if ($('#manual-items-tbody tr').length === 0) {
+                missingFields.push('manual_items');
+            } else {
+                // Validate each manual item
+                $('#manual-items-tbody tr').each(function(index) {
+                    var sparepart = $(this).find('.manual-sparepart-select').val();
+                    var merek = $(this).find('.manual-merek-select').val();
+                    var satuan = $(this).find('.manual-satuan-select').val();
+                    var qty = $(this).find('.manual-qty').val();
+                    
+                    if (!sparepart) {
+                        missingFields.push('manual_items[' + index + '][sparepart_id]');
+                    }
+                    if (!merek) {
+                        missingFields.push('manual_items[' + index + '][merek_id]');
+                    }
+                    if (!satuan) {
+                        missingFields.push('manual_items[' + index + '][satuan_id]');
+                    }
+                    if (!qty || qty <= 0) {
+                        missingFields.push('manual_items[' + index + '][qty]');
+                    }
+                });
+            }
         }
         
         if (missingFields.length > 0) {
@@ -762,6 +1031,163 @@ $(document).ready(function() {
         }
         
         console.log('Form validation passed, submitting...');
+    });
+    
+    // Handle manual item addition
+    $(document).on('click', '#add-manual-item-btn', function() {
+        var itemIndex = $('#manual-items-tbody tr').length;
+        
+        // Create hidden form fields for the item
+        var hiddenFields = `
+            <input type="hidden" name="manual_items[${itemIndex}][sparepart_id]" class="manual-sparepart-id">
+            <input type="hidden" name="manual_items[${itemIndex}][qty]" class="manual-qty-input">
+            <input type="hidden" name="manual_items[${itemIndex}][merek_id]" class="manual-merek-id">
+            <input type="hidden" name="manual_items[${itemIndex}][satuan_id]" class="manual-satuan-id">
+        `;
+        
+        // Add hidden fields to form
+        $('#do-form').append(hiddenFields);
+        
+        // Create table row
+        var rowHtml = `
+            <tr data-index="${itemIndex}">
+                <td>${itemIndex + 1}</td>
+                <td>
+                    <select class="form-control form-control-sm manual-sparepart-select" style="width: 100%;">
+                        <option value="">Pilih Sparepart</option>
+                        @foreach(\App\Models\Sparepart::orderBy('nomor_part')->get() as $sparepart)
+                            <option value="{{ $sparepart->id }}" 
+                                    data-part-number="{{ $sparepart->nomor_part }}" 
+                                    data-name="{{ $sparepart->nama_part }}">
+                                {{ $sparepart->nomor_part }} - {{ $sparepart->nama_part }}
+                            </option>
+                        @endforeach
+                    </select>
+                </td>
+                <td class="manual-part-name">-</td>
+                <td>
+                    <select class="form-control form-control-sm manual-merek-select" style="width: 100%;" required>
+                        <option value="">Pilih Merek</option>
+                        @foreach(\App\Models\MasterMerek::orderBy('nama_merek')->get() as $merek)
+                            <option value="{{ $merek->id }}">{{ $merek->nama_merek }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td>
+                    <select class="form-control form-control-sm manual-satuan-select" style="width: 100%;" required>
+                        <option value="">Pilih Satuan</option>
+                        @foreach(\App\Models\MasterSatuan::orderBy('nama_satuan')->get() as $satuan)
+                            <option value="{{ $satuan->id }}">{{ $satuan->nama_satuan }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td>
+                    <input type="number" class="form-control form-control-sm manual-qty" min="1" style="width: 80px;" required>
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-manual-item">
+                        <i data-feather="trash-2" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        
+        $('#manual-items-tbody').append(rowHtml);
+        
+        // Initialize Select2 for new item
+        $('#manual-items-tbody tr:last-child .manual-sparepart-select').select2({
+            theme: 'bootstrap-5',
+            width: '100%'
+        });
+        
+        // Initialize Feather icons
+        feather.replace();
+    });
+    
+    // Handle manual item removal
+    $(document).on('click', '.remove-manual-item', function() {
+        var row = $(this).closest('tr');
+        var index = row.data('index');
+        
+        // Remove hidden fields
+        $('input[name="manual_items[' + index + '][sparepart_id]"]').remove();
+        $('input[name="manual_items[' + index + '][qty]"]').remove();
+        $('input[name="manual_items[' + index + '][merek_id]"]').remove();
+        $('input[name="manual_items[' + index + '][satuan_id]"]').remove();
+        
+        // Remove table row
+        row.remove();
+        
+        // Reindex remaining rows
+        $('#manual-items-tbody tr').each(function(newIndex) {
+            $(this).attr('data-index', newIndex);
+            $(this).find('td:first').text(newIndex + 1);
+            
+            // Update hidden field names
+            var oldIndex = $(this).data('index');
+            if (oldIndex !== newIndex) {
+                $('input[name="manual_items[' + oldIndex + '][sparepart_id]"]').attr('name', 'manual_items[' + newIndex + '][sparepart_id]');
+                $('input[name="manual_items[' + oldIndex + '][qty]"]').attr('name', 'manual_items[' + newIndex + '][qty]');
+                $('input[name="manual_items[' + oldIndex + '][merek_id]"]').attr('name', 'manual_items[' + newIndex + '][merek_id]');
+                $('input[name="manual_items[' + oldIndex + '][satuan_id]"]').attr('name', 'manual_items[' + newIndex + '][satuan_id]');
+            }
+        });
+        
+
+    });
+    
+    // Handle sparepart selection for manual items
+    $(document).on('change', '.manual-sparepart-select', function() {
+        var selectedOption = $(this).find('option:selected');
+        var row = $(this).closest('tr');
+        var index = row.data('index');
+        
+        if (selectedOption.val()) {
+            var partNumber = selectedOption.data('part-number');
+            var partName = selectedOption.data('name');
+            
+            // Update table cell
+            row.find('.manual-part-name').text(partName);
+            
+            // Update hidden field
+            $('input[name="manual_items[' + index + '][sparepart_id]"]').val(selectedOption.val());
+        } else {
+            // Clear table cell
+            row.find('.manual-part-name').text('-');
+            
+            // Clear hidden field
+            $('input[name="manual_items[' + index + '][sparepart_id]"]').val('');
+        }
+    });
+    
+    // Handle merek selection for manual items
+    $(document).on('change', '.manual-merek-select', function() {
+        var row = $(this).closest('tr');
+        var index = row.data('index');
+        var merekId = $(this).val();
+        
+        // Update hidden field
+        $('input[name="manual_items[' + index + '][merek_id]"]').val(merekId);
+    });
+    
+    // Handle satuan selection for manual items
+    $(document).on('change', '.manual-satuan-select', function() {
+        var row = $(this).closest('tr');
+        var index = row.data('index');
+        var satuanId = $(this).val();
+        
+        // Update hidden field
+        $('input[name="manual_items[' + index + '][satuan_id]"]').val(satuanId);
+    });
+    
+    // Handle quantity input for manual items
+    $(document).on('input', '.manual-qty', function() {
+        var row = $(this).closest('tr');
+        var index = row.data('index');
+        var qty = parseFloat($(this).val()) || 0;
+        
+        // Update hidden field
+        $('input[name="manual_items[' + index + '][qty]"]').val(qty);
     });
     
     // Initialize supplier field based on default selection (OL)
