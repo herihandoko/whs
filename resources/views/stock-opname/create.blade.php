@@ -63,6 +63,26 @@
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
+
+                                            <div class="form-group">
+                                                <label for="jenis_barang_id">Jenis Barang</label>
+                                                <select class="form-control @error('jenis_barang_id') is-invalid @enderror" 
+                                                        id="jenis_barang_id" name="jenis_barang_id">
+                                                    <option value="">Semua Jenis Barang</option>
+                                                    @foreach($jenisBarang as $jenis)
+                                                        <option value="{{ $jenis->id }}" {{ old('jenis_barang_id') == $jenis->id ? 'selected' : '' }}>
+                                                            {{ $jenis->nama_jenis }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <small class="text-muted">
+                                                    <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
+                                                    Jika dipilih, hanya item dengan jenis barang tersebut yang akan di-opname
+                                                </small>
+                                                @error('jenis_barang_id')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
                                         </div>
 
                                         <!-- Date and Type Information -->

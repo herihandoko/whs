@@ -157,6 +157,8 @@ class DeliveryOrderController extends Controller
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
             'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
             'receiving_lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'jalur_pengiriman' => 'nullable|in:' . implode(',', array_keys(DeliveryOrder::getJalurPengirimanLabels())),
+            'jasa_pengiriman' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
         ];
@@ -164,13 +166,31 @@ class DeliveryOrderController extends Controller
         // Add workflow-specific validation rules
         if ($request->do_source === 'ol') {
             $validationRules['order_list_id'] = 'required|exists:order_list,id';
+            $validationRules['ol_items'] = 'required|array|min:1';
+            $validationRules['ol_items.*.qty_deliver'] = 'required|numeric|min:1';
             // supplier_id not required for OL workflow
         } else if ($request->do_source === 'po') {
             $validationRules['purchase_order_id'] = 'required|exists:purchase_orders,id';
             $validationRules['supplier_id'] = 'required|exists:master_supplier,id';
+            $validationRules['po_items'] = 'required|array|min:1';
+            $validationRules['po_items.*.qty_deliver'] = 'required|numeric|min:1';
+        } else if ($request->do_source === 'manual') {
+            // Manual input validation
+            $validationRules['manual_items'] = 'required|array|min:1';
+            $validationRules['manual_items.*.sparepart_id'] = 'required|exists:master_sparepart,id';
+            $validationRules['manual_items.*.qty'] = 'required|numeric|min:1';
+            $validationRules['manual_items.*.merek_id'] = 'required|exists:master_merek,id';
+            $validationRules['manual_items.*.satuan_id'] = 'required|exists:master_satuan,id';
         }
 
         $validator = Validator::make($request->all(), $validationRules);
+
+        // Add custom validation for location
+        $validator->after(function ($validator) use ($request) {
+            if ($request->sending_lokasi_id == $request->receiving_lokasi_id) {
+                $validator->errors()->add('receiving_lokasi_id', 'Lokasi tujuan tidak boleh sama dengan lokasi pengirim');
+            }
+        });
 
         if ($validator->fails()) {
             return redirect()->back()
@@ -223,9 +243,10 @@ class DeliveryOrderController extends Controller
                         'supplier_phone' => null,
                         'supplier_email' => null,
                         'tanggal_do' => $request->tanggal_do,
-
                         'status' => DeliveryOrder::STATUS_DELIVERED,
                         'priority' => $request->priority,
+                        'jalur_pengiriman' => $request->jalur_pengiriman,
+                        'jasa_pengiriman' => $request->jasa_pengiriman,
                         'keterangan' => $request->keterangan,
                         'remarks' => $request->remarks,
                         'currency' => 'IDR',
@@ -247,11 +268,15 @@ class DeliveryOrderController extends Controller
                 try {
                     Log::info('DO Store: Creating DO details from OL', ['details_count' => $orderList->details->count()]);
 
-                    foreach ($orderList->details as $olDetail) {
+                    foreach ($orderList->details as $index => $olDetail) {
+                        // Get qty to deliver from request, default to original qty if not provided
+                        $qtyToDeliver = $request->ol_items[$index]['qty_deliver'] ?? $olDetail->jumlah_permintaan;
+                        
                         Log::info('DO Store: Creating DO detail', [
                             'ol_detail_id' => $olDetail->id,
                             'sparepart_id' => $olDetail->sparepart_id,
-                            'qty_ordered' => $olDetail->jumlah_permintaan
+                            'original_qty' => $olDetail->jumlah_permintaan,
+                            'qty_to_deliver' => $qtyToDeliver
                         ]);
 
                         // Get default satuan if sparepart doesn't have one
@@ -266,7 +291,7 @@ class DeliveryOrderController extends Controller
                             'nama_part' => $olDetail->nama_part,
                             'nama_merek' => $olDetail->nama_merek,
                             'satuan_id' => $satuanId,
-                            'qty_ordered' => $olDetail->jumlah_permintaan,
+                            'qty_ordered' => $qtyToDeliver,
                             'qty_delivered' => 0,
                             'qty_received' => 0,
                             'unit_price' => 0, // OL doesn't have pricing
@@ -315,9 +340,10 @@ class DeliveryOrderController extends Controller
                     'supplier_phone' => $supplier->telepon,
                     'supplier_email' => $supplier->email,
                     'tanggal_do' => $request->tanggal_do,
-
                     'status' => DeliveryOrder::STATUS_DELIVERED,
                     'priority' => $request->priority,
+                    'jalur_pengiriman' => $request->jalur_pengiriman,
+                    'jasa_pengiriman' => $request->jasa_pengiriman,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
                     'currency' => 'IDR',
@@ -330,7 +356,13 @@ class DeliveryOrderController extends Controller
                 ]);
 
                 // Create DO details from PO details
-                foreach ($purchaseOrder->details as $poDetail) {
+                foreach ($purchaseOrder->details as $index => $poDetail) {
+                    // Get qty to deliver from request, default to original qty if not provided
+                    $qtyToDeliver = $request->po_items[$index]['qty_deliver'] ?? $poDetail->qty_ordered;
+                    
+                    // Calculate adjusted total price based on qty to deliver
+                    $adjustedTotalPrice = ($poDetail->unit_price * $qtyToDeliver);
+                    
                     // Get default satuan if sparepart doesn't have one
                     $satuanId = $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
 
@@ -343,12 +375,63 @@ class DeliveryOrderController extends Controller
                         'nama_part' => $poDetail->nama_part,
                         'nama_merek' => $poDetail->nama_merek,
                         'satuan_id' => $satuanId,
-                        'qty_ordered' => $poDetail->qty_ordered,
+                        'qty_ordered' => $qtyToDeliver,
                         'qty_delivered' => 0,
                         'qty_received' => 0,
                         'unit_price' => $poDetail->unit_price,
-                        'total_price' => $poDetail->total_price,
+                        'total_price' => $adjustedTotalPrice,
                         'keterangan' => $poDetail->keterangan,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
+            } else if ($request->do_source === 'manual') {
+                Log::info('DO Store: Processing Manual workflow', ['manual_items_count' => count($request->manual_items ?? [])]);
+
+                // Create DO for Manual workflow
+                $deliveryOrder = DeliveryOrder::create([
+                    'nomor_do' => $request->nomor_do,
+                    'order_list_id' => null,
+                    'purchase_order_id' => null,
+                    'supplier_id' => null,
+                    'supplier_name' => null,
+                    'supplier_address' => null,
+                    'supplier_phone' => null,
+                    'supplier_email' => null,
+                    'tanggal_do' => $request->tanggal_do,
+                    'status' => DeliveryOrder::STATUS_DELIVERED,
+                    'priority' => $request->priority,
+                    'jalur_pengiriman' => $request->jalur_pengiriman,
+                    'jasa_pengiriman' => $request->jasa_pengiriman,
+                    'keterangan' => $request->keterangan,
+                    'remarks' => $request->remarks,
+                    'currency' => 'IDR',
+                    'lokasi_id' => Auth::user()->id_lokasi,
+                    'sending_lokasi_id' => $request->sending_lokasi_id,
+                    'receiving_lokasi_id' => $request->receiving_lokasi_id,
+                    'created_by' => Auth::id(),
+                    'delivered_by' => Auth::id(),
+                    'delivered_at' => now(),
+                ]);
+
+                // Create DO details from manual items
+                foreach ($request->manual_items as $manualItem) {
+                    $sparepart = Sparepart::findOrFail($manualItem['sparepart_id']);
+                    $merek = \App\Models\MasterMerek::findOrFail($manualItem['merek_id']);
+                    $satuan = \App\Models\MasterSatuan::findOrFail($manualItem['satuan_id']);
+
+                    DeliveryOrderDetail::create([
+                        'delivery_order_id' => $deliveryOrder->id,
+                        'sparepart_id' => $manualItem['sparepart_id'],
+                        'nomor_part' => $sparepart->nomor_part,
+                        'nama_part' => $sparepart->nama_part,
+                        'nama_merek' => $merek->nama_merek,
+                        'satuan_id' => $manualItem['satuan_id'],
+                        'qty_ordered' => $manualItem['qty'],
+                        'qty_delivered' => 0,
+                        'qty_received' => 0,
+                        'unit_price' => 0,
+                        'total_price' => 0,
+                        'keterangan' => null,
                         'created_by' => Auth::id(),
                     ]);
                 }
@@ -446,8 +529,9 @@ class DeliveryOrderController extends Controller
                 Rule::unique('delivery_orders', 'nomor_do')->ignore($deliveryOrder->id),
             ],
             'tanggal_do' => 'required|date',
-
             'priority' => 'required|in:' . implode(',', array_keys(DeliveryOrder::getPriorityLabels())),
+            'jalur_pengiriman' => 'nullable|in:' . implode(',', array_keys(DeliveryOrder::getJalurPengirimanLabels())),
+            'jasa_pengiriman' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
@@ -463,6 +547,13 @@ class DeliveryOrderController extends Controller
 
         $validator = Validator::make($request->all(), $validationRules);
 
+        // Add custom validation for location
+        $validator->after(function ($validator) use ($request) {
+            if ($request->sending_lokasi_id == $request->receiving_lokasi_id) {
+                $validator->errors()->add('receiving_lokasi_id', 'Lokasi tujuan tidak boleh sama dengan lokasi pengirim');
+            }
+        });
+
         if ($validator->fails()) {
             return redirect()->back()
                 ->withErrors($validator)
@@ -475,8 +566,9 @@ class DeliveryOrderController extends Controller
             $updateData = [
                 'nomor_do' => $request->nomor_do,
                 'tanggal_do' => $request->tanggal_do,
-
                 'priority' => $request->priority,
+                'jalur_pengiriman' => $request->jalur_pengiriman,
+                'jasa_pengiriman' => $request->jasa_pengiriman,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'sending_lokasi_id' => $request->sending_lokasi_id,

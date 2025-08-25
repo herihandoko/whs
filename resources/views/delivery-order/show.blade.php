@@ -115,6 +115,30 @@
                                                 <td>: {{ $deliveryOrder->nomor_do }}</td>
                                             </tr>
                                             <tr>
+                                                <td><strong>Sumber DO</strong></td>
+                                                <td>: 
+                                                    @if($deliveryOrder->order_list_id)
+                                                        <span class="badge bg-info">Order List</span>
+                                                        @if($deliveryOrder->orderList)
+                                                            <a href="{{ route('order-list.show', $deliveryOrder->orderList) }}" class="text-info">
+                                                                {{ $deliveryOrder->orderList->nomor_ol }}
+                                                            </a>
+                                                        @endif
+                                                    @elseif($deliveryOrder->purchase_order_id)
+                                                        <span class="badge bg-warning">Purchase Order</span>
+                                                        @if($deliveryOrder->purchaseOrder)
+                                                            <a href="{{ route('purchase-order.show', $deliveryOrder->purchaseOrder) }}" class="text-info">
+                                                                {{ $deliveryOrder->purchaseOrder->nomor_po }}
+                                                            </a>
+                                                        @endif
+                                                    @elseif(!$deliveryOrder->order_list_id && !$deliveryOrder->purchase_order_id)
+                                                        <span class="badge bg-success">Manual Input</span>
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
                                                 <td><strong>Nomor PO</strong></td>
                                                 <td>: 
                                                     @if($deliveryOrder->purchaseOrder)
@@ -177,6 +201,22 @@
                                                         {{ $deliveryOrder->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                                     </span>
                                                 </td>
+                                            </tr>
+                                            @endif
+                                            @if($deliveryOrder->jalur_pengiriman)
+                                            <tr>
+                                                <td><strong>Jalur Pengiriman</strong></td>
+                                                <td>: 
+                                                    <span class="badge bg-secondary">
+                                                        {{ \App\Models\DeliveryOrder::getJalurPengirimanLabels()[$deliveryOrder->jalur_pengiriman] ?? $deliveryOrder->jalur_pengiriman }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            @endif
+                                            @if($deliveryOrder->jasa_pengiriman)
+                                            <tr>
+                                                <td><strong>Jasa Pengiriman</strong></td>
+                                                <td>: {{ $deliveryOrder->jasa_pengiriman }}</td>
                                             </tr>
                                             @endif
                                         </table>

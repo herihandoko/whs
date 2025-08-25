@@ -59,6 +59,9 @@
                                 @elseif($deliveryOrder->purchase_order_id)
                                     <strong>Sumber: Purchase Order</strong><br>
                                     <small>Purchase Order: {{ $deliveryOrder->purchaseOrder->nomor_po ?? 'N/A' }} - {{ $deliveryOrder->purchaseOrder->supplier_name ?? 'N/A' }}</small>
+                                @elseif(!$deliveryOrder->order_list_id && !$deliveryOrder->purchase_order_id)
+                                    <strong>Sumber: Manual Input</strong><br>
+                                    <small>Item ditambahkan secara manual</small>
                                 @else
                                     <strong>Sumber: Tidak diketahui</strong>
                                 @endif
@@ -98,6 +101,8 @@
                                         <small class="text-muted" id="supplier_note">
                                             @if($deliveryOrder->order_list_id)
                                                 *Tidak diperlukan untuk DO dari Order List
+                                            @elseif(!$deliveryOrder->order_list_id && !$deliveryOrder->purchase_order_id)
+                                                *Tidak diperlukan untuk DO Manual Input
                                             @else
                                                 *Hanya diperlukan untuk DO dari Purchase Order
                                             @endif
@@ -208,6 +213,46 @@
                                                 </option>
                                             @endforeach
                                         </select>
+                                        <small class="text-muted" id="location-filter-info">
+                                            <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
+                                            Lokasi tujuan akan difilter otomatis berdasarkan lokasi pengirim yang dipilih
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="truck" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Pengiriman
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jalur_pengiriman" class="form-label">
+                                            Jalur Pengiriman
+                                        </label>
+                                        <select class="form-control select2" id="jalur_pengiriman" name="jalur_pengiriman">
+                                            <option value="">Pilih Jalur Pengiriman</option>
+                                            @foreach(\App\Models\DeliveryOrder::getJalurPengirimanLabels() as $value => $label)
+                                                <option value="{{ $value }}" {{ $deliveryOrder->jalur_pengiriman == $value ? 'selected' : '' }}>
+                                                    {{ $label }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jasa_pengiriman" class="form-label">
+                                            Jasa Pengiriman
+                                        </label>
+                                        <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman" 
+                                               value="{{ $deliveryOrder->jasa_pengiriman }}" placeholder="Contoh: JNE, TIKI, SiCepat, dll">
                                     </div>
                                 </div>
                             </div>
@@ -286,19 +331,95 @@ $(document).ready(function() {
     });
 
     // Set supplier field based on DO source
-    var doSource = '{{ $deliveryOrder->order_list_id ? "ol" : "po" }}';
+    var doSource = '{{ $deliveryOrder->order_list_id ? "ol" : ($deliveryOrder->purchase_order_id ? "po" : "manual") }}';
     if (doSource === 'ol') {
         $('#supplier_id').prop('required', false);
         $('#supplier_required').hide();
         $('#supplier_note').text('*Tidak diperlukan untuk DO dari Order List');
+    } else if (doSource === 'manual') {
+        $('#supplier_id').prop('required', false);
+        $('#supplier_required').hide();
+        $('#supplier_note').text('*Tidak diperlukan untuk DO Manual Input');
     } else {
         $('#supplier_id').prop('required', true);
         $('#supplier_required').show();
         $('#supplier_note').text('*Hanya diperlukan untuk DO dari Purchase Order');
     }
 
+    // Location validation: Lokasi pengirim tidak boleh sama dengan lokasi tujuan
+    function validateLocations() {
+        var sendingLocation = $('#sending_lokasi_id').val();
+        var receivingLocation = $('#receiving_lokasi_id').val();
+        
+        // Remove existing error styling
+        $('#sending_lokasi_id, #receiving_lokasi_id').removeClass('is-invalid');
+        $('.location-error-message').remove();
+        
+        if (sendingLocation && receivingLocation && sendingLocation === receivingLocation) {
+            // Add error styling
+            $('#receiving_lokasi_id').addClass('is-invalid');
+            
+            // Add error message
+            $('#receiving_lokasi_id').after('<div class="invalid-feedback location-error-message">Lokasi tujuan tidak boleh sama dengan lokasi pengirim</div>');
+            
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Dynamic location filtering: Filter receiving location based on sending location
+    $('#sending_lokasi_id').on('change', function() {
+        var selectedSendingLocation = $(this).val();
+        var receivingLocationSelect = $('#receiving_lokasi_id');
+        var currentReceivingLocation = receivingLocationSelect.val();
+        
+        // Reset receiving location select
+        receivingLocationSelect.empty();
+        receivingLocationSelect.append('<option value="">Pilih Lokasi Tujuan</option>');
+        
+        // Add all locations except the selected sending location
+        @foreach($locations ?? [] as $location)
+            if ('{{ $location->id }}' !== selectedSendingLocation) {
+                receivingLocationSelect.append('<option value="{{ $location->id }}">{{ $location->lokasi_nama }}</option>');
+            }
+        @endforeach
+        
+        // If current receiving location is the same as sending location, clear it
+        if (currentReceivingLocation === selectedSendingLocation) {
+            receivingLocationSelect.val('');
+        } else if (currentReceivingLocation) {
+            // Try to maintain current selection if it's still valid
+            receivingLocationSelect.val(currentReceivingLocation);
+        }
+        
+        // Trigger change event to update Select2
+        receivingLocationSelect.trigger('change');
+        
+        // Validate locations
+        validateLocations();
+    });
+
+    // Validate locations on change
+    $('#receiving_lokasi_id').on('change', function() {
+        validateLocations();
+    });
+
+    // Initial filtering on page load (if sending location is already selected)
+    $(document).ready(function() {
+        var initialSendingLocation = $('#sending_lokasi_id').val();
+        if (initialSendingLocation) {
+            $('#sending_lokasi_id').trigger('change');
+        }
+    });
+
     // Form validation
     $('#do-form').submit(function() {
+        // Validate locations before submit
+        if (!validateLocations()) {
+            alert('Lokasi tujuan tidak boleh sama dengan lokasi pengirim');
+            return false;
+        }
         return true;
     });
 });

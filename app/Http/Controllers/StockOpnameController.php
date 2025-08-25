@@ -88,8 +88,11 @@ class StockOpnameController extends Controller
 
         // Get accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();
+        
+        // Get jenis barang for dropdown
+        $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->get();
 
-        return view('stock-opname.create', compact('lokasi'));
+        return view('stock-opname.create', compact('lokasi', 'jenisBarang'));
     }
 
     /**
@@ -105,6 +108,7 @@ class StockOpnameController extends Controller
             'tanggal_opname' => 'required|date',
             'type' => 'required|in:monthly,quarterly,yearly,special',
             'lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'jenis_barang_id' => 'nullable|exists:master_jenis_barang,id',
             'notes' => 'nullable|string'
         ]);
 
@@ -128,6 +132,7 @@ class StockOpnameController extends Controller
                 'tanggal_opname' => $request->tanggal_opname,
                 'type' => $request->type,
                 'lokasi_id' => $request->lokasi_id,
+                'jenis_barang_id' => $request->jenis_barang_id,
                 'notes' => $request->notes,
                 'status' => StockOpname::STATUS_DRAFT,
                 'created_by' => $user->id
@@ -181,8 +186,11 @@ class StockOpnameController extends Controller
 
         // Get accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();
+        
+        // Get jenis barang for dropdown
+        $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->get();
 
-        return view('stock-opname.edit', compact('stockOpname', 'lokasi'));
+        return view('stock-opname.edit', compact('stockOpname', 'lokasi', 'jenisBarang'));
     }
 
     /**
@@ -207,6 +215,7 @@ class StockOpnameController extends Controller
             'tanggal_opname' => 'required|date',
             'type' => 'required|in:monthly,quarterly,yearly,special',
             'lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'jenis_barang_id' => 'nullable|exists:master_jenis_barang,id',
             'notes' => 'nullable|string'
         ]);
 
@@ -223,6 +232,7 @@ class StockOpnameController extends Controller
                 'tanggal_opname' => $request->tanggal_opname,
                 'type' => $request->type,
                 'lokasi_id' => $request->lokasi_id,
+                'jenis_barang_id' => $request->jenis_barang_id,
                 'notes' => $request->notes
             ]);
 
@@ -290,10 +300,18 @@ class StockOpnameController extends Controller
                 'status' => StockOpname::STATUS_IN_PROGRESS
             ]);
 
-            // Get all inventory items for this location
-            $inventoryItems = Inventory::where('lokasi_id', $stockOpname->lokasi_id)
-                ->with(['sparepart.satuan'])
-                ->get();
+            // Get inventory items for this location, filtered by jenis barang if specified
+            $inventoryQuery = Inventory::where('lokasi_id', $stockOpname->lokasi_id)
+                ->with(['sparepart.satuan', 'sparepart.jenisBarang']);
+            
+            // Filter by jenis barang if specified
+            if ($stockOpname->jenis_barang_id) {
+                $inventoryQuery->whereHas('sparepart', function($query) use ($stockOpname) {
+                    $query->where('jenis_barang_id', $stockOpname->jenis_barang_id);
+                });
+            }
+            
+            $inventoryItems = $inventoryQuery->get();
 
             // Create stock opname details
             foreach ($inventoryItems as $inventory) {
