@@ -4,402 +4,423 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    
+    // Helper for currency formatting
+    function formatCurrency($amount)
+    {
+        return 'RP ' . number_format($amount, 0, ',', '.');
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>Purchase Order Print</title>
+    <title>Purchase Order - {{ $purchaseOrder->nomor_po }}</title>
     <style>
         @media print {
             body {
                 margin: 0;
                 padding: 20px;
                 font-family: Arial, sans-serif;
-                font-size: 12px;
+                background: white;
             }
             
             .no-print {
                 display: none !important;
+            }
+            
+            .print-container {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
         }
         
         @media screen {
             body {
                 font-family: Arial, sans-serif;
-                font-size: 12px;
                 margin: 20px;
                 background: #f5f5f5;
             }
             
             .print-container {
                 background: white;
-                padding: 20px;
-                box-shadow: 0 0 10px rgba(0,0,0,0.1);
+                padding: 30px;
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
                 max-width: 800px;
                 margin: 0 auto;
+                border-radius: 8px;
+            }
+            
+            .print-actions {
+                text-align: center;
+                margin-bottom: 20px;
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 5px;
+            }
+            
+            .print-actions button {
+                background: #007bff;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                margin: 0 5px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+            }
+            
+            .print-actions button:hover {
+                background: #0056b3;
             }
         }
 
-        .header-table,
-        .info-table,
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .header-table td {
-            vertical-align: middle;
-        }
-
-        .info-table td {
-            padding: 2px 4px;
-            font-size: 10px;
-        }
-
-        .items-table th,
-        .items-table td {
-            border: 1px solid #000;
-            padding: 4px;
-            text-align: left;
-            font-size: 10px;
-        }
-
-        .items-table th {
-            background: #f0f0f0;
-            font-size: 10px;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-right {
-            text-align: right !important;
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
         }
         
-        /* Override untuk table cells */
-        .items-table td.text-right,
-        .info-table td.text-right {
-            text-align: right !important;
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #2c5530;
+            padding-bottom: 15px;
         }
-
-        .signature-table {
-            width: 100%;
-            margin-top: 40px;
-            font-size: 10px;
-        }
-
-        .signature-table td {
-            height: 60px;
-            vertical-align: bottom;
-            text-align: center;
-            font-size: 10px;
-        }
-
-        .remarks {
-            font-size: 11px;
-        }
-
-        table.header {
-            width: 100%;
-            border-collapse: collapse;
-            border: 1px solid black;
-        }
-
-        table.header td {
-            border: 1px solid black;
-            vertical-align: middle;
-            padding: 8px;
-        }
-
+        
         .logo {
             width: 120px;
+            height: 72px;
             text-align: center;
+            margin-right: 15px;
         }
-
-        .title {
-            text-align: center;
+        
+        .company-info {
+            flex: 1;
+        }
+        
+        .company-name {
+            font-size: 24px;
             font-weight: bold;
-            font-size: 16px;
+            color: #2c5530;
+            margin-bottom: 5px;
         }
-
-        .info {
-            width: 200px;
-            font-size: 10px;
-        }
-
-        .info-row {
-            border-bottom: 1px solid black;
-            padding: 4px 0;
-        }
-
-        .icon {
-            width: 60px;
-            text-align: center;
-        }
-
-        .footer {
-            position: fixed;
-            bottom: 20px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 9px;
+        
+        .company-subtitle {
             color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
         }
         
-        .print-buttons {
-            text-align: center;
-            margin-bottom: 20px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
+        .company-details {
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
         }
         
-        .print-buttons button {
-            margin: 0 10px;
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
+        .po-info {
+            text-align: right;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-section h3 {
+            color: #2c5530;
+            margin-bottom: 10px;
             font-size: 14px;
         }
         
-        .btn-print {
-            background: #007bff;
-            color: white;
+        .detail-section p {
+            margin: 5px 0;
+            font-size: 13px;
         }
         
-        .btn-back {
-            background: #6c757d;
-            color: white;
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
         }
         
-        .btn-pdf {
-            background: #28a745;
-            color: white;
+        .items-table th {
+            background: #90EE90;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+        }
+        
+        .items-table td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 12px;
+        }
+        
+        .vessel-header {
+            background: #f0f0f0;
+            font-weight: bold;
+            text-align: left;
+        }
+        
+        .invoice-section {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .invoice-section h4 {
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .invoice-details {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        
+        .totals {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        
+        .totals table {
+            margin-left: auto;
+            border-collapse: collapse;
+        }
+        
+        .totals td {
+            padding: 5px 15px;
+            font-size: 12px;
+        }
+        
+        .totals .total-label {
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        .grand-total {
+            font-weight: bold;
+            border-top: 2px solid #333;
+            background: #f0f0f0;
+        }
+        
+        .payment-terms {
+            margin-bottom: 30px;
+        }
+        
+        .payment-terms h4 {
+            color: #2c5530;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .payment-terms p {
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .signature-block {
+            text-align: center;
+        }
+        
+        .signature-label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 60px;
+        }
+        
+        .signature-name {
+            font-size: 12px;
+            border-top: 1px solid #333;
+            padding-top: 5px;
+        }
+        
+        .ol-number {
+            text-align: right;
+            font-size: 12px;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .right-align {
+            text-align: right;
         }
     </style>
 </head>
-
 <body>
     <div class="print-container">
-        <div class="print-buttons no-print">
-            <button class="btn-back" onclick="window.location.href='{{ route('purchase-order.index') }}'">Kembali</button>
-            <button class="btn-print" onclick="window.print()">Print</button>
-            <button class="btn-pdf" onclick="window.open('{{ route('purchase-order.print', $purchaseOrder->id) }}', '_blank')">Cetak PDF</button>
+        <!-- Print Actions (Screen Only) -->
+        <div class="print-actions no-print">
+            <button onclick="window.print()">
+                <i class="fa fa-print"></i> Print
+            </button>
+            <button onclick="window.close()">
+                <i class="fa fa-times"></i> Close
+            </button>
+            <button onclick="window.history.back()">
+                <i class="fa fa-arrow-left"></i> Back
+            </button>
         </div>
-        
-        <table class="header">
-            <tr>
-                <td class="logo">
+
+        <div class="container">
+            <!-- Header Section -->
+            <div class="header">
+                <div class="logo">
                     <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                </td>
-                <td class="title">
-                    PURCHASE ORDER
-                </td>
-                <td class="info">
-                    <div class="info-row"><strong>FORM-PO-RP</strong></div>
-                    <div class="info-row">NO. REVISI FORM: {{ $purchaseOrder->revisi_form ?? '1' }}</div>
-                    <div class="info-row">TANGGAL:
-                        {{ $purchaseOrder->created_at ? $purchaseOrder->created_at->format('d M Y') : '-' }}</div>
-                </td>
-                <td class="icon">
-                    <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon"
-                        height="72">
-                </td>
-            </tr>
-        </table>
-        <br>
-        <table class="info-table">
-            <tr>
-                <td width="15%">JOB SITE</td>
-                <td width="2%">:</td>
-                <td width="33%">
-                    {{ $purchaseOrder->lokasi ? $purchaseOrder->lokasi->lokasi_nama : '-' }}</td>
-                <td width="15%">SUPPLIER</td>
-                <td width="2%">:</td>
-                <td width="33%">{{ $purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : '-' }}</td>
-            </tr>
-            <tr>
-                <td>DATE</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->tanggal_po ? \Carbon\Carbon::parse($purchaseOrder->tanggal_po)->format('d M Y') : '-' }}</td>
-                <td>ADDRESS</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->supplier_address ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>ATTN</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->attendance ?? '-' }}</td>
-                <td>PHONE</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->supplier_phone ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>PRIORITY</td>
-                <td>:</td>
-                <td>{{ ucfirst($purchaseOrder->priority ?? '-') }}</td>
-                <td>EMAIL</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->supplier_email ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>TANGGAL DIBUTUHKAN</td>
-                <td>:</td>
-                <td>{{ $purchaseOrder->tanggal_dibutuhkan ? \Carbon\Carbon::parse($purchaseOrder->tanggal_dibutuhkan)->format('d M Y') : '-' }}</td>
-                <td>STATUS</td>
-                <td>:</td>
-                <td>{{ ucfirst($purchaseOrder->status ?? '-') }}</td>
-            </tr>
-        </table>
-        <br>
-        <strong style="font-size: 10px;">PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong>
-        
-        <!-- 1. DETAIL ITEM ORDER -->
-        <br>
-        <strong style="font-size: 10px;">DETAIL ITEM ORDER:</strong>
-        <table class="items-table" style="margin-top:8px;">
-            <thead>
-                <tr>
-                    <th>NO</th>
-                    <th>QTY</th>
-                    <th>PART NUMBER</th>
-                    <th>PART NAME</th>
-                    <th>MEREK</th>
-                    <th>UNIT PRICE</th>
-                    <th>TOTAL PRICE</th>
-                    <th>REMARKS</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if($purchaseOrder->details->count() > 0)
-                <tr>
-                    <td colspan="8" class="text-center text-bold"><b>{{ $purchaseOrder->jenisBarang->nama_jenis ?? '-' }}</b></td>
-                </tr>
-                @foreach ($purchaseOrder->details as $i => $detail)
+                </div>
+                <div class="company-info">
+                    <div class="company-name">PT. RUNA PERSADA</div>
+                    <div class="company-subtitle">MINING AND ENGINEERING CONTRACTOR</div>
+                    <div class="company-details">
+                        <strong>OFFICE:</strong> JOJO CENTER<br>
+                        JL. PLUIT KARANG KARYA I BLOK A KAV. C6 LT. 3A - JAKARTA UTARA 14450<br>
+                        <strong>PHONE:</strong> 021 - 666 07 660 / <strong>FAX:</strong> 021 - 666 07 663
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Details -->
+            <div class="order-details">
+                <div class="detail-section">
+                    <p><strong>DATE:</strong> {{ formatDate($purchaseOrder->tanggal_po) }}</p>
+                    <p><strong>TO:</strong> {{ $purchaseOrder->supplier_name }}</p>
+                    <p><strong>ATTN:</strong> {{ $purchaseOrder->supplier_contact ?? '' }}</p>
+                    <p><strong>PAGES:</strong> 1/1</p>
+                </div>
+                <div class="detail-section" style="text-align: right;">
+                    <p><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></p>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <table class="items-table">
+                <thead>
                     <tr>
-                        <td class="text-center">{{ $i + 1 }}</td>
-                        <td class="text-center">
-                            {{ $detail->qty_ordered }}
-                            {{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}
+                        <th style="width: 5%;">NO</th>
+                        <th style="width: 8%;">QTY</th>
+                        <th style="width: 8%;">SAT</th>
+                        <th style="width: 50%;">PRODUCT / SPECIFICATION</th>
+                        <th style="width: 15%;">UNIT PRICE</th>
+                        <th style="width: 15%;">TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if($purchaseOrder->jenisBarang)
+                    <tr class="vessel-header">
+                        <td colspan="6" style="text-align: left;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
+                    </tr>
+                    @endif
+                    
+                    @foreach($purchaseOrder->details as $index => $detail)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ number_format($detail->qty_ordered) }}</td>
+                        <td>{{ $detail->nama_satuan }}</td>
+                        <td>
+                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }}</strong><br>
+                            {{ $detail->sparepart->nama_part ?? '-' }}
                         </td>
-                        <td>{{ $detail->nomor_part }}</td>
-                        <td>{{ $detail->nama_part }}</td>
-                        <td>{{ $detail->nama_merek ?? '-' }}</td>
-                        <td class="text-right">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                        <td class="text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
-                        <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
+                        <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
+                        <td class="right-align">{{ formatCurrency($detail->total_price) }}</td>
                     </tr>
-                @endforeach
-                @else
-                <tr>
-                    <td colspan="8" class="text-center">No data found</td>
-                </tr>
-                @endif
-            </tbody>
-        </table>
-        
-        <!-- 2. BIAYA TAMBAHAN -->
-        @if($purchaseOrder->biayaTambahan->count() > 0)
-        <br>
-        <strong style="font-size: 10px;">BIAYA TAMBAHAN:</strong>
-        <table class="items-table" style="margin-top:8px;">
-            <thead>
-                <tr>
-                    <th>NO</th>
-                    <th>JENIS BIAYA</th>
-                    <th>NOMINAL</th>
-                    <th>KETERANGAN</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($purchaseOrder->biayaTambahan as $i => $biaya)
+                    @endforeach
+                    
+                    <!-- Empty rows for additional items -->
+                    @for($i = count($purchaseOrder->details); $i < 6; $i++)
                     <tr>
-                        <td class="text-center">{{ $i + 1 }}</td>
-                        <td>{{ $biaya->nama_biaya }}</td>
-                        <td class="text-right">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
-                        <td class="remarks">{{ $biaya->keterangan ?? '' }}</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
-        @endif
-        
-        <!-- 3. KALKULASI PO -->
-        <table style="margin-top:8px; width: 100%; border-collapse: collapse;">
-            <tbody>
-                <tr>
-                    <td style="width: 70%; text-align: right; padding: 4px;"><strong>Subtotal:</strong></td>
-                    <td style="width: 30%; text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
-                @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
-                <tr>
-                    <td style="text-align: right; padding: 4px;"><strong>Discount:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_discount_total ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
-                <tr>
-                    <td style="text-align: right; padding: 4px;"><strong>Subtotal setelah Discount:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
+                    @endfor
+                    
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>TOTAL</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    </tr>
+                    @if($purchaseOrder->ppn_percentage > 0)
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>PPN {{ $purchaseOrder->ppn_percentage }}%</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
+                    </tr>
+                    @endif
+                    <tr class="grand-total">
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>GRAND TOTAL</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Invoice Section -->
+            <div class="invoice-section">
+                <h4>INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
+                <div class="invoice-details">
+                    <strong>PT. RUNA PERSADA</strong><br>
+                    JL. PLUIT KARANG KARYA I BLOCK A KAV. C6<br>
+                    PENJARINGAN JAKARTA UTARA DKI JAKARTA 14450<br>
+                    <strong>NPWP:</strong> 01.957.957.2-091.000
+                </div>
+            </div>
+
+            <!-- Payment Terms -->
+            <div class="payment-terms">
+                <p><strong>- PEMBAYARAN:</strong> {{ $purchaseOrder->payment_terms ?? 'N60' }}</p>
+                <p><strong>- MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
+                @if($purchaseOrder->remarks)
+                <p><strong>- NOTE:</strong> {{ $purchaseOrder->remarks }}</p>
+                @else
+                <p><strong>- NOTE:</strong></p>
                 @endif
-                @if(($purchaseOrder->calculated_ppn_amount ?? 0) > 0)
-                <tr>
-                    <td style="text-align: right; padding: 4px;"><strong>PPN ({{ $purchaseOrder->ppn_percentage ?? 0 }}%):</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_ppn_amount ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
-                @endif
-                @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
-                <tr>
-                    <td style="text-align: right; padding: 4px;"><strong>PPH 23:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_pph23_amount ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
-                @endif
-                @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
-                <tr>
-                    <td style="text-align: right; padding: 4px;"><strong>Biaya Tambahan:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</strong></td>
-                </tr>
-                @endif
-                <tr style="background-color: #f0f0f0;">
-                    <td style="text-align: right; padding: 4px;"><strong>GRAND TOTAL:</strong></td>
-                    <td style="text-align: right; padding: 4px;"><strong>Rp {{ number_format($purchaseOrder->calculated_grand_total ?? 0, 0, ',', '.') }}</strong></td>
-                </tr>
-            </tbody>
-        </table>
-        <br>
-            <div style="margin-top: 5px;">
-        - PEMBAYARAN: <strong>{{ $purchaseOrder->payment_remarks ?? '-' }}</strong><br>
-        - MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE<br>
-        - NOTE: {{ $purchaseOrder->remarks ?? '-' }}
-    </div>
-        <br>
-        <table class="signature-table">
-            <tr>
-                <td width="33%">
-                    <div style="border-bottom: 1px solid black; height: 40px; margin-bottom: 5px;"></div>
-                    <strong>Requested By</strong><br>
-                    {{ $purchaseOrder->creator ? $purchaseOrder->creator->name : '-' }}
-                </td>
-                <td width="33%">
-                    <div style="border-bottom: 1px solid black; height: 40px; margin-bottom: 5px;"></div>
-                    <strong>Acknowledged By</strong><br>
-                    {{ $purchaseOrder->acknowledger ? $purchaseOrder->acknowledger->name : '-' }}
-                </td>
-                <td width="33%">
-                    <div style="border-bottom: 1px solid black; height: 40px; margin-bottom: 5px;"></div>
-                    <strong>Approved By</strong><br>
-                    {{ $purchaseOrder->approver ? $purchaseOrder->approver->name : '-' }}
-                </td>
-            </tr>
-        </table>
-        <div class="footer">
-            Dicetak pada: {{ now()->format('d M Y H:i:s') }}
+            </div>
+
+            <!-- Signatures -->
+            <div class="signatures">
+                <div class="signature-block">
+                    <div class="signature-label">ISSUE BY,</div>
+                    <div class="signature-name">({{ $purchaseOrder->creator->name ?? 'ABI' }})</div>
+                </div>
+                <div class="signature-block">
+                    <div class="signature-label">APPROVED BY,</div>
+                    <div class="signature-name">({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})</div>
+                </div>
+                <div class="signature-block">
+                    <div class="signature-label">ACKNOWLEDGED BY,</div>
+                    <div class="signature-name">({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})</div>
+                </div>
+            </div>
+
+            <!-- OL Number -->
+            @if($purchaseOrder->orderList)
+            <div class="ol-number">
+                OL: {{ $purchaseOrder->orderList->nomor_ol ?? '' }}
+            </div>
+            @endif
         </div>
     </div>
 </body>
-
 </html> 

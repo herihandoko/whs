@@ -31,6 +31,8 @@ class DeliveryOrder extends Model
         'priority',
         'keterangan',
         'remarks',
+        'jalur_pengiriman',
+        'jasa_pengiriman',
         'rejection_reason',
         'total_amount',
         'currency',
@@ -82,6 +84,11 @@ class DeliveryOrder extends Model
     const PRIORITY_HIGH = 'high';
     const PRIORITY_URGENT = 'urgent';
 
+    // Jalur Pengiriman Constants
+    const JALUR_DARAT = 'darat';
+    const JALUR_LAUT = 'laut';
+    const JALUR_UDARA = 'udara';
+
     // Status Labels
     public static function getStatusLabels()
     {
@@ -96,6 +103,16 @@ class DeliveryOrder extends Model
             self::STATUS_RECEIVED => 'Received',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
+        ];
+    }
+
+    // Jalur Pengiriman Labels
+    public static function getJalurPengirimanLabels()
+    {
+        return [
+            self::JALUR_DARAT => 'Via Darat',
+            self::JALUR_LAUT => 'Via Laut',
+            self::JALUR_UDARA => 'Via Udara',
         ];
     }
 

@@ -100,6 +100,16 @@
                                         <td class="font-weight-bold">Lokasi:</td>
                                         <td>{{ $stockOpname->lokasi->lokasi_nama ?? '-' }}</td>
                                     </tr>
+                                    @if($stockOpname->jenis_barang_id)
+                                    <tr>
+                                        <td class="font-weight-bold">Jenis Barang:</td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{ $stockOpname->jenisBarang->nama_jenis ?? 'Unknown' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    @endif
                                     <tr>
                                         <td class="font-weight-bold">Tanggal Opname:</td>
                                         <td>{{ $stockOpname->tanggal_opname ? $stockOpname->tanggal_opname->format('d/m/Y') : '-' }}</td>

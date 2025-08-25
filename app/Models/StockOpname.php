@@ -24,6 +24,7 @@ class StockOpname extends Model
         'status',
         'type',
         'lokasi_id',
+        'jenis_barang_id',
         'created_by',
         'approved_by',
         'approved_at',
@@ -52,6 +53,11 @@ class StockOpname extends Model
     public function lokasi()
     {
         return $this->belongsTo(MasterDataLokasi::class, 'lokasi_id');
+    }
+
+    public function jenisBarang()
+    {
+        return $this->belongsTo(MasterJenisBarang::class, 'jenis_barang_id');
     }
 
     public function creator()
