@@ -295,7 +295,27 @@ class OrderListController extends Controller
         // Get spareparts for filter autocomplete
         $spareparts = Sparepart::all();
 
-        return view('order-list.index', compact('orderLists', 'units', 'spareparts'));
+        // Get actual status data from database
+        $statusData = OrderList::select('status')
+            ->distinct()
+            ->whereNotNull('status')
+            ->pluck('status')
+            ->mapWithKeys(function($status) {
+                return [$status => OrderList::getStatusLabels()[$status] ?? ucfirst(str_replace('_', ' ', $status))];
+            })
+            ->toArray();
+
+        // Get actual category data from database
+        $categoryData = OrderList::select('category')
+            ->distinct()
+            ->whereNotNull('category')
+            ->pluck('category')
+            ->mapWithKeys(function($category) {
+                return [$category => OrderList::getCategoryLabels()[$category] ?? ucfirst($category)];
+            })
+            ->toArray();
+
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'statusData', 'categoryData'));
     }
 
     /**
@@ -462,14 +482,31 @@ class OrderListController extends Controller
         $orderList = OrderList::with([
             'details.sparepart',
             'workOrders.details',
+            'purchaseOrders.details.sparepart',
             'creator',
             'updater'
         ])->findOrFail($id);
 
-        // Load PO items separately to avoid relationship issues
-        $poItems = OrderListPo::with('orderListDetail')
-            ->where('order_list_id', $orderList->id)
-            ->get();
+        // Get PO information from purchase orders
+        $poItems = collect();
+        
+        foreach ($orderList->purchaseOrders as $po) {
+            foreach ($po->details as $poDetail) {
+                // Find matching order list detail
+                $olDetail = $orderList->details->where('sparepart_id', $poDetail->sparepart_id)->first();
+                
+                if ($olDetail) {
+                    $poItems->push((object) [
+                        'order_list_detail_id' => $olDetail->id,
+                        'nomor_po' => $po->nomor_po,
+                        'supplier_name' => $po->supplier_name ?: ($po->supplier ? $po->supplier->nama_supplier : '-'),
+                        'tanggal_po' => $po->tanggal_po,
+                        'qty_po' => $poDetail->qty_ordered,
+                        'orderListDetail' => $olDetail
+                    ]);
+                }
+            }
+        }
 
         return view('order-list.show', compact('orderList', 'poItems'));
     }
@@ -944,7 +981,8 @@ class OrderListController extends Controller
             'order_list_detail_id' => 'required|exists:order_list_detail,id',
             'nomor_po' => 'required|string|max:50',
             'supplier_name' => 'required|string|max:100',
-            'qty_po' => 'required|integer|min:1'
+            'qty_po' => 'required|integer|min:1',
+            'tanggal_po' => 'nullable|date'
         ]);
 
         $orderList = OrderList::findOrFail($id);
@@ -964,7 +1002,8 @@ class OrderListController extends Controller
                 'order_list_detail_id' => $detail->id,
                 'nomor_po' => $request->nomor_po,
                 'supplier_name' => $request->supplier_name,
-                'qty_po' => $request->qty_po
+                'qty_po' => $request->qty_po,
+                'tanggal_po' => $request->tanggal_po
             ]);
 
             // Update qty_po in detail

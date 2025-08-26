@@ -60,11 +60,12 @@
                                             <table class="table table-sm mb-0 brand-feedback-table" data-detail-id="{{ $detail->id }}">
                                                 <thead class="table-light">
                                                     <tr>
-                                                        <th width="20%">Brand</th>
+                                                        <th width="18%">Brand</th>
                                                         <th width="15%">Price</th>
                                                         <th width="10%">Stock</th>
                                                         <th width="10%">Weight</th>
-                                                        <th width="20%">Location</th>
+                                                        <th width="12%">Satuan</th>
+                                                        <th width="15%">Location</th>
                                                         <th width="10%">Aksi</th>
                                                     </tr>
                                                 </thead>
@@ -81,8 +82,7 @@
                                                                    name="feedback[{{ $detail->id }}][{{ $j }}][brand]"
                                                                    class="form-control form-control-sm"
                                                                    value="{{ $fb->brand ?? '' }}"
-                                                                   placeholder="Nama brand..."
-                                                                   required>
+                                                                   placeholder="Nama brand...">
                                                         </td>
                                                         <td>
                                                             <div class="input-group input-group-sm">
@@ -91,8 +91,7 @@
                                                                        name="feedback[{{ $detail->id }}][{{ $j }}][price]"
                                                                        class="form-control number-format"
                                                                        value="{{ $fb && $fb->price ? number_format($fb->price, 0, ',', '.') : '' }}"
-                                                                       placeholder="0"
-                                                                       required>
+                                                                       placeholder="0">
                                                             </div>
                                                         </td>
                                                         <td>
@@ -100,8 +99,7 @@
                                                                    name="feedback[{{ $detail->id }}][{{ $j }}][stock]"
                                                                    class="form-control form-control-sm number-format"
                                                                    value="{{ $fb && $fb->stock ? number_format($fb->stock, 0, ',', '.') : '' }}"
-                                                                   placeholder="0"
-                                                                   required>
+                                                                   placeholder="0">
                                                         </td>
                                                         <td>
                                                             <input type="text"
@@ -109,6 +107,13 @@
                                                                    class="form-control form-control-sm number-format"
                                                                    value="{{ $fb && $fb->weight ? number_format($fb->weight, 2, ',', '.') : '' }}"
                                                                    placeholder="0,00">
+                                                        </td>
+                                                        <td>
+                                                            <input type="text"
+                                                                   name="feedback[{{ $detail->id }}][{{ $j }}][satuan]"
+                                                                   class="form-control form-control-sm"
+                                                                   value="{{ $fb ? $fb->satuan : '' }}"
+                                                                   placeholder="PCS, KG, etc...">
                                                         </td>
                                                         <td>
                                                             <input type="text"
@@ -257,8 +262,7 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
                     <input type="text"
                            name="feedback[${detailId}][${rowCount}][brand]"
                            class="form-control form-control-sm"
-                           placeholder="Nama brand..."
-                           required>
+                           placeholder="Nama brand...">
                 </td>
                 <td>
                     <div class="input-group input-group-sm">
@@ -266,22 +270,26 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
                         <input type="text"
                                name="feedback[${detailId}][${rowCount}][price]"
                                class="form-control number-format"
-                               placeholder="0"
-                               required>
+                               placeholder="0">
                     </div>
                 </td>
                 <td>
                     <input type="text"
                            name="feedback[${detailId}][${rowCount}][stock]"
                            class="form-control form-control-sm number-format"
-                           placeholder="0"
-                           required>
+                           placeholder="0">
                 </td>
                 <td>
                     <input type="text"
                            name="feedback[${detailId}][${rowCount}][weight]"
                            class="form-control form-control-sm number-format"
                            placeholder="0,00">
+                </td>
+                <td>
+                    <input type="text"
+                           name="feedback[${detailId}][${rowCount}][satuan]"
+                           class="form-control form-control-sm"
+                           placeholder="PCS, KG, etc...">
                 </td>
                 <td>
                     <input type="text"

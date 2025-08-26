@@ -618,9 +618,10 @@ class InquiryController extends Controller
     {
         $request->validate([
             'feedback.*.*.brand' => 'nullable|string',
-            'feedback.*.*.price' => 'required|numeric|min:0',
-            'feedback.*.*.stock' => 'required|integer|min:0',
+            'feedback.*.*.price' => 'nullable|numeric|min:0',
+            'feedback.*.*.stock' => 'nullable|integer|min:0',
             'feedback.*.*.weight' => 'nullable|numeric|min:0',
+            'feedback.*.*.satuan' => 'nullable|string|max:50',
             'feedback.*.*.location' => 'nullable|string',
         ]);
 
@@ -651,6 +652,7 @@ class InquiryController extends Controller
                         'price' => $brandData['price'] ?? null,
                         'stock' => $brandData['stock'] ?? null,
                         'weight' => $brandData['weight'] ?? null,
+                        'satuan' => $brandData['satuan'] ?? null,
                         'location' => $brandData['location'] ?? null,
                         'keterangan' => $brandData['keterangan'] ?? null,
                     ]);

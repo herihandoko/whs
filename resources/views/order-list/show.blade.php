@@ -3,6 +3,38 @@
 @section('title', 'Detail Order List')
 
 @section('content')
+<style>
+    /* Compact table styling */
+    .table-sm {
+        font-size: 0.8rem;
+    }
+    
+    .table-sm th,
+    .table-sm td {
+        padding: 0.4rem 0.5rem;
+        vertical-align: middle;
+    }
+    
+    .table-sm .badge {
+        font-size: 0.7rem;
+    }
+    
+    /* Ensure proper alignment for rowspan cells */
+    .align-middle {
+        vertical-align: middle !important;
+    }
+    
+    /* Compact form styling */
+    .form-control-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .form-label-sm {
+        font-size: 0.8rem;
+        margin-bottom: 0.2rem;
+    }
+</style>
 
 
 <div class="row">
@@ -112,7 +144,7 @@
 
                 <!-- Work Orders Section -->
                 @if($orderList->workOrders->count() > 0)
-                <div class="row mt-3">
+                <div class="row mt-1">
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
@@ -154,7 +186,7 @@
                 @endif
 
                 <!-- Items Section -->
-                <div class="row mt-3">
+                <div class="row mt-1">
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
@@ -162,38 +194,77 @@
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
-                                    <table class="table table-bordered">
+                                    <table class="table table-bordered table-sm" style="font-size: 0.8rem;">
                                         <thead>
                                             <tr>
-                                                <th>No</th>
-                                                <th>Nomor Part</th>
-                                                <th>Nama Part</th>
-                                                <th>Satuan</th>
-                                                <th>Jumlah Permintaan</th>
-                                                <th>Qty PO</th>
-                                                <th>Sisa</th>
-                                                <th>Status</th>
-                                                <th>Keterangan</th>
+                                                <th style="width: 3%;">No</th>
+                                                <th style="width: 12%;">Nomor Part</th>
+                                                <th style="width: 20%;">Nama Part</th>
+                                                <th style="width: 8%;">Satuan</th>
+                                                <th style="width: 8%;">Jumlah Permintaan</th>
+                                                <th style="width: 8%;">Qty PO</th>
+                                                <th style="width: 8%;">Sisa</th>
+                                                <th style="width: 8%;">Status</th>
+                                                <th style="width: 15%;">Nomor PO</th>
+                                                <th style="width: 12%;">Supplier</th>
+                                                <th style="width: 8%;">Tanggal PO</th>
+                                                <th style="width: 10%;">Keterangan</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach($orderList->details as $index => $detail)
-                                            <tr>
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ $detail->nomor_part }}</td>
-                                                <td>{{ $detail->nama_part }}</td>
-                                                <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
-                                                <td>{{ $detail->jumlah_permintaan }}</td>
-                                                <td>{{ $detail->qty_po }}</td>
-                                                <td>{{ $detail->remaining_qty }}</td>
-                                                <td>
-                                                    @php
-                                                        $processingStatus = $orderList->getProcessingStatus();
-                                                    @endphp
-                                                    <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
-                                                </td>
-                                                <td>{{ $detail->keterangan ?: '-' }}</td>
-                                            </tr>
+                                                @php
+                                                    $detailPoItems = $poItems->where('order_list_detail_id', $detail->id);
+                                                    $hasPoItems = $detailPoItems->count() > 0;
+                                                @endphp
+                                                
+                                                @if($hasPoItems)
+                                                    @foreach($detailPoItems as $poIndex => $poItem)
+                                                        <tr>
+                                                            @if($poIndex === 0)
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $index + 1 }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nomor_part }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nama_part }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->jumlah_permintaan }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->qty_po }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->remaining_qty }}</td>
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">
+                                                                    @php
+                                                                        $processingStatus = $orderList->getProcessingStatus();
+                                                                    @endphp
+                                                                    <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
+                                                                </td>
+                                                            @endif
+                                                            <td>{{ $poItem->nomor_po }}</td>
+                                                            <td>{{ $poItem->supplier_name }}</td>
+                                                            <td>{{ $poItem->tanggal_po ? $poItem->tanggal_po->format('d/m/Y') : '-' }}</td>
+                                                            @if($poIndex === 0)
+                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->keterangan ?: '-' }}</td>
+                                                            @endif
+                                                        </tr>
+                                                    @endforeach
+                                                @else
+                                                    <tr>
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <td>{{ $detail->nomor_part }}</td>
+                                                        <td>{{ $detail->nama_part }}</td>
+                                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
+                                                        <td>{{ $detail->jumlah_permintaan }}</td>
+                                                        <td>{{ $detail->qty_po }}</td>
+                                                        <td>{{ $detail->remaining_qty }}</td>
+                                                        <td>
+                                                            @php
+                                                                $processingStatus = $orderList->getProcessingStatus();
+                                                            @endphp
+                                                            <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
+                                                        </td>
+                                                        <td>-</td>
+                                                        <td>-</td>
+                                                        <td>-</td>
+                                                        <td>{{ $detail->keterangan ?: '-' }}</td>
+                                                    </tr>
+                                                @endif
                                             @endforeach
                                         </tbody>
                                     </table>
@@ -203,46 +274,7 @@
                     </div>
                 </div>
 
-                <!-- PO Information Section -->
-                @if($poItems->count() > 0)
-                <div class="row mt-3">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">PO Information</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>No</th>
-                                                <th>Nomor Part</th>
-                                                <th>Nama Part</th>
-                                                <th>Nomor PO</th>
-                                                <th>Supplier</th>
-                                                <th>Qty PO</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($poItems as $index => $poItem)
-                                            <tr>
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ $poItem->orderListDetail->nomor_part }}</td>
-                                                <td>{{ $poItem->orderListDetail->nama_part }}</td>
-                                                <td>{{ $poItem->nomor_po }}</td>
-                                                <td>{{ $poItem->supplier_name }}</td>
-                                                <td>{{ $poItem->qty_po }}</td>
-                                            </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endif
+
 
                 <!-- Add PO Information Form -->
                 @if(in_array($orderList->status, ['outstanding_po']))
@@ -256,10 +288,10 @@
                                 <form action="{{ route('order-list.add-po-info', $orderList->id) }}" method="POST">
                                     @csrf
                                     <div class="row">
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <div class="mb-1">
-                                                <label for="order_list_detail_id" class="form-label">Item <span class="text-danger">*</span></label>
-                                                <select class="form-control" name="order_list_detail_id" required>
+                                                <label for="order_list_detail_id" class="form-label-sm">Item <span class="text-danger">*</span></label>
+                                                <select class="form-control form-control-sm" name="order_list_detail_id" required>
                                                     <option value="">Pilih Item</option>
                                                     @foreach($orderList->details as $detail)
                                                         @if($detail->remaining_qty > 0)
@@ -271,30 +303,37 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <div class="mb-1">
-                                                <label for="nomor_po" class="form-label">Nomor PO <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" name="nomor_po" required>
+                                                <label for="nomor_po" class="form-label-sm">Nomor PO <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control form-control-sm" name="nomor_po" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <div class="mb-1">
-                                                <label for="supplier_name" class="form-label">Supplier <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" name="supplier_name" required>
+                                                <label for="supplier_name" class="form-label-sm">Supplier <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control form-control-sm" name="supplier_name" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <div class="mb-1">
-                                                <label for="qty_po" class="form-label">Qty PO <span class="text-danger">*</span></label>
-                                                <input type="number" class="form-control" name="qty_po" min="1" required>
+                                                <label for="tanggal_po" class="form-label-sm">Tanggal PO</label>
+                                                <input type="date" class="form-control form-control-sm" name="tanggal_po">
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i data-feather="plus"></i> Tambah PO Info
-                                            </button>
+                                        <div class="col-md-2">
+                                            <div class="mb-1">
+                                                <label for="qty_po" class="form-label-sm">Qty PO <span class="text-danger">*</span></label>
+                                                <input type="number" class="form-control form-control-sm" name="qty_po" min="1" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="mb-1">
+                                                <label class="form-label-sm">&nbsp;</label>
+                                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                                    <i data-feather="plus"></i> Tambah PO Info
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </form>
