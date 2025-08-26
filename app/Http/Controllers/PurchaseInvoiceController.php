@@ -247,21 +247,38 @@ class PurchaseInvoiceController extends Controller
             // Calculate total amount
             $purchaseInvoice->calculateTotalAmount();
 
+            // Handle PO closing logic - PO becomes CLOSED when Invoice is created
+            if ($purchaseOrder) {
+                $purchaseOrder->update([
+                    'status' => PurchaseOrder::STATUS_CLOSED,
+                    'updated_by' => Auth::id(),
+                ]);
+                
+                activity()
+                    ->performedOn($purchaseOrder)
+                    ->log('Purchase Order closed after Purchase Invoice created');
+            }
+
             DB::commit();
 
             activity()
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice created');
 
+            $message = 'Purchase Invoice berhasil dibuat.';
+            if ($purchaseOrder) {
+                $message .= ' Purchase Order telah ditutup.';
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Purchase Invoice berhasil dibuat.',
+                    'message' => $message,
                     'redirect' => route('purchase-invoice.index')
                 ]);
             }
             return redirect()->route('purchase-invoice.index')
-                ->with('success', 'Purchase Invoice berhasil dibuat.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
