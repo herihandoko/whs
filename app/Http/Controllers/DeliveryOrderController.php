@@ -161,6 +161,7 @@ class DeliveryOrderController extends Controller
             'jasa_pengiriman' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'action_type' => 'nullable|in:save,submit',
         ];
 
         // Add workflow-specific validation rules
@@ -233,6 +234,11 @@ class DeliveryOrderController extends Controller
                         'receiving_lokasi_id' => $request->receiving_lokasi_id
                     ]);
 
+                    // Determine status based on action_type
+                    $status = $request->input('action_type') === 'submit' ? 
+                             DeliveryOrder::STATUS_DELIVERED : 
+                             DeliveryOrder::STATUS_DRAFT;
+                    
                     $deliveryOrder = DeliveryOrder::create([
                         'nomor_do' => $request->nomor_do,
                         'order_list_id' => $request->order_list_id,
@@ -243,7 +249,7 @@ class DeliveryOrderController extends Controller
                         'supplier_phone' => null,
                         'supplier_email' => null,
                         'tanggal_do' => $request->tanggal_do,
-                        'status' => DeliveryOrder::STATUS_DELIVERED,
+                        'status' => $status,
                         'priority' => $request->priority,
                         'jalur_pengiriman' => $request->jalur_pengiriman,
                         'jasa_pengiriman' => $request->jasa_pengiriman,
@@ -254,8 +260,8 @@ class DeliveryOrderController extends Controller
                         'sending_lokasi_id' => $request->sending_lokasi_id,
                         'receiving_lokasi_id' => $request->receiving_lokasi_id,
                         'created_by' => Auth::id(),
-                        'delivered_by' => Auth::id(),
-                        'delivered_at' => now(),
+                        'delivered_by' => $status === DeliveryOrder::STATUS_DELIVERED ? Auth::id() : null,
+                        'delivered_at' => $status === DeliveryOrder::STATUS_DELIVERED ? now() : null,
                     ]);
 
                     Log::info('DO Store: DeliveryOrder created successfully', ['delivery_order_id' => $deliveryOrder->id]);
@@ -329,6 +335,11 @@ class DeliveryOrderController extends Controller
                 $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
                 $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
+                // Determine status based on action_type
+                $status = $request->input('action_type') === 'submit' ? 
+                         DeliveryOrder::STATUS_DELIVERED : 
+                         DeliveryOrder::STATUS_DRAFT;
+                
                 // Create DO for PO workflow
                 $deliveryOrder = DeliveryOrder::create([
                     'nomor_do' => $request->nomor_do,
@@ -340,7 +351,7 @@ class DeliveryOrderController extends Controller
                     'supplier_phone' => $supplier->telepon,
                     'supplier_email' => $supplier->email,
                     'tanggal_do' => $request->tanggal_do,
-                    'status' => DeliveryOrder::STATUS_DELIVERED,
+                    'status' => $status,
                     'priority' => $request->priority,
                     'jalur_pengiriman' => $request->jalur_pengiriman,
                     'jasa_pengiriman' => $request->jasa_pengiriman,
@@ -351,8 +362,8 @@ class DeliveryOrderController extends Controller
                     'sending_lokasi_id' => $request->sending_lokasi_id,
                     'receiving_lokasi_id' => $request->receiving_lokasi_id,
                     'created_by' => Auth::id(),
-                    'delivered_by' => Auth::id(),
-                    'delivered_at' => now(),
+                    'delivered_by' => $status === DeliveryOrder::STATUS_DELIVERED ? Auth::id() : null,
+                    'delivered_at' => $status === DeliveryOrder::STATUS_DELIVERED ? now() : null,
                 ]);
 
                 // Create DO details from PO details
@@ -451,8 +462,15 @@ class DeliveryOrderController extends Controller
                 ->performedOn($deliveryOrder)
                 ->log('Delivery Order created');
 
+            $message = 'Delivery Order berhasil dibuat.';
+            if ($request->input('action_type') === 'submit') {
+                $message .= ' DO langsung berstatus Delivered.';
+            } else {
+                $message .= ' DO berstatus Draft.';
+            }
+            
             return redirect()->route('delivery-order.index')
-                ->with('success', 'Delivery Order berhasil dibuat dan langsung berstatus Delivered.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -536,6 +554,7 @@ class DeliveryOrderController extends Controller
             'remarks' => 'nullable|string',
             'sending_lokasi_id' => 'required|exists:master_data_lokasi,id',
             'receiving_lokasi_id' => 'required|exists:master_data_lokasi,id',
+            'action_type' => 'nullable|in:update,submit',
         ];
 
         // Add workflow-specific validation rules
@@ -594,6 +613,13 @@ class DeliveryOrderController extends Controller
                 $updateData['supplier_email'] = null;
             }
 
+            // Handle action_type for status update
+            if ($request->input('action_type') === 'submit') {
+                $updateData['status'] = DeliveryOrder::STATUS_DELIVERED;
+                $updateData['delivered_by'] = Auth::id();
+                $updateData['delivered_at'] = now();
+            }
+
             // Update DO
             $deliveryOrder->update($updateData);
 
@@ -603,8 +629,13 @@ class DeliveryOrderController extends Controller
                 ->performedOn($deliveryOrder)
                 ->log('Delivery Order updated');
 
+            $message = 'Delivery Order berhasil diperbarui.';
+            if ($request->input('action_type') === 'submit') {
+                $message .= ' DO berstatus Delivered.';
+            }
+            
             return redirect()->route('delivery-order.index')
-                ->with('success', 'Delivery Order berhasil diupdate.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
