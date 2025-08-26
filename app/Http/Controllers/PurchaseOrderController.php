@@ -1711,7 +1711,7 @@ class PurchaseOrderController extends Controller
      */
     public function print($id)
     {
-        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi', 'orderLists'])->findOrFail($id);
 
         // Load user data for signatures
         $requestedByUser = null;
@@ -1730,7 +1730,31 @@ class PurchaseOrderController extends Controller
 
         $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
         $filename = 'purchase-order-' . $nomor . '.pdf';
+        // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        
+        // Configure DomPDF for better compatibility
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        
+        // Set paper size and orientation
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Set options for better rendering
+        $pdf->setOptions([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+            'isPhpEnabled' => false,
+            'defaultFont' => 'Arial',
+            'chroot' => public_path(),
+            'enable_font_subsetting' => false,
+            'pdf_backend' => 'CPDF',
+            'default_media_type' => 'screen',
+            'default_paper_size' => 'a4',
+            'default_font_size' => '12',
+            'default_font' => 'Arial',
+            'dpi' => 96,
+            'font_height_ratio' => 0.9,
+        ]);
+        
         return $pdf->download($filename);
     }
 
@@ -1739,7 +1763,7 @@ class PurchaseOrderController extends Controller
      */
     public function printBrowser($id)
     {
-        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi', 'orderLists'])->findOrFail($id);
 
         return view('purchase-order.print-browser', compact('purchaseOrder'));
     }

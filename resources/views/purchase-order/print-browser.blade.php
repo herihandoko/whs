@@ -415,9 +415,9 @@
             </div>
 
             <!-- OL Number -->
-            @if($purchaseOrder->orderList)
+            @if($purchaseOrder->orderLists && $purchaseOrder->orderLists->count() > 0)
             <div class="ol-number">
-                OL: {{ $purchaseOrder->orderList->nomor_ol ?? '' }}
+                OL: {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
             </div>
             @endif
         </div>
