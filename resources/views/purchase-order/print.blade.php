@@ -338,7 +338,7 @@
                 @if($purchaseOrder->ppn_percentage > 0)
                 <tr>
                     <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN {{ $purchaseOrder->ppn_percentage }}%</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN</strong></td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
