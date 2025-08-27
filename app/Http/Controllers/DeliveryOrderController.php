@@ -73,6 +73,13 @@ class DeliveryOrderController extends Controller
             $query->whereDate('tanggal_do', $request->tanggal_do);
         }
 
+        // Filter by part number
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
 
 
         $deliveryOrders = $query->orderBy('created_at', 'desc')->paginate(10);
@@ -80,8 +87,9 @@ class DeliveryOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = DeliveryOrder::getStatusLabels();
         $priorities = DeliveryOrder::getPriorityLabels();
+        $spareparts = Sparepart::orderBy('nomor_part')->get();
 
-        return view('delivery-order.index', compact('deliveryOrders', 'suppliers', 'statuses', 'priorities'));
+        return view('delivery-order.index', compact('deliveryOrders', 'suppliers', 'statuses', 'priorities', 'spareparts'));
     }
 
     /**

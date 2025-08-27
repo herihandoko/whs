@@ -89,6 +89,10 @@
                     <label class="form-label">Attendance</label>
                     <input type="text" class="form-control" name="attendance" value="{{ request('attendance') }}" placeholder="Cari attendance...">
                 </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Part Number</label>
+                    <input type="text" class="form-control autocomplete-input" name="nomor_part" id="part-autocomplete" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari
@@ -115,6 +119,8 @@ document.querySelectorAll('#filterForm select').forEach(select => {
 <script>
 $(document).ready(function() {
     const suppliers = @json($suppliers);
+    const spareparts = @json($spareparts);
+    
     $('#supplier-autocomplete').autocomplete({
         source: function(request, response) {
             const term = request.term.toLowerCase();
@@ -151,6 +157,33 @@ $(document).ready(function() {
             } else {
                 $('#supplier_id_hidden').val(match.id);
             }
+        }
+    });
+    
+    // Initialize autocomplete for Part Number
+    $('#part-autocomplete').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = spareparts.filter(sparepart => 
+                sparepart.nomor_part.toLowerCase().includes(term) ||
+                sparepart.nama_part.toLowerCase().includes(term)
+            ).map(sparepart => ({
+                label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
+                value: sparepart.nomor_part
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
         }
     });
 });

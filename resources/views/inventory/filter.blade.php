@@ -11,19 +11,39 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Status Stock</label>
-                    <select name="stock_status" class="form-control">
+                    <select name="stock_status" class="form-control" id="stock_status">
                         <option value="">Semua Status</option>
                         <option value="available" {{ request('stock_status') == 'available' ? 'selected' : '' }}>Tersedia</option>
                         <option value="low_stock" {{ request('stock_status') == 'low_stock' ? 'selected' : '' }}>Stok Menipis</option>
                         <option value="out_of_stock" {{ request('stock_status') == 'out_of_stock' ? 'selected' : '' }}>Habis</option>
                     </select>
                 </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Jenis Barang</label>
+                    <select name="jenis_barang" class="form-control" id="jenis_barang">
+                        <option value="">Semua Jenis Barang</option>
+                        @foreach($jenisBarang as $jenis)
+                            <option value="{{ $jenis }}" {{ request('jenis_barang') == $jenis ? 'selected' : '' }}>
+                                {{ $jenis }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
                 @if(auth()->user()->hasRole('super-admin'))
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Lokasi</label>
-                    <input type="text" class="form-control autocomplete-input" name="lokasi_id" value="{{ request('lokasi_id') }}" placeholder="Ketik minimal 3 karakter..." data-source="lokasi" data-field="id" data-display="lokasi_nama">
+                    <select name="lokasi_id" class="form-control" id="lokasi_id">
+                        <option value="">Semua Lokasi</option>
+                        @foreach($lokasi as $loc)
+                            <option value="{{ $loc->id }}" {{ request('lokasi_id') == $loc->id ? 'selected' : '' }}>
+                                {{ $loc->lokasi_nama }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
                 @endif
+            </div>
+            <div class="row">
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari
@@ -38,97 +58,65 @@
 </div>
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    console.log('Inventory filter script loaded');
+    // Initialize Select2
+    $('#stock_status').select2({
+        placeholder: 'Pilih status stock...',
+        allowClear: true
+    });
     
-    // Data for autocomplete
-    const lokasi = @json($lokasi);
+    $('#jenis_barang').select2({
+        placeholder: 'Pilih jenis barang...',
+        allowClear: true
+    });
     
-    // Function to get lokasi name by ID
-    function getLokasiNameById(id) {
-        const lokasiItem = lokasi.find(loc => loc.id == id);
-        return lokasiItem ? lokasiItem.lokasi_nama : '';
-    }
-    
-    // Set display value if lokasi_id is present
-    const currentLokasiId = $('input[name="lokasi_id"]').val();
-    if (currentLokasiId) {
-        const lokasiName = getLokasiNameById(currentLokasiId);
-        if (lokasiName) {
-            $('input[name="lokasi_id"]').val(lokasiName);
-        }
-    }
-    
-    // Initialize autocomplete for Lokasi
-    $('input[name="lokasi_id"]').autocomplete({
-        source: function(request, response) {
-            const term = request.term.toLowerCase();
-            if (term.length < 3) {
-                response([]);
-                return;
-            }
-            
-            const matches = lokasi.filter(loc => 
-                loc.lokasi_nama.toLowerCase().includes(term)
-            ).map(loc => ({
-                label: loc.lokasi_nama,
-                value: loc.id
-            }));
-            
-            response(matches.slice(0, 10)); // Limit to 10 results
-        },
-        minLength: 3,
-        delay: 300,
-        autoFocus: true,
-        classes: {
-            "ui-autocomplete": "autocomplete-dropdown"
-        }
-    }).on('autocompleteselect', function(event, ui) {
-        // Set the display value to the label (nama lokasi)
-        $(this).val(ui.item.label);
-        
-        // Create a hidden input to store the actual ID
-        let hiddenInput = $('input[name="lokasi_id_hidden"]');
-        if (hiddenInput.length === 0) {
-            hiddenInput = $('<input type="hidden" name="lokasi_id_hidden" value="' + ui.item.value + '">');
-            $(this).after(hiddenInput);
-        } else {
-            hiddenInput.val(ui.item.value);
-        }
-        
-        // Prevent the default behavior
-        event.preventDefault();
+    $('#lokasi_id').select2({
+        placeholder: 'Pilih lokasi...',
+        allowClear: true
+    });
+
+    // Auto-submit form when filters change
+    $('#stock_status, #jenis_barang, #lokasi_id').on('change', function() {
+        $(this).closest('form').submit();
     });
 });
 </script>
 
 <style>
-.autocomplete-dropdown {
-    max-height: 200px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: white;
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #dce7f1;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    z-index: 9999;
 }
-
-.autocomplete-dropdown .ui-menu-item {
+.select2-container--bootstrap-5 .select2-results__option {
     padding: 8px 12px;
-    cursor: pointer;
-    border-bottom: 1px solid #f0f0f0;
 }
-
-.autocomplete-dropdown .ui-menu-item:hover,
-.autocomplete-dropdown .ui-menu-item.ui-state-focus {
-    background-color: #f8f9fa;
-    color: #495057;
+.select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff;
+    color: white;
 }
-
-.autocomplete-dropdown .ui-menu-item:last-child {
-    border-bottom: none;
+.select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+    border: 1px solid #dce7f1;
+    padding: 8px;
 }
 </style>
 @endpush 

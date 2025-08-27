@@ -35,7 +35,7 @@
                             <div class="form-group">
                                 <label for="sparepart_id">Spare Part <span class="text-danger">*</span></label>
                                 <select class="form-control @error('sparepart_id') is-invalid @enderror" 
-                                        id="sparepart_id" name="sparepart_id" required>
+                                        id="sparepart_id" name="sparepart_id" required readonly>
                                     <option value="">Pilih Spare Part</option>
                                     @foreach($spareparts as $sparepart)
                                         <option value="{{ $sparepart->id }}" 
@@ -54,7 +54,7 @@
                             <div class="form-group">
                                 <label for="lokasi_id">Lokasi <span class="text-danger">*</span></label>
                                 <select class="form-control @error('lokasi_id') is-invalid @enderror" 
-                                        id="lokasi_id" name="lokasi_id" required>
+                                        id="lokasi_id" name="lokasi_id" required readonly>
                                     <option value="">Pilih Lokasi</option>
                                     @foreach($lokasi as $loc)
                                         <option value="{{ $loc->id }}" 
@@ -77,7 +77,7 @@
                                 <input type="number" class="form-control @error('quantity') is-invalid @enderror" 
                                        id="quantity" name="quantity" 
                                        value="{{ old('quantity', $inventory->quantity) }}" 
-                                       min="0" required>
+                                       min="0" required readonly>
                                 @error('quantity')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -118,7 +118,7 @@
                                 <input type="text" class="form-control @error('unit') is-invalid @enderror" 
                                        id="unit" name="unit" 
                                        value="{{ old('unit', $inventory->unit) }}" 
-                                       maxlength="20" required>
+                                       maxlength="20" required readonly>
                                 @error('unit')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -129,7 +129,7 @@
                             <div class="form-group">
                                 <label for="keterangan">Keterangan</label>
                                 <textarea class="form-control @error('keterangan') is-invalid @enderror" 
-                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan', $inventory->keterangan) }}</textarea>
+                                          id="keterangan" name="keterangan" rows="3" readonly>{{ old('keterangan', $inventory->keterangan) }}</textarea>
                                 @error('keterangan')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -147,4 +147,40 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
+
+@push('css')
+<style>
+    /* Styling untuk read-only fields */
+    input[readonly], select[readonly], textarea[readonly] {
+        background-color: #f8f9fa !important;
+        color: #6c757d !important;
+        cursor: not-allowed;
+        border: 1px solid #dee2e6 !important;
+    }
+    
+    /* Hover effect untuk read-only fields */
+    input[readonly]:hover, select[readonly]:hover, textarea[readonly]:hover {
+        background-color: #e9ecef !important;
+    }
+    
+    /* Focus effect untuk read-only fields */
+    input[readonly]:focus, select[readonly]:focus, textarea[readonly]:focus {
+        box-shadow: none !important;
+        border-color: #dee2e6 !important;
+    }
+    
+    /* Label untuk read-only fields */
+    label[for="sparepart_id"], label[for="lokasi_id"], label[for="quantity"], 
+    label[for="unit"], label[for="keterangan"] {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    /* Label untuk editable fields */
+    label[for="min_stock"], label[for="max_stock"] {
+        color: #495057;
+        font-weight: 600;
+    }
+</style>
+@endpush 

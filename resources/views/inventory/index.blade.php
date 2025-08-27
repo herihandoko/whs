@@ -2,6 +2,11 @@
 
 @section('title', 'Stock Management')
 
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -49,6 +54,7 @@
                                 <th>No</th>
                                 <th>Nomor Part</th>
                                 <th>Nama Part</th>
+                                <th>Jenis Barang</th>
                                 <th>Lokasi</th>
                                 <th>Quantity</th>
                                 <th>Min Stock</th>
@@ -64,6 +70,7 @@
                                 <td>{{ $loop->iteration + $inventories->firstItem() - 1 }}</td>
                                 <td>{{ $inventory->sparepart->nomor_part }}</td>
                                 <td>{{ $inventory->sparepart->nama_part }}</td>
+                                <td>{{ $inventory->sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
                                 <td>{{ $inventory->lokasi->lokasi_nama }}</td>
                                 <td>
                                     <span class="font-weight-bold">{{ $inventory->quantity }}</span>
@@ -112,7 +119,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="10" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="11" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

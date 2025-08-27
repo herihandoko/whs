@@ -207,6 +207,13 @@ class PurchaseOrderController extends Controller
             $query->where('attendance', 'like', '%' . $request->attendance . '%');
         }
 
+        // Filter by part number
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
         // Filter by due date
         if ($request->filled('due_date_filter')) {
             $today = Carbon::today();
@@ -263,8 +270,9 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseOrder::getStatusLabels();
         $priorities = PurchaseOrder::getPriorityLabels();
+        $spareparts = Sparepart::orderBy('nomor_part')->get();
 
-        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities'));
+        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities', 'spareparts'));
     }
 
     /**
