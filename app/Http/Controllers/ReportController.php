@@ -398,9 +398,9 @@ class ReportController extends Controller
         // Get accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();
 
-        // Get filter parameters
-        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        // Get filter parameters - default to 3 months ago
+        $startDate = $request->get('start_date', Carbon::now()->subDays(90)->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
         $lokasiId = $request->get('lokasi_id');
         $supplierId = $request->get('supplier_id');
         $search = $request->get('search');
@@ -436,6 +436,24 @@ class ReportController extends Controller
             $query->where('po.supplier_id', $supplierId);
         }
 
+        // Apply individual filters
+        if ($request->get('part_number')) {
+            $query->where('pod.nomor_part', 'like', "%{$request->get('part_number')}%");
+        }
+        
+        if ($request->get('nama_part')) {
+            $query->where('pod.nama_part', 'like', "%{$request->get('nama_part')}%");
+        }
+        
+        if ($request->get('nomor_po')) {
+            $query->where('po.nomor_po', 'like', "%{$request->get('nomor_po')}%");
+        }
+        
+        if ($request->get('supplier_search')) {
+            $query->where('s.nama_supplier', 'like', "%{$request->get('supplier_search')}%");
+        }
+        
+        // Keep backward compatibility with old search parameter
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('pod.nomor_part', 'like', "%{$search}%")
@@ -450,6 +468,22 @@ class ReportController extends Controller
         // Get suppliers for filter
         $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
 
+        // Get initial data for Select2 filters
+        $baseQuery = DB::table('purchase_order_details as pod')
+            ->join('purchase_orders as po', 'pod.purchase_order_id', '=', 'po.id')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed']);
+
+        // Apply location filter
+        if (!Auth::user()->hasAnyRole('super-admin')) {
+            $baseQuery->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        $initialPartNumbers = $baseQuery->distinct()->pluck('pod.nomor_part')->filter()->take(20)->values()->toArray();
+        $initialNamaParts = $baseQuery->distinct()->pluck('pod.nama_part')->filter()->take(20)->values()->toArray();
+        $initialNomorPOs = $baseQuery->distinct()->pluck('po.nomor_po')->filter()->take(20)->values()->toArray();
+
         return view('reports.mutasi-pembelian', compact(
             'purchaseItems',
             'lokasi',
@@ -458,8 +492,94 @@ class ReportController extends Controller
             'endDate',
             'lokasiId',
             'supplierId',
-            'search'
+            'search',
+            'initialPartNumbers',
+            'initialNamaParts',
+            'initialNomorPOs'
         ));
+    }
+
+    /**
+     * Auto-complete for mutasi pembelian filters
+     */
+    public function autocomplete(Request $request)
+    {
+        $type = $request->get('type');
+        $query = $request->get('query');
+        $startDate = $request->get('start_date', Carbon::now()->subDays(90)->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
+
+        // Debug log
+        \Log::info('Autocomplete request', [
+            'type' => $type,
+            'query' => $query,
+            'start_date' => $startDate,
+            'end_date' => $endDate
+        ]);
+
+        $baseQuery = DB::table('purchase_order_details as pod')
+            ->join('purchase_orders as po', 'pod.purchase_order_id', '=', 'po.id')
+            ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
+            ->whereBetween('po.tanggal_po', [$startDate, $endDate])
+            ->whereIn('po.status', ['approved', 'processed', 'closed']);
+
+        // Apply location filter
+        if (!Auth::user()->hasAnyRole('super-admin')) {
+            $baseQuery->where('po.lokasi_id', Auth::user()->id_lokasi);
+        }
+
+        $results = [];
+        
+        switch ($type) {
+            case 'part_number':
+                $results = $baseQuery->where('pod.nomor_part', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('pod.nomor_part')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+                
+            case 'nama_part':
+                $results = $baseQuery->where('pod.nama_part', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('pod.nama_part')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+                
+            case 'nomor_po':
+                $results = $baseQuery->where('po.nomor_po', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('po.nomor_po')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+                
+            case 'supplier':
+                $results = $baseQuery->where('s.nama_supplier', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('s.nama_supplier')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+        }
+
+        // Debug log
+        \Log::info('Autocomplete results', [
+            'type' => $type,
+            'count' => count($results),
+            'results' => $results
+        ]);
+
+        return response()->json($results);
     }
 
     /**
@@ -467,9 +587,9 @@ class ReportController extends Controller
      */
     public function printMutasiPembelian(Request $request)
     {
-        // Get filter parameters
-        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        // Get filter parameters - default to 3 months ago
+        $startDate = $request->get('start_date', Carbon::now()->subDays(90)->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
         $lokasiId = $request->get('lokasi_id');
         $supplierId = $request->get('supplier_id');
 

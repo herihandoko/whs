@@ -2,6 +2,13 @@
 
 @section('title', 'Laporan Mutasi Pembelian')
 
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
+
+
 @section('header')
 <div class="content-header-left col-md-6 col-12 mb-2">
     <h3 class="content-header-title">Laporan Mutasi Pembelian</h3>
@@ -61,14 +68,31 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <div class="form-group">
-                                    <label for="search">Cari (Part Number/Nama Part/PO/Supplier)</label>
-                                    <input type="text" class="form-control" id="search" name="search" 
-                                           value="{{ $search }}" placeholder="Masukkan part number, nama part, nomor PO, atau supplier...">
+                                    <label for="part_number">Part Number</label>
+                                    <input type="text" class="form-control autocomplete" id="part_number" name="part_number" 
+                                           value="{{ request('part_number') }}" placeholder="Cari part number..." data-type="part_number">
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="nama_part">Nama Part</label>
+                                    <input type="text" class="form-control autocomplete" id="nama_part" name="nama_part" 
+                                           value="{{ request('nama_part') }}" placeholder="Cari nama part..." data-type="nama_part">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="nomor_po">Nomor PO</label>
+                                    <input type="text" class="form-control autocomplete" id="nomor_po" name="nomor_po" 
+                                           value="{{ request('nomor_po') }}" placeholder="Cari nomor PO..." data-type="nomor_po">
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
                                 <div class="form-group">
                                     <label>&nbsp;</label>
                                     <div>
@@ -238,10 +262,186 @@
 </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+console.log('=== DEBUG START ===');
+console.log('Script loaded!');
+console.log('jQuery available:', typeof $ !== 'undefined');
+if (typeof $ !== 'undefined') {
+    console.log('jQuery version:', $.fn.jquery);
+}
+console.log('Select2 available:', typeof $.fn.select2 !== 'undefined');
+console.log('=== DEBUG END ===');
+
 $(document).ready(function() {
-    // Initialize any JavaScript functionality here
+    console.log('Document ready!');
+    
+    // Initialize Select2 with dynamic data from server
+    $('#part_number').select2({
+        placeholder: 'Cari part number...',
+        allowClear: true,
+        data: [
+            @foreach($initialPartNumbers as $partNumber)
+                {id: '{{ $partNumber }}', text: '{{ $partNumber }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'part_number',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+    
+    $('#nama_part').select2({
+        placeholder: 'Cari nama part...',
+        allowClear: true,
+        data: [
+            @foreach($initialNamaParts as $namaPart)
+                {id: '{{ $namaPart }}', text: '{{ $namaPart }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'nama_part',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+    
+    $('#nomor_po').select2({
+        placeholder: 'Cari nomor PO...',
+        allowClear: true,
+        data: [
+            @foreach($initialNomorPOs as $nomorPO)
+                {id: '{{ $nomorPO }}', text: '{{ $nomorPO }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'nomor_po',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+    
+    $('#supplier_id').select2({
+        placeholder: 'Pilih supplier...',
+        allowClear: true
+    });
+    
+    console.log('Select2 initialized for all fields with AJAX');
+    
+    console.log('Select2 initialized for part_number');
+});
+$(document).ready(function() {
+    console.log('Second document ready!');
+    
+    // Auto date range functionality
+    $('#start_date').on('change', function() {
+        var startDate = new Date($(this).val());
+        if (startDate) {
+            var endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 90);
+            $('#end_date').val(endDate.toISOString().split('T')[0]);
+        }
+    });
+    
+    console.log('Date range functionality added');
 });
 </script>
-@endsection
+
+<style>
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #dce7f1;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.select2-container--bootstrap-5 .select2-results__option {
+    padding: 8px 12px;
+}
+.select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff;
+    color: white;
+}
+.select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+    border: 1px solid #dce7f1;
+    padding: 8px;
+}
+</style>
+@endpush
