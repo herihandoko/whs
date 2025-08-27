@@ -2,6 +2,11 @@
 
 @section('title', 'Rekap Laporan Supplier')
 
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
 @section('content')
             <div class="row">
                 <div class="col-12">
@@ -43,9 +48,16 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
-                                    <label for="search">Cari (Nama Supplier/Alamat/Nomor PO)</label>
-                                    <input type="text" class="form-control" id="search" name="search" 
-                                           value="{{ $search }}" placeholder="Masukkan nama supplier, alamat, atau nomor PO...">
+                                    <label for="supplier_id">Supplier</label>
+                                    <select class="form-control" id="supplier_id" name="supplier_id">
+                                        <option value="">Semua Supplier</option>
+                                        @foreach($suppliers as $supplier)
+                                            <option value="{{ $supplier->id }}" 
+                                                    {{ $supplierId == $supplier->id ? 'selected' : '' }}>
+                                                {{ $supplier->nama_supplier }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -90,18 +102,12 @@
                                     <table class="table table-striped table-bordered" style="font-size: 11px; white-space: nowrap;">
                                         <thead>
                                             <tr style="background-color: #f8f9fa;">
-                                                <th style="width: 3%; font-size: 10px;">No</th>
-                                                <th style="width: 15%; font-size: 10px;">Nama Supplier</th>
-                                                <th style="width: 20%; font-size: 10px;">Alamat</th>
-                                                <th style="width: 10%; font-size: 10px;">Telepon</th>
-                                                <th style="width: 10%; font-size: 10px;">Email</th>
-                                                <th style="width: 12%; font-size: 10px;">Lokasi</th>
-                                                <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah PO</th>
-                                                <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th>
+                                                <th style="width: 5%; font-size: 10px;">No</th>
+                                                <th style="width: 35%; font-size: 10px;">Nama Supplier</th>
+                                                <th style="width: 20%; font-size: 10px;" class="text-center">Total PO</th>
                                                 @if(!Auth::user()->hasRole('site'))
-                                                <th style="width: 12%; font-size: 10px;" class="text-center">Total Value</th>
+                                                <th style="width: 40%; font-size: 10px;" class="text-center">Total Value</th>
                                                 @endif
-                                                <th style="width: 20%; font-size: 10px;">Nomor PO</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -114,46 +120,24 @@
                                                         <strong>{{ $supplier->nama_supplier }}</strong>
                                                     </a>
                                                 </td>
-                                                <td>{{ $supplier->alamat }}</td>
-                                                <td>{{ $supplier->telepon }}</td>
-                                                <td>{{ $supplier->email }}</td>
-                                                <td>{{ $supplier->lokasi_nama }}</td>
                                                 <td class="text-center">
                                                     <span class="badge badge-info" style="color: #000;">{{ number_format($supplier->jumlah_po, 0) }}</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <strong>{{ number_format($supplier->total_quantity, 0) }}</strong>
                                                 </td>
                                                 @if(!Auth::user()->hasRole('site'))
                                                 <td class="text-right">
                                                     <strong>Rp {{ number_format($supplier->total_value, 0) }}</strong>
                                                 </td>
                                                 @endif
-                                                <td style="font-size: 9px;" title="{{ $supplier->nomor_pos ?? '-' }}">
-                                                    @if($supplier->nomor_pos && $supplier->nomor_pos != '-')
-                                                        @php
-                                                            $poArray = explode(', ', $supplier->nomor_pos);
-                                                        @endphp
-                                                        @foreach($poArray as $index => $po)
-                                                            <a href="{{ route('reports.detail-supplier', array_merge(request()->query(), ['nomor_po' => trim($po)])) }}" 
-                                                               class="text-primary" style="text-decoration: underline;">{{ trim($po) }}</a>@if($index < count($poArray) - 1), @endif
-                                                        @endforeach
-                                                    @else
-                                                        -
-                                                    @endif
-                                                </td>
                                             </tr>
                                             @endforeach
                                         </tbody>
                                         <tfoot>
                                             <tr style="background-color: #e9ecef; font-weight: bold;">
-                                                <td colspan="6" class="text-center">TOTAL</td>
+                                                <td colspan="2" class="text-center">TOTAL</td>
                                                 <td class="text-center">{{ number_format($supplierSummaries->sum('jumlah_po'), 0) }}</td>
-                                                <td class="text-center">{{ number_format($supplierSummaries->sum('total_quantity'), 0) }}</td>
                                                 @if(!Auth::user()->hasRole('site'))
                                                 <td class="text-right">Rp {{ number_format($supplierSummaries->sum('total_value'), 0) }}</td>
                                                 @endif
-                                                <td></td>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -174,3 +158,73 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Initialize Select2
+    $('#lokasi_id').select2({
+        placeholder: 'Pilih lokasi...',
+        allowClear: true
+    });
+    
+    $('#supplier_id').select2({
+        placeholder: 'Pilih supplier...',
+        allowClear: true
+    });
+
+    // Initialize date pickers
+    $('#start_date, #end_date').on('change', function() {
+        // Ensure end date is not before start date
+        if ($('#start_date').val() && $('#end_date').val()) {
+            if ($('#end_date').val() < $('#start_date').val()) {
+                Swal.fire('Error', 'Tanggal akhir tidak boleh sebelum tanggal awal', 'error');
+                $('#end_date').val($('#start_date').val());
+            }
+        }
+    });
+
+    // Auto-submit form when filters change
+    $('#lokasi_id, #supplier_id').on('change', function() {
+        $(this).closest('form').submit();
+    });
+});
+</script>
+
+<style>
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #dce7f1;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.select2-container--bootstrap-5 .select2-results__option {
+    padding: 8px 12px;
+}
+.select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff;
+    color: white;
+}
+.select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+    border: 1px solid #dce7f1;
+    padding: 8px;
+}
+</style>
+@endpush
