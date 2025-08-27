@@ -126,34 +126,39 @@ class ReportController extends Controller
         $lokasi = $this->locationService->getAccessibleLocations();
 
         // Get filter parameters
-        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $startDate = $request->get('start_date', Carbon::now()->subDays(90)->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
         $lokasiId = $request->get('lokasi_id');
         $unitId = $request->get('unit_id');
-        $search = $request->get('search');
+        $jenisUnitId = $request->get('jenis_unit_id');
+        $kodeUnit = $request->get('kode_unit');
+        $namaUnit = $request->get('nama_unit');
+        $serialNumber = $request->get('serial_number');
 
         // Build query for unit expenditure summary
         $query = DB::table('order_list as ol')
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->leftJoin('master_unit as mu', DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), '=', DB::raw('mu.kode_unit COLLATE utf8mb4_unicode_ci'))
+            ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
             ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
             ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
-            ->where('ol.status', '!=', 'cancelled')
             ->whereNotNull('po.id')
             ->select([
                 'ol.unit_code as kode_unit',
                 'ol.unit_name as nama_unit',
                 'ol.serial_number',
                 'l.lokasi_nama',
+                'mju.nama as jenis_unit',
                 DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
                 DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
                 DB::raw('COALESCE(po.total_amount, 0) as total_value'),
                 DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
                 DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
-            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
+            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 'mju.nama');
 
         // Apply filters
         if ($lokasiId) {
@@ -163,31 +168,68 @@ class ReportController extends Controller
         }
 
         if ($unitId) {
-            $query->where('ol.unit_code', $unitId);
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
         }
 
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('ol.unit_code', 'like', "%{$search}%")
-                  ->orWhere('ol.unit_name', 'like', "%{$search}%")
-                  ->orWhere('ol.serial_number', 'like', "%{$search}%");
-            });
+        if ($jenisUnitId) {
+            $query->where('mu.id_jenis_unit', $jenisUnitId);
+        }
+
+        if ($kodeUnit) {
+            $query->where('ol.unit_code', 'like', "%{$kodeUnit}%");
+        }
+
+        if ($namaUnit) {
+            $query->where('ol.unit_name', 'like', "%{$namaUnit}%");
+        }
+
+        if ($serialNumber) {
+            $query->where('ol.serial_number', 'like', "%{$serialNumber}%");
         }
 
         $unitExpenditures = $query->get();
 
         // Get units for filter
         $units = MasterUnit::orderBy('nama_unit')->get();
+        
+        // Get jenis units for filter
+        $jenisUnits = \App\Models\MasterJenisUnit::orderBy('nama')->get();
+
+        // Get initial data for autocomplete
+        $initialKodeUnits = DB::table('order_list')
+            ->whereNotNull('unit_code')
+            ->distinct()
+            ->pluck('unit_code')
+            ->take(10)
+            ->toArray();
+
+        $initialNamaUnits = DB::table('order_list')
+            ->whereNotNull('unit_name')
+            ->distinct()
+            ->pluck('unit_name')
+            ->take(10)
+            ->toArray();
+
+        $initialSerialNumbers = DB::table('order_list')
+            ->whereNotNull('serial_number')
+            ->distinct()
+            ->pluck('serial_number')
+            ->take(10)
+            ->toArray();
 
         return view('reports.rekap-pengeluaran-unit', compact(
             'unitExpenditures',
             'lokasi',
             'units',
+            'jenisUnits',
             'startDate',
             'endDate',
             'lokasiId',
             'unitId',
-            'search'
+            'jenisUnitId',
+            'initialKodeUnits',
+            'initialNamaUnits',
+            'initialSerialNumbers'
         ));
     }
 
@@ -352,31 +394,38 @@ class ReportController extends Controller
      */
     public function printRekapPengeluaranUnit(Request $request)
     {
-        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $startDate = $request->get('start_date', Carbon::now()->subDays(90)->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->format('Y-m-d'));
         $lokasiId = $request->get('lokasi_id');
+        $unitId = $request->get('unit_id');
+        $jenisUnitId = $request->get('jenis_unit_id');
+        $kodeUnit = $request->get('kode_unit');
+        $namaUnit = $request->get('nama_unit');
+        $serialNumber = $request->get('serial_number');
 
         $query = DB::table('order_list as ol')
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
+            ->leftJoin('master_unit as mu', DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), '=', DB::raw('mu.kode_unit COLLATE utf8mb4_unicode_ci'))
+            ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
             ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
             ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
-            ->where('ol.status', '!=', 'cancelled')
             ->whereNotNull('po.id')
             ->select([
                 'ol.unit_code as kode_unit',
                 'ol.unit_name as nama_unit',
                 'ol.serial_number',
                 'l.lokasi_nama',
+                'mju.nama as jenis_unit',
                 DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
                 DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
                 DB::raw('COALESCE(po.total_amount, 0) as total_value'),
                 DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
                 DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
-            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama');
+            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 'mju.nama');
 
         if ($lokasiId) {
             $query->where('ol.lokasi_id', $lokasiId);
@@ -384,9 +433,32 @@ class ReportController extends Controller
             $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
         }
 
-        $unitExpenditures = $query->get();
+        if ($unitId) {
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
+        }
 
-        $pdf = Pdf::loadView('reports.print.rekap-pengeluaran-unit', compact('unitExpenditures', 'startDate', 'endDate'));
+        if ($jenisUnitId) {
+            $query->where('mu.id_jenis_unit', $jenisUnitId);
+        }
+
+        if ($kodeUnit) {
+            $query->where('ol.unit_code', 'like', "%{$kodeUnit}%");
+        }
+
+        if ($namaUnit) {
+            $query->where('ol.unit_name', 'like', "%{$namaUnit}%");
+        }
+
+        if ($serialNumber) {
+            $query->where('ol.serial_number', 'like', "%{$serialNumber}%");
+        }
+
+        $unitExpenditures = $query->get();
+        
+        // Get jenis units for print
+        $jenisUnits = \App\Models\MasterJenisUnit::orderBy('nama')->get();
+
+        $pdf = Pdf::loadView('reports.print.rekap-pengeluaran-unit', compact('unitExpenditures', 'startDate', 'endDate', 'jenisUnitId', 'jenisUnits'));
         return $pdf->stream('laporan-rekap-pengeluaran-unit.pdf');
     }
 
@@ -517,15 +589,25 @@ class ReportController extends Controller
             'end_date' => $endDate
         ]);
 
+        // Base query for purchase order data
         $baseQuery = DB::table('purchase_order_details as pod')
             ->join('purchase_orders as po', 'pod.purchase_order_id', '=', 'po.id')
             ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
             ->whereBetween('po.tanggal_po', [$startDate, $endDate])
             ->whereIn('po.status', ['approved', 'processed', 'closed']);
 
-        // Apply location filter
+        // Base query for order list data (for unit filters)
+        $baseOrderListQuery = DB::table('order_list as ol')
+            ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
+            ->leftJoin('purchase_order_order_list as pool', 'ol.id', '=', 'pool.order_list_id')
+            ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
+            ->whereNotNull('po.id');
+
+        // Apply location filter for purchase orders
         if (!Auth::user()->hasAnyRole('super-admin')) {
             $baseQuery->where('po.lokasi_id', Auth::user()->id_lokasi);
+            $baseOrderListQuery->where('ol.lokasi_id', Auth::user()->id_lokasi);
         }
 
         $results = [];
@@ -565,6 +647,36 @@ class ReportController extends Controller
                 $results = $baseQuery->where('s.nama_supplier', 'like', "%{$query}%")
                     ->distinct()
                     ->pluck('s.nama_supplier')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+
+            case 'kode_unit':
+                $results = $baseOrderListQuery->where('ol.unit_code', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('ol.unit_code')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+
+            case 'nama_unit':
+                $results = $baseOrderListQuery->where('ol.unit_name', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('ol.unit_name')
+                    ->filter() // Remove empty values
+                    ->take(10)
+                    ->values()
+                    ->toArray();
+                break;
+
+            case 'serial_number':
+                $results = $baseOrderListQuery->where('ol.serial_number', 'like', "%{$query}%")
+                    ->distinct()
+                    ->pluck('ol.serial_number')
                     ->filter() // Remove empty values
                     ->take(10)
                     ->values()

@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     // Store original content
                     this.setAttribute('data-original-content', this.innerHTML);
-                    this.innerHTML = '<span class="loading-spinner"></span> Loading...';
+                    // this.innerHTML = '<span class="loading-spinner"></span> Loading...';
+                    this.innerHTML = '<span class="loading-spinner"></span> ...';
                     this.disabled = true;
 
                     // Reset button after a short delay for links that open in new window
