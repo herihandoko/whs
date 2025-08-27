@@ -1052,28 +1052,20 @@ class ReportController extends Controller
             ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
             ->join('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
-            ->join('users as c', 'po.created_by', '=', 'c.id')
             ->whereBetween('po.tanggal_po', [$startDate, $endDate])
             ->whereIn('po.status', ['approved', 'processed', 'closed'])
             ->select([
                 'po.id',
                 'po.nomor_po',
                 'po.tanggal_po',
-                'po.status',
-                'po.priority',
                 's.nama_supplier',
-                's.alamat',
-                's.telepon',
-                's.email',
-                'l.lokasi_nama',
                 'pod.nomor_part',
                 'pod.nama_part',
                 'pod.nama_merek',
+                DB::raw('LEFT(pod.nama_merek, 3) as singkatan_merek'),
                 'pod.qty_ordered as quantity',
                 'pod.unit_price as harga_satuan',
-                'pod.total_price as total_harga',
-                'pod.nama_satuan as unit',
-                'c.name as created_by_name'
+                'pod.total_price as total_harga'
             ])
             ->orderBy('po.tanggal_po', 'desc')
             ->orderBy('po.nomor_po', 'desc');
@@ -1151,27 +1143,19 @@ class ReportController extends Controller
             ->join('master_supplier as s', 'po.supplier_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'po.lokasi_id', '=', 'l.id')
             ->join('purchase_order_details as pod', 'po.id', '=', 'pod.purchase_order_id')
-            ->join('users as c', 'po.created_by', '=', 'c.id')
             ->whereBetween('po.tanggal_po', [$startDate, $endDate])
             ->whereIn('po.status', ['approved', 'processed', 'closed'])
             ->select([
                 'po.nomor_po',
                 'po.tanggal_po',
-                'po.status',
-                'po.priority',
                 's.nama_supplier',
-                's.alamat',
-                's.telepon',
-                's.email',
-                'l.lokasi_nama',
                 'pod.nomor_part',
                 'pod.nama_part',
                 'pod.nama_merek',
+                DB::raw('LEFT(pod.nama_merek, 3) as singkatan_merek'),
                 'pod.qty_ordered as quantity',
                 'pod.unit_price as harga_satuan',
-                'pod.total_price as total_harga',
-                'pod.nama_satuan as unit',
-                'c.name as created_by_name'
+                'pod.total_price as total_harga'
             ])
             ->orderBy('po.tanggal_po', 'desc')
             ->orderBy('po.nomor_po', 'desc');
