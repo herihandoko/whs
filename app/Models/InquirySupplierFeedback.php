@@ -19,6 +19,7 @@ class InquirySupplierFeedback extends Model
         'price',
         'stock',
         'weight',
+        'satuan',
         'location',
         'keterangan',
     ];

@@ -26,7 +26,15 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background: #f5f5f5;
+            font-size: 9px !important;
+            /* background: #f5f5f5; */
+        }
+        
+        .print-container {
+            background: white;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
         }
         
         .container {
@@ -56,7 +64,7 @@
         }
         
         .company-name {
-            font-size: 24px;
+            font-size: 18px;
             font-weight: bold;
             color: #2c5530;
             margin-bottom: 5px;
@@ -64,39 +72,27 @@
         
         .company-subtitle {
             color: #666;
-            font-size: 14px;
+            font-size: 9px;
             margin-bottom: 10px;
         }
         
         .company-details {
-            font-size: 12px;
+            font-size: 9px;
             color: #333;
             line-height: 1.4;
         }
         
         .po-info {
             text-align: right;
-            font-size: 16px;
+            font-size: 9px;
             font-weight: bold;
         }
         
         .order-details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
             margin-bottom: 30px;
         }
         
-        .detail-section h3 {
-            color: #2c5530;
-            margin-bottom: 10px;
-            font-size: 14px;
-        }
-        
-        .detail-section p {
-            margin: 5px 0;
-            font-size: 13px;
-        }
+
         
         .items-table {
             width: 100%;
@@ -108,7 +104,7 @@
             background: #90EE90;
             padding: 10px;
             text-align: left;
-            font-size: 12px;
+            font-size: 9px;
             font-weight: bold;
             border: 1px solid #ccc;
         }
@@ -116,7 +112,7 @@
         .items-table td {
             padding: 10px;
             border: 1px solid #ccc;
-            font-size: 12px;
+            font-size: 9px;
         }
         
         .vessel-header {
@@ -134,7 +130,7 @@
         
         .invoice-section h4 {
             margin: 0 0 10px 0;
-            font-size: 12px;
+            font-size: 9px;
             color: #333;
         }
         
@@ -155,12 +151,18 @@
         
         .totals td {
             padding: 5px 15px;
-            font-size: 12px;
+            font-size: 9px;
         }
         
         .totals .total-label {
             font-weight: bold;
             text-align: right;
+        }
+        
+        .total-label {
+            font-weight: bold;
+            text-align: right;
+            padding: 5px 15px;
         }
         
         .grand-total {
@@ -176,40 +178,32 @@
         .payment-terms h4 {
             color: #2c5530;
             margin-bottom: 10px;
-            font-size: 14px;
+            font-size: 9px;
         }
         
         .payment-terms p {
             margin: 5px 0;
-            font-size: 12px;
+            font-size: 9px;
         }
         
-        .signatures {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
+        .signature-table {
+            width: 100%;
             margin-top: 40px;
+            font-size: 9px;
         }
         
-        .signature-block {
+        .signature-table td {
+            height: 60px;
+            vertical-align: bottom;
             text-align: center;
+            font-size: 9px;
         }
         
-        .signature-label {
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 60px;
-        }
-        
-        .signature-name {
-            font-size: 12px;
-            border-top: 1px solid #333;
-            padding-top: 5px;
-        }
+
         
         .ol-number {
             text-align: right;
-            font-size: 12px;
+            font-size: 9px;
             margin-top: 20px;
             color: #666;
         }
@@ -234,105 +228,132 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="print-container">
+        <div class="container">
         <!-- Header Section -->
-                    <div class="header">
-                <div class="logo">
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
+            <tr>
+                <td width="15%" valign="top" style="padding-right: 20px;">
                     <img src="{{ public_path('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                </div>
-            <div class="company-info">
-                <div class="company-name">PT. RUNA PERSADA</div>
-                <div class="company-subtitle">MINING AND ENGINEERING CONTRACTOR</div>
-                <div class="company-details">
-                    <strong>OFFICE:</strong> JOJO CENTER<br>
-                    JL. PLUIT KARANG KARYA I BLOK A KAV. C6 LT. 3A - JAKARTA UTARA 14450<br>
-                    <strong>PHONE:</strong> 021 - 666 07 660 / <strong>FAX:</strong> 021 - 666 07 663
-                </div>
-            </div>
-        </div>
+                </td>
+                <td width="85%" valign="top">
+                    <div style="font-size: 24px; font-weight: bold; color: #2c5530; margin-bottom: 5px;">PT. RUNA PERSADA</div>
+                    <div style="font-size: 14px; color: #666; margin-bottom: 10px;">MINING AND ENGINEERING CONTRACTOR</div>
+                    <div style="font-size: 9px; line-height: 1.4;">
+                        <strong>OFFICE:</strong> JOJO CENTER<br>
+                        JL. PLUIT KARANG KARYA I BLOK A KAV. C6 LT. 3A - JAKARTA UTARA 14450<br>
+                        <strong>PHONE:</strong> 021 - 666 07 660 / <strong>FAX:</strong> 021 - 666 07 663
+                    </div>
+                </td>
+            </tr>
+        </table>
+        
+        <!-- Separator Line -->
+        <hr style="border: 2px solid #2c5530; margin-bottom: 20px;">
 
         <!-- Order Details -->
-        <div class="order-details">
-            <div class="detail-section">
-                <p><strong>DATE:</strong> {{ formatDate($purchaseOrder->tanggal_po) }}</p>
-                <p><strong>TO:</strong> {{ $purchaseOrder->supplier_name }}</p>
-                <p><strong>ATTN:</strong> {{ $purchaseOrder->supplier_contact ?? '' }}</p>
-                <p><strong>PAGES:</strong> 1/1</p>
-            </div>
-            <div class="detail-section" style="text-align: right;">
-                <p><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></p>
-            </div>
-        </div>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 30px;">
+            <tr>
+                <td width="20%" style="padding: 5px 0; font-size: 9px;"><strong>DATE:</strong></td>
+                <td width="2%" style="padding: 5px 0; font-size: 9px;">:</td>
+                <td width="28%" style="padding: 5px 0; font-size: 9px;">{{ formatDate($purchaseOrder->tanggal_po) }}</td>
+                <td width="50%" style="padding: 5px 0; font-size: 9px; text-align: right;" colspan="3"><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></td>
+            </tr>
+            <tr>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>TO:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;">:</td>
+                <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->supplier_name }}</td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+            </tr>
+            <tr>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>ATTN:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;">:</td>
+                <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->supplier_contact ?? '' }}</td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+            </tr>
+            <tr>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>PAGES:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;">:</td>
+                <td style="padding: 5px 0; font-size: 9px;">1/1</td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;"></td>
+            </tr>
+        </table>
 
         <!-- Items Table -->
-        <table class="items-table">
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px; border-collapse: collapse;">
             <thead>
-                <tr>
-                    <th style="width: 5%;">NO</th>
-                    <th style="width: 8%;">QTY</th>
-                    <th style="width: 8%;">SAT</th>
-                    <th style="width: 50%;">PRODUCT / SPECIFICATION</th>
-                    <th style="width: 15%;">UNIT PRICE</th>
-                    <th style="width: 15%;">TOTAL</th>
+                <tr style="background-color: #90EE90;">
+                    <th width="5%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">NO</th>
+                    <th width="8%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">QTY</th>
+                    <th width="8%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">SAT</th>
+                    <th width="50%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">PRODUCT / SPECIFICATION</th>
+                    <th width="15%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">UNIT PRICE</th>
+                    <th width="15%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">TOTAL</th>
                 </tr>
             </thead>
             <tbody>
                 @if($purchaseOrder->jenisBarang)
-                <tr class="vessel-header">
-                    <td colspan="6" style="text-align: left;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
+                <tr style="background-color: #f0f0f0; font-weight: bold;">
+                    <td colspan="6" style="padding: 10px; text-align: left; font-size: 9px; border: 1px solid #ccc;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
                 </tr>
                 @endif
                 
                 @foreach($purchaseOrder->details as $index => $detail)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ number_format($detail->qty_ordered) }}</td>
-                    <td>{{ $detail->nama_satuan }}</td>
-                    <td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $index + 1 }}</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ number_format($detail->qty_ordered) }}</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $detail->nama_satuan }}</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">
                         <strong>{{ $detail->sparepart->nomor_part ?? '-' }}</strong><br>
-                        {{ $detail->sparepart->nama_part ?? '-' }}
+                        <span style="font-size: 6px;">{{ $detail->sparepart->nama_part ?? '-' }}</span>
                     </td>
-                    <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
-                    <td class="right-align">{{ formatCurrency($detail->total_price) }}</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->unit_price) }}</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->total_price) }}</td>
                 </tr>
                 @endforeach
                 
                 <!-- Empty rows for additional items -->
                 @for($i = count($purchaseOrder->details); $i < 6; $i++)
                 <tr>
-                    <td>&nbsp;</td>
-                    <td>&nbsp;</td>
-                    <td>&nbsp;</td>
-                    <td>&nbsp;</td>
-                    <td>&nbsp;</td>
-                    <td>&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
                 </tr>
                 @endfor
                 
                 <tr>
-                    <td colspan="4"></td>
-                    <td class="total-label"><strong>TOTAL</strong></td>
-                    <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>TOTAL</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
                 @if($purchaseOrder->ppn_percentage > 0)
                 <tr>
-                    <td colspan="4"></td>
-                    <td class="total-label"><strong>PPN {{ $purchaseOrder->ppn_percentage }}%</strong></td>
-                    <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
+                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                <tr class="grand-total">
-                    <td colspan="4"></td>
-                    <td class="total-label"><strong>GRAND TOTAL</strong></td>
-                    <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
+                <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">
+                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>GRAND TOTAL</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
             </tbody>
         </table>
 
         <!-- Invoice Section -->
-        <div class="invoice-section">
-            <h4>INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
-            <div class="invoice-details">
+        <div style="background-color: #f9f9f9; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd;">
+            <h4 style="margin: 0 0 10px 0; font-size: 9px; color: #333;">INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
+            <div style="font-size: 11px; line-height: 1.4;">
                 <strong>PT. RUNA PERSADA</strong><br>
                 JL. PLUIT KARANG KARYA I BLOCK A KAV. C6<br>
                 PENJARINGAN JAKARTA UTARA DKI JAKARTA 14450<br>
@@ -341,38 +362,52 @@
         </div>
 
         <!-- Payment Terms -->
-        <div class="payment-terms">
-            <p><strong>- PEMBAYARAN:</strong> {{ $purchaseOrder->payment_terms ?? 'N60' }}</p>
-            <p><strong>- MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
+        <div style="margin-bottom: 30px;">
+            <p style="margin: 5px 0; font-size: 9px;"><strong>- PEMBAYARAN:</strong> {{ $purchaseOrder->payment_terms ?? 'N60' }}</p>
+            <p style="margin: 5px 0; font-size: 9px;"><strong>- MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
             @if($purchaseOrder->remarks)
-            <p><strong>- NOTE:</strong> {{ $purchaseOrder->remarks }}</p>
+            <p style="margin: 5px 0; font-size: 9px;"><strong>- NOTE:</strong> {{ $purchaseOrder->remarks }}</p>
             @else
-            <p><strong>- NOTE:</strong></p>
+            <p style="margin: 5px 0; font-size: 9px;"><strong>- NOTE:</strong></p>
             @endif
         </div>
 
         <!-- Signatures -->
-        <div class="signatures">
-            <div class="signature-block">
-                <div class="signature-label">ISSUE BY,</div>
-                <div class="signature-name">({{ $purchaseOrder->creator->name ?? 'ABI' }})</div>
-            </div>
-            <div class="signature-block">
-                <div class="signature-label">APPROVED BY,</div>
-                <div class="signature-name">({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})</div>
-            </div>
-            <div class="signature-block">
-                <div class="signature-label">ACKNOWLEDGED BY,</div>
-                <div class="signature-name">({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})</div>
-            </div>
-        </div>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 40px; font-size: 9px;">
+            <tr>
+                <td width="33%" style="text-align: center; font-size: 9px; padding-bottom: 10px;">ISSUE BY</td>
+                <td width="33%" style="text-align: center; font-size: 9px; padding-bottom: 10px;">APPROVED BY</td>
+                <td width="33%" style="text-align: center; font-size: 9px; padding-bottom: 10px;">ACKNOWLEDGED BY</td>
+            </tr>
+            <tr>
+                <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
+                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    <div style="font-size: 9px; margin-top: 5px;">
+                        ({{ $purchaseOrder->creator->name ?? 'ABI' }})
+                    </div>
+                </td>
+                <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
+                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    <div style="font-size: 9px; margin-top: 5px;">
+                        ({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})
+                    </div>
+                </td>
+                <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
+                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    <div style="font-size: 9px; margin-top: 5px;">
+                        ({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})
+                    </div>
+                </td>
+            </tr>
+        </table>
 
         <!-- OL Number -->
-        @if($purchaseOrder->orderList)
-        <div class="ol-number">
-            OL: {{ $purchaseOrder->orderList->nomor_ol ?? '' }}
+        @if($purchaseOrder->orderLists && $purchaseOrder->orderLists->count() > 0)
+        <div style="text-align: right; font-size: 9px; margin-top: 20px; color: #666;">
+            OL: {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
         </div>
         @endif
+        </div>
     </div>
 </body>
 </html> 

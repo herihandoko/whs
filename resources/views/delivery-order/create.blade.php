@@ -417,6 +417,10 @@
                             <!-- Action Buttons -->
                             <div class="row mb-3">
                                 <div class="col-12 text-left">
+                                    <button type="submit" class="btn btn-secondary me-2" name="action_type" value="save">
+                                        <i data-feather="save" class="me-1" style="width: 16px; height: 16px;"></i>
+                                        Simpan DO
+                                    </button>
                                     <button type="button" class="btn btn-primary me-2" id="submit-do-btn">
                                         <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>
                                         Submit Delivery Order

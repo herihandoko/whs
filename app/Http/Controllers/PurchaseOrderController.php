@@ -207,6 +207,13 @@ class PurchaseOrderController extends Controller
             $query->where('attendance', 'like', '%' . $request->attendance . '%');
         }
 
+        // Filter by part number
+        if ($request->filled('nomor_part')) {
+            $query->whereHas('details', function($q) use ($request) {
+                $q->where('nomor_part', 'like', '%' . $request->nomor_part . '%');
+            });
+        }
+
         // Filter by due date
         if ($request->filled('due_date_filter')) {
             $today = Carbon::today();
@@ -263,8 +270,9 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseOrder::getStatusLabels();
         $priorities = PurchaseOrder::getPriorityLabels();
+        $spareparts = Sparepart::orderBy('nomor_part')->get();
 
-        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities'));
+        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities', 'spareparts'));
     }
 
     /**
@@ -1711,7 +1719,7 @@ class PurchaseOrderController extends Controller
      */
     public function print($id)
     {
-        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi', 'orderLists'])->findOrFail($id);
 
         // Load user data for signatures
         $requestedByUser = null;
@@ -1730,7 +1738,31 @@ class PurchaseOrderController extends Controller
 
         $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
         $filename = 'purchase-order-' . $nomor . '.pdf';
+        // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        
+        // Configure DomPDF for better compatibility
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        
+        // Set paper size and orientation
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Set options for better rendering
+        $pdf->setOptions([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+            'isPhpEnabled' => false,
+            'defaultFont' => 'Arial',
+            'chroot' => public_path(),
+            'enable_font_subsetting' => false,
+            'pdf_backend' => 'CPDF',
+            'default_media_type' => 'screen',
+            'default_paper_size' => 'a4',
+            'default_font_size' => '12',
+            'default_font' => 'Arial',
+            'dpi' => 96,
+            'font_height_ratio' => 0.9,
+        ]);
+        
         return $pdf->download($filename);
     }
 
@@ -1739,7 +1771,7 @@ class PurchaseOrderController extends Controller
      */
     public function printBrowser($id)
     {
-        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi'])->findOrFail($id);
+        $purchaseOrder = PurchaseOrder::with(['details.sparepart', 'supplier', 'creator', 'approver', 'acknowledger', 'lokasi', 'orderLists'])->findOrFail($id);
 
         return view('purchase-order.print-browser', compact('purchaseOrder'));
     }

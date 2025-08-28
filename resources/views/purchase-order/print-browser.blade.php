@@ -364,7 +364,7 @@
                     @if($purchaseOrder->ppn_percentage > 0)
                     <tr>
                         <td colspan="4"></td>
-                        <td class="total-label"><strong>PPN {{ $purchaseOrder->ppn_percentage }}%</strong></td>
+                        <td class="total-label"><strong>PPN</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                     </tr>
                     @endif
@@ -415,9 +415,9 @@
             </div>
 
             <!-- OL Number -->
-            @if($purchaseOrder->orderList)
+            @if($purchaseOrder->orderLists && $purchaseOrder->orderLists->count() > 0)
             <div class="ol-number">
-                OL: {{ $purchaseOrder->orderList->nomor_ol ?? '' }}
+                OL: {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
             </div>
             @endif
         </div>

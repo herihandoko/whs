@@ -159,9 +159,6 @@
             <td>{{ number_format($supplierSummaries->sum('jumlah_po'), 0) }}</td>
         </tr>
         <tr>
-            <td>TOTAL QUANTITY</td>
-            <td>:</td>
-            <td>{{ number_format($supplierSummaries->sum('total_quantity'), 0) }}</td>
             @if(!Auth::user()->hasRole('site'))
             <td>TOTAL VALUE</td>
             <td>:</td>
@@ -171,6 +168,9 @@
             <td></td>
             <td></td>
             @endif
+            <td></td>
+            <td></td>
+            <td></td>
         </tr>
         <tr>
             <td>DICETAK PADA</td>
@@ -188,16 +188,10 @@
             <tr>
                 <th>NO</th>
                 <th>NAMA SUPPLIER</th>
-                <th>ALAMAT</th>
-                <th>TELEPON</th>
-                <th>EMAIL</th>
-                <th>LOKASI</th>
-                <th>JUMLAH PO</th>
-                <th>TOTAL QUANTITY</th>
+                <th>TOTAL PO</th>
                 @if(!Auth::user()->hasRole('site'))
                 <th>TOTAL VALUE</th>
                 @endif
-                <th>NOMOR PO</th>
             </tr>
         </thead>
         <tbody>
@@ -205,45 +199,29 @@
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
                 <td>{{ $item->nama_supplier ?? '-' }}</td>
-                <td>{{ $item->alamat ?? '-' }}</td>
-                <td>{{ $item->telepon ?? '-' }}</td>
-                <td>{{ $item->email ?? '-' }}</td>
-                <td>{{ $item->lokasi_nama ?? '-' }}</td>
                 <td class="text-center">{{ number_format($item->jumlah_po, 0) }}</td>
-                <td class="text-center">{{ number_format($item->total_quantity, 0) }}</td>
                 @if(!Auth::user()->hasRole('site'))
-                <td class="text-center">Rp {{ number_format($item->total_value, 0) }}</td>
+                <td class="text-right">Rp {{ number_format($item->total_value, 0) }}</td>
                 @endif
-                <td style="font-size: 8px;">{{ $item->nomor_pos ?? '-' }}</td>
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr style="background: #f0f0f0; font-weight: bold;">
-                <td colspan="6" class="text-center">TOTAL</td>
+                <td colspan="2" class="text-center">TOTAL</td>
                 <td class="text-center">{{ number_format($supplierSummaries->sum('jumlah_po'), 0) }}</td>
-                <td class="text-center">{{ number_format($supplierSummaries->sum('total_quantity'), 0) }}</td>
                 @if(!Auth::user()->hasRole('site'))
-                <td class="text-center">Rp {{ number_format($supplierSummaries->sum('total_value'), 0) }}</td>
+                <td class="text-right">Rp {{ number_format($supplierSummaries->sum('total_value'), 0) }}</td>
                 @endif
-                <td></td>
             </tr>
         </tfoot>
     </table>
 
     <table class="signature-table">
         <tr>
-            <td width="33%">
+            <td width="100%" style="text-align: left;">
                 <div>Dibuat oleh,</div>
                 <div style="margin-top: 40px;">{{ Auth::user()->name ?? '-' }}</div>
-            </td>
-            <td width="33%">
-                <div>Diverifikasi oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
-            </td>
-            <td width="33%">
-                <div>Disetujui oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
             </td>
         </tr>
     </table>

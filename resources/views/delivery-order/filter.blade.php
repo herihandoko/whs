@@ -58,6 +58,10 @@
                         <label class="form-label">Tanggal DO</label>
                         <input type="date" class="form-control" name="tanggal_do" value="{{ request('tanggal_do') }}">
                     </div>
+                    <div class="col-md-2 mb-1">
+                        <label class="form-label">Part Number</label>
+                        <input type="text" class="form-control autocomplete-input" name="nomor_part" id="part-autocomplete" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                    </div>
                 </div>
                 <div class="row">
 
@@ -97,6 +101,34 @@ document.addEventListener('DOMContentLoaded', function() {
             allowClear: true,
             width: '100%'
         });
+        
+        // Initialize autocomplete for Part Number
+        const spareparts = @json($spareparts);
+        jQuery('#part-autocomplete').autocomplete({
+            source: function(request, response) {
+                const term = request.term.toLowerCase();
+                if (term.length < 3) {
+                    response([]);
+                    return;
+                }
+                
+                const matches = spareparts.filter(sparepart => 
+                    sparepart.nomor_part.toLowerCase().includes(term) ||
+                    sparepart.nama_part.toLowerCase().includes(term)
+                ).map(sparepart => ({
+                    label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
+                    value: sparepart.nomor_part
+                }));
+                
+                response(matches.slice(0, 10)); // Limit to 10 results
+            },
+            minLength: 3,
+            delay: 300,
+            autoFocus: true,
+            classes: {
+                "ui-autocomplete": "autocomplete-dropdown"
+            }
+        });
     }
 });
 </script>
@@ -113,5 +145,33 @@ document.addEventListener('DOMContentLoaded', function() {
 #status-filter + .select2-container .select2-selection--single,
 #priority-filter + .select2-container .select2-selection--single {
     padding-right: 0.75rem !important;
+}
+
+/* Autocomplete dropdown styling */
+.autocomplete-dropdown {
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    z-index: 9999;
+}
+
+.autocomplete-dropdown .ui-menu-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.autocomplete-dropdown .ui-menu-item:hover,
+.autocomplete-dropdown .ui-menu-item.ui-state-focus {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+
+.autocomplete-dropdown .ui-menu-item:last-child {
+    border-bottom: none;
 }
 </style> 

@@ -171,12 +171,20 @@
             <td>{{ number_format($expenditureDetails->sum('quantity'), 0) }}</td>
             <td>TOTAL VALUE</td>
             <td>:</td>
-            <td>{{ number_format($expenditureDetails->sum('total_value'), 0) }}</td>
+            <td>Rp {{ number_format($expenditureDetails->sum('total_value'), 0) }}</td>
         </tr>
         <tr>
             <td>DICETAK PADA</td>
             <td>:</td>
             <td>{{ now()->format('d M Y H:i:s') }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>JENIS UNIT</td>
+            <td>:</td>
+            <td>{{ $jenisUnitName ?? 'Semua Jenis Unit' }}</td>
             <td></td>
             <td></td>
             <td></td>
@@ -188,63 +196,54 @@
         <thead>
             <tr>
                 <th>NO</th>
-                <th>NOMOR OL</th>
                 <th>TANGGAL</th>
-                <th>STATUS</th>
                 <th>KODE UNIT</th>
                 <th>NAMA UNIT</th>
                 <th>SERIAL NUMBER</th>
-                <th>LOKASI</th>
                 <th>PART NUMBER</th>
                 <th>NAMA PART</th>
                 <th>QUANTITY</th>
-                <th>UNIT</th>
-                <th>CREATED BY</th>
-                <th>NOMOR PO</th>
+                @if(!Auth::user()->hasRole('site'))
+                <th>HARGA</th>
+                <th>TOTAL VALUE</th>
+                @endif
             </tr>
         </thead>
         <tbody>
             @foreach ($expenditureDetails as $i => $item)
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
-                <td>{{ $item->nomor_ol ?? '-' }}</td>
                 <td>{{ $item->tanggal_ol ? \Carbon\Carbon::parse($item->tanggal_ol)->format('d M Y') : '-' }}</td>
-                <td class="text-center">{{ ucfirst($item->status ?? '-') }}</td>
                 <td>{{ $item->kode_unit ?? '-' }}</td>
                 <td>{{ $item->nama_unit ?? '-' }}</td>
                 <td>{{ $item->serial_number ?? '-' }}</td>
-                <td>{{ $item->lokasi_nama ?? '-' }}</td>
                 <td>{{ $item->nomor_part ?? '-' }}</td>
                 <td>{{ $item->nama_part ?? '-' }}</td>
                 <td class="text-center">{{ number_format($item->quantity, 0) }}</td>
-                <td class="text-center">{{ $item->unit ?? '-' }}</td>
-                <td>{{ $item->created_by_name ?? '-' }}</td>
-                <td style="font-size: 8px;">{{ $item->nomor_pos ?? '-' }}</td>
+                @if(!Auth::user()->hasRole('site'))
+                <td class="text-right">Rp {{ number_format($item->harga, 0) }}</td>
+                <td class="text-right">Rp {{ number_format($item->total_value, 0) }}</td>
+                @endif
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr style="background: #f0f0f0; font-weight: bold;">
-                <td colspan="10" class="text-center">TOTAL</td>
+                <td colspan="7" class="text-center">TOTAL</td>
                 <td class="text-center">{{ number_format($expenditureDetails->sum('quantity'), 0) }}</td>
-                <td colspan="3">-</td>
+                @if(!Auth::user()->hasRole('site'))
+                <td class="text-right">Rp {{ number_format($expenditureDetails->sum('harga'), 0) }}</td>
+                <td class="text-right">Rp {{ number_format($expenditureDetails->sum('total_value'), 0) }}</td>
+                @endif
             </tr>
         </tfoot>
     </table>
 
     <table class="signature-table">
         <tr>
-            <td width="33%">
+            <td width="100%" style="text-align: left;">
                 <div>Dibuat oleh,</div>
                 <div style="margin-top: 40px;">{{ Auth::user()->name ?? '-' }}</div>
-            </td>
-            <td width="33%">
-                <div>Diverifikasi oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
-            </td>
-            <td width="33%">
-                <div>Disetujui oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
             </td>
         </tr>
     </table>

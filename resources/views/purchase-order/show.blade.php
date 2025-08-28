@@ -344,7 +344,7 @@
                                         @endif
                                         @if($purchaseOrder->calculated_ppn_amount > 0)
                                         <tr>
-                                            <td><strong>PPN ({{ $purchaseOrder->ppn_percentage }}%):</strong></td>
+                                            <td><strong>PPN:</strong></td>
                                             <td class="text-end">
                                                 <span>Rp {{ number_format($purchaseOrder->calculated_ppn_amount, 0, ',', '.') }}</span>
                                             </td>
@@ -352,7 +352,7 @@
                                         @endif
                                         @if($purchaseOrder->calculated_pph23_amount > 0)
                                         <tr>
-                                            <td><strong>PPH 23:</strong></td>
+                                            <td><strong>PPH:</strong></td>
                                             <td class="text-end">
                                                 <span>Rp {{ number_format($purchaseOrder->calculated_pph23_amount, 0, ',', '.') }}</span>
                                             </td>

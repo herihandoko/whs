@@ -127,7 +127,7 @@
         .signature-table td {
             height: 60px;
             vertical-align: bottom;
-            text-align: center;
+            text-align: left;
             font-size: 10px;
         }
     </style>
@@ -189,6 +189,14 @@
             <td></td>
             <td></td>
         </tr>
+        <tr>
+            <td>JENIS UNIT</td>
+            <td>:</td>
+            <td>{{ $jenisUnitId ? $jenisUnits->where('id', $jenisUnitId)->first()->nama ?? 'Semua Jenis Unit' : 'Semua Jenis Unit' }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
     </table>
     <br>
     <strong style="font-size: 9px;">REKAP PENGELUARAN UNIT:</strong>
@@ -200,11 +208,7 @@
                 <th>NAMA UNIT</th>
                 <th>SERIAL NUMBER</th>
                 <th>LOKASI</th>
-                <th>JUMLAH OL</th>
-                <th>JUMLAH PO</th>
-                <th>TOTAL QUANTITY</th>
-                <th>TOTAL VALUE</th>
-                <th>NOMOR PO</th>
+                <th>JENIS UNIT</th>
             </tr>
         </thead>
         <tbody>
@@ -215,39 +219,22 @@
                 <td>{{ $item->nama_unit ?? '-' }}</td>
                 <td>{{ $item->serial_number ?? '-' }}</td>
                 <td>{{ $item->lokasi_nama ?? '-' }}</td>
-                <td class="text-center">{{ number_format($item->jumlah_transaksi, 0) }}</td>
-                <td class="text-center">{{ number_format($item->jumlah_po ?? 0, 0) }}</td>
-                <td class="text-center">{{ number_format($item->total_quantity, 0) }}</td>
-                <td class="text-center">Rp {{ number_format($item->total_value, 0) }}</td>
-                <td style="font-size: 8px; word-wrap: break-word; max-width: 120px;">{{ $item->nomor_pos ?? '-' }}</td>
+                <td>{{ $item->jenis_unit ?? '-' }}</td>
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr style="background: #f0f0f0; font-weight: bold;">
-                <td colspan="5" class="text-center">TOTAL</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
-                <td class="text-center">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
-                <td></td>
+                <td colspan="6" class="text-center">TOTAL: {{ $unitExpenditures->count() }} UNIT</td>
             </tr>
         </tfoot>
     </table>
 
     <table class="signature-table">
         <tr>
-            <td width="33%">
+            <td width="100%" style="text-align: left;">
                 <div>Dibuat oleh,</div>
                 <div style="margin-top: 40px;">{{ Auth::user()->name ?? '-' }}</div>
-            </td>
-            <td width="33%">
-                <div>Diverifikasi oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
-            </td>
-            <td width="33%">
-                <div>Disetujui oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
             </td>
         </tr>
     </table>

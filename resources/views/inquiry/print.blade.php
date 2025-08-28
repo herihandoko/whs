@@ -202,6 +202,7 @@
                 <th>NO</th>
                 <th>QTY</th>
                 <th>SATUAN</th>
+                <th>PART NUMBER</th>
                 <th>SPAREPART</th>
                 <th>BRAND</th>
                 <th>PRICE</th>
@@ -216,12 +217,123 @@
                     <td class="text-center">{{ $i + 1 }}</td>
                     <td class="text-center">{{ $detail->qty }}</td>
                     <td class="text-center">{{ $detail->satuan ? $detail->satuan->nama_satuan : '' }}</td>
+                    <td>{{ $detail->sparepart ? $detail->sparepart->nomor_part : '' }}</td>
                     <td>{{ $detail->sparepart ? $detail->sparepart->nama_part : '' }}</td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>
+                        @if(isset($supplierFeedback) && $supplierFeedback->count() > 0)
+                            @php
+                                $feedbackForDetail = collect();
+                                foreach($supplierFeedback as $supplierId => $details) {
+                                    if(isset($details[$detail->id])) {
+                                        $feedbackForDetail = $feedbackForDetail->merge($details[$detail->id]);
+                                    }
+                                }
+                            @endphp
+                            @if($feedbackForDetail->count() > 0)
+                                @foreach($feedbackForDetail as $fb)
+                                    @if($fb->brand)
+                                        {{ $fb->brand }}{{ !$loop->last ? ', ' : '' }}
+                                    @endif
+                                @endforeach
+                            @else
+                                -
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>
+                        @if(isset($supplierFeedback) && $supplierFeedback->count() > 0)
+                            @php
+                                $feedbackForDetail = collect();
+                                foreach($supplierFeedback as $supplierId => $details) {
+                                    if(isset($details[$detail->id])) {
+                                        $feedbackForDetail = $feedbackForDetail->merge($details[$detail->id]);
+                                    }
+                                }
+                            @endphp
+                            @if($feedbackForDetail->count() > 0)
+                                @foreach($feedbackForDetail as $fb)
+                                    @if($fb->price)
+                                        Rp {{ number_format($fb->price, 0, ',', '.') }}{{ !$loop->last ? ', ' : '' }}
+                                    @endif
+                                @endforeach
+                            @else
+                                -
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>
+                        @if(isset($supplierFeedback) && $supplierFeedback->count() > 0)
+                            @php
+                                $feedbackForDetail = collect();
+                                foreach($supplierFeedback as $supplierId => $details) {
+                                    if(isset($details[$detail->id])) {
+                                        $feedbackForDetail = $feedbackForDetail->merge($details[$detail->id]);
+                                    }
+                                }
+                            @endphp
+                            @if($feedbackForDetail->count() > 0)
+                                @foreach($feedbackForDetail as $fb)
+                                    @if($fb->stock)
+                                        {{ number_format($fb->stock, 0, ',', '.') }}{{ !$loop->last ? ', ' : '' }}
+                                    @endif
+                                @endforeach
+                            @else
+                                -
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>
+                        @if(isset($supplierFeedback) && $supplierFeedback->count() > 0)
+                            @php
+                                $feedbackForDetail = collect();
+                                foreach($supplierFeedback as $supplierId => $details) {
+                                    if(isset($details[$detail->id])) {
+                                        $feedbackForDetail = $feedbackForDetail->merge($details[$detail->id]);
+                                    }
+                                }
+                            @endphp
+                            @if($feedbackForDetail->count() > 0)
+                                @foreach($feedbackForDetail as $fb)
+                                    @if($fb->weight)
+                                        {{ number_format($fb->weight, 2, ',', '.') }}{{ $fb->satuan ? ' ' . $fb->satuan : '' }}{{ !$loop->last ? ', ' : '' }}
+                                    @endif
+                                @endforeach
+                            @else
+                                -
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>
+                        @if(isset($supplierFeedback) && $supplierFeedback->count() > 0)
+                            @php
+                                $feedbackForDetail = collect();
+                                foreach($supplierFeedback as $supplierId => $details) {
+                                    if(isset($details[$detail->id])) {
+                                        $feedbackForDetail = $feedbackForDetail->merge($details[$detail->id]);
+                                    }
+                                }
+                            @endphp
+                            @if($feedbackForDetail->count() > 0)
+                                @foreach($feedbackForDetail as $fb)
+                                    @if($fb->location)
+                                        {{ $fb->location }}{{ !$loop->last ? ', ' : '' }}
+                                    @endif
+                                @endforeach
+                            @else
+                                -
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
             @endforeach
         </tbody>
