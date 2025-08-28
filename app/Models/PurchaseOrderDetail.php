@@ -160,6 +160,46 @@ class PurchaseOrderDetail extends Model
         return $this->total_price;
     }
 
+    // Relationship with Purchase Invoice Details
+    public function purchaseInvoiceDetails()
+    {
+        return $this->hasMany(PurchaseInvoiceDetail::class, 'purchase_order_detail_id');
+    }
+
+    // Get total quantity that has been invoiced
+    public function getInvoicedQuantityAttribute()
+    {
+        return $this->purchaseInvoiceDetails()
+            ->whereHas('purchaseInvoice', function($query) {
+                $query->whereNotIn('status', ['draft', 'cancelled']);
+            })
+            ->sum('qty_invoiced');
+    }
+
+    // Get remaining quantity that can be invoiced
+    public function getRemainingQuantityAttribute()
+    {
+        return max(0, $this->qty_ordered - $this->invoiced_quantity);
+    }
+
+    // Check if this detail is fully invoiced
+    public function isFullyInvoiced()
+    {
+        return $this->remaining_quantity <= 0;
+    }
+
+    // Check if this detail is partially invoiced
+    public function isPartiallyInvoiced()
+    {
+        return $this->invoiced_quantity > 0 && $this->invoiced_quantity < $this->qty_ordered;
+    }
+
+    // Check if this detail can be invoiced
+    public function canBeInvoiced()
+    {
+        return $this->remaining_quantity > 0;
+    }
+
     // Boot method to auto-calculate total price
     protected static function boot()
     {

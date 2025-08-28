@@ -175,18 +175,15 @@
                 <th>NO</th>
                 <th>TANGGAL</th>
                 <th>NOMOR PO</th>
-                <th>STATUS</th>
-                <th>PRIORITY</th>
                 <th>NAMA SUPPLIER</th>
-                <th>LOKASI</th>
                 <th>PART NUMBER</th>
                 <th>NAMA PART</th>
                 <th>MEREK</th>
                 <th>QTY</th>
+                @if(!Auth::user()->hasRole('site'))
                 <th>HARGA SATUAN</th>
                 <th>TOTAL HARGA</th>
-                <th>UNIT</th>
-                <th>CREATED BY</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -195,45 +192,35 @@
                 <td class="text-center">{{ $i + 1 }}</td>
                 <td class="text-center">{{ \Carbon\Carbon::parse($item->tanggal_po)->format('d/m/Y') }}</td>
                 <td>{{ $item->nomor_po ?? '-' }}</td>
-                <td class="text-center">{{ ucfirst(str_replace('_', ' ', $item->status)) }}</td>
-                <td class="text-center">{{ ucfirst($item->priority) }}</td>
                 <td>{{ $item->nama_supplier ?? '-' }}</td>
-                <td>{{ $item->lokasi_nama ?? '-' }}</td>
                 <td>{{ $item->nomor_part ?? '-' }}</td>
                 <td>{{ $item->nama_part ?? '-' }}</td>
-                <td>{{ $item->nama_merek ?? '-' }}</td>
+                <td>{{ $item->singkatan_merek ?? $item->nama_merek ?? '-' }}</td>
                 <td class="text-center">{{ number_format($item->quantity, 0) }}</td>
+                @if(!Auth::user()->hasRole('site'))
                 <td class="text-right">Rp {{ number_format($item->harga_satuan, 0) }}</td>
                 <td class="text-right">Rp {{ number_format($item->total_harga, 0) }}</td>
-                <td class="text-center">{{ $item->unit ?? '-' }}</td>
-                <td>{{ $item->created_by_name ?? '-' }}</td>
+                @endif
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr style="background: #f0f0f0; font-weight: bold;">
-                <td colspan="10" class="text-center">TOTAL</td>
+                <td colspan="7" class="text-center">TOTAL</td>
                 <td class="text-center">{{ number_format($supplierDetails->sum('quantity'), 0) }}</td>
-                <td colspan="2">-</td>
+                @if(!Auth::user()->hasRole('site'))
+                <td class="text-right">Rp {{ number_format($supplierDetails->sum('harga_satuan'), 0) }}</td>
                 <td class="text-right">Rp {{ number_format($supplierDetails->sum('total_harga'), 0) }}</td>
-                <td colspan="2">-</td>
+                @endif
             </tr>
         </tfoot>
     </table>
 
     <table class="signature-table">
         <tr>
-            <td width="33%">
+            <td width="100%" style="text-align: left;">
                 <div>Dibuat oleh,</div>
                 <div style="margin-top: 40px;">{{ Auth::user()->name ?? '-' }}</div>
-            </td>
-            <td width="33%">
-                <div>Diverifikasi oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
-            </td>
-            <td width="33%">
-                <div>Disetujui oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
             </td>
         </tr>
     </table>

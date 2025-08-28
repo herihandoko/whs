@@ -251,6 +251,21 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
+                                    <label for="nomor_invoice_supplier" class="form-label-enhanced">
+                                        <i data-feather="file-text" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Nomor Invoice Supplier
+                                    </label>
+                                    <input type="text" name="nomor_invoice_supplier" id="nomor_invoice_supplier" class="form-control form-control-enhanced @error('nomor_invoice_supplier') is-invalid @enderror" value="{{ $purchaseInvoice->nomor_invoice_supplier }}" placeholder="Masukkan nomor invoice dari supplier">
+                                    @error('nomor_invoice_supplier')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
                                         <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Keterangan
@@ -401,12 +416,12 @@
                                             <td class="text-end">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Tax ({{ $purchaseInvoice->tax_percentage }}%):</strong></td>
-                                            <td class="text-end" id="tax_amount_display">Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
+                                            <td><strong>Discount :</strong></td>
+                                            <td class="text-end" id="discount_amount_display">Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Discount ({{ $purchaseInvoice->discount_percentage }}%):</strong></td>
-                                            <td class="text-end" id="discount_amount_display">Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
+                                            <td><strong>Tax :</strong></td>
+                                            <td class="text-end" id="tax_amount_display">Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
@@ -431,9 +446,14 @@
                         <a href="{{ route('purchase-invoice.show', $purchaseInvoice->id) }}" class="btn btn-secondary btn-enhanced">
                             <i data-feather="arrow-left"></i> Kembali
                         </a>
-                        <button type="submit" class="btn btn-primary btn-enhanced">
-                            <i data-feather="save"></i> Update Invoice
-                        </button>
+                        <div>
+                            <button type="submit" class="btn btn-secondary btn-enhanced me-2" name="action_type" value="update">
+                                <i data-feather="save"></i> Simpan PI
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-enhanced" name="action_type" value="submit">
+                                <i data-feather="send"></i> Submit PI
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -578,8 +598,8 @@ function calculateTotals() {
     const totalAmount = subtotal - discountAmount + taxAmount;
     
     // Update display
-    $('#tax_amount_display').text('Rp ' + taxAmount.toLocaleString('id-ID'));
     $('#discount_amount_display').text('Rp ' + discountAmount.toLocaleString('id-ID'));
+    $('#tax_amount_display').text('Rp ' + taxAmount.toLocaleString('id-ID'));
     $('#total_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
     $('#remaining_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
 }

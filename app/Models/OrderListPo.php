@@ -18,11 +18,13 @@ class OrderListPo extends Model
         'order_list_detail_id',
         'nomor_po',
         'supplier_name',
-        'qty_po'
+        'qty_po',
+        'tanggal_po'
     ];
 
     protected $casts = [
         'qty_po' => 'integer',
+        'tanggal_po' => 'date',
     ];
 
     // Relationships

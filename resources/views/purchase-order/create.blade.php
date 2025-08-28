@@ -509,17 +509,19 @@
                                 <div class="form-group-enhanced">
                                     <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPN Factor (1-12)
+                                        PPN(%)
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
-                                            id="ppn_percentage" name="ppn_percentage" required onchange="calculateTotal()">
-                                        <option value="0" {{ old('ppn_percentage', 0) == 0 ? 'selected' : '' }}>
-                                            0%
-                                        </option>
-                                        <option value="12" {{ old('ppn_percentage') == 12 ? 'selected' : '' }}>
-                                            12%
-                                        </option>
-                                    </select>
+                                    <input type="number" 
+                                           class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
+                                           id="ppn_percentage" 
+                                           name="ppn_percentage" 
+                                           min="0" 
+                                           max="100" 
+                                           step="0.01"
+                                           value="{{ old('ppn_percentage', 0) }}"
+                                           required 
+                                           onchange="calculateTotal()"
+                                           oninput="calculateTotal()">
                                     @error('ppn_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -529,7 +531,7 @@
                                 <div class="form-group-enhanced">
                                     <label for="pph23_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        PPH23 (%)
+                                        PPH (%)
                                     </label>
                                     <input type="number" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" 
                                            id="pph23_percentage" name="pph23_percentage" 
@@ -818,7 +820,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td><strong>PPH 23:</strong></td>
+                                            <td><strong>PPH:</strong></td>
                                             <td class="text-end">
                                                 <span id="pph23Display">Rp 0</span>
                                             </td>
@@ -1550,9 +1552,9 @@ function calculateFinancialComponents(subtotal) {
     
             // Calculate PPN (from subtotal after discount)
         // Formula: PPN = subtotal_after_discount × (ppn_percentage / 100)
-                    const ppnAmount = (subtotalAfterDiscount * (11/12) * (validatedPpnPercentage / 100));
+                    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 100));
     
-    // Calculate PPH 23 based on percentage
+    // Calculate PPH based on percentage
     const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
     
     // Calculate grand total
@@ -3088,7 +3090,7 @@ function calculateTotal() {
     // Calculate PPN
             // Formula: PPN = subtotal_after_discount × (ppn_percentage / 100)
     const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
-                    const ppnAmount = (subtotalAfterDiscount * (11/12) * (ppnPercentage / 100));
+                    const ppnAmount = (subtotalAfterDiscount * (ppnPercentage / 100));
     
     // Calculate biaya tambahan
     let totalBiayaTambahan = 0;
@@ -3097,7 +3099,7 @@ function calculateTotal() {
         totalBiayaTambahan += nominal;
     });
     
-    // Calculate PPH 23 based on percentage
+    // Calculate PPH based on percentage
     const pph23Percentage = parseFloat(document.getElementById('pph23_percentage').value) || 0;
     const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
     

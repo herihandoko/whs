@@ -29,7 +29,7 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Inventory::with(['sparepart', 'lokasi']);
+        $query = Inventory::with(['sparepart.jenisBarang', 'lokasi']);
 
         // Apply location-based filtering using service
         $this->locationService->applyLocationFilter($query, 'lokasi_id');
@@ -59,11 +59,18 @@ class InventoryController extends Controller
         }
 
         // Apply specific location filter (only if user has access to multiple locations)
-        if ($request->filled('lokasi_id_hidden')) {
-            $locationId = $request->lokasi_id_hidden;
+        if ($request->filled('lokasi_id')) {
+            $locationId = $request->lokasi_id;
             if ($this->locationService->hasAccessToLocation($locationId)) {
                 $query->where('lokasi_id', $locationId);
             }
+        }
+
+        // Apply jenis barang filter
+        if ($request->filled('jenis_barang')) {
+            $query->whereHas('sparepart.jenisBarang', function($q) use ($request) {
+                $q->where('nama_jenis', $request->jenis_barang);
+            });
         }
 
         $inventories = $query->orderBy('updated_at', 'desc')->paginate(15);
@@ -71,7 +78,10 @@ class InventoryController extends Controller
         // Get accessible locations for filter dropdown
         $lokasi = $this->locationService->getAccessibleLocations();
 
-        return view('inventory.index', compact('inventories', 'lokasi'));
+        // Get jenis barang for filter dropdown
+        $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->pluck('nama_jenis');
+
+        return view('inventory.index', compact('inventories', 'lokasi', 'jenisBarang'));
     }
 
     /**

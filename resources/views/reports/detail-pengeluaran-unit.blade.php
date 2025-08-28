@@ -2,6 +2,11 @@
 
 @section('title', 'Detail Laporan Pengeluaran Unit')
 
+@push('css')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+@endpush
+
 @section('content')
 <div class="row">
     <div class="col-12">
@@ -13,21 +18,21 @@
                 <div class="card-body">
                     <form method="GET" action="{{ route('reports.detail-pengeluaran-unit') }}">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="start_date">Tanggal Awal</label>
                                     <input type="date" class="form-control" id="start_date" name="start_date" 
                                            value="{{ $startDate }}" required>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="end_date">Tanggal Akhir</label>
                                     <input type="date" class="form-control" id="end_date" name="end_date" 
                                            value="{{ $endDate }}" required>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="lokasi_id">Lokasi</label>
                                     <select class="form-control" id="lokasi_id" name="lokasi_id">
@@ -41,43 +46,60 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="unit_id">Unit</label>
                                     <select class="form-control" id="unit_id" name="unit_id">
                                         <option value="">Semua Unit</option>
                                         @foreach($units as $unit)
-                                            <option value="{{ $unit->id }}" 
-                                                    {{ $unitId == $unit->id ? 'selected' : '' }}>
+                                            <option value="{{ $unit->kode_unit }}" 
+                                                    {{ $unitId == $unit->kode_unit ? 'selected' : '' }}>
                                                 {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3">
                                 <div class="form-group">
-                                    <label for="status">Status</label>
-                                    <select class="form-control" id="status" name="status">
-                                        <option value="">Semua Status</option>
-                                        @foreach($statusOptions as $key => $label)
-                                            <option value="{{ $key }}" {{ $status == $key ? 'selected' : '' }}>
-                                                {{ $label }}
+                                    <label for="jenis_unit_id">Jenis Unit</label>
+                                    <select class="form-control" id="jenis_unit_id" name="jenis_unit_id">
+                                        <option value="">Semua Jenis Unit</option>
+                                        @foreach($jenisUnits as $jenisUnit)
+                                            <option value="{{ $jenisUnit->id }}" 
+                                                    {{ $jenisUnitId == $jenisUnit->id ? 'selected' : '' }}>
+                                                {{ $jenisUnit->nama }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-3">
                                 <div class="form-group">
-                                    <label for="search">Cari</label>
-                                    <input type="text" class="form-control" id="search" name="search" 
-                                           value="{{ $search }}" placeholder="Nomor OL, Unit, Part...">
+                                    <label for="kode_unit">Kode Unit</label>
+                                    <input type="text" class="form-control autocomplete" id="kode_unit" name="kode_unit" 
+                                           value="{{ request('kode_unit') }}" placeholder="Cari kode unit..." data-type="kode_unit">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="nama_unit">Nama Unit</label>
+                                    <input type="text" class="form-control autocomplete" id="nama_unit" name="nama_unit" 
+                                           value="{{ request('nama_unit') }}" placeholder="Cari nama unit..." data-type="nama_unit">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="serial_number">Serial Number</label>
+                                    <input type="text" class="form-control autocomplete" id="serial_number" name="serial_number" 
+                                           value="{{ request('serial_number') }}" placeholder="Cari serial number..." data-type="serial_number">
                                 </div>
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="nomor_po">Filter Nomor PO</label>
                                     <input type="text" class="form-control" id="nomor_po" name="nomor_po" 
@@ -87,23 +109,21 @@
                                     @endif
                                 </div>
                             </div>
-                            <div class="col-md-8">
-                                <!-- Space for future filters if needed -->
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
+                            <div class="col-md-9">
                                 <div class="form-group">
-                                    <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
-                                        <i class="fa fa-search"></i> Filter
-                                    </button>
-                                    <a href="{{ route('reports.detail-pengeluaran-unit') }}" class="btn btn-warning waves-effect waves-float waves-light">
-                                        <i class="fa fa-refresh"></i> Reset
-                                    </a>
-                                    <a href="{{ route('reports.detail-pengeluaran-unit.print', request()->query()) }}" 
-                                    class="btn btn-info waves-effect waves-float waves-light" target="_blank">
-                                        <i class="fa fa-print"></i> Print
-                                    </a>
+                                    <label>&nbsp;</label>
+                                    <div>
+                                        <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
+                                            <i class="fa fa-search"></i> Filter
+                                        </button>
+                                        <a href="{{ route('reports.detail-pengeluaran-unit') }}" class="btn btn-warning waves-effect waves-float waves-light">
+                                            <i class="fa fa-refresh"></i> Reset
+                                        </a>
+                                        <a href="{{ route('reports.detail-pengeluaran-unit.print', request()->query()) }}" 
+                                        class="btn btn-info waves-effect waves-float waves-light" target="_blank">
+                                            <i class="fa fa-print"></i> Print
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -131,23 +151,17 @@
                                 <thead>
                                     <tr style="background-color: #f8f9fa;">
                                         <th style="width: 3%; font-size: 9px;">No</th>
-                                        <th style="width: 6%; font-size: 9px;">Tanggal</th>
-                                        <th style="width: 8%; font-size: 9px;">Nomor OL</th>
-                                        <th style="width: 6%; font-size: 9px;">Status</th>
-                                        <th style="width: 6%; font-size: 9px;">Kode Unit</th>
+                                        <th style="width: 8%; font-size: 9px;">Tanggal</th>
+                                        <th style="width: 8%; font-size: 9px;">Kode Unit</th>
                                         <th style="width: 12%; font-size: 9px;">Nama Unit</th>
-                                        <th style="width: 8%; font-size: 9px;">Serial Number</th>
-                                        <th style="width: 8%; font-size: 9px;">Lokasi</th>
-                                        <th style="width: 8%; font-size: 9px;">Part Number</th>
-                                        <th style="width: 12%; font-size: 9px;">Nama Part</th>
-                                        <th style="width: 5%; font-size: 9px;" class="text-center">Qty</th>
+                                        <th style="width: 10%; font-size: 9px;">Serial Number</th>
+                                        <th style="width: 10%; font-size: 9px;">Part Number</th>
+                                        <th style="width: 15%; font-size: 9px;">Nama Part</th>
+                                        <th style="width: 6%; font-size: 9px;" class="text-center">Qty</th>
                                         @if(!Auth::user()->hasRole('site'))
-                                        <th style="width: 8%; font-size: 9px;" class="text-center">Harga</th>
-                                        <th style="width: 8%; font-size: 9px;" class="text-center">Total Value</th>
+                                        <th style="width: 10%; font-size: 9px;" class="text-center">Harga</th>
+                                        <th style="width: 10%; font-size: 9px;" class="text-center">Total Value</th>
                                         @endif
-                                        <th style="width: 4%; font-size: 9px;">Unit</th>
-                                        <th style="width: 6%; font-size: 9px;">Created By</th>
-                                        <th style="width: 8%; font-size: 9px;">Nomor PO</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -155,30 +169,9 @@
                                     <tr>
                                         <td class="text-center">{{ ($expenditureDetails->currentPage() - 1) * $expenditureDetails->perPage() + $index + 1 }}</td>
                                         <td class="text-center">{{ \Carbon\Carbon::parse($detail->tanggal_ol)->format('d/m/Y') }}</td>
-                                        <td>
-                                            <a href="{{ route('order-list.show', $detail->id) }}" target="_blank" class="text-primary">
-                                                <strong>{{ $detail->nomor_ol }}</strong>
-                                            </a>
-                                        </td>
-                                        <td class="text-center">
-                                            @php
-                                                $statusClasses = [
-                                                    'draft' => 'badge-light-secondary',
-                                                    'submitted' => 'badge-light-info',
-                                                    'processed_to_po' => 'badge-light-success',
-                                                    'processed_to_do' => 'badge-light-success',
-                                                    'outstanding_po' => 'badge-light-warning',
-                                                    'closed' => 'badge-light-primary',
-                                                    'cancelled' => 'badge-light-danger'
-                                                ];
-                                                $statusClass = $statusClasses[$detail->status] ?? 'badge-light-secondary';
-                                            @endphp
-                                            <span class="badge {{ $statusClass }}" style="font-size: 8px;">{{ ucfirst(str_replace('_', ' ', $detail->status)) }}</span>
-                                        </td>
                                         <td><strong>{{ $detail->kode_unit }}</strong></td>
                                         <td>{{ $detail->nama_unit }}</td>
                                         <td>{{ $detail->serial_number }}</td>
-                                        <td>{{ $detail->lokasi_nama }}</td>
                                         <td><strong>{{ $detail->nomor_part }}</strong></td>
                                         <td>{{ $detail->nama_part }}</td>
                                         <td class="text-center">
@@ -190,11 +183,6 @@
                                             <strong>Rp {{ number_format($detail->total_value, 0) }}</strong>
                                         </td>
                                         @endif
-                                        <td class="text-center">{{ $detail->unit }}</td>
-                                        <td>{{ $detail->created_by_name }}</td>
-                                        <td style="font-size: 8px;" title="{{ $detail->nomor_pos ?? '-' }}">
-                                            {{ $detail->nomor_pos ?? '-' }}
-                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -281,7 +269,7 @@
                         </div>
                         <div class="media-body text-right">
                             <h3>Rp {{ number_format($expenditureDetails->sum('total_value'), 0) }}</h3>
-                            <span>Total Value</span>
+                            <span>Total Value (Harga × Qty)</span>
                         </div>
                     </div>
                 </div>
@@ -292,8 +280,131 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Initialize Select2
+    $('#lokasi_id').select2({
+        placeholder: 'Pilih lokasi...',
+        allowClear: true
+    });
+    
+    $('#unit_id').select2({
+        placeholder: 'Pilih unit...',
+        allowClear: true
+    });
+    
+    $('#jenis_unit_id').select2({
+        placeholder: 'Pilih jenis unit...',
+        allowClear: true
+    });
+
+    // Initialize Select2 with AJAX autocomplete for unit filters
+    $('#kode_unit').select2({
+        placeholder: 'Cari kode unit...',
+        allowClear: true,
+        data: [
+            @foreach($initialKodeUnits as $kodeUnit)
+                {id: '{{ $kodeUnit }}', text: '{{ $kodeUnit }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'kode_unit',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+    
+    $('#nama_unit').select2({
+        placeholder: 'Cari nama unit...',
+        allowClear: true,
+        data: [
+            @foreach($initialNamaUnits as $namaUnit)
+                {id: '{{ $namaUnit }}', text: '{{ $namaUnit }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'nama_unit',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+    
+    $('#serial_number').select2({
+        placeholder: 'Cari serial number...',
+        allowClear: true,
+        data: [
+            @foreach($initialSerialNumbers as $serialNumber)
+                {id: '{{ $serialNumber }}', text: '{{ $serialNumber }}'},
+            @endforeach
+        ],
+        ajax: {
+            url: '{{ route("reports.autocomplete") }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return {
+                    type: 'serial_number',
+                    query: params.term || '',
+                    start_date: $('#start_date').val(),
+                    end_date: $('#end_date').val()
+                };
+            },
+            processResults: function(data) {
+                return {
+                    results: data.map(function(item) {
+                        return {
+                            id: item,
+                            text: item
+                        };
+                    })
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0
+    });
+
     // Initialize date pickers
     $('#start_date, #end_date').on('change', function() {
         // Ensure end date is not before start date
@@ -306,11 +417,12 @@ $(document).ready(function() {
     });
 
     // Auto-submit form when filters change
-    $('#lokasi_id, #unit_id, #status').on('change', function() {
+    $('#lokasi_id, #unit_id, #jenis_unit_id').on('change', function() {
         $(this).closest('form').submit();
     });
 
-    // Show loading when form is submitted
+    // Show loading when form is submitted (disabled for now)
+    /*
     $('form').on('submit', function() {
         Swal.fire({
             title: 'Loading...',
@@ -321,6 +433,43 @@ $(document).ready(function() {
             }
         });
     });
+    */
 });
 </script>
+
+<style>
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+    border: 1px solid #dce7f1;
+}
+.select2-container--bootstrap-5 .select2-selection--single {
+    padding: 0.375rem 0.75rem;
+}
+.select2-container--bootstrap-5 .select2-selection__rendered {
+    padding-left: 0;
+    line-height: 1.5;
+}
+.select2-container--bootstrap-5 .select2-selection__arrow {
+    height: 36px;
+    display: none;
+}
+.select2-container--bootstrap-5 .select2-dropdown {
+    border: 1px solid #dce7f1;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.select2-container--bootstrap-5 .select2-results__option {
+    padding: 8px 12px;
+}
+.select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff;
+    color: white;
+}
+.select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+    border: 1px solid #dce7f1;
+    padding: 8px;
+}
+</style>
 @endpush

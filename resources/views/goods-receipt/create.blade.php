@@ -914,7 +914,7 @@ function createGRItemsForm(data, source) {
                         <th width="8%">Satuan</th>
                         <th width="10%">Qty Ordered</th>
                         <th width="10%">Qty Received</th>
-                        ${!isSiteRole ? '<th width="7%">Unit Price</th><th width="10%">Total Price</th>' : ''}
+                        <!-- HIDDEN: Unit Price and Total Price columns -->
                     </tr>
                 </thead>
                 <tbody>
@@ -965,8 +965,7 @@ function createGRItemsForm(data, source) {
                            data-unit-price="${item.unit_price}"
                            required>
                 </td>
-                ${!isSiteRole ? `<td class="text-end">${formatNumber(item.unit_price)}</td>
-                <td class="text-end item-total-price" data-item-index="${index}">${formatNumber(defaultQtyReceived * item.unit_price)}</td>` : ''}
+                <!-- HIDDEN: Unit Price and Total Price data -->
             </tr>
         `;
     });
@@ -975,8 +974,8 @@ function createGRItemsForm(data, source) {
                 </tbody>
                 <tfoot class="table-light">
                     <tr>
-                        <td colspan="${isSiteRole ? '7' : '7'}" class="text-end"><strong>Total Amount:</strong></td>
-                        ${!isSiteRole ? `<td colspan="2" class="text-end"><strong id="gr-total-amount">${formatNumber(calculateGRTotal())}</strong></td>` : ''}
+                        <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
+                        <!-- HIDDEN: Total Amount display -->
                     </tr>
                 </tfoot>
             </table>
@@ -1057,8 +1056,7 @@ function showPODetails(data) {
                         <th>Qty Received</th>
                         <th>Qty Remaining</th>
                         <th>Satuan</th>
-                        <th>Unit Price</th>
-                        <th>Total Price</th>
+                        <!-- HIDDEN: Unit Price and Total Price columns -->
                     </tr>
                 </thead>
                 <tbody>
@@ -1079,8 +1077,7 @@ function showPODetails(data) {
                 <td>${detail.qty_received || 0}</td>
                 <td>${remainingText}</td>
                 <td>${detail.satuan_nama}</td>
-                <td>${formatNumber(detail.unit_price)}</td>
-                <td>${formatNumber(detail.total_price)}</td>
+                <!-- HIDDEN: Unit Price and Total Price data -->
             </tr>
         `;
     });
@@ -1140,7 +1137,7 @@ function showDODetails(data) {
                         <th>Qty Delivered</th>
                         <th>Qty Remaining</th>
                         <th>Satuan</th>
-                        ${!isSiteRole ? '<th>Unit Price</th><th>Total Price</th>' : ''}
+                        <!-- HIDDEN: Unit Price and Total Price columns -->
                     </tr>
                 </thead>
                 <tbody>
@@ -1157,8 +1154,7 @@ function showDODetails(data) {
                 <td>${detail.qty_delivered || 0}</td>
                 <td>${detail.qty_remaining || 0}</td>
                 <td>${detail.satuan_nama || 'PCS'}</td>
-                ${!isSiteRole ? `<td>${formatNumber(detail.unit_price || 0)}</td>
-                <td>${formatNumber(detail.total_price || 0)}</td>` : ''}
+                <!-- HIDDEN: Unit Price and Total Price data -->
             </tr>
         `;
     });

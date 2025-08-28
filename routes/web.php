@@ -462,6 +462,9 @@ Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
     Route::get('/rekap-supplier/print', [ReportController::class, 'printRekapSupplier'])->name('rekap-supplier.print');
     Route::get('/detail-supplier/print', [ReportController::class, 'printDetailSupplier'])->name('detail-supplier.print');
+    
+    // Autocomplete for reports
+    Route::get('/autocomplete', [ReportController::class, 'autocomplete'])->name('autocomplete');
 });
 
 // Autocomplete API Routes

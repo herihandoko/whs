@@ -125,14 +125,23 @@ class PurchaseInvoiceController extends Controller
      */
     public function create()
     {
-        // Get processed POs that don't have invoice yet (same location + cross-location)
+        // Get processed POs that can be invoiced (has remaining quantities)
         $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_CLOSED])
-            ->whereDoesntHave('purchaseInvoices')
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
                       ->orWhere('delivery_location_id', Auth::user()->id_lokasi); // Cross-location
             })
-            ->with(['supplier', 'details.sparepart.satuan'])
+            ->whereHas('details', function($query) {
+                // Only include POs that have details with remaining quantities
+                $query->whereRaw('qty_ordered > COALESCE((
+                    SELECT SUM(pid.qty_invoiced) 
+                    FROM purchase_invoice_details pid
+                    INNER JOIN purchase_invoices pi ON pid.purchase_invoice_id = pi.id
+                    WHERE pid.purchase_order_detail_id = purchase_order_details.id
+                    AND pi.status NOT IN ("draft", "cancelled")
+                ), 0)');
+            })
+            ->with(['supplier', 'details.sparepart.satuan', 'details.purchaseInvoiceDetails.purchaseInvoice'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -170,6 +179,10 @@ class PurchaseInvoiceController extends Controller
             'tax_percentage' => 'nullable|numeric|min:0|max:100',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'action_type' => 'nullable|in:save,submit',
+            'invoice_items' => 'required|array|min:1',
+            'invoice_items.*.purchase_order_detail_id' => 'required|exists:purchase_order_details,id',
+            'invoice_items.*.qty_invoiced' => 'required|numeric|min:0.01',
         ]);
 
         if ($validator->fails()) {
@@ -190,9 +203,15 @@ class PurchaseInvoiceController extends Controller
             $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
+            // Determine status based on action_type
+            $status = $request->input('action_type') === 'submit' ? 
+                     PurchaseInvoice::STATUS_SUBMITTED : 
+                     PurchaseInvoice::STATUS_DRAFT;
+            
             // Create Purchase Invoice
             $purchaseInvoice = PurchaseInvoice::create([
                 'nomor_invoice' => $request->nomor_invoice,
+                'nomor_invoice_supplier' => $request->nomor_invoice_supplier,
                 'purchase_order_id' => $purchaseOrder->id,
                 'delivery_order_id' => null,
                 'goods_receipt_id' => null,
@@ -203,7 +222,7 @@ class PurchaseInvoiceController extends Controller
                 'supplier_email' => $supplier->email,
                 'tanggal_invoice' => $request->tanggal_invoice,
                 'tanggal_jatuh_tempo' => $request->tanggal_invoice, // Default to invoice date
-                'status' => PurchaseInvoice::STATUS_DRAFT,
+                'status' => $status,
                 'priority' => PurchaseInvoice::PRIORITY_NORMAL,
                 'discount_percentage' => $request->discount_percentage ?? 0,
                 'tax_percentage' => $request->tax_percentage ?? 0,
@@ -216,9 +235,22 @@ class PurchaseInvoiceController extends Controller
                 'created_by' => Auth::id(),
             ]);
 
-            // Create Invoice details from PO details
-            foreach ($purchaseOrder->details as $poDetail) {
-                $qtyInvoiced = $poDetail->qty_ordered;
+            // Create Invoice details from request items
+            foreach ($request->invoice_items as $item) {
+                $poDetail = $purchaseOrder->details->find($item['purchase_order_detail_id']);
+                
+                if (!$poDetail) {
+                    throw new \Exception('Purchase Order Detail not found');
+                }
+
+                // Validate qty_invoiced doesn't exceed remaining quantity
+                $remainingQty = $poDetail->remaining_quantity;
+                $qtyInvoiced = min($item['qty_invoiced'], $remainingQty);
+                
+                if ($qtyInvoiced <= 0) {
+                    throw new \Exception("Cannot invoice quantity for item {$poDetail->nama_part}. No remaining quantity available.");
+                }
+
                 $unitPrice = $poDetail->unit_price ?? 0;
                 $totalPrice = $qtyInvoiced * $unitPrice;
                 
@@ -247,21 +279,65 @@ class PurchaseInvoiceController extends Controller
             // Calculate total amount
             $purchaseInvoice->calculateTotalAmount();
 
+            // Handle PO closing logic - PO becomes CLOSED when all items are fully invoiced
+            if ($purchaseOrder && $status === PurchaseInvoice::STATUS_SUBMITTED) {
+                // Check if PO is fully invoiced after this invoice
+                $purchaseOrder->load('details.purchaseInvoiceDetails.purchaseInvoice');
+                
+                $isFullyInvoiced = $purchaseOrder->details->every(function($detail) {
+                    return $detail->isFullyInvoiced();
+                });
+                
+                if ($isFullyInvoiced) {
+                    $purchaseOrder->update([
+                        'status' => PurchaseOrder::STATUS_CLOSED,
+                        'updated_by' => Auth::id(),
+                    ]);
+                    
+                    activity()
+                        ->performedOn($purchaseOrder)
+                        ->log('Purchase Order closed after all items fully invoiced');
+                } else {
+                    activity()
+                        ->performedOn($purchaseOrder)
+                        ->log('Purchase Invoice submitted - PO remains open for partial invoicing');
+                }
+            }
+
             DB::commit();
 
             activity()
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice created');
 
+            $message = 'Purchase Invoice berhasil dibuat.';
+            if ($status === PurchaseInvoice::STATUS_SUBMITTED) {
+                $message .= ' PI berstatus Submitted.';
+                
+                // Check if PO is fully invoiced
+                $purchaseOrder->load('details.purchaseInvoiceDetails.purchaseInvoice');
+                $isFullyInvoiced = $purchaseOrder->details->every(function($detail) {
+                    return $detail->isFullyInvoiced();
+                });
+                
+                if ($isFullyInvoiced) {
+                    $message .= ' Purchase Order telah ditutup (semua item telah di-invoice).';
+                } else {
+                    $message .= ' Purchase Order tetap terbuka untuk partial invoicing.';
+                }
+            } else {
+                $message .= ' PI berstatus Draft.';
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Purchase Invoice berhasil dibuat.',
+                    'message' => $message,
                     'redirect' => route('purchase-invoice.index')
                 ]);
             }
             return redirect()->route('purchase-invoice.index')
-                ->with('success', 'Purchase Invoice berhasil dibuat.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -343,6 +419,7 @@ class PurchaseInvoiceController extends Controller
             'tax_percentage' => 'nullable|numeric|min:0|max:100',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'action_type' => 'nullable|in:update,submit',
         ]);
 
         if ($validator->fails()) {
@@ -362,12 +439,14 @@ class PurchaseInvoiceController extends Controller
         try {
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
-            $purchaseInvoice->update([
+            // Prepare update data
+            $updateData = [
                 'supplier_id' => $request->supplier_id,
                 'supplier_name' => $supplier->nama_supplier,
                 'supplier_address' => $supplier->alamat,
                 'supplier_phone' => $supplier->telepon,
                 'supplier_email' => $supplier->email,
+                'nomor_invoice_supplier' => $request->nomor_invoice_supplier,
                 'tanggal_invoice' => $request->tanggal_invoice,
                 'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo ?? $request->tanggal_invoice,
                 'priority' => $request->priority ?? $purchaseInvoice->priority,
@@ -376,7 +455,14 @@ class PurchaseInvoiceController extends Controller
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'updated_by' => Auth::id(),
-            ]);
+            ];
+
+            // Handle action_type for status update
+            if ($request->input('action_type') === 'submit') {
+                $updateData['status'] = PurchaseInvoice::STATUS_SUBMITTED;
+            }
+
+            $purchaseInvoice->update($updateData);
 
             // Recalculate total amount
             $purchaseInvoice->calculateTotalAmount();
@@ -387,15 +473,20 @@ class PurchaseInvoiceController extends Controller
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice updated');
 
+            $message = 'Purchase Invoice berhasil diperbarui.';
+            if ($request->input('action_type') === 'submit') {
+                $message .= ' PI berstatus Submitted.';
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Purchase Invoice berhasil diperbarui.',
+                    'message' => $message,
                     'redirect' => route('purchase-invoice.index')
                 ]);
             }
             return redirect()->route('purchase-invoice.index')
-                ->with('success', 'Purchase Invoice berhasil diperbarui.');
+                ->with('success', $message);
 
         } catch (\Exception $e) {
             DB::rollback();
@@ -412,6 +503,8 @@ class PurchaseInvoiceController extends Controller
                 ->withInput();
         }
     }
+
+
 
     /**
      * Remove the specified resource from storage.
@@ -657,13 +750,37 @@ class PurchaseInvoiceController extends Controller
     }
 
     /**
-     * Get PO details for AJAX
+     * Get PO details with remaining quantities for invoice
      */
     public function getPODetails($id)
     {
         try {
-            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])
+            $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'details.purchaseInvoiceDetails.purchaseInvoice', 'supplier'])
                 ->findOrFail($id);
+
+            $details = $purchaseOrder->details->map(function($detail) {
+                $remainingQty = $detail->remaining_quantity;
+                $invoicedQty = $detail->invoiced_quantity;
+                
+                return [
+                    'id' => $detail->id,
+                    'sparepart_id' => $detail->sparepart_id,
+                    'nomor_part' => $detail->nomor_part,
+                    'nama_part' => $detail->nama_part,
+                    'nama_merek' => $detail->nama_merek,
+                    'satuan_id' => $detail->sparepart->satuan_id ?? 11,
+                    'satuan_nama' => $detail->sparepart->satuan->nama_satuan ?? 'PCS',
+                    'qty_ordered' => $detail->qty_ordered,
+                    'qty_invoiced' => $invoicedQty,
+                    'qty_remaining' => $remainingQty,
+                    'unit_price' => $detail->unit_price,
+                    'total_price' => $detail->total_price,
+                    'keterangan' => $detail->keterangan,
+                    'can_be_invoiced' => $detail->canBeInvoiced(),
+                    'is_fully_invoiced' => $detail->isFullyInvoiced(),
+                    'is_partially_invoiced' => $detail->isPartiallyInvoiced(),
+                ];
+            });
 
             // Add delivery location name
             if ($purchaseOrder->delivery_location_id) {
@@ -673,13 +790,19 @@ class PurchaseInvoiceController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $purchaseOrder
+                'data' => $details,
+                'po_info' => [
+                    'nomor_po' => $purchaseOrder->nomor_po,
+                    'supplier' => $purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : 'N/A',
+                    'tanggal_po' => $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : 'N/A',
+                    'status' => $purchaseOrder->status,
+                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'N/A'
+                ]
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+                'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
     }

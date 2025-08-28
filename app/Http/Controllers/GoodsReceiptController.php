@@ -339,34 +339,35 @@ class GoodsReceiptController extends Controller
                 }
 
                 // Handle PO closing logic based on location
-                $purchaseOrder = $goodsReceipt->purchaseOrder;
-                if ($purchaseOrder) {
-                    // Check if GR is submitted at the same location as PO (Pusat)
-                    if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
-                        // Scenario 1: Supplier → Pusat
-                        // Close PO directly
-                        $purchaseOrder->update([
-                            'status' => PurchaseOrder::STATUS_CLOSED,
-                            'updated_by' => Auth::id(),
-                        ]);
-                        
-                        activity()
-                            ->performedOn($purchaseOrder)
-                            ->log('Purchase Order closed after GR submitted at Pusat');
-                            
-                    } else {
-                        // Scenario 2: Supplier → Cabang
-                        // Set PO to pending confirmation
-                        $purchaseOrder->update([
-                            'status' => 'pending_confirmation',
-                            'updated_by' => Auth::id(),
-                        ]);
-                        
-                        activity()
-                            ->performedOn($purchaseOrder)
-                            ->log('Purchase Order pending confirmation from Cabang');
-                    }
-                }
+                // COMMENTED: PO closing logic moved to Purchase Invoice
+                // $purchaseOrder = $goodsReceipt->purchaseOrder;
+                // if ($purchaseOrder) {
+                //     // Check if GR is submitted at the same location as PO (Pusat)
+                //     if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                //         // Scenario 1: Supplier → Pusat
+                //         // Close PO directly
+                //         $purchaseOrder->update([
+                //             'status' => PurchaseOrder::STATUS_CLOSED,
+                //             'updated_by' => Auth::id(),
+                //         ]);
+                //         
+                //         activity()
+                //             ->performedOn($purchaseOrder)
+                //             ->log('Purchase Order closed after GR submitted at Pusat');
+                //             
+                //     } else {
+                //         // Scenario 2: Supplier → Cabang
+                //         // Set PO to pending confirmation
+                //         $purchaseOrder->update([
+                //             'status' => 'pending_confirmation',
+                //             'updated_by' => Auth::id(),
+                //         ]);
+                //         
+                //         activity()
+                //             ->performedOn($purchaseOrder)
+                //             ->log('Purchase Order pending confirmation from Cabang');
+                //     }
+                // }
 
                 activity()
                     ->performedOn($goodsReceipt)
@@ -381,14 +382,15 @@ class GoodsReceiptController extends Controller
             if ($request->action_type === 'submit') {
                 $message = 'Goods Receipt berhasil dibuat dan disubmit.';
                 
-                // Add message based on PO status
-                if (isset($purchaseOrder)) {
-                    if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
-                        $message .= ' Purchase Order telah ditutup.';
-                    } else {
-                        $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
-                    }
-                }
+                // COMMENTED: PO status message removed - moved to Purchase Invoice
+                // // Add message based on PO status
+                // if (isset($purchaseOrder)) {
+                //     if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+                //         $message .= ' Purchase Order telah ditutup.';
+                //     } else {
+                //         $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
+                //     }
+                // }
             }
 
             return redirect()->route('goods-receipt.show', $goodsReceipt)
@@ -647,34 +649,35 @@ class GoodsReceiptController extends Controller
             }
 
             // Handle PO closing logic based on location
-            $purchaseOrder = $goodsReceipt->purchaseOrder;
-            if ($purchaseOrder) {
-                // Check if GR is submitted at the same location as PO (Pusat)
-                if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
-                    // Scenario 1: Supplier → Pusat
-                    // Close PO directly
-                    $purchaseOrder->update([
-                        'status' => PurchaseOrder::STATUS_CLOSED,
-                        'updated_by' => Auth::id(),
-                    ]);
-                    
-                    activity()
-                        ->performedOn($purchaseOrder)
-                        ->log('Purchase Order closed after GR submitted at Pusat');
-                        
-                } else {
-                    // Scenario 2: Supplier → Cabang
-                    // Set PO to pending confirmation
-                    $purchaseOrder->update([
-                        'status' => 'pending_confirmation',
-                        'updated_by' => Auth::id(),
-                    ]);
-                    
-                    activity()
-                        ->performedOn($purchaseOrder)
-                        ->log('Purchase Order pending confirmation from Cabang');
-                }
-            }
+            // COMMENTED: PO closing logic moved to Purchase Invoice
+            // $purchaseOrder = $goodsReceipt->purchaseOrder;
+            // if ($purchaseOrder) {
+            //     // Check if GR is submitted at the same location as PO (Pusat)
+            //     if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+            //         // Scenario 1: Supplier → Pusat
+            //         // Close PO directly
+            //         $purchaseOrder->update([
+            //             'status' => PurchaseOrder::STATUS_CLOSED,
+            //             'updated_by' => Auth::id(),
+            //         ]);
+            //         
+            //         activity()
+            //             ->performedOn($purchaseOrder)
+            //             ->log('Purchase Order closed after GR submitted at Pusat');
+            //             
+            //     } else {
+            //         // Scenario 2: Supplier → Cabang
+            //         // Set PO to pending confirmation
+            //         $purchaseOrder->update([
+            //             'status' => 'pending_confirmation',
+            //             'updated_by' => Auth::id(),
+            //         ]);
+            //         
+            //         activity()
+            //             ->performedOn($purchaseOrder)
+            //             ->log('Purchase Order pending confirmation from Cabang');
+            //     }
+            // }
 
             DB::commit();
 
@@ -684,14 +687,15 @@ class GoodsReceiptController extends Controller
 
             $message = 'Goods Receipt berhasil disubmit dan inventory telah diupdate.';
             
-            // Add message based on PO status
-            if ($purchaseOrder) {
-                if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
-                    $message .= ' Purchase Order telah ditutup.';
-                } else {
-                    $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
-                }
-            }
+            // COMMENTED: PO status message removed - moved to Purchase Invoice
+            // // Add message based on PO status
+            // if ($purchaseOrder) {
+            //     if ($goodsReceipt->receiving_lokasi_id === $purchaseOrder->lokasi_id) {
+            //         $message .= ' Purchase Order telah ditutup.';
+            //     } else {
+            //         $message .= ' Purchase Order menunggu konfirmasi dari Pusat.';
+            //     }
+            // }
 
             return redirect()->back()
                 ->with('success', $message);

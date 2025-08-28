@@ -25,20 +25,18 @@
                     <label class="form-label">Category</label>
                     <select name="category" class="form-control">
                         <option value="">Semua Category</option>
-                        <option value="urgent" {{ request('category') == 'urgent' ? 'selected' : '' }}>Urgent</option>
-                        <option value="normal" {{ request('category') == 'normal' ? 'selected' : '' }}>Normal</option>
+                        @foreach($categoryData as $value => $label)
+                            <option value="{{ $value }}" {{ request('category') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-control">
                         <option value="">Semua Status</option>
-                        <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-                        <option value="submitted" {{ request('status') == 'submitted' ? 'selected' : '' }}>Submitted</option>
-                        <option value="processed_to_po" {{ request('status') == 'processed_to_po' ? 'selected' : '' }}>Processed to PO</option>
-                        <option value="outstanding_po" {{ request('status') == 'outstanding_po' ? 'selected' : '' }}>Outstanding PO</option>
-                        <option value="closed" {{ request('status') == 'closed' ? 'selected' : '' }}>Closed</option>
-                        <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        @foreach($statusData as $value => $label)
+                            <option value="{{ $value }}" {{ request('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">

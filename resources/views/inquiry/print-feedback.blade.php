@@ -282,6 +282,7 @@
             <thead>
             <tr>
                 <th rowspan="2">NO</th>
+                <th rowspan="2" style="text-align:left;">Part Number</th>
                 <th rowspan="2" style="text-align:left;">Sparepart</th>
                 @foreach($supplierGroup as $idx => $supplier)
                     <th class="supplier-header" colspan="5">{{ $supplier->nama_supplier }}</th>
@@ -312,6 +313,7 @@
                 <tr>
                     @if($brandIndex === 0)
                         <td rowspan="{{ $maxBrands }}">{{ $i+1 }}</td>
+                        <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nomor_part ?? '-' }}</td>
                         <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
                     @endif
                     @foreach($supplierGroup as $supplier)
@@ -321,9 +323,27 @@
                             $fb = $detailFeedbacks->get($brandIndex);
                         @endphp
                         <td>{{ $fb->brand ?? '' }}</td>
-                        <td>{{ $fb->price ?? '' }}</td>
-                        <td>{{ $fb->stock ?? '' }}</td>
-                        <td>{{ $fb->weight ?? '' }}</td>
+                        <td>
+                            @if($fb && $fb->price)
+                                Rp {{ number_format($fb->price, 0, ',', '.') }}
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td>
+                            @if($fb && $fb->stock)
+                                {{ number_format($fb->stock, 0, ',', '.') }}
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td>
+                            @if($fb && $fb->weight)
+                                {{ number_format($fb->weight, 2, ',', '.') }}{{ $fb->satuan ? ' ' . $fb->satuan : '' }}
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td>{{ $fb->location ?? '' }}</td>
                     @endforeach
                 </tr>

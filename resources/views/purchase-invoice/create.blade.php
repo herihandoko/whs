@@ -245,12 +245,54 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
+                                    <label for="nomor_invoice_supplier" class="form-label-enhanced">
+                                        <i data-feather="file-text" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Nomor Invoice Supplier
+                                    </label>
+                                    <input type="text" name="nomor_invoice_supplier" id="nomor_invoice_supplier" class="form-control form-control-enhanced @error('nomor_invoice_supplier') is-invalid @enderror" placeholder="Masukkan nomor invoice dari supplier">
+                                    @error('nomor_invoice_supplier')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
                                         <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Keterangan
                                     </label>
                                     <textarea name="keterangan" id="keterangan" class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" rows="3" placeholder="Tambahkan keterangan jika diperlukan"></textarea>
                                     @error('keterangan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="discount_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Discount Percentage (%)
+                                    </label>
+                                    <input type="number" name="discount_percentage" id="discount_percentage" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" value="0" min="0" max="100" step="0.01" oninput="updateTotals()">
+                                    @error('discount_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="tax_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Tax Percentage (%)
+                                    </label>
+                                    <input type="number" name="tax_percentage" id="tax_percentage" class="form-control form-control-enhanced @error('tax_percentage') is-invalid @enderror" value="11" min="0" max="100" step="0.01" oninput="updateTotals()">
+                                    @error('tax_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -284,9 +326,9 @@
                                         <tr>
                                             <th width="5%">No</th>
                                             <th width="15%">Nomor Part</th>
-                                            <th width="25%">Nama Part</th>
+                                            <th width="20%">Nama Part</th>
                                             <th width="10%">Merek</th>
-                                            <th width="10%">Qty</th>
+                                            <th width="20%">Qty to Invoice</th>
                                             <th width="15%">Unit Price</th>
                                             <th width="15%">Total Price</th>
                                         </tr>
@@ -316,12 +358,12 @@
                                             <td class="text-end"><span id="subtotal">Rp 0</span></td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Tax (11%):</strong></td>
-                                            <td class="text-end"><span id="tax">Rp 0</span></td>
+                                            <td><strong>Discount :</strong></td>
+                                            <td class="text-end"><span id="discount">Rp 0</span></td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Discount:</strong></td>
-                                            <td class="text-end"><span id="discount">Rp 0</span></td>
+                                            <td><strong>Tax :</strong></td>
+                                            <td class="text-end"><span id="tax">Rp 0</span></td>
                                         </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
@@ -335,8 +377,11 @@
 
                     <!-- Form Actions -->
                     <div class="d-flex justify-content-left mt-3">
-                        <button type="submit" class="btn btn-primary btn-enhanced">
-                            <i data-feather="save"></i> Simpan Invoice
+                        <button type="submit" class="btn btn-secondary btn-enhanced me-2" name="action_type" value="save">
+                            <i data-feather="save"></i> Simpan PI
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-enhanced" name="action_type" value="submit">
+                            <i data-feather="send"></i> Submit PI
                         </button>
                     </div>
                 </form>
@@ -400,6 +445,12 @@ $(document).ready(function() {
             $('#invoiceDetailsBody').empty();
             updateTotals();
         }
+    });
+    
+    // Add event listeners for discount and tax percentage
+    $(document).on('input', '#discount_percentage, #tax_percentage', function() {
+        console.log('Discount/Tax input changed:', $(this).val());
+        updateTotals();
     });
     
     // Form submit handler with SweetAlert error handling
@@ -481,7 +532,7 @@ function loadPODetails(poId) {
         method: 'GET',
         success: function(response) {
             if (response.success) {
-                displayPODetails(response.data);
+                displayPODetails(response.po_info);
                 populateInvoiceDetails(response.data);
                 $('#poDetailsSection').show();
             } else {
@@ -504,60 +555,116 @@ function loadPODetails(poId) {
     });
 }
 
-function displayPODetails(po) {
+function displayPODetails(poInfo) {
     let html = `
         <div class="row">
             <div class="col-md-6">
-                <strong>Nomor PO:</strong> ${po.nomor_po}<br>
-                <strong>Supplier:</strong> ${po.supplier ? po.supplier.nama_supplier : 'N/A'}<br>
-                <strong>Tanggal PO:</strong> ${po.tanggal_po ? new Date(po.tanggal_po).toLocaleDateString('id-ID') : 'N/A'}
+                <strong>Nomor PO:</strong> ${poInfo.nomor_po}<br>
+                <strong>Supplier:</strong> ${poInfo.supplier}<br>
+                <strong>Tanggal PO:</strong> ${poInfo.tanggal_po ? new Date(poInfo.tanggal_po).toLocaleDateString('id-ID') : 'N/A'}
             </div>
             <div class="col-md-6">
-                <strong>Delivery Location:</strong> ${po.delivery_location_name || 'N/A'}<br>
-                <strong>Status:</strong> <span class="badge bg-success">${po.status}</span>
+                <strong>Delivery Location:</strong> ${poInfo.delivery_location_name}<br>
+                <strong>Status:</strong> <span class="badge bg-success">${poInfo.status}</span>
             </div>
         </div>
     `;
     $('#poDetailsSection').html(html);
 }
 
-function populateInvoiceDetails(po) {
+function populateInvoiceDetails(details) {
     let html = '';
     let subtotal = 0;
     
-    if (po.details && po.details.length > 0) {
-        po.details.forEach((detail, index) => {
-            const totalPrice = detail.qty_ordered * (detail.unit_price || 0);
+    if (details && details.length > 0) {
+        details.forEach((detail, index) => {
+            // Skip if item is fully invoiced
+            if (!detail.can_be_invoiced) {
+                return;
+            }
+            
+            const maxQty = detail.qty_remaining;
+            const defaultQty = Math.min(maxQty, detail.qty_ordered);
+            const totalPrice = defaultQty * (detail.unit_price || 0);
             subtotal += totalPrice;
             
             html += `
                 <tr>
                     <td>${index + 1}</td>
-                    <td>${detail.sparepart ? detail.sparepart.nomor_part : '-'}</td>
-                    <td>${detail.sparepart ? detail.sparepart.nama_part : '-'}</td>
+                    <td>${detail.nomor_part || '-'}</td>
+                    <td>${detail.nama_part || '-'}</td>
                     <td>${detail.nama_merek || '-'}</td>
-                    <td>${detail.qty_ordered}</td>
-                    <td class="text-end">Rp ${(detail.unit_price || 0).toLocaleString('id-ID')}</td>
-                    <td class="text-end">Rp ${totalPrice.toLocaleString('id-ID')}</td>
+                    <td>
+                        <input type="number" 
+                               class="form-control form-control-sm qty-input" 
+                               name="invoice_items[${index}][qty_invoiced]" 
+                               value="${defaultQty}" 
+                               min="0.01" 
+                               max="${maxQty}" 
+                               step="0.01"
+                               data-purchase-order-detail-id="${detail.id}"
+                               data-unit-price="${detail.unit_price || 0}"
+                               data-index="${index}"
+                               onchange="updateRowTotal(this)">
+                        <small class="text-muted">
+                            Remaining: ${maxQty} | Ordered: ${detail.qty_ordered} | Invoiced: ${detail.qty_invoiced}
+                        </small>
+                        <input type="hidden" name="invoice_items[${index}][purchase_order_detail_id]" value="${detail.id}">
+                    </td>
+                    <td class="text-end">Rp ${parseFloat(detail.unit_price || 0).toLocaleString('id-ID')}</td>
+                    <td class="text-end row-total" data-index="${index}">Rp ${parseFloat(totalPrice).toLocaleString('id-ID')}</td>
                 </tr>
             `;
         });
     } else {
-        html = '<tr><td colspan="7" class="text-center">No details found</td></tr>';
+        html = '<tr><td colspan="7" class="text-center">No items available for invoicing</td></tr>';
     }
     
     $('#invoiceDetailsBody').html(html);
-    updateTotals(subtotal);
+    updateTotals();
 }
 
-function updateTotals(subtotal = 0) {
-    const tax = subtotal * 0.11; // 11% tax
-    const discount = 0; // No discount for now
-    const total = subtotal + tax - discount;
+function updateRowTotal(input) {
+    const qty = parseFloat($(input).val()) || 0;
+    const unitPrice = parseFloat($(input).data('unit-price')) || 0;
+    const index = $(input).data('index');
+    const total = qty * unitPrice;
+    
+    $(`.row-total[data-index="${index}"]`).text('Rp ' + parseFloat(total).toLocaleString('id-ID'));
+    updateTotals();
+}
+
+function updateTotals() {
+    let subtotal = 0;
+    
+    // Calculate subtotal from all row totals
+    $('.row-total').each(function() {
+        const totalText = $(this).text().replace('Rp ', '').replace(/\./g, '');
+        subtotal += parseFloat(totalText) || 0;
+    });
+    
+    // Get discount and tax percentages
+    const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
+    const taxPercentage = parseFloat($('#tax_percentage').val()) || 0;
+    
+    console.log('Subtotal:', subtotal);
+    console.log('Discount Percentage:', discountPercentage);
+    console.log('Tax Percentage:', taxPercentage);
+    
+    // Calculate discount and tax amounts
+    const discountAmount = subtotal * (discountPercentage / 100);
+    const taxAmount = (subtotal - discountAmount) * (taxPercentage / 100);  // Tax dihitung dari (subtotal - discount)
+    const total = subtotal - discountAmount + taxAmount;
+    
+    console.log('Discount Amount:', discountAmount);
+    console.log('Tax Amount:', taxAmount);
+    console.log('Total:', total);
     
     $('#subtotal').text('Rp ' + subtotal.toLocaleString('id-ID'));
-    $('#tax').text('Rp ' + tax.toLocaleString('id-ID'));
-    $('#discount').text('Rp ' + discount.toLocaleString('id-ID'));
+    $('#discount_percentage_display').text(discountPercentage.toFixed(2));
+    $('#discount').text('Rp ' + discountAmount.toLocaleString('id-ID'));
+    $('#tax_percentage_display').text(taxPercentage.toFixed(2));
+    $('#tax').text('Rp ' + taxAmount.toLocaleString('id-ID'));
     $('#total').text('Rp ' + total.toLocaleString('id-ID'));
 }
 </script>

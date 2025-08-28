@@ -652,4 +652,54 @@ class PurchaseOrder extends Model
                $this->hasReceivedGoodsReceipt() &&
                !$this->hasActiveDeliveryOrders();
     }
+
+    /**
+     * Check if PO can be invoiced (has remaining quantities)
+     */
+    public function canBeInvoiced()
+    {
+        return $this->details->some(function($detail) {
+            return $detail->canBeInvoiced();
+        });
+    }
+
+    /**
+     * Check if PO is fully invoiced
+     */
+    public function isFullyInvoiced()
+    {
+        return $this->details->every(function($detail) {
+            return $detail->isFullyInvoiced();
+        });
+    }
+
+    /**
+     * Check if PO is partially invoiced
+     */
+    public function isPartiallyInvoiced()
+    {
+        return $this->details->some(function($detail) {
+            return $detail->isPartiallyInvoiced();
+        });
+    }
+
+    /**
+     * Get total remaining quantity that can be invoiced
+     */
+    public function getTotalRemainingQuantity()
+    {
+        return $this->details->sum(function($detail) {
+            return $detail->remaining_quantity;
+        });
+    }
+
+    /**
+     * Get total invoiced quantity
+     */
+    public function getTotalInvoicedQuantity()
+    {
+        return $this->details->sum(function($detail) {
+            return $detail->invoiced_quantity;
+        });
+    }
 } 
