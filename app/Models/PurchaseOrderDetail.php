@@ -56,6 +56,29 @@ class PurchaseOrderDetail extends Model
         return $this->belongsTo(Sparepart::class, 'sparepart_id');
     }
 
+    public function satuan()
+    {
+        return $this->belongsTo(MasterSatuan::class, 'satuan_id');
+    }
+
+    /**
+     * Get kode satuan from nama_satuan
+     */
+    public function getKodeSatuanAttribute()
+    {
+        if (!$this->nama_satuan) {
+            return '-';
+        }
+        
+        // Use cache to avoid repeated database queries
+        $cacheKey = 'satuan_kode_' . md5($this->nama_satuan);
+        
+        return cache()->remember($cacheKey, 3600, function () {
+            $satuan = \App\Models\MasterSatuan::where('nama_satuan', $this->nama_satuan)->first();
+            return $satuan ? $satuan->kode_satuan : $this->nama_satuan;
+        });
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
