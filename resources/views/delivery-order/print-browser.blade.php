@@ -213,17 +213,9 @@
                 <td width="2%">:</td>
                 <td width="33%">
                     {{ $deliveryOrder->lokasi ? $deliveryOrder->lokasi->lokasi_nama : '-' }}</td>
-                <td width="15%">SUPPLIER</td>
+                <td width="15%">SOURCE</td>
                 <td width="2%">:</td>
-                <td width="33%">{{ $deliveryOrder->supplier_name ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>DATE</td>
-                <td>:</td>
-                <td>{{ $deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($deliveryOrder->tanggal_do)->format('d M Y') : '-' }}</td>
-                <td>SOURCE</td>
-                <td>:</td>
-                <td>
+                <td width="33%">
                     @if($deliveryOrder->order_list_id)
                         Order List ({{ $deliveryOrder->orderList->nomor_ol ?? 'N/A' }})
                     @elseif($deliveryOrder->purchase_order_id)
@@ -236,37 +228,47 @@
                 </td>
             </tr>
             <tr>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>DATE</td>
+                <td>:</td>
+                <td>{{ $deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($deliveryOrder->tanggal_do)->format('d M Y') : '-' }}</td>
                 <td>PO NUMBER</td>
                 <td>:</td>
-                <td>{{ $deliveryOrder->purchaseOrder ? $deliveryOrder->purchaseOrder->nomor_po : '-' }}</td>
+                <td>
+                    {{ $deliveryOrder->purchaseOrder ? $deliveryOrder->purchaseOrder->nomor_po : '-' }}
+                </td>
             </tr>
             <tr>
                 <td>ATTN</td>
                 <td>:</td>
                 <td>{{ $deliveryOrder->creator ? $deliveryOrder->creator->name : '-' }}</td>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>PRIORITY</td>
+                <td>:</td>
+                <td>{{ ucfirst($deliveryOrder->priority ?? '-') }}</td>
             </tr>
             <tr>
                 <td></td>
                 <td></td>
                 <td></td>
-                <td>PRIORITY</td>
-                <td>:</td>
-                <td>{{ ucfirst($deliveryOrder->priority ?? '-') }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
             </tr>
             @if($deliveryOrder->jalur_pengiriman)
             <tr>
                 <td>SHIPPING</td>
                 <td>:</td>
                 <td>{{ \App\Models\DeliveryOrder::getJalurPengirimanLabels()[$deliveryOrder->jalur_pengiriman] ?? $deliveryOrder->jalur_pengiriman }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
                 <td>COURIER</td>
                 <td>:</td>
                 <td>{{ $deliveryOrder->jasa_pengiriman ?? '-' }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
             </tr>
             @endif
         </table>
