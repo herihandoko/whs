@@ -267,7 +267,6 @@ class DeliveryOrder extends Model
     public static function generateDONumber()
     {
         $year = date('y');
-        $month = date('m');
         $currentUser = auth()->user();
         
         // Get user's location initial
@@ -279,14 +278,22 @@ class DeliveryOrder extends Model
             }
         }
         
+        // Get last DO for current year and location (RESET PER TAHUN)
         $lastDO = self::whereYear('created_at', date('Y'))
-                      ->whereMonth('created_at', date('m'))
+                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
         
-        $sequence = $lastDO ? intval(substr($lastDO->nomor_do, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastDO) {
+            // Extract sequence number from existing DO number
+            $parts = explode('/', $lastDO->nomor_do);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/DO-%s/%s/%s', $sequence, $lokasiInitial, $month, $year);
+        return sprintf('%04d/DO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Check if DO can be submitted

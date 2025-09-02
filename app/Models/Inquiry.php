@@ -45,7 +45,6 @@ class Inquiry extends Model
     public static function generateNomorInquiry()
     {
         $year = date('y');
-        $month = date('m');
         $currentUser = auth()->user();
         
         // Get user's location initial
@@ -57,7 +56,7 @@ class Inquiry extends Model
             }
         }
         
-        // Get last Inquiry for current year and location
+        // Get last Inquiry for current year and location (RESET PER TAHUN)
         $lastInquiry = self::whereYear('created_at', date('Y'))
                            ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                            ->orderBy('id', 'desc')
@@ -72,6 +71,6 @@ class Inquiry extends Model
             }
         }
         
-        return sprintf('%04d/INQ-%s/%s/%s', $sequence, $lokasiInitial, $month, $year);
+        return sprintf('%04d/INQ-%s/%s', $sequence, $lokasiInitial, $year);
     }
 }

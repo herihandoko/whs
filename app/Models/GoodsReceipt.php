@@ -196,7 +196,6 @@ class GoodsReceipt extends Model
     public static function generateGRNumber()
     {
         $year = date('y');
-        $month = date('m');
         $currentUser = auth()->user();
         
         // Get user's location initial
@@ -208,14 +207,22 @@ class GoodsReceipt extends Model
             }
         }
         
+        // Get last GR for current year and location (RESET PER TAHUN)
         $lastGR = self::whereYear('created_at', date('Y'))
-                      ->whereMonth('created_at', date('m'))
+                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
         
-        $sequence = $lastGR ? intval(substr($lastGR->nomor_gr, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastGR && $lastGR->nomor_gr) {
+            // Extract sequence number from existing GR number
+            $parts = explode('/', $lastGR->nomor_gr);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/GR-%s/%s/%s', $sequence, $lokasiInitial, $month, $year);
+        return sprintf('%04d/GR-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Check if GR can be submitted
