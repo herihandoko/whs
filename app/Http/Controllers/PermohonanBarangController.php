@@ -493,7 +493,11 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::findOrFail($id);
 
-        if (!Auth::user()->can('acknowledge_work_order') || Auth::user()->id_lokasi != $permohonan->lokasi_id) {
+        // if (!Auth::user()->can('acknowledge_work_order') || Auth::user()->id_lokasi != $permohonan->lokasi_id) {
+        //     return back()->with('error', 'Anda tidak memiliki hak untuk mengakui Work Order ini!');
+        // }
+
+        if (!Auth::user()->can('acknowledge_work_order')) {
             return back()->with('error', 'Anda tidak memiliki hak untuk mengakui Work Order ini!');
         }
 
@@ -524,7 +528,10 @@ class PermohonanBarangController extends Controller
     {
         $permohonan = PermohonanBarang::findOrFail($id);
 
-        if (!Auth::user()->can('approve_work_order') || Auth::user()->id_lokasi != $permohonan->lokasi_id) {
+        // if (!Auth::user()->can('approve_work_order') || Auth::user()->id_lokasi != $permohonan->lokasi_id) {
+        //     return back()->with('error', 'Anda tidak memiliki hak untuk approve Work Order ini!');
+        // }
+        if (!Auth::user()->can('approve_work_order')) {
             return back()->with('error', 'Anda tidak memiliki hak untuk approve Work Order ini!');
         }
 
