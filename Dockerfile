@@ -19,8 +19,10 @@ COPY . .
 RUN composer install --no-dev --prefer-dist \
     && npm install \
     && npm run build \
-    && php artisan config:clear \
-    && php artisan cache:clear \
+    # && php artisan config:clear \
+    # && php artisan cache:clear \
+    && php artisan optimize:clear \
+    && php artisan storage:link \
     && php artisan key:generate
 
 # === Deploy stage
