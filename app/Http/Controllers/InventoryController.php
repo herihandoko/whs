@@ -29,7 +29,7 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Inventory::with(['sparepart.jenisBarang', 'lokasi']);
+        $query = Inventory::with(['sparepart.jenisBarang', 'lokasi', 'sparepart.interchanges']);
 
         // Apply location-based filtering using service
         $this->locationService->applyLocationFilter($query, 'lokasi_id');
