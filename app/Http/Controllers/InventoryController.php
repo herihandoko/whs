@@ -31,8 +31,8 @@ class InventoryController extends Controller
         $user = Auth::user();
         $query = Inventory::with(['sparepart.jenisBarang', 'lokasi', 'sparepart.interchanges']);
 
-        // If user is not HO (head office), filter by their location
-        if (!$user->roles->where('name', 'ho')->count()) {
+        // If user is not HO or super-admin, filter by their location
+        if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $user->id_lokasi);
         }
 
@@ -60,8 +60,8 @@ class InventoryController extends Controller
             }
         }
 
-        // Apply specific location filter (only for HO users)
-        if ($request->filled('lokasi_id') && $user->roles->where('name', 'ho')->count()) {
+        // Apply specific location filter (only for HO or super-admin users)
+        if ($request->filled('lokasi_id') && $user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $request->lokasi_id);
         }
 
@@ -74,8 +74,8 @@ class InventoryController extends Controller
 
         $inventories = $query->orderBy('updated_at', 'desc')->paginate(15);
 
-        // Get locations for filter dropdown (all for HO, only user's location for site)
-        if ($user->roles->where('name', 'ho')->count()) {
+        // Get locations for filter dropdown (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
         } else {
             $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
@@ -97,8 +97,8 @@ class InventoryController extends Controller
         // Get spareparts (now global)
         $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
-        // Get locations (all for HO, only user's location for site)
-        if ($user->roles->where('name', 'ho')->count()) {
+        // Get locations (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
         } else {
             $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();

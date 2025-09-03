@@ -33,8 +33,8 @@ class StockOpnameController extends Controller
         $user = Auth::user();
         $query = StockOpname::with(['lokasi', 'creator', 'approver']);
 
-        // If user is not HO (head office), filter by their location
-        if (!$user->roles->where('name', 'ho')->count()) {
+        // If user is not HO or super-admin, filter by their location
+        if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $user->id_lokasi);
         }
 
@@ -65,15 +65,15 @@ class StockOpnameController extends Controller
             $query->where('tanggal_opname', '<=', $request->date_to);
         }
 
-        // Apply specific location filter (only for HO users)
-        if ($request->filled('lokasi_id_hidden') && $user->roles->where('name', 'ho')->count()) {
+        // Apply specific location filter (only for HO or super-admin users)
+        if ($request->filled('lokasi_id_hidden') && $user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $request->lokasi_id_hidden);
         }
 
         $stockOpnames = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        // Get locations for filter dropdown (all for HO, only user's location for site)
-        if ($user->roles->where('name', 'ho')->count()) {
+        // Get locations for filter dropdown (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
         } else {
             $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
@@ -89,8 +89,8 @@ class StockOpnameController extends Controller
     {
         $user = Auth::user();
 
-        // Get locations (all for HO, only user's location for site)
-        if ($user->roles->where('name', 'ho')->count()) {
+        // Get locations (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
         } else {
             $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();

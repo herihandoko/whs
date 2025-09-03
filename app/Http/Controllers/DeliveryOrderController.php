@@ -45,8 +45,8 @@ class DeliveryOrderController extends Controller
         $query = DeliveryOrder::with(['purchaseOrder', 'supplier', 'creator', 'lokasi'])
             ->withCount('details');
 
-        // If user is not HO (head office), filter by their location
-        if (!$currentUser->roles->where('name', 'ho')->count()) {
+        // If user is not HO or super-admin, filter by their location
+        if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where(function($q) use ($currentUser) {
                 $q->where('sending_lokasi_id', $currentUser->id_lokasi)
                   ->orWhere('receiving_lokasi_id', $currentUser->id_lokasi);

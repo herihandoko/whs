@@ -45,8 +45,8 @@ class PermohonanBarangController extends Controller
         $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
             ->withCount('details');
             
-        // If user is not HO (head office), filter by their location
-        if (!$currentUser->roles->where('name', 'ho')->count()) {
+        // If user is not HO or super-admin, filter by their location
+        if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
         }
 
@@ -127,8 +127,8 @@ class PermohonanBarangController extends Controller
 
         $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi']);
             
-        // If user is not HO (head office), filter by their location
-        if (!$currentUser->roles->where('name', 'ho')->count()) {
+        // If user is not HO or super-admin, filter by their location
+        if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $permohonan->byLokasi(); // Filter by current user's location
         }
         
