@@ -108,7 +108,7 @@ class GoodsReceiptController extends Controller
             });
 
         // Get DOs that can be used for GR creation (approved and delivered DOs)
-        $deliveryOrders = DeliveryOrder::whereIn('status', [DeliveryOrder::STATUS_APPROVED, DeliveryOrder::STATUS_DELIVERED])
+        $deliveryOrders = DeliveryOrder::whereIn('status', [DeliveryOrder::STATUS_APPROVED, DeliveryOrder::STATUS_DELIVERED, DeliveryOrder::STATUS_SUBMITTED])
             ->whereDoesntHave('goodsReceipts')
             ->where(function($query) {
                 $query->where('receiving_lokasi_id', Auth::user()->id_lokasi) // Same location

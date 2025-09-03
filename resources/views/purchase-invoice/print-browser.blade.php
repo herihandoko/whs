@@ -4,6 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    $title = 'PURCHASE INVOICE';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -192,27 +193,7 @@
             <button class="btn-pdf" onclick="window.open('{{ route('purchase-invoice.print', $purchaseInvoice->id) }}', '_blank')">Cetak PDF</button>
         </div>
         
-        <table class="header">
-            <tr>
-                <td class="logo">
-                    <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                </td>
-                <td class="title">
-                    <strong>PURCHASE INVOICE</strong><br>
-                    <span style="font-size: 12px;">{{ $purchaseInvoice->nomor_invoice }}</span>
-                </td>
-                <td class="info">
-                    <div class="info-row">
-                        <strong>Tanggal Invoice:</strong><br>
-                        {{ formatDate($purchaseInvoice->tanggal_invoice) }}
-                    </div>
-                    <div class="info-row">
-                        <strong>Status:</strong><br>
-                        {{ strtoupper($purchaseInvoice->status) }}
-                    </div>
-                </td>
-            </tr>
-        </table>
+        @include('partial.header-print')
 
         <br>
 

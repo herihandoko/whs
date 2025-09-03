@@ -404,15 +404,33 @@ class PurchaseOrder extends Model
     public static function generatePONumber()
     {
         $year = date('y');
-        $month = date('m');
+        $currentUser = auth()->user();
+        
+        // Get user's location initial
+        $lokasiInitial = 'ADG'; // Default fallback
+        if ($currentUser && $currentUser->id_lokasi) {
+            $lokasi = MasterDataLokasi::find($currentUser->id_lokasi);
+            if ($lokasi && $lokasi->lokasi_initial) {
+                $lokasiInitial = $lokasi->lokasi_initial;
+            }
+        }
+        
+        // Get last PO for current year and location (RESET PER TAHUN)
         $lastPO = self::whereYear('created_at', date('Y'))
-                      ->whereMonth('created_at', date('m'))
+                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
         
-        $sequence = $lastPO ? intval(substr($lastPO->nomor_po, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastPO) {
+            // Extract sequence number from existing PO number
+            $parts = explode('/', $lastPO->nomor_po);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/PO-ADG/%s/%s', $sequence, $month, $year);
+        return sprintf('%04d/PO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Check if PO can be submitted

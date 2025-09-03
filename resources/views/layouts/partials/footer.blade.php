@@ -4,7 +4,7 @@
         <span class="float-md-start d-block d-md-inline-block mt-25">
             COPYRIGHT &copy; {{ date('Y') }}
             <a class="ms-25" href="javascript:void(0)">WMS</a>
-            <span class="d-none d-sm-inline-block">, All rights Reserved</span>
+            <span class="d-none d-sm-inline-block">, All rights Reserved. Version {{ config_app('app_version', '1.0.0') }}</span>
         </span>
     </p>
 </footer>

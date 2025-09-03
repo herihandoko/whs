@@ -7,6 +7,7 @@
     // Prepare supplier groups for pagination
     $suppliersPerPage = 3;
     $supplierGroups = $suppliers->chunk($suppliersPerPage);
+    $title = 'INQUIRY FEEDBACK';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -190,26 +191,7 @@
         <button class="btn-back" onclick="window.location.href='{{ route('inquiry.index') }}'">Kembali</button>
         <button class="btn-print" onclick="window.print()">Print</button>
     </div>
-    <table class="header">
-        <tr>
-            <td class="logo">
-                <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-            </td>
-            <td class="title">
-                INQUIRY FEEDBACK
-            </td>
-            <td class="info">
-                <div class="info-row"><strong>FORM-INQ-RP</strong></div>
-                <div class="info-row">NO. REVISI FORM: 1</div>
-                <div class="info-row">TANGGAL:
-                    {{ $inquiry->created_at ? $inquiry->created_at->format('d M Y') : '-' }}</div>
-                <div class="info-row">HALAMAN: 1 dari {{ $supplierGroups->count() }}</div>
-            </td>
-            <td class="icon">
-                <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon" height="72">
-            </td>
-        </tr>
-    </table>
+    @include('partial.header-print')
     <br>
     <table class="info-table">
         <tr>
