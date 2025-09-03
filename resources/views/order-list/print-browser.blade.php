@@ -4,6 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    $title = 'ORDER LIST';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -186,26 +187,7 @@
             <button class="btn-pdf" onclick="window.open('{{ route('order-list.print', $orderList->id) }}', '_blank')">Cetak PDF</button>
         </div>
         
-        <table class="header">
-            <tr>
-                <td class="logo">
-                    <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                </td>
-                <td class="title">
-                    ORDER LIST
-                </td>
-                <td class="info">
-                    <div class="info-row"><strong>FORM-OL-RP</strong></div>
-                    <div class="info-row">NO. REVISI FORM: {{ $orderList->revisi_form ?? '1' }}</div>
-                    <div class="info-row">TANGGAL:
-                        {{ $orderList->created_at ? $orderList->created_at->format('d M Y') : '-' }}</div>
-                </td>
-                <td class="icon">
-                    <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon"
-                        height="72">
-                </td>
-            </tr>
-        </table>
+        @include('partial.header-print')
         <br>
         <table class="info-table">
             <tr>

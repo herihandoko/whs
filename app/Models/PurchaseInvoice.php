@@ -255,7 +255,6 @@ class PurchaseInvoice extends Model
     public static function generateInvoiceNumber()
     {
         $year = date('y');
-        $month = date('m');
         $currentUser = auth()->user();
         
         // Get user's location initial
@@ -267,14 +266,22 @@ class PurchaseInvoice extends Model
             }
         }
         
+        // Get last Invoice for current year and location (RESET PER TAHUN)
         $lastInvoice = self::whereYear('created_at', date('Y'))
-                           ->whereMonth('created_at', date('m'))
+                           ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                            ->orderBy('id', 'desc')
                            ->first();
         
-        $sequence = $lastInvoice ? intval(substr($lastInvoice->nomor_invoice, 0, 4)) + 1 : 1;
+        $sequence = 1;
+        if ($lastInvoice && $lastInvoice->nomor_invoice) {
+            // Extract sequence number from existing Invoice number
+            $parts = explode('/', $lastInvoice->nomor_invoice);
+            if (count($parts) >= 1) {
+                $sequence = intval($parts[0]) + 1;
+            }
+        }
         
-        return sprintf('%04d/INV-%s/%s/%s', $sequence, $lokasiInitial, $month, $year);
+        return sprintf('%04d/INV-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
     // Check if invoice can be submitted

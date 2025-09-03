@@ -33,7 +33,7 @@ class StockOutController extends Controller
             }
         }
         
-        // Get last GI for current year and location
+        // Get last GI for current year and location (RESET PER TAHUN)
         $lastGI = StockOut::whereYear('created_at', date('Y'))
                           ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                           ->orderBy('id', 'desc')
@@ -48,21 +48,10 @@ class StockOutController extends Controller
             }
         }
         
-        return sprintf('%04d/GI-%s/%s/%s', $sequence, $lokasiInitial, $this->getRomanMonth(), $year);
+        return sprintf('%04d/GI-%s/%s', $sequence, $lokasiInitial, $year);
     }
     
-    /**
-     * Get current month in Roman numerals
-     */
-    private function getRomanMonth()
-    {
-        $month = date('n');
-        $romans = [
-            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
-            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
-        ];
-        return $romans[$month] ?? 'I';
-    }
+
 
     /**
      * Display a listing of the resource.

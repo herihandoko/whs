@@ -4,6 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    $title = 'INQUIRY';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -143,26 +144,7 @@
 <body>
     @foreach($inquiry->suppliers as $supplierIndex => $supplier)
         <div class="supplier-page">
-            <table class="header">
-                <tr>
-                    <td class="logo">
-                        <img src="{{ base_path('public/app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                    </td>
-                    <td class="title">
-                        INQUIRY
-                    </td>
-                    <td class="info">
-                        <div class="info-row"><strong>FORM-INQ-RP</strong></div>
-                        <div class="info-row">NO. REVISI FORM: 1</div>
-                        <div class="info-row">TANGGAL:
-                            {{ $inquiry->created_at ? $inquiry->created_at->format('d M Y') : '-' }}</div>
-                    </td>
-                    <td class="icon">
-                        <img src="{{ base_path('public/app-assets/images/logo/logo-safety.png') }}" alt="Icon"
-                            height="72">
-                    </td>
-                </tr>
-            </table>
+            @include('partial.header-print')
             <br>
 
             <!-- Supplier Highlight -->

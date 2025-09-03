@@ -5,6 +5,42 @@
 @push('css')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<style>
+    .interchange-info {
+        max-width: 150px;
+    }
+    
+    .interchange-info .badge {
+        font-size: 0.7rem;
+        cursor: help;
+        margin-bottom: 0.25rem;
+    }
+    
+    .interchange-info .badge:hover {
+        opacity: 0.8;
+    }
+    
+    .table th, .table td {
+        vertical-align: middle;
+    }
+    
+    /* Responsive table */
+    @media (max-width: 768px) {
+        .table-responsive {
+            font-size: 0.875rem;
+        }
+        
+        .interchange-info .badge {
+            font-size: 0.65rem;
+            margin-bottom: 0.2rem;
+        }
+        
+        .interchange-info {
+            max-width: 120px;
+        }
+    }
+</style>
 @endpush
 
 @section('content')
@@ -54,6 +90,7 @@
                                 <th>No</th>
                                 <th>Nomor Part</th>
                                 <th>Nama Part</th>
+                                <th>Interchange/Substitute</th>
                                 <th>Jenis Barang</th>
                                 <th>Lokasi</th>
                                 <th>Quantity</th>
@@ -70,6 +107,22 @@
                                 <td>{{ $loop->iteration + $inventories->firstItem() - 1 }}</td>
                                 <td>{{ $inventory->sparepart->nomor_part }}</td>
                                 <td>{{ $inventory->sparepart->nama_part }}</td>
+                                <td>
+                                    @if($inventory->sparepart->interchanges && $inventory->sparepart->interchanges->count() > 0)
+                                        <div class="interchange-info">
+                                            @foreach($inventory->sparepart->interchanges as $interchange)
+                                                <span class="badge bg-info text-dark me-1 mb-1" title="{{ $interchange->nama_part }}">
+                                                    {{ $interchange->nomor_part }}
+                                                </span>
+                                            @endforeach
+                                            <small class="text-muted d-block mt-1">
+                                                {{ $inventory->sparepart->interchanges->count() }} interchange available
+                                            </small>
+                                        </div>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td>{{ $inventory->sparepart->jenisBarang->nama_jenis ?? '-' }}</td>
                                 <td>{{ $inventory->lokasi->lokasi_nama }}</td>
                                 <td>
@@ -119,7 +172,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="11" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -133,3 +186,44 @@
     </div>
 </div>
 @endsection
+
+@push('js')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Initialize tooltips for interchange badges
+    $('[data-bs-toggle="tooltip"]').tooltip();
+    
+    // Add click event to interchange badges to show details
+    $('.interchange-info .badge').on('click', function() {
+        const partNumber = $(this).text();
+        const partName = $(this).attr('title');
+        
+        // Show modal or alert with interchange details
+        Swal.fire({
+            title: 'Interchange Detail',
+            html: `
+                <div class="text-start">
+                    <p><strong>Part Number:</strong> ${partNumber}</p>
+                    <p><strong>Part Name:</strong> ${partName}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-success">Available as Substitute</span></p>
+                </div>
+            `,
+            icon: 'info',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#3085d6'
+        });
+    });
+    
+    // Add hover effect for interchange badges
+    $('.interchange-info .badge').hover(
+        function() {
+            $(this).css('transform', 'scale(1.05)');
+        },
+        function() {
+            $(this).css('transform', 'scale(1)');
+        }
+    );
+});
+</script>
+@endpush

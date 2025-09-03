@@ -264,6 +264,41 @@
         .right-align {
             text-align: right;
         }
+
+        .biaya-tambahan-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .biaya-tambahan-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .biaya-tambahan-table th {
+            background: #e0e0e0;
+            padding: 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+        }
+
+        .biaya-tambahan-table td {
+            padding: 8px;
+            border: 1px solid #ccc;
+            font-size: 11px;
+        }
+
+        .biaya-tambahan-total {
+            font-weight: bold;
+            border-top: 2px solid #333;
+            background: #f0f0f0;
+        }
     </style>
 </head>
 <body>
@@ -285,7 +320,7 @@
             <!-- Header Section -->
             <div class="header">
                 <div class="logo">
-                    <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
+                    <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="100">
                 </div>
                 <div class="company-info">
                     <div class="company-name">PT. RUNA PERSADA</div>
@@ -318,9 +353,9 @@
                         <th style="width: 5%;">NO</th>
                         <th style="width: 8%;">QTY</th>
                         <th style="width: 8%;">SAT</th>
-                        <th style="width: 50%;">PRODUCT / SPECIFICATION</th>
-                        <th style="width: 15%;">UNIT PRICE</th>
-                        <th style="width: 15%;">TOTAL</th>
+                        <th style="width: 44%;">PRODUCT / SPECIFICATION</th>
+                        <th style="width: 18%;">UNIT PRICE</th>
+                        <th style="width: 17%;">TOTAL</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -334,7 +369,7 @@
                     <tr>
                         <td>{{ $index + 1 }}</td>
                         <td>{{ number_format($detail->qty_ordered) }}</td>
-                        <td>{{ $detail->nama_satuan }}</td>
+                        <td>{{ $detail->kode_satuan }}</td>
                         <td>
                             <strong>{{ $detail->sparepart->nomor_part ?? '-' }}</strong><br>
                             {{ $detail->sparepart->nama_part ?? '-' }}
@@ -361,13 +396,52 @@
                         <td class="total-label"><strong>TOTAL</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                     </tr>
+                    
+                    <!-- Discount Row -->
+                    @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>DISCOUNT</strong></td>
+                        <td class="right-align"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
+                    </tr>
+                    @endif
+                    
+                    <!-- Subtotal After Discount Row -->
+                    @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    </tr>
+                    @endif
+                    
+                    <!-- PPN Row -->
                     @if($purchaseOrder->ppn_percentage > 0)
                     <tr>
                         <td colspan="4"></td>
-                        <td class="total-label"><strong>PPN</strong></td>
+                        <td class="total-label"><strong>PPN ({{ $purchaseOrder->ppn_percentage }}%)</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                     </tr>
                     @endif
+                    
+                    <!-- PPH Row -->
+                    @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>PPH ({{ $purchaseOrder->pph23_percentage }}%)</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
+                    </tr>
+                    @endif
+                    
+                    <!-- Biaya Tambahan Row -->
+                    @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
+                    <tr>
+                        <td colspan="4"></td>
+                        <td class="total-label"><strong>BIAYA TAMBAHAN</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
+                    </tr>
+                    @endif
+                    
                     <tr class="grand-total">
                         <td colspan="4"></td>
                         <td class="total-label"><strong>GRAND TOTAL</strong></td>
@@ -375,6 +449,40 @@
                     </tr>
                 </tbody>
             </table>
+
+            <!-- Biaya Tambahan Section -->
+            @if($purchaseOrder->biayaTambahan->count() > 0)
+            <div class="biaya-tambahan-section" style="margin-bottom: 10px;">
+                <h4>RINCIAN BIAYA TAMBAHAN</h4>
+                <table class="biaya-tambahan-table">
+                    <thead>
+                        <tr>
+                            <th width="10%">No</th>
+                            <th width="40%">Jenis Biaya</th>
+                            <th width="25%">Nominal</th>
+                            <th width="25%">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($purchaseOrder->biayaTambahan as $index => $biaya)
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $biaya->nama_biaya }}</td>
+                            <td class="right-align">{{ formatCurrency($biaya->nominal) }}</td>
+                            <td>{{ $biaya->keterangan ?: '-' }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr class="biaya-tambahan-total">
+                            <td colspan="2" class="total-label"><strong>TOTAL BIAYA TAMBAHAN:</strong></td>
+                            <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal')) }}</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            @endif
 
             <!-- Invoice Section -->
             <div class="invoice-section">

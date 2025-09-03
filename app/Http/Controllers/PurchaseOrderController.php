@@ -442,7 +442,7 @@ class PurchaseOrderController extends Controller
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
 
             // Calculate PPN
-            $ppnAmount = ($subtotalAfterDiscount * (11/12) * $ppnPercentage) / 100;
+            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
 
             // Calculate PPH23
             $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;
@@ -892,7 +892,7 @@ class PurchaseOrderController extends Controller
             $subtotalAfterDiscount = max(0, $subtotal - $totalDiscount);
 
             // Calculate PPN
-            $ppnAmount = ($subtotalAfterDiscount * (11/12) * $ppnPercentage) / 100;
+            $ppnAmount = ($subtotalAfterDiscount * $ppnPercentage) / 100;
 
             // Calculate PPH23
             $pph23Amount = ($subtotalAfterDiscount * $pph23Percentage) / 100;

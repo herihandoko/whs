@@ -4,6 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    $title = 'STOCK OPNAME';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -199,26 +200,7 @@
             </a>
         </div>
 
-        <table class="header">
-            <tr>
-                <td class="logo">
-                    <img src="{{ asset('app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-                </td>
-                <td class="title">
-                    STOCK OPNAME
-                </td>
-                <td class="info">
-                    <div class="info-row"><strong>FORM-SO-RP</strong></div>
-                    <div class="info-row">NO. REVISI FORM: 1</div>
-                    <div class="info-row">TANGGAL:
-                        {{ $stockOpname->created_at ? $stockOpname->created_at->format('d M Y') : '-' }}</div>
-                </td>
-                <td class="icon">
-                    <img src="{{ asset('app-assets/images/logo/logo-safety.png') }}" alt="Icon"
-                        height="72">
-                </td>
-            </tr>
-        </table>
+        @include('partial.header-print')
         <br>
         <table class="info-table">
             <tr>

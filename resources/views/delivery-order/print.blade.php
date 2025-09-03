@@ -4,6 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
+    $title = 'DELIVERY ORDER';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -128,26 +129,7 @@
 </head>
 
 <body>
-    <table class="header">
-        <tr>
-            <td class="logo">
-                <img src="{{ base_path('public/app-assets/images/logo/logo-runa.png') }}" alt="Runa Logo" height="72">
-            </td>
-            <td class="title">
-                DELIVERY ORDER
-            </td>
-            <td class="info">
-                <div class="info-row"><strong>FORM-DO-RP</strong></div>
-                <div class="info-row">NO. REVISI FORM: 1</div>
-                <div class="info-row">TANGGAL:
-                    {{ $deliveryOrder->created_at ? $deliveryOrder->created_at->format('d M Y') : '-' }}</div>
-            </td>
-            <td class="icon">
-                <img src="{{ base_path('public/app-assets/images/logo/logo-safety.png') }}" alt="Icon"
-                    height="72">
-            </td>
-        </tr>
-    </table>
+    @include('partial.header-pdf')
     <br>
     <table class="info-table">
         <tr>
@@ -155,17 +137,9 @@
             <td width="2%">:</td>
             <td width="33%">
                 {{ $deliveryOrder->lokasi ? $deliveryOrder->lokasi->lokasi_nama : '-' }}</td>
-            <td width="15%">SUPPLIER</td>
+            <td width="15%">SOURCE</td>
             <td width="2%">:</td>
-            <td width="33%">{{ $deliveryOrder->supplier_name ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>DATE</td>
-            <td>:</td>
-            <td>{{ $deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($deliveryOrder->tanggal_do)->format('d M Y') : '-' }}</td>
-            <td>SOURCE</td>
-            <td>:</td>
-            <td>
+            <td width="33%">
                 @if($deliveryOrder->order_list_id)
                     Order List ({{ $deliveryOrder->orderList->nomor_ol ?? 'N/A' }})
                 @elseif($deliveryOrder->purchase_order_id)
@@ -178,9 +152,9 @@
             </td>
         </tr>
         <tr>
-            <td></td>
-            <td></td>
-            <td></td>
+            <td>DATE</td>
+            <td>:</td>
+            <td>{{ $deliveryOrder->tanggal_do ? \Carbon\Carbon::parse($deliveryOrder->tanggal_do)->format('d M Y') : '-' }}</td>
             <td>PO NUMBER</td>
             <td>:</td>
             <td>{{ $deliveryOrder->purchaseOrder ? $deliveryOrder->purchaseOrder->nomor_po : '-' }}</td>
@@ -189,14 +163,6 @@
             <td>ATTN</td>
             <td>:</td>
             <td>{{ $deliveryOrder->creator ? $deliveryOrder->creator->name : '-' }}</td>
-            <td></td>
-            <td></td>
-            <td></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td></td>
-            <td></td>
             <td>PRIORITY</td>
             <td>:</td>
             <td>{{ ucfirst($deliveryOrder->priority ?? '-') }}</td>
@@ -206,9 +172,17 @@
             <td>SHIPPING</td>
             <td>:</td>
             <td>{{ \App\Models\DeliveryOrder::getJalurPengirimanLabels()[$deliveryOrder->jalur_pengiriman] ?? $deliveryOrder->jalur_pengiriman }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
             <td>COURIER</td>
             <td>:</td>
             <td>{{ $deliveryOrder->jasa_pengiriman ?? '-' }}</td>
+            <td></td>
+            <td></td>
+            <td></td>
         </tr>
         @endif
     </table>
