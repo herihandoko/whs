@@ -289,6 +289,11 @@ class OrderListController extends Controller
             });
         }
 
+        // Apply jenis barang filter
+        if ($request->filled('jenis_barang')) {
+            $query->where('jenis_barang', $request->jenis_barang);
+        }
+
         $orderLists = $query->orderBy('created_at', 'desc')->paginate(25);
 
         // Get units for filter autocomplete
@@ -317,7 +322,14 @@ class OrderListController extends Controller
             })
             ->toArray();
 
-        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'statusData', 'categoryData'));
+        // Get actual jenis barang data from database
+        $jenisBarangData = OrderList::select('jenis_barang')
+            ->distinct()
+            ->whereNotNull('jenis_barang')
+            ->pluck('jenis_barang')
+            ->toArray();
+
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'statusData', 'categoryData', 'jenisBarangData'));
     }
 
     /**
@@ -396,6 +408,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
+                'jenis_barang' => $request->jenis_barang,
                 'status' => $status,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
@@ -577,6 +590,7 @@ class OrderListController extends Controller
                 'unit_name' => 'required|string|max:100',
                 'serial_number' => 'required|string|max:100',
                 'category' => 'required|in:urgent,normal',
+                'jenis_barang' => 'required|string|max:100',
                 'tanggal_ol' => 'required|date',
                 'masa_aktif' => 'required|date|after:tanggal_ol',
                 'keterangan' => 'nullable|string',
@@ -609,6 +623,7 @@ class OrderListController extends Controller
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
                 'category' => $request->category,
+                'jenis_barang' => $request->jenis_barang,
                 'tanggal_ol' => $request->tanggal_ol,
                 'masa_aktif' => $request->masa_aktif,
                 'keterangan' => $request->keterangan,

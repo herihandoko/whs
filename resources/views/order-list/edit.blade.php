@@ -93,6 +93,36 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
+                                <label for="jenis_barang" class="form-label">Requirement <span class="text-danger">*</span></label>
+                                <select class="form-control @error('jenis_barang') is-invalid @enderror" id="jenis_barang" name="jenis_barang" required>
+                                    <option value="">Pilih Requirement</option>
+                                    @foreach(\App\Models\MasterJenisBarang::orderBy('nama_jenis')->get() as $jenis)
+                                        <option value="{{ $jenis->nama_jenis }}" {{ old('jenis_barang', $orderList->jenis_barang) == $jenis->nama_jenis ? 'selected' : '' }}>{{ $jenis->nama_jenis }}</option>
+                                    @endforeach
+                                </select>
+                                @error('jenis_barang')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
+                                    <option value="">Pilih Category</option>
+                                    <option value="normal" {{ old('category', $orderList->category) == 'normal' ? 'selected' : '' }}>Normal</option>
+                                    <option value="urgent" {{ old('category') == 'urgent' ? 'selected' : '' }}>Urgent</option>
+                                </select>
+                                @error('category')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-1">
                                 <label for="unit_code" class="form-label">Unit Code <span class="text-danger">*</span></label>
                                 <select class="form-control @error('unit_code') is-invalid @enderror" id="unit_code" name="unit_code" required>
                                     <option value="">Pilih Unit</option>
@@ -127,13 +157,10 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
-                                <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
-                                    <option value="">Pilih Category</option>
-                                    <option value="normal" {{ old('category', $orderList->category) == 'normal' ? 'selected' : '' }}>Normal</option>
-                                    <option value="urgent" {{ old('category', $orderList->category) == 'urgent' ? 'selected' : '' }}>Urgent</option>
-                                </select>
-                                @error('category')
+                                <label for="keterangan" class="form-label">Keterangan</label>
+                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
+                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan', $orderList->keterangan) }}</textarea>
+                                @error('keterangan')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

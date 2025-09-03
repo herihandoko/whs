@@ -31,6 +31,15 @@
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Jenis Barang</label>
+                    <select name="jenis_barang" class="form-control">
+                        <option value="">Semua Jenis Barang</option>
+                        @foreach($jenisBarangData as $jenis)
+                            <option value="{{ $jenis }}" {{ request('jenis_barang') == $jenis ? 'selected' : '' }}>{{ $jenis }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-control">
                         <option value="">Semua Status</option>

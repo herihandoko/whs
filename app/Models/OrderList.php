@@ -23,6 +23,7 @@ class OrderList extends Model
         'unit_name',
         'serial_number',
         'category',
+        'jenis_barang',
         'status',
         'tanggal_ol',
         'masa_aktif',

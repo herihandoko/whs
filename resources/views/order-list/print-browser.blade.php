@@ -216,9 +216,9 @@
                 <td>{{ $orderList->serial_number ?? '-' }}</td>
             </tr>
             <tr>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>REQUIREMENT</td>
+                <td>:</td>
+                <td>{{ $orderList->jenis_barang ?? '-' }}</td>
                 <td>CATEGORY</td>
                 <td>:</td>
                 <td>{{ ucfirst($orderList->category ?? '-') }}</td>
