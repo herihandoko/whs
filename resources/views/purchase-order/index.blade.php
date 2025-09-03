@@ -144,7 +144,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    {{ $po->supplier->nama_supplier }}
+                                    {{ $po->supplier->nama_supplier ?? '-' }}
                                     @if($po->isRevision())
                                     <br><small class="text-warning"><i class="fas fa-edit"></i> Rev.{{ $po->revisi_no }}</small>
                                     @endif
