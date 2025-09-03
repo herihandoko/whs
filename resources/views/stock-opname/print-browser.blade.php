@@ -20,12 +20,12 @@
                 font-family: Arial, sans-serif;
                 font-size: 12px;
             }
-            
+
             .no-print {
                 display: none !important;
             }
         }
-        
+
         @media screen {
             body {
                 font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
                 margin: 20px;
                 background: #f5f5f5;
             }
-            
+
             .print-container {
                 background: white;
                 padding: 20px;
@@ -118,7 +118,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 

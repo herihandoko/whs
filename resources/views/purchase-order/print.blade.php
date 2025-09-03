@@ -4,7 +4,7 @@
     {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
-    
+
     // Helper for currency formatting
     function formatCurrency($amount)
     {
@@ -21,7 +21,7 @@
             size: A4;
             margin: 1cm;
         }
-        
+
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -29,21 +29,21 @@
             font-size: 9px !important;
             /* background: #f5f5f5; */
         }
-        
+
         .print-container {
             background: white;
             padding: 10px;
             max-width: 800px;
             margin: 0 auto;
         }
-        
+
         .container {
             max-width: 100%;
             margin: 0 auto;
             background: white;
             padding: 10px;
         }
-        
+
         .header {
             display: flex;
             align-items: center;
@@ -51,55 +51,55 @@
             border-bottom: 2px solid #2c5530;
             padding-bottom: 15px;
         }
-        
+
         .logo {
             width: 120px;
             height: 72px;
             text-align: center;
             margin-right: 15px;
         }
-        
+
         .company-info {
             flex: 1;
         }
-        
+
         .company-name {
             font-size: 18px;
             font-weight: bold;
             color: #2c5530;
             margin-bottom: 5px;
         }
-        
+
         .company-subtitle {
             color: #666;
             font-size: 9px;
             margin-bottom: 10px;
         }
-        
+
         .company-details {
             font-size: 9px;
             color: #333;
             line-height: 1.4;
         }
-        
+
         .po-info {
             text-align: right;
             font-size: 9px;
             font-weight: bold;
         }
-        
+
         .order-details {
             margin-bottom: 30px;
         }
-        
 
-        
+
+
         .items-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 20px;
         }
-        
+
         .items-table th {
             background: #90EE90;
             padding: 10px;
@@ -108,110 +108,110 @@
             font-weight: bold;
             border: 1px solid #ccc;
         }
-        
+
         .items-table td {
             padding: 10px;
             border: 1px solid #ccc;
             font-size: 9px;
         }
-        
+
         .vessel-header {
             background: #f0f0f0;
             font-weight: bold;
             text-align: left;
         }
-        
+
         .invoice-section {
             background: #f9f9f9;
             padding: 15px;
             margin-bottom: 20px;
             border: 1px solid #ddd;
         }
-        
+
         .invoice-section h4 {
             margin: 0 0 10px 0;
             font-size: 9px;
             color: #333;
         }
-        
+
         .invoice-details {
             font-size: 11px;
             line-height: 1.4;
         }
-        
+
         .totals {
             text-align: right;
             margin-bottom: 20px;
         }
-        
+
         .totals table {
             margin-left: auto;
             border-collapse: collapse;
         }
-        
+
         .totals td {
             padding: 5px 15px;
             font-size: 9px;
         }
-        
+
         .totals .total-label {
             font-weight: bold;
             text-align: right;
         }
-        
+
         .total-label {
             font-weight: bold;
             text-align: right;
             padding: 5px 15px;
         }
-        
+
         .grand-total {
             font-weight: bold;
             border-top: 2px solid #333;
             background: #f0f0f0;
         }
-        
+
         .payment-terms {
             margin-bottom: 30px;
         }
-        
+
         .payment-terms h4 {
             color: #2c5530;
             margin-bottom: 10px;
             font-size: 9px;
         }
-        
+
         .payment-terms p {
             margin: 5px 0;
             font-size: 9px;
         }
-        
+
         .signature-table {
             width: 100%;
             margin-top: 40px;
             font-size: 9px;
         }
-        
+
         .signature-table td {
             height: 60px;
             vertical-align: bottom;
             text-align: center;
             font-size: 9px;
         }
-        
 
-        
+
+
         .ol-number {
             text-align: right;
             font-size: 9px;
             margin-top: 20px;
             color: #666;
         }
-        
+
         .right-align {
             text-align: right;
         }
-        
+
         /* Print Specific */
         @media print {
             body {
@@ -219,7 +219,7 @@
                 margin: 0;
                 padding: 0;
             }
-            
+
             .container {
                 box-shadow: none;
                 padding: 0;
@@ -247,7 +247,7 @@
                 </td>
             </tr>
         </table>
-        
+
         <!-- Separator Line -->
         <hr style="border: 2px solid #2c5530; margin-bottom: 20px;">
 
@@ -303,7 +303,7 @@
                     <td colspan="6" style="padding: 10px; text-align: left; font-size: 9px; border: 1px solid #ccc;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
                 </tr>
                 @endif
-                
+
                 @foreach($purchaseOrder->details as $index => $detail)
                 <tr>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $index + 1 }}</td>
@@ -317,7 +317,7 @@
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->total_price) }}</td>
                 </tr>
                 @endforeach
-                
+
                 <!-- Empty rows for additional items -->
                 @for($i = count($purchaseOrder->details); $i < 6; $i++)
                 <tr>
@@ -329,13 +329,13 @@
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
                 </tr>
                 @endfor
-                
+
                 <tr>
                     <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>TOTAL</strong></td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
-                
+
                 <!-- Discount Row -->
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
@@ -344,7 +344,7 @@
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                
+
                 <!-- Subtotal After Discount Row -->
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
@@ -353,25 +353,25 @@
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
                 @endif
-                
+
                 <!-- PPN Row -->
                 @if($purchaseOrder->ppn_percentage > 0)
                 <tr>
                     <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN ({{ $purchaseOrder->ppn_percentage }}%)</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN</strong></td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                
+
                 <!-- PPH Row -->
                 @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
                 <tr>
                     <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPH ({{ $purchaseOrder->pph23_percentage }}%)</strong></td>
+                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPH</strong></td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                
+
                 <!-- Biaya Tambahan Row -->
                 @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
                 <tr>
@@ -482,4 +482,4 @@
         </div>
     </div>
 </body>
-</html> 
+</html>

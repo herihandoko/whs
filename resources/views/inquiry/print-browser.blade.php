@@ -131,7 +131,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 

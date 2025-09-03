@@ -20,12 +20,12 @@
                 font-family: Arial, sans-serif;
                 font-size: 12px;
             }
-            
+
             .no-print {
                 display: none !important;
             }
         }
-        
+
         @media screen {
             body {
                 font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
                 margin: 20px;
                 background: #f5f5f5;
             }
-            
+
             .print-container {
                 background: white;
                 padding: 20px;
@@ -131,7 +131,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 
@@ -144,7 +144,7 @@
             font-size: 9px;
             color: #666;
         }
-        
+
         .print-buttons {
             text-align: center;
             margin-bottom: 20px;
@@ -152,7 +152,7 @@
             background: #f8f9fa;
             border-radius: 5px;
         }
-        
+
         .print-buttons button {
             margin: 0 10px;
             padding: 8px 16px;
@@ -161,17 +161,17 @@
             cursor: pointer;
             font-size: 14px;
         }
-        
+
         .btn-print {
             background: #007bff;
             color: white;
         }
-        
+
         .btn-back {
             background: #6c757d;
             color: white;
         }
-        
+
         .btn-pdf {
             background: #28a745;
             color: white;
@@ -303,13 +303,13 @@
                 </td>
             </tr>
         </table>
-        
+
         <div class="footer">
             Dicetak pada: {{ now()->format('d M Y H:i:s') }}
         </div>
     </div>
-    
+
 
 </body>
 
-</html> 
+</html>
