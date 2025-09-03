@@ -277,7 +277,67 @@ class OrderList extends Model
         return $query;
     }
 
-    // Check if OL can be used for PO creation
+    /**
+     * Check if Order List can be used for DO creation
+     */
+    public function canBeUsedForDO()
+    {
+        // Debug logging untuk setiap kondisi
+        $statusCheck = $this->status === self::STATUS_SUBMITTED;
+        $expiredCheck = !$this->isExpired();
+        $cancelledCheck = $this->status !== self::STATUS_CANCELLED;
+        $processedToDOCheck = $this->status !== self::STATUS_PROCESSED_TO_DO;
+        $poRelationshipCheck = !$this->hasPurchaseOrderRelationship();
+
+        \Illuminate\Support\Facades\Log::info('OrderList canBeUsedForDO check', [
+            'ol_id' => $this->id,
+            'nomor_ol' => $this->nomor_ol,
+            'status' => $this->status,
+            'status_check' => $statusCheck,
+            'expired' => $this->isExpired(),
+            'expired_check' => $expiredCheck,
+            'cancelled_check' => $cancelledCheck,
+            'processed_to_do_check' => $processedToDOCheck,
+            'po_relationship_check' => $poRelationshipCheck,
+            'final_result' => $statusCheck && $expiredCheck && $cancelledCheck && $processedToDOCheck && $poRelationshipCheck
+        ]);
+
+        // Check basic conditions
+        if (!$statusCheck) {
+            return false;
+        }
+
+        if (!$expiredCheck) {
+            return false;
+        }
+
+        if (!$cancelledCheck) {
+            return false;
+        }
+
+        if (!$processedToDOCheck) {
+            return false;
+        }
+
+        // Check if OL has relationship with PO - if yes, it should not be used for DO
+        if (!$poRelationshipCheck) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Check if Order List has relationship with Purchase Order
+     */
+    public function hasPurchaseOrderRelationship()
+    {
+        return $this->purchaseOrders()->exists();
+    }
+
+    /**
+     * Check if Order List can be used for PO creation
+     */
     public function canBeUsedForPO()
     {
         // Check if OL is not expired
@@ -299,17 +359,6 @@ class OrderList extends Model
         return $this->details->some(function($detail) {
             return $detail->getRemainingQtyAttribute() > 0;
         });
-    }
-
-    /**
-     * Check if Order List can be used for DO creation
-     */
-    public function canBeUsedForDO()
-    {
-        return $this->status === self::STATUS_SUBMITTED &&
-               !$this->isExpired() &&
-               $this->status !== self::STATUS_CANCELLED &&
-               $this->status !== self::STATUS_PROCESSED_TO_DO;
     }
 
     /**

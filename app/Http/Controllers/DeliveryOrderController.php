@@ -107,38 +107,149 @@ class DeliveryOrderController extends Controller
         $user = Auth::user();
         $accessibleLocationIds = $this->locationService->getAccessibleLocationIds();
 
-        // Get PO that have received GR and don't have DO yet (accessible locations)
-        // Temporarily bypass LocationAccessService to debug
+        // Get PO that can be used for DO creation (accessible locations)
+        // Allow multiple DOs from the same PO as long as there are remaining quantities
         $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
             ->where(function($query) {
                 $query->where('status', PurchaseOrder::STATUS_APPROVED)
                       ->orWhere('status', PurchaseOrder::STATUS_PROCESSED)
                       ->orWhere('status', PurchaseOrder::STATUS_CLOSED);
             })
-            ->whereDoesntHave('deliveryOrders')
             ->whereIn('lokasi_id', [18, 19]) // Temporary hardcoded for debugging
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($po) {
-                // Only include PO that have received Goods Receipt
-                return $po->hasReceivedGoodsReceipt();
+                // Only include PO that can be used for DO creation
+                return $po->canBeUsedForDO();
             });
 
         // Get Order Lists that can be used for DO creation (with stock availability check)
+        // Note: OL that have relationship with PO will be filtered out by canBeUsedForDO() method
+        // because they should be processed via PO workflow, not directly via DO
+        
+        // Load OrderLists dengan relasi yang diperlukan
         $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart'])
             ->whereIn('lokasi_id', $accessibleLocationIds)
             ->orderBy('created_at', 'desc')
-            ->get()
-            ->filter(function($ol) {
-                // Only include OL that can be used for DO
-                if (!$ol->canBeUsedForDO()) {
-                    return false;
-                }
+            ->get();
 
-                // Check if all items in OL have stock in HO
-                $inventoryService = app(\App\Services\InventoryService::class);
-                return $inventoryService->checkOrderListStockInHO($ol);
-            });
+        // Debug logging untuk melihat semua OL yang di-load
+        Log::info('DO Create: All OrderLists loaded', [
+            'total_ol' => $orderLists->count(),
+            'ol_details' => $orderLists->map(function($ol) {
+                return [
+                    'id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'status' => $ol->status,
+                    'expired' => $ol->isExpired(),
+                    'has_po_relationship' => $ol->hasPurchaseOrderRelationship(),
+                    'po_count' => $ol->purchaseOrders->count(),
+                    'can_be_used_for_do' => $ol->canBeUsedForDO()
+                ];
+            })
+        ]);
+
+        // Test query langsung untuk memastikan relasi berfungsi
+        $testOL = \App\Models\OrderList::with('purchaseOrders')->first();
+        if ($testOL) {
+            Log::info('DO Create: Test OL relationship', [
+                'test_ol_id' => $testOL->id,
+                'test_ol_nomor' => $testOL->nomor_ol,
+                'po_relationship_exists' => $testOL->purchaseOrders()->exists(),
+                'po_count' => $testOL->purchaseOrders->count(),
+                'po_ids' => $testOL->purchaseOrders->pluck('id')->toArray()
+            ]);
+        }
+
+        // Test query manual untuk tabel pivot
+        $pivotData = \Illuminate\Support\Facades\DB::table('purchase_order_order_list')->get();
+        Log::info('DO Create: Pivot table data', [
+            'pivot_records' => $pivotData->toArray()
+        ]);
+
+        // Filter OL yang bisa digunakan untuk DO menggunakan query manual untuk PO relationship
+        $filteredOrderLists = $orderLists->filter(function($ol) {
+            // Check basic conditions first
+            if ($ol->status !== \App\Models\OrderList::STATUS_SUBMITTED) {
+                Log::info('DO Create: OrderList filtered out - status not submitted', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'status' => $ol->status
+                ]);
+                return false;
+            }
+
+            if ($ol->isExpired()) {
+                Log::info('DO Create: OrderList filtered out - expired', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'expired_date' => $ol->masa_aktif
+                ]);
+                return false;
+            }
+
+            if ($ol->status === \App\Models\OrderList::STATUS_CANCELLED) {
+                Log::info('DO Create: OrderList filtered out - cancelled', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol
+                ]);
+                return false;
+            }
+
+            if ($ol->status === \App\Models\OrderList::STATUS_PROCESSED_TO_DO) {
+                Log::info('DO Create: OrderList filtered out - already processed to DO', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol
+                ]);
+                return false;
+            }
+
+            // Check PO relationship using manual query to ensure accuracy
+            $hasPORelationship = \Illuminate\Support\Facades\DB::table('purchase_order_order_list')
+                ->where('order_list_id', $ol->id)
+                ->exists();
+
+            if ($hasPORelationship) {
+                Log::info('DO Create: OrderList filtered out - has PO relationship', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'po_relationship_found' => true
+                ]);
+                return false;
+            }
+
+            // Check if all items in OL have stock in HO
+            $inventoryService = app(\App\Services\InventoryService::class);
+            $stockAvailable = $inventoryService->checkOrderListStockInHO($ol);
+            
+            if (!$stockAvailable) {
+                Log::info('DO Create: OrderList filtered out due to stock', [
+                    'ol_id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'reason' => 'stock not available in HO'
+                ]);
+                return false;
+            }
+
+            Log::info('DO Create: OrderList passed all filters', [
+                'ol_id' => $ol->id,
+                'nomor_ol' => $ol->nomor_ol,
+                'status' => $ol->status
+            ]);
+
+            return true;
+        });
+
+        Log::info('DO Create: OrderLists after filtering', [
+            'total_filtered' => $filteredOrderLists->count(),
+            'filtered_ol_details' => $filteredOrderLists->map(function($ol) {
+                return [
+                    'id' => $ol->id,
+                    'nomor_ol' => $ol->nomor_ol,
+                    'status' => $ol->status
+                ];
+            })
+        ]);
 
         // Get accessible locations for form
         $locations = $this->locationService->getAccessibleLocations();
@@ -152,7 +263,7 @@ class DeliveryOrderController extends Controller
         // Get priorities for form
         $priorities = DeliveryOrder::getPriorityLabels();
 
-        return view('delivery-order.create', compact('purchaseOrders', 'orderLists', 'locations', 'doNumber', 'suppliers', 'priorities'));
+        return view('delivery-order.create', compact('purchaseOrders', 'filteredOrderLists', 'locations', 'doNumber', 'suppliers', 'priorities'));
     }
 
     /**
@@ -313,7 +424,7 @@ class DeliveryOrderController extends Controller
                             'nama_merek' => $olDetail->nama_merek,
                             'satuan_id' => $satuanId,
                             'qty_ordered' => $qtyToDeliver,
-                            'qty_delivered' => 0,
+                            'qty_delivered' => $status === DeliveryOrder::STATUS_DELIVERED ? $qtyToDeliver : 0,
                             'qty_received' => 0,
                             'unit_price' => 0, // OL doesn't have pricing
                             'total_price' => 0, // OL doesn't have pricing
@@ -349,6 +460,19 @@ class DeliveryOrderController extends Controller
                 // PO workflow: Get PO and supplier info
                 $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
                 $supplier = MasterSupplier::findOrFail($request->supplier_id);
+
+                // Validate quantities against remaining quantities in PO
+                foreach ($request->po_items as $index => $poItem) {
+                    $poDetail = $purchaseOrder->details[$index];
+                    $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
+                    
+                    // Get remaining quantity for this PO detail
+                    $remainingQty = $poDetail->getRemainingQuantity();
+                    
+                    if ($qtyToDeliver > $remainingQty) {
+                        throw new \Exception("Quantity untuk item {$poDetail->nomor_part} melebihi quantity yang tersisa. Tersisa: {$remainingQty}, Diminta: {$qtyToDeliver}");
+                    }
+                }
 
                 // Determine status based on action_type
                 $status = $request->input('action_type') === 'submit' ? 
@@ -402,7 +526,7 @@ class DeliveryOrderController extends Controller
                         'nama_merek' => $poDetail->nama_merek,
                         'satuan_id' => $satuanId,
                         'qty_ordered' => $qtyToDeliver,
-                        'qty_delivered' => 0,
+                        'qty_delivered' => $status === DeliveryOrder::STATUS_DELIVERED ? $qtyToDeliver : 0,
                         'qty_received' => 0,
                         'unit_price' => $poDetail->unit_price,
                         'total_price' => $adjustedTotalPrice,
@@ -453,7 +577,7 @@ class DeliveryOrderController extends Controller
                         'nama_merek' => $merek->nama_merek,
                         'satuan_id' => $manualItem['satuan_id'],
                         'qty_ordered' => $manualItem['qty'],
-                        'qty_delivered' => 0,
+                        'qty_delivered' => $manualItem['qty'], // Manual workflow always delivered
                         'qty_received' => 0,
                         'unit_price' => 0,
                         'total_price' => 0,
@@ -633,6 +757,14 @@ class DeliveryOrderController extends Controller
                 $updateData['status'] = DeliveryOrder::STATUS_DELIVERED;
                 $updateData['delivered_by'] = Auth::id();
                 $updateData['delivered_at'] = now();
+                
+                // Update qty_delivered for all DO details when status changes to DELIVERED
+                foreach ($deliveryOrder->details as $detail) {
+                    $detail->update([
+                        'qty_delivered' => $detail->qty_ordered,
+                        'updated_by' => Auth::id()
+                    ]);
+                }
             }
 
             // Update DO
@@ -867,6 +999,14 @@ class DeliveryOrderController extends Controller
                 'delivered_at' => now(),
                 'updated_by' => Auth::id(),
             ]);
+            
+            // Update qty_delivered for all DO details when status changes to DELIVERED
+            foreach ($deliveryOrder->details as $detail) {
+                $detail->update([
+                    'qty_delivered' => $detail->qty_ordered,
+                    'updated_by' => Auth::id()
+                ]);
+            }
 
             activity()
                 ->performedOn($deliveryOrder)
@@ -1027,20 +1167,52 @@ class DeliveryOrderController extends Controller
             'details_count' => $po->details->count()
         ]);
 
-        $details = $po->details->map(function($detail) {
-            return [
-                'id' => $detail->id,
-                'sparepart_id' => $detail->sparepart_id,
-                'nomor_part' => $detail->nomor_part,
-                'nama_part' => $detail->nama_part,
-                'nama_merek' => $detail->nama_merek,
-                'satuan_name' => $detail->nama_satuan ?? '-',
-                'qty_ordered' => $detail->qty_ordered,
-                'unit_price' => $detail->unit_price,
-                'total_price' => $detail->total_price,
-                'keterangan' => $detail->keterangan,
-            ];
-        });
+        // Filter details to only show those with remaining quantities
+        $details = $po->details
+            ->filter(function($detail) {
+                $remainingQty = $detail->getRemainingQuantity();
+                Log::info('DO getPODetails: Checking detail remaining quantity', [
+                    'detail_id' => $detail->id,
+                    'nomor_part' => $detail->nomor_part,
+                    'qty_ordered' => $detail->qty_ordered,
+                    'remaining_qty' => $remainingQty,
+                    'has_remaining' => $remainingQty > 0
+                ]);
+                return $remainingQty > 0;
+            })
+            ->map(function($detail) {
+                return [
+                    'id' => $detail->id,
+                    'sparepart_id' => $detail->sparepart_id,
+                    'nomor_part' => $detail->nomor_part,
+                    'nama_part' => $detail->nama_part,
+                    'nama_merek' => $detail->nama_merek,
+                    'satuan_name' => $detail->nama_satuan ?? '-',
+                    'qty_ordered' => $detail->qty_ordered,
+                    'qty_remaining' => $detail->getRemainingQuantity(),
+                    'unit_price' => $detail->unit_price,
+                    'total_price' => $detail->total_price,
+                    'keterangan' => $detail->keterangan,
+                ];
+            });
+
+        // If no details have remaining quantities, return empty response
+        if ($details->isEmpty()) {
+            Log::info('DO getPODetails: No details with remaining quantities', [
+                'po_id' => $po->id,
+                'po_number' => $po->nomor_po,
+                'total_details' => $po->details->count(),
+                'filtered_details' => $details->count()
+            ]);
+            return response()->json([]);
+        }
+
+        Log::info('DO getPODetails: Details filtered successfully', [
+            'po_id' => $po->id,
+            'po_number' => $po->nomor_po,
+            'total_details' => $po->details->count(),
+            'filtered_details' => $details->count()
+        ]);
 
         $response = [
             'po' => [
