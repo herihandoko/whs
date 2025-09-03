@@ -33,8 +33,10 @@ class StockOpnameController extends Controller
         $user = Auth::user();
         $query = StockOpname::with(['lokasi', 'creator', 'approver']);
 
-        // Apply location-based filtering using service
-        $this->locationService->applyLocationFilter($query, 'lokasi_id');
+        // If user is not HO (head office), filter by their location
+        if (!$user->roles->where('name', 'ho')->count()) {
+            $query->where('lokasi_id', $user->id_lokasi);
+        }
 
         // Apply search filter
         if ($request->filled('search')) {
@@ -63,18 +65,19 @@ class StockOpnameController extends Controller
             $query->where('tanggal_opname', '<=', $request->date_to);
         }
 
-        // Apply specific location filter (super-admin can pick any accessible location)
-        if ($request->filled('lokasi_id_hidden')) {
-            $locationId = $request->lokasi_id_hidden;
-            if ($this->locationService->hasAccessToLocation($locationId)) {
-                $query->where('lokasi_id', $locationId);
-            }
+        // Apply specific location filter (only for HO users)
+        if ($request->filled('lokasi_id_hidden') && $user->roles->where('name', 'ho')->count()) {
+            $query->where('lokasi_id', $request->lokasi_id_hidden);
         }
 
         $stockOpnames = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        // Get accessible locations for filter dropdown
-        $lokasi = $this->locationService->getAccessibleLocations();
+        // Get locations for filter dropdown (all for HO, only user's location for site)
+        if ($user->roles->where('name', 'ho')->count()) {
+            $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        } else {
+            $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
+        }
 
         return view('stock-opname.index', compact('stockOpnames', 'lokasi'));
     }
@@ -86,8 +89,12 @@ class StockOpnameController extends Controller
     {
         $user = Auth::user();
 
-        // Get accessible locations
-        $lokasi = $this->locationService->getAccessibleLocations();
+        // Get locations (all for HO, only user's location for site)
+        if ($user->roles->where('name', 'ho')->count()) {
+            $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        } else {
+            $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
+        }
         
         // Get jenis barang for dropdown
         $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->get();

@@ -40,11 +40,18 @@ class DeliveryOrderController extends Controller
      */
     public function index(Request $request)
     {
+        $currentUser = Auth::user();
+        
         $query = DeliveryOrder::with(['purchaseOrder', 'supplier', 'creator', 'lokasi'])
             ->withCount('details');
 
-        // Apply location-based filtering using service
-        $this->locationService->applyCrossLocationFilter($query, 'sending_lokasi_id', 'receiving_lokasi_id');
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $query->where(function($q) use ($currentUser) {
+                $q->where('sending_lokasi_id', $currentUser->id_lokasi)
+                  ->orWhere('receiving_lokasi_id', $currentUser->id_lokasi);
+            });
+        }
 
         // Apply filters
         if ($request->filled('nomor_do')) {

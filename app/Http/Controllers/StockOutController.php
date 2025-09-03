@@ -58,7 +58,14 @@ class StockOutController extends Controller
      */
     public function index(Request $request)
     {
+        $currentUser = Auth::user();
+        
         $query = StockOut::with(['creator', 'lokasi']);
+        
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
         if ($request->filled('nomor_transaksi')) {
             $query->where('nomor_transaksi', 'like', '%' . $request->nomor_transaksi . '%');
         }

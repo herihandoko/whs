@@ -45,8 +45,10 @@ class PermohonanBarangController extends Controller
         $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
             ->withCount('details');
             
-        // Apply location-based filtering using service
-        $this->locationService->applyLocationFilter($query, 'lokasi_id');
+        // If user is not HO (head office), filter by their location
+        if (!$currentUser->roles->where('name', 'ho')->count()) {
+            $query->where('lokasi_id', $currentUser->id_lokasi);
+        }
 
         // Apply filters
         if ($request->filled('nomor_permohonan')) {
