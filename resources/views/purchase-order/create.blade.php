@@ -427,11 +427,10 @@
                                     <label for="delivery_location_id" class="form-label-enhanced">
                                         <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Lokasi Pengiriman
-                                        <span class="required">*</span>
                                     </label>
                                     <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
-                                            id="delivery_location_id" name="delivery_location_id" required>
-                                        <option value="">Pilih Lokasi Pengiriman</option>
+                                            id="delivery_location_id" name="delivery_location_id">
+                                        <option value="">Pilih Lokasi Pengiriman (Opsional)</option>
                                         @foreach($locations as $location)
                                             <option value="{{ $location->id }}" 
                                                     {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}
@@ -443,6 +442,9 @@
                                     @error('delivery_location_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
+                                    <small class="form-text text-muted">
+                                        <i class="fas fa-info-circle"></i> Jika tidak diisi, barang akan dikirim ke lokasi PO
+                                    </small>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -888,7 +890,9 @@
             <select class="form-control merek-select" name="details[{index}][merek_id]" required>
                 <option value="">Pilih Merek *</option>
                 @foreach($merek as $m)
-                    <option value="{{ $m->id }}">{{ $m->kode_merek }}</option>
+                    <option value="{{ $m->id }}" data-kode="{{ $m->kode_merek }}" data-nama="{{ $m->nama_merek }}">
+                        {{ $m->kode_merek }} - {{ $m->nama_merek }}
+                    </option>
                 @endforeach
             </select>
             
@@ -1372,6 +1376,55 @@ function attachEventListeners() {
                     }
                 });
             }
+        }
+        
+        // Initialize Select2 for merek dropdown (always, regardless of non-inventory mode)
+        const merekSelect = lastRow.querySelector('.merek-select');
+        if (merekSelect && typeof $ !== 'undefined' && $.fn.select2) {
+            $(merekSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Merek (ketik untuk mencari...)',
+                allowClear: true,
+                language: {
+                    noResults: function() {
+                        return "Tidak ada merek yang ditemukan";
+                    },
+                    searching: function() {
+                        return "Mencari...";
+                    }
+                },
+                templateResult: function(data) {
+                    if (data.loading) return data.text;
+                    if (!data.id) return data.text;
+                    
+                    // Get data from option element
+                    var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                    if (optionElement && typeof $ !== 'undefined') {
+                        var kode = optionElement.getAttribute('data-kode') || '';
+                        var nama = optionElement.getAttribute('data-nama') || '';
+                        return $(`
+                            <div>
+                                <strong>${kode}</strong><br>
+                                <small>${nama}</small>
+                            </div>
+                        `);
+                    }
+                    return data.text;
+                },
+                templateSelection: function(data) {
+                    if (!data.id) return data.text;
+                    
+                    // Get data from option element
+                    var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                    if (optionElement) {
+                        var kode = optionElement.getAttribute('data-kode') || '';
+                        var nama = optionElement.getAttribute('data-nama') || '';
+                        return kode + ' - ' + nama;
+                    }
+                    return data.text;
+                }
+            });
         }
         
         // Quantity and price change with number formatting
@@ -2079,6 +2132,55 @@ function addItemFromOrderList(item, olId) {
         }
     }
     
+    // Initialize Select2 for merek dropdown
+    const merekSelect = lastRow.querySelector('.merek-select');
+    if (merekSelect && typeof $ !== 'undefined' && $.fn.select2) {
+        $(merekSelect).select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih Merek (ketik untuk mencari...)',
+            allowClear: true,
+            language: {
+                noResults: function() {
+                    return "Tidak ada merek yang ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                if (!data.id) return data.text;
+                
+                // Get data from option element
+                var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                if (optionElement && typeof $ !== 'undefined') {
+                    var kode = optionElement.getAttribute('data-kode') || '';
+                    var nama = optionElement.getAttribute('data-nama') || '';
+                    return $(`
+                        <div>
+                            <strong>${kode}</strong><br>
+                            <small>${nama}</small>
+                        </div>
+                    `);
+                }
+                return data.text;
+            },
+            templateSelection: function(data) {
+                if (!data.id) return data.text;
+                
+                // Get data from option element
+                var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                if (optionElement) {
+                    var kode = optionElement.getAttribute('data-kode') || '';
+                    var nama = optionElement.getAttribute('data-nama') || '';
+                    return kode + ' - ' + nama;
+                }
+                return data.text;
+            }
+        });
+    }
+    
     itemIndex++;
     updateItemNumbers();
 }
@@ -2204,6 +2306,59 @@ function initializeSparepartSelect2(element) {
             }
         });
     }
+}
+
+// Initialize Select2 for merek dropdowns
+function initializeMerekSelect2(element) {
+    if (typeof $ === 'undefined' || !$.fn.select2) {
+        console.log('jQuery or Select2 not available');
+        return;
+    }
+    
+    $(element).select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih Merek (ketik untuk mencari...)',
+        allowClear: true,
+        language: {
+            noResults: function() {
+                return "Tidak ada merek yang ditemukan";
+            },
+            searching: function() {
+                return "Mencari...";
+            }
+        },
+        templateResult: function(data) {
+            if (data.loading) return data.text;
+            if (!data.id) return data.text;
+            
+            // Get data from option element
+            var optionElement = element.querySelector(`option[value="${data.id}"]`);
+            if (optionElement && typeof $ !== 'undefined') {
+                var kode = optionElement.getAttribute('data-kode') || '';
+                var nama = optionElement.getAttribute('data-nama') || '';
+                return $(`
+                    <div>
+                        <strong>${kode}</strong><br>
+                        <small>${nama}</small>
+                    </div>
+                `);
+            }
+            return data.text;
+        },
+        templateSelection: function(data) {
+            if (!data.id) return data.text;
+            
+            // Get data from option element
+            var optionElement = element.querySelector(`option[value="${data.id}"]`);
+            if (optionElement) {
+                var kode = optionElement.getAttribute('data-kode') || '';
+                var nama = optionElement.getAttribute('data-nama') || '';
+                return kode + ' - ' + nama;
+            }
+            return data.text;
+        }
+    });
 }
 
 // Enhanced Feather Icons Initialization
@@ -3195,6 +3350,54 @@ function toggleGlobalNonInventory() {
             merekSelect.disabled = false;
             merekSelect.required = true;
             
+            // Initialize Select2 for merek if not already initialized
+            if (!$(merekSelect).hasClass('select2-hidden-accessible')) {
+                $(merekSelect).select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    placeholder: 'Pilih Merek (ketik untuk mencari...)',
+                    allowClear: true,
+                    language: {
+                        noResults: function() {
+                            return "Tidak ada merek yang ditemukan";
+                        },
+                        searching: function() {
+                            return "Mencari...";
+                        }
+                    },
+                    templateResult: function(data) {
+                        if (data.loading) return data.text;
+                        if (!data.id) return data.text;
+                        
+                        // Get data from option element
+                        var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                        if (optionElement && typeof $ !== 'undefined') {
+                            var kode = optionElement.getAttribute('data-kode') || '';
+                            var nama = optionElement.getAttribute('data-nama') || '';
+                            return $(`
+                                <div>
+                                    <strong>${kode}</strong><br>
+                                    <small>${nama}</small>
+                                </div>
+                            `);
+                        }
+                        return data.text;
+                    },
+                    templateSelection: function(data) {
+                        if (!data.id) return data.text;
+                        
+                        // Get data from option element
+                        var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                        if (optionElement) {
+                            var kode = optionElement.getAttribute('data-kode') || '';
+                            var nama = optionElement.getAttribute('data-nama') || '';
+                            return kode + ' - ' + nama;
+                        }
+                        return data.text;
+                    }
+                });
+            }
+            
             // Hide manual inputs for OTHERS, show non-inventory inputs
             if (manualInputFields) manualInputFields.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
@@ -3254,52 +3457,53 @@ function toggleGlobalNonInventory() {
             
             // Re-initialize Select2 for sparepart if not already initialized
             if (!$(sparepartSelect).hasClass('select2-hidden-accessible')) {
-                $(sparepartSelect).select2({
+                initializeSparepartSelect2(sparepartSelect);
+            }
+            
+            // Re-initialize Select2 for merek if not already initialized
+            if (!$(merekSelect).hasClass('select2-hidden-accessible')) {
+                $(merekSelect).select2({
                     theme: 'bootstrap-5',
                     width: '100%',
-                    placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                    placeholder: 'Pilih Merek (ketik untuk mencari...)',
                     allowClear: true,
-                    ajax: {
-                        url: '{{ route("purchase-order.sparepart.data") }}',
-                        dataType: 'json',
-                        delay: 250,
-                        data: function(params) {
-                            return {
-                                search: params.term,
-                                page: params.page || 1
-                            };
-                        },
-                        processResults: function(data, params) {
-                            params.page = params.page || 1;
-                            
-                            var results = [];
-                            data.forEach(function(item, index) {
-                                results.push({
-                                    id: item.id,
-                                    text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
-                                    nomor_part: item.nomor_part,
-                                    nama_part: item.nama_part,
-                                    nama_merek: item.nama_merek || '-',
-                                    current_stock: item.current_stock || 0
-                                });
-                            });
-                            
-                            return {
-                                results: results,
-                                pagination: {
-                                    more: false
-                                }
-                            };
-                        },
-                        cache: true
-                    },
                     language: {
                         noResults: function() {
-                            return "Tidak ada sparepart yang ditemukan";
+                            return "Tidak ada merek yang ditemukan";
                         },
                         searching: function() {
                             return "Mencari...";
                         }
+                    },
+                    templateResult: function(data) {
+                        if (data.loading) return data.text;
+                        if (!data.id) return data.text;
+                        
+                        // Get data from option element
+                        var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                        if (optionElement && typeof $ !== 'undefined') {
+                            var kode = optionElement.getAttribute('data-kode') || '';
+                            var nama = optionElement.getAttribute('data-nama') || '';
+                            return $(`
+                                <div>
+                                    <strong>${kode}</strong><br>
+                                    <small>${nama}</small>
+                                </div>
+                            `);
+                        }
+                        return data.text;
+                    },
+                    templateSelection: function(data) {
+                        if (!data.id) return data.text;
+                        
+                        // Get data from option element
+                        var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                        if (optionElement) {
+                            var kode = optionElement.getAttribute('data-kode') || '';
+                            var nama = optionElement.getAttribute('data-nama') || '';
+                            return kode + ' - ' + nama;
+                        }
+                        return data.text;
                     }
                 });
             }

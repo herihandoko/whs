@@ -151,17 +151,17 @@
 
         .items-table th {
             background: #90EE90;
-            padding: 10px;
+            padding: 8px;
             text-align: left;
-            font-size: 12px;
+            font-size: 9px;
             font-weight: bold;
-            border: 1px solid #ccc;
+            border: 1px solid #000;
         }
 
         .items-table td {
-            padding: 10px;
-            border: 1px solid #ccc;
-            font-size: 12px;
+            padding: 8px;
+            border: 1px solid #000;
+            font-size: 9px;
         }
 
         .vessel-header {
@@ -210,7 +210,7 @@
 
         .grand-total {
             font-weight: bold;
-            border-top: 2px solid #333;
+            border-top: 2px solid #000;
             background: #f0f0f0;
         }
 
@@ -283,19 +283,42 @@
             text-align: left;
             font-size: 11px;
             font-weight: bold;
-            border: 1px solid #ccc;
+            border: 1px solid #000;
         }
 
         .biaya-tambahan-table td {
             padding: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid #000;
             font-size: 11px;
         }
 
         .biaya-tambahan-total {
             font-weight: bold;
-            border-top: 2px solid #333;
+            border-top: 2px solid #000;
             background: #f0f0f0;
+        }
+
+        /* Pagination styles */
+        .page-break {
+            page-break-before: always;
+        }
+
+
+
+        /* Print-specific pagination */
+        @media print {
+            .page-break {
+                page-break-before: always;
+            }
+            
+            /* Force page breaks for better pagination */
+            .items-table {
+                page-break-inside: auto;
+            }
+            
+            .items-table tr {
+                page-break-inside: avoid;
+            }
         }
     </style>
 </head>
@@ -337,7 +360,7 @@
                     <p><strong>DATE<span style="padding-left:15px"></span>:</strong> {{ formatDate($purchaseOrder->tanggal_po) }}</p>
                     <p><strong>TO<span style="padding-left:31px"></span>:</strong> {{ $purchaseOrder->supplier_name }}</p>
                     <p><strong>ATTN<span style="padding-left:15px"></span>:</strong> {{ $purchaseOrder->supplier_contact ?? '' }}</p>
-                    <p><strong>PAGES<span style="padding-left:5px"></span>:</strong> 1/1</p>
+                    <p><strong>PAGES<span style="padding-left:5px"></span>:</strong> <span id="page-info">1/1</span></p>
                 </div>
                 <div class="detail-section" style="text-align: right;">
                     <p><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></p>
@@ -369,7 +392,7 @@
                         <td>{{ number_format($detail->qty_ordered) }}</td>
                         <td>{{ $detail->kode_satuan }}</td>
                         <td>
-                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }}</strong><br>
+                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->nama_merek ?? '-' }}</strong><br>
                             {{ $detail->sparepart->nama_part ?? '-' }}
                         </td>
                         <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
@@ -528,5 +551,44 @@
             @endif
         </div>
     </div>
+
+    <script>
+        // Function to calculate and display page numbers
+        function updatePageNumbers() {
+            const container = document.querySelector('.container');
+            
+            // Estimate total pages based on content height and print page height
+            const printPageHeight = 1123; // A4 height in pixels at 96 DPI
+            const contentHeight = container.scrollHeight;
+            const totalPages = Math.max(1, Math.ceil(contentHeight / printPageHeight));
+            
+            // Update page info display - show only total pages
+            const pageInfo = document.getElementById('page-info');
+            if (pageInfo) {
+                pageInfo.textContent = totalPages;
+            }
+            
+            // Remove any existing page breaks first
+            const existingPageBreaks = container.querySelectorAll('.page-break');
+            existingPageBreaks.forEach(breakEl => breakEl.remove());
+            
+
+        }
+
+        // Update page numbers when page loads
+        window.addEventListener('load', updatePageNumbers);
+        
+        // Update page numbers before print
+        window.addEventListener('beforeprint', updatePageNumbers);
+        
+        // Clean up after printing
+        window.addEventListener('afterprint', function() {
+            // Reset page numbers display
+            const pageNumbers = document.querySelectorAll('.page-number');
+            pageNumbers.forEach(el => {
+                el.style.display = 'block';
+            });
+        });
+    </script>
 </body>
 </html>

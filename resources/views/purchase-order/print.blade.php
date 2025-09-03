@@ -225,6 +225,29 @@
                 padding: 0;
             }
         }
+
+        /* Pagination styles */
+        .page-break {
+            page-break-before: always;
+        }
+
+
+
+        /* Print-specific pagination */
+        @media print {
+            .page-break {
+                page-break-before: always;
+            }
+            
+            /* Force page breaks for better pagination */
+            .items-table {
+                page-break-inside: auto;
+            }
+            
+            .items-table tr {
+                page-break-inside: avoid;
+            }
+        }
     </style>
 </head>
 <body>
@@ -278,7 +301,7 @@
             <tr>
                 <td style="padding: 5px 0; font-size: 9px;"><strong>PAGES:</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
-                <td style="padding: 5px 0; font-size: 9px;">1/1</td>
+                <td style="padding: 5px 0; font-size: 9px;"><span id="page-info">1/1</span></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -310,7 +333,7 @@
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ number_format($detail->qty_ordered) }}</td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $detail->kode_satuan }}</td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">
-                        <strong>{{ $detail->sparepart->nomor_part ?? '-' }}</strong><br>
+                        <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->nama_merek ?? '-' }}</strong><br>
                         <span style="font-size: 6px;">{{ $detail->sparepart->nama_part ?? '-' }}</span>
                     </td>
                     <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->unit_price) }}</td>
@@ -481,5 +504,44 @@
         @endif
         </div>
     </div>
+
+    <script>
+        // Function to calculate and display page numbers
+        function updatePageNumbers() {
+            const container = document.querySelector('.container');
+            
+            // Estimate total pages based on content height and print page height
+            const printPageHeight = 1123; // A4 height in pixels at 96 DPI
+            const contentHeight = container.scrollHeight;
+            const totalPages = Math.max(1, Math.ceil(contentHeight / printPageHeight));
+            
+            // Update page info display - show only total pages
+            const pageInfo = document.getElementById('page-info');
+            if (pageInfo) {
+                pageInfo.textContent = totalPages;
+            }
+            
+            // Remove any existing page breaks first
+            const existingPageBreaks = container.querySelectorAll('.page-break');
+            existingPageBreaks.forEach(breakEl => breakEl.remove());
+            
+
+        }
+
+        // Update page numbers when page loads
+        window.addEventListener('load', updatePageNumbers);
+        
+        // Update page numbers before print
+        window.addEventListener('beforeprint', updatePageNumbers);
+        
+        // Clean up after printing
+        window.addEventListener('afterprint', function() {
+            // Reset page numbers display
+            const pageNumbers = document.querySelectorAll('.page-number');
+            pageNumbers.forEach(el => {
+                el.style.display = 'block';
+            });
+        });
+    </script>
 </body>
 </html>
