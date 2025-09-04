@@ -215,17 +215,17 @@
                 <td>{{ $permohonan->unit ? $permohonan->unit->serial_number : '-' }}</td>
             </tr>
             <tr>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>PRIORITY</td>
+                <td>:</td>
+                <td>{{ strtoupper($permohonan->priority_label ?? 'NORMAL') }}</td>
                 <td>KETERANGAN</td>
                 <td>:</td>
                 <td>{{ $permohonan->keperluan ?? '-' }}</td>
             </tr>
             <tr>
-                <td>PRIORITY</td>
-                <td>:</td>
-                <td>{{ strtoupper($permohonan->priority_label ?? 'NORMAL') }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>

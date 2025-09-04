@@ -364,7 +364,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="jenis_barang" class="form-label">Requirement <span class="text-danger">*</span></label>
-                                <select class="form-control @error('jenis_barang') is-invalid @enderror" id="jenis_barang" name="jenis_barang" required>
+                                <select class="form-control @error('jenis_barang') is-invalid @enderror select-two" id="jenis_barang" name="jenis_barang" required>
                                     <option value="">Pilih Requirement</option>
                                     @foreach(\App\Models\MasterJenisBarang::orderBy('nama_jenis')->get() as $jenis)
                                         <option value="{{ $jenis->nama_jenis }}" {{ old('jenis_barang') == $jenis->nama_jenis ? 'selected' : '' }}>{{ $jenis->nama_jenis }}</option>
@@ -378,7 +378,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
-                                <select class="form-control @error('category') is-invalid @enderror" id="category" name="category" required>
+                                <select class="form-control @error('category') is-invalid @enderror select-two" id="category" name="category" required>
                                     <option value="">Pilih Category</option>
                                     <option value="normal" {{ old('category', 'normal') == 'normal' ? 'selected' : '' }}>Normal</option>
                                     <option value="urgent" {{ old('category') == 'urgent' ? 'selected' : '' }}>Urgent</option>
