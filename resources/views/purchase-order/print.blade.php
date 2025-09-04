@@ -10,6 +10,56 @@
     {
         return 'RP ' . number_format($amount, 0, ',', '.');
     }
+
+    // Helper to estimate total pages for PDF
+    function estimateTotalPages($purchaseOrder)
+    {
+        // Base content height (header, order details, etc.)
+        $baseHeight = 400; // pixels
+        
+        // Items table height (each item row ~30px, header ~40px)
+        $itemsHeight = 40 + (count($purchaseOrder->details) * 30);
+        
+        // Empty rows height (6 empty rows max)
+        $emptyRows = max(0, 6 - count($purchaseOrder->details));
+        $emptyRowsHeight = $emptyRows * 30;
+        
+        // Totals section height
+        $totalsHeight = 200; // includes all total rows
+        
+        // Biaya tambahan section height
+        $biayaTambahanHeight = 0;
+        if ($purchaseOrder->biayaTambahan->count() > 0) {
+            $biayaTambahanHeight = 100 + ($purchaseOrder->biayaTambahan->count() * 30);
+        }
+        
+        // Invoice section height
+        $invoiceHeight = 100;
+        
+        // Payment terms height
+        $paymentTermsHeight = 100;
+        
+        // Signatures height
+        $signaturesHeight = 120;
+        
+        // OL number height
+        $olHeight = 30;
+        
+        // Total content height
+        $totalHeight = $baseHeight + $itemsHeight + $emptyRowsHeight + $totalsHeight + 
+                      $biayaTambahanHeight + $invoiceHeight + $paymentTermsHeight + 
+                      $signaturesHeight + $olHeight;
+        
+        // A4 page height in pixels (approximate for PDF)
+        $pageHeight = 800; // Conservative estimate for PDF
+        
+        // Calculate total pages
+        $totalPages = max(1, ceil($totalHeight / $pageHeight));
+        
+        return $totalPages;
+    }
+    
+    $estimatedPages = estimateTotalPages($purchaseOrder);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -106,12 +156,12 @@
             text-align: left;
             font-size: 9px;
             font-weight: bold;
-            border: 1px solid #ccc;
+            border: 1px solid #000000;
         }
 
         .items-table td {
             padding: 10px;
-            border: 1px solid #ccc;
+            border: 1px solid #000000;
             font-size: 9px;
         }
 
@@ -272,10 +322,10 @@
         </table>
 
         <!-- Separator Line -->
-        <hr style="border: 2px solid #2c5530; margin-bottom: 20px;">
+        <hr style="border: 2px solid #2c5530; margin-bottom: 10px;">
 
         <!-- Order Details -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 30px;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 10px;">
             <tr>
                 <td width="20%" style="padding: 5px 0; font-size: 9px;"><strong>DATE:</strong></td>
                 <td width="2%" style="padding: 5px 0; font-size: 9px;">:</td>
@@ -293,7 +343,7 @@
             <tr>
                 <td style="padding: 5px 0; font-size: 9px;"><strong>ATTN:</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
-                <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->supplier_contact ?? '' }}</td>
+                <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->attendance ?? '-' }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -301,7 +351,7 @@
             <tr>
                 <td style="padding: 5px 0; font-size: 9px;"><strong>PAGES:</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
-                <td style="padding: 5px 0; font-size: 9px;"><span id="page-info">1/1</span></td>
+                <td style="padding: 5px 0; font-size: 9px;">{{ $estimatedPages }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -312,101 +362,94 @@
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px; border-collapse: collapse;">
             <thead>
                 <tr style="background-color: #90EE90;">
-                    <th width="5%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">NO</th>
-                    <th width="8%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">QTY</th>
-                    <th width="8%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">SAT</th>
-                    <th width="44%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">PRODUCT / SPECIFICATION</th>
-                    <th width="18%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">UNIT PRICE</th>
-                    <th width="17%" style="padding: 10px; text-align: left; font-size: 9px; font-weight: bold; border: 1px solid #ccc;">TOTAL</th>
+                    <th width="5%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">NO</th>
+                    <th width="8%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">QTY</th>
+                    <th width="8%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">SAT</th>
+                    <th width="44%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">PRODUCT / SPECIFICATION</th>
+                    <th width="18%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">UNIT PRICE</th>
+                    <th width="17%" style="padding: 10px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">TOTAL</th>
                 </tr>
             </thead>
             <tbody>
                 @if($purchaseOrder->jenisBarang)
                 <tr style="background-color: #f0f0f0; font-weight: bold;">
-                    <td colspan="6" style="padding: 10px; text-align: left; font-size: 9px; border: 1px solid #ccc;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
+                    <td colspan="6" style="padding: 10px; text-align: left; font-size: 9px; border: 1px solid #000000;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
                 </tr>
                 @endif
 
                 @foreach($purchaseOrder->details as $index => $detail)
                 <tr>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $index + 1 }}</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ number_format($detail->qty_ordered) }}</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">{{ $detail->kode_satuan }}</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">
-                        <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->nama_merek ?? '-' }}</strong><br>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">{{ $index + 1 }}</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">{{ number_format($detail->qty_ordered) }}</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">{{ $detail->kode_satuan }}</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">
+                        <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->kode_merek ?? '-' }}</strong><br>
                         <span style="font-size: 6px;">{{ $detail->sparepart->nama_part ?? '-' }}</span>
                     </td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->unit_price) }}</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($detail->total_price) }}</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($detail->unit_price) }}</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($detail->total_price) }}</td>
                 </tr>
                 @endforeach
 
                 <!-- Empty rows for additional items -->
                 @for($i = count($purchaseOrder->details); $i < 6; $i++)
                 <tr>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
                 </tr>
                 @endfor
 
                 <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>TOTAL</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>TOTAL</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
 
                 <!-- Discount Row -->
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>DISCOUNT</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>DISCOUNT</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- Subtotal After Discount Row -->
                 @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                 <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- PPN Row -->
                 @if($purchaseOrder->ppn_percentage > 0)
-                <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPN</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
+                <tr>    
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>PPN</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- PPH Row -->
                 @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
                 <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>PPH</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>PPH</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- Biaya Tambahan Row -->
                 @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
                 <tr>
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>BIAYA TAMBAHAN</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>BIAYA TAMBAHAN</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">
-                    <td colspan="4" style="padding: 10px; border: 1px solid #ccc; font-size: 9px;"></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>GRAND TOTAL</strong></td>
-                    <td style="padding: 10px; border: 1px solid #ccc; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
+                <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">  
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>GRAND TOTAL</strong></td>
+                    <td style="padding: 10px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
             </tbody>
         </table>
@@ -418,27 +461,26 @@
             <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 20px;">
                 <thead>
                     <tr style="background-color: #f0f0f0; font-weight: bold;">
-                        <th style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: left; width: 10%;">No</th>
-                        <th style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: left; width: 40%;">Jenis Biaya</th>
-                        <th style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: right; width: 25%;">Nominal</th>
-                        <th style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: left; width: 25%;">Keterangan</th>
+                        <th style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: center; width: 10%;">No</th>
+                        <th style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: center; width: 40%;">Jenis Biaya</th>
+                        <th style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: center; width: 25%;">Keterangan</th>
+                        <th style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: center; width: 25%;">Nominal</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($purchaseOrder->biayaTambahan as $index => $biaya)
                     <tr>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px;">{{ $index + 1 }}</td>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px;">{{ $biaya->nama_biaya }}</td>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: right;">{{ formatCurrency($biaya->nominal) }}</td>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px;">{{ $biaya->keterangan ?: '-' }}</td>
+                        <td style="padding: 8px; border: 1px solid #000000; font-size: 9px;">{{ $index + 1 }}</td>
+                        <td style="padding: 8px; border: 1px solid #000000; font-size: 9px;">{{ $biaya->nama_biaya }}</td>
+                        <td style="padding: 8px; border: 1px solid #000000; font-size: 9px;">{{ $biaya->keterangan ?: '-' }}</td>
+                        <td style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($biaya->nominal) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
                 <tfoot>
                     <tr style="background-color: #f0f0f0; font-weight: bold;">
-                        <td colspan="2" style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: right;"><strong>TOTAL BIAYA TAMBAHAN:</strong></td>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px; text-align: right; font-weight: bold;">{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal')) }}</td>
-                        <td style="padding: 8px; border: 1px solid #ccc; font-size: 9px;"></td>
+                        <td colspan="3" style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: right;"><strong>TOTAL BIAYA TAMBAHAN:</strong></td>
+                        <td style="padding: 8px; border: 1px solid #000000; font-size: 9px; text-align: right; font-weight: bold;">{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal')) }}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -446,7 +488,7 @@
         @endif
 
         <!-- Invoice Section -->
-        <div style="background-color: #f9f9f9; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd;">
+        <div style="background-color: #f9f9f9; padding: 15px; margin-bottom: 20px; border: 1px solid #000000;">
             <h4 style="margin: 0 0 10px 0; font-size: 9px; color: #333;">INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
             <div style="font-size: 11px; line-height: 1.4;">
                 <strong>PT. RUNA PERSADA</strong><br>
@@ -458,13 +500,10 @@
 
         <!-- Payment Terms -->
         <div style="margin-bottom: 30px;">
-            <p style="margin: 5px 0; font-size: 9px;"><strong>- PEMBAYARAN:</strong> {{ $purchaseOrder->payment_terms ?? 'N60' }}</p>
-            <p style="margin: 5px 0; font-size: 9px;"><strong>- MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
-            @if($purchaseOrder->remarks)
-            <p style="margin: 5px 0; font-size: 9px;"><strong>- NOTE:</strong> {{ $purchaseOrder->remarks }}</p>
-            @else
-            <p style="margin: 5px 0; font-size: 9px;"><strong>- NOTE:</strong></p>
-            @endif
+            <p><strong>Note:</strong></p>
+            <p><i>{{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
+            <p><i>{{ $purchaseOrder->remarks ?? '' }}</i></p>
+            <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
         </div>
 
         <!-- Signatures -->
@@ -505,43 +544,5 @@
         </div>
     </div>
 
-    <script>
-        // Function to calculate and display page numbers
-        function updatePageNumbers() {
-            const container = document.querySelector('.container');
-            
-            // Estimate total pages based on content height and print page height
-            const printPageHeight = 1123; // A4 height in pixels at 96 DPI
-            const contentHeight = container.scrollHeight;
-            const totalPages = Math.max(1, Math.ceil(contentHeight / printPageHeight));
-            
-            // Update page info display - show only total pages
-            const pageInfo = document.getElementById('page-info');
-            if (pageInfo) {
-                pageInfo.textContent = totalPages;
-            }
-            
-            // Remove any existing page breaks first
-            const existingPageBreaks = container.querySelectorAll('.page-break');
-            existingPageBreaks.forEach(breakEl => breakEl.remove());
-            
-
-        }
-
-        // Update page numbers when page loads
-        window.addEventListener('load', updatePageNumbers);
-        
-        // Update page numbers before print
-        window.addEventListener('beforeprint', updatePageNumbers);
-        
-        // Clean up after printing
-        window.addEventListener('afterprint', function() {
-            // Reset page numbers display
-            const pageNumbers = document.querySelectorAll('.page-number');
-            pageNumbers.forEach(el => {
-                el.style.display = 'block';
-            });
-        });
-    </script>
 </body>
 </html>
