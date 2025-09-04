@@ -393,8 +393,8 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label for="unit_code" class="form-label">Unit Code <span class="text-danger">*</span></label>
-                                <select class="form-control @error('unit_code') is-invalid @enderror" id="unit_code" name="unit_code" required>
+                                <label for="unit_code" class="form-label">Unit Code</label>
+                                <select class="form-control @error('unit_code') is-invalid @enderror" id="unit_code" name="unit_code">
                                     <option value="">Pilih Unit</option>
                                     @foreach($units as $unit)
                                     <option value="{{ $unit->kode_unit }}" 
@@ -427,19 +427,6 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
-                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan') }}</textarea>
-                                @error('keterangan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-1">
                                 <label for="masa_aktif" class="form-label">Masa Aktif <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control @error('masa_aktif') is-invalid @enderror" 
                                        id="masa_aktif" name="masa_aktif" value="{{ old('masa_aktif', $masaAktif) }}" readonly>
@@ -447,6 +434,19 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                                 <small class="form-text text-muted">Nilai diambil dari konfigurasi aplikasi ({{ config_app('order_list_masa_aktif_days', 30) }} hari)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label for="keterangan" class="form-label">Keterangan</label>
+                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
+                                          id="keterangan" name="keterangan" rows="3">{{ old('keterangan') }}</textarea>
+                                @error('keterangan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -985,7 +985,7 @@ function addItem() {
             <input type="text" class="form-control manual-input" name="details[${rowNumber}][manual_nama_part]" id="manual-nama-part-${rowNumber}" placeholder="Nama Part" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" ${isGlobalNonInventory ? 'required' : ''}>
         </td>
         <td>
-            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
+            <select class="form-select select-two" name="details[${rowNumber}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
                     <option value="{{ $s->id }}">{{ $s->kode_satuan }}</option>
@@ -1096,6 +1096,12 @@ function addItem() {
                 });
         });
     }
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 // Function to toggle global non-inventory setting for all items
@@ -1627,6 +1633,12 @@ function handleWorkOrderSelection() {
             console.error('Error loading work order items:', error);
             showAlert('Terjadi kesalahan saat memuat items dari Work Order.', 'danger');
         });
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 function addItemFromWorkOrder(item) {
@@ -1685,7 +1697,7 @@ function fillEmptyRow(emptyRow, item) {
             <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" value="${item.nama_part}" readonly>
         </td>
         <td>
-            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
+            <select class="form-select select-two" name="details[${rowNumber}][satuan_id]" required>
                 ${satuanOptions}
             </select>
         </td>
@@ -1735,7 +1747,7 @@ function createNewWorkOrderRow(item) {
             <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" value="${item.nama_part}" readonly>
         </td>
         <td>
-            <select class="form-select" name="details[${rowNumber}][satuan_id]" required>
+            <select class="form-select select-two" name="details[${rowNumber}][satuan_id]" required>
                 ${satuanOptions}
             </select>
         </td>
@@ -1835,6 +1847,13 @@ function initializeQtyInput(row) {
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
+
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 function clearAllWorkOrderItems() {

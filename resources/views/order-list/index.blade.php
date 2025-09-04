@@ -74,9 +74,9 @@
                             <tr>
                                 <td>{{ $loop->iteration + $orderLists->firstItem() - 1 }}</td>
                                 <td>{{ $orderList->nomor_ol }}</td>
-                                <td>{{ $orderList->unit_code }}</td>
-                                <td>{{ $orderList->unit_name }}</td>
-                                <td>{{ $orderList->serial_number }}</td>
+                                <td>{{ $orderList->unit_code ?? '-' }}</td>
+                                <td>{{ $orderList->unit_name ?? '-' }}</td>
+                                <td>{{ $orderList->serial_number ?? '-' }}</td>
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }} me-1">{{ $orderList->category_label }}</span>
                                 </td>
