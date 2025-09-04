@@ -564,7 +564,7 @@ function displayPODetails(poInfo) {
                 <strong>Tanggal PO:</strong> ${poInfo.tanggal_po ? new Date(poInfo.tanggal_po).toLocaleDateString('id-ID') : 'N/A'}
             </div>
             <div class="col-md-6">
-                <strong>Delivery Location:</strong> ${poInfo.delivery_location_name}<br>
+                <strong>Delivery Location:</strong> ${poInfo.delivery_location_name || 'Belum ditentukan (akan dikirim ke lokasi PO)'}<br>
                 <strong>Status:</strong> <span class="badge bg-success">${poInfo.status}</span>
             </div>
         </div>

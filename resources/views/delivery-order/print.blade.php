@@ -106,7 +106,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 
@@ -194,6 +194,7 @@
                 <th>NO</th>
                 <th>PART NUMBER</th>
                 <th>PART NAME</th>
+                <th>MEREK</th>
                 <th>QTY</th>
                 <th>REMARKS</th>
             </tr>
@@ -204,6 +205,7 @@
                     <td class="text-center">{{ $i + 1 }}</td>
                     <td>{{ $detail->nomor_part }}</td>
                     <td>{{ $detail->nama_part }}</td>
+                    <td>{{ $detail->nama_merek ?? '-' }}</td>
                     <td class="text-center">{{ $detail->qty_ordered }}</td>
                     <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
                 </tr>
@@ -232,4 +234,4 @@
     </div>
 </body>
 
-</html> 
+</html>

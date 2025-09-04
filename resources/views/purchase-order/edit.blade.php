@@ -415,11 +415,10 @@
                                     <label for="delivery_location_id" class="form-label-enhanced">
                                         <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Lokasi Pengiriman
-                                        <span class="required">*</span>
                                     </label>
                                     <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
-                                            id="delivery_location_id" name="delivery_location_id" required>
-                                        <option value="">Pilih Lokasi Pengiriman</option>
+                                            id="delivery_location_id" name="delivery_location_id">
+                                        <option value="">Pilih Lokasi Pengiriman (Opsional)</option>
                                         @foreach($locations as $location)
                                             <option value="{{ $location->id }}" 
                                                     {{ old('delivery_location_id', $purchaseOrder->delivery_location_id) == $location->id ? 'selected' : '' }}
@@ -431,6 +430,9 @@
                                     @error('delivery_location_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
+                                    <small class="form-text text-muted">
+                                        <i class="fas fa-info-circle"></i> Jika tidak diisi, barang akan dikirim ke lokasi PO
+                                    </small>
                                 </div>
                             </div>
                         </div>
@@ -876,7 +878,9 @@
             <select class="form-control merek-select" name="details[{index}][merek_id]" required>
                 <option value="">Pilih Merek *</option>
                 @foreach($merek as $m)
-                    <option value="{{ $m->id }}">{{ $m->kode_merek }}</option>
+                    <option value="{{ $m->id }}" data-kode="{{ $m->kode_merek }}" data-nama="{{ $m->nama_merek }}">
+                        {{ $m->kode_merek }} - {{ $m->nama_merek }}
+                    </option>
                 @endforeach
             </select>
             
@@ -1182,7 +1186,7 @@ function addItemRow(detail = null, idx = null) {
             <!-- Merek Dropdown (for non-OTHERS) -->
             <select class="form-control merek-select" name="details[${idx}][merek_id]" ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
                 <option value="">Pilih Merek</option>
-                ${merek.map(m => `<option value="${m.id}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek}</option>`).join('')}
+                ${merek.map(m => `<option value="${m.id}" data-kode="${m.kode_merek}" data-nama="${m.nama_merek}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek} - ${m.nama_merek}</option>`).join('')}
             </select>
             
             <!-- Manual Merek Input (for OTHERS) -->
@@ -1264,9 +1268,62 @@ function addItemRow(detail = null, idx = null) {
     
     // Inisialisasi Select2 untuk baris baru
     if (typeof $ !== 'undefined' && $.fn.select2) {
-        $(tr).find('.sparepart-select').select2({ theme: 'bootstrap-5', width: '100%' });
-        $(tr).find('.merek-select').select2({ theme: 'bootstrap-5', width: '100%' });
-        $(tr).find('.satuan-select').select2({ theme: 'bootstrap-5', width: '100%' });
+        $(tr).find('.sparepart-select').select2({ 
+            theme: 'bootstrap-5', 
+            width: '100%',
+            placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+            allowClear: true
+        });
+        $(tr).find('.merek-select').select2({ 
+            theme: 'bootstrap-5', 
+            width: '100%',
+            placeholder: 'Pilih Merek (ketik untuk mencari...)',
+            allowClear: true,
+            language: {
+                noResults: function() {
+                    return "Tidak ada merek yang ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                if (!data.id) return data.text;
+                
+                // Get data from option element
+                var optionElement = $(data.element);
+                if (optionElement.length && typeof $ !== 'undefined') {
+                    var kode = optionElement.attr('data-kode') || '';
+                    var nama = optionElement.attr('data-nama') || '';
+                    return $(`
+                        <div>
+                            <strong>${kode}</strong><br>
+                            <small>${nama}</small>
+                        </div>
+                    `);
+                }
+                return data.text;
+            },
+            templateSelection: function(data) {
+                if (!data.id) return data.text;
+                
+                // Get data from option element
+                var optionElement = $(data.element);
+                if (optionElement.length) {
+                    var kode = optionElement.attr('data-kode') || '';
+                    var nama = optionElement.attr('data-nama') || '';
+                    return kode + ' - ' + nama;
+                }
+                return data.text;
+            }
+        });
+        $(tr).find('.satuan-select').select2({ 
+            theme: 'bootstrap-5', 
+            width: '100%',
+            placeholder: 'Pilih Satuan',
+            allowClear: true
+        });
     }
     
     // Apply revision readonly styling

@@ -913,6 +913,7 @@ function createGRItemsForm(data, source) {
                         <th width="10%">Merek</th>
                         <th width="8%">Satuan</th>
                         <th width="10%">Qty Ordered</th>
+                        <th width="10%">Qty Remaining</th>
                         <th width="10%">Qty Received</th>
                         <!-- HIDDEN: Unit Price and Total Price columns -->
                     </tr>
@@ -944,6 +945,11 @@ function createGRItemsForm(data, source) {
                 <td>${item.satuan_nama || 'PCS'}</td>
                 <td class="text-center">${item.qty_ordered || 0}</td>
                 <td class="text-center">
+                    <span class="badge ${source === 'po' && (item.qty_remaining || 0) > 0 ? 'bg-success' : 'bg-secondary'}">
+                        ${source === 'po' ? (item.qty_remaining || 0) : '-'}
+                    </span>
+                </td>
+                <td class="text-center">
                     <input type="hidden" name="details[${index}][source_type]" value="${sourceType}">
                     <input type="hidden" name="details[${index}][source_id]" value="${sourceId}">
                     <input type="hidden" name="details[${index}][item_id]" value="${item.id}">
@@ -959,7 +965,7 @@ function createGRItemsForm(data, source) {
                            name="details[${index}][qty_received]" 
                            value="${defaultQtyReceived}"
                            min="0" 
-                           max="${item.qty_ordered || 999999}"
+                           max="${source === 'po' ? (item.qty_remaining || 0) : (item.qty_ordered || 999999)}"
                            step="1"
                            data-item-index="${index}"
                            data-unit-price="${item.unit_price}"
@@ -974,7 +980,7 @@ function createGRItemsForm(data, source) {
                 </tbody>
                 <tfoot class="table-light">
                     <tr>
-                        <td colspan="7" class="text-end"><strong>Total Amount:</strong></td>
+                        <td colspan="8" class="text-end"><strong>Total Amount:</strong></td>
                         <!-- HIDDEN: Total Amount display -->
                     </tr>
                 </tfoot>
@@ -990,6 +996,15 @@ function createGRItemsForm(data, source) {
     $('.qty-received-input').on('input', function() {
         updateItemTotalPrice($(this));
         updateGRTotalAmount();
+        validateQuantityInput($(this));
+    });
+    
+    // Add form validation before submit
+    $('#gr-form').on('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            return false;
+        }
     });
 }
 
@@ -1015,6 +1030,60 @@ function calculateGRTotal() {
 function updateGRTotalAmount() {
     const total = calculateGRTotal();
     $('#gr-total-amount').text(formatNumber(total));
+}
+
+function validateQuantityInput($input) {
+    const qtyReceived = parseInt($input.val()) || 0;
+    const maxQty = parseInt($input.attr('max')) || 0;
+    const itemIndex = $input.data('item-index');
+    
+    // Remove previous validation classes
+    $input.removeClass('is-invalid is-valid');
+    
+    if (qtyReceived > maxQty) {
+        $input.addClass('is-invalid');
+        // Show error message
+        let errorMsg = `Quantity cannot exceed ${maxQty}`;
+        if (maxQty === 0) {
+            errorMsg = 'No remaining quantity available for this item';
+        }
+        
+        // Remove existing error message
+        $(`.quantity-error-${itemIndex}`).remove();
+        
+        // Add error message below input
+        $input.after(`<div class="invalid-feedback quantity-error-${itemIndex}">${errorMsg}</div>`);
+    } else if (qtyReceived > 0) {
+        $input.addClass('is-valid');
+        // Remove error message
+        $(`.quantity-error-${itemIndex}`).remove();
+    }
+}
+
+function validateForm() {
+    let isValid = true;
+    let errorMessage = '';
+    
+    // Check all quantity inputs
+    $('.qty-received-input').each(function() {
+        const $input = $(this);
+        const qtyReceived = parseInt($input.val()) || 0;
+        const maxQty = parseInt($input.attr('max')) || 0;
+        
+        if (qtyReceived > maxQty) {
+            isValid = false;
+            errorMessage = `Quantity validation failed. Please check all items.`;
+            break;
+        }
+    });
+    
+    if (!isValid) {
+        alert(errorMessage);
+        // Scroll to first invalid input
+        $('.is-invalid').first().focus();
+    }
+    
+    return isValid;
 }
 
 function showPODetails(data) {

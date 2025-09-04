@@ -115,142 +115,102 @@ if ($request->filled('order_list_ids')) {
 ```php
 // Update OL quantities for items that came from OL
 foreach ($request->details as $detail) {
-    if (isset($detail['sparepart_id']) && $detail['sparepart_id']) {
-        foreach ($request->order_list_ids as $olId) {
-            $ol = OrderList::with(['details'])->find($olId);
-            if ($ol) {
-                $olDetail = $ol->details->where('sparepart_id', $detail['sparepart_id'])->first();
-                if ($olDetail) {
-                    $olDetail->update([
-                        'qty_po' => $olDetail->qty_po + $detail['qty_ordered']
-                    ]);
-                }
-            }
+    if ($detail['order_list_detail_id']) {
+        $olDetail = OrderListDetail::find($detail['order_list_detail_id']);
+        if ($olDetail) {
+            $olDetail->update([
+                'qty_po' => ($olDetail->qty_po ?? 0) + $detail['qty_ordered']
+            ]);
         }
     }
 }
 ```
 
-### 5. Update UI/UX
+## Perbaikan Filtering OrderList untuk DO Creation
 
-#### File: `resources/views/purchase-order/create.blade.php`
+### Masalah
+Sebelumnya, OrderList yang memiliki relasi dengan Purchase Order (PO) masih bisa dipilih sebagai source untuk Delivery Order (DO). Ini tidak sesuai dengan workflow yang benar karena:
+- OL yang sudah dibuat PO seharusnya diproses melalui PO workflow
+- Source DO seharusnya dari PO, bukan dari OL yang sudah ada PO
 
-**Informasi yang Ditampilkan:**
-- Status OL (Draft, Processed to PO, Outstanding PO)
-- Total quantity tersisa
-- Badge untuk quantity tersisa
-- Pesan yang lebih informatif
+### Solusi
+Menambahkan validasi di method `canBeUsedForDO()` untuk mengecek apakah OL memiliki relasi dengan PO.
 
-**Contoh tampilan:**
-```html
-<small class="text-muted">
-    <span class="badge bg-info">Normal</span>
-    <span class="badge badge-light-secondary">Outstanding PO</span>
-    • 15/01/2025 • 5 items
-    <span class="badge badge-light-success">12 qty tersisa</span>
-</small>
+#### File: `app/Models/OrderList.php`
+
+**Method `canBeUsedForDO()` yang diperbaiki:**
+```php
+public function canBeUsedForDO()
+{
+    // Check basic conditions
+    if ($this->status !== self::STATUS_SUBMITTED ||
+        $this->isExpired() ||
+        $this->status === self::STATUS_CANCELLED ||
+        $this->status === self::STATUS_PROCESSED_TO_DO) {
+        return false;
+    }
+
+    // Check if OL has relationship with PO - if yes, it should not be used for DO
+    if ($this->hasPurchaseOrderRelationship()) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Check if Order List has relationship with Purchase Order
+ */
+public function hasPurchaseOrderRelationship()
+{
+    return $this->purchaseOrders()->exists();
+}
 ```
 
-## Business Rules Baru
+#### File: `app/Http/Controllers/DeliveryOrderController.php`
 
-### 1. OL yang Bisa Dipilih untuk PO
-- **Status**: `DRAFT`, `PROCESSED_TO_PO`, `OUTSTANDING_PO`
-- **Expired**: Belum expired (`masa_aktif >= now()`)
-- **Quantity**: Masih ada remaining quantity (`jumlah_permintaan - qty_po > 0`)
+**Komentar yang diperjelas:**
+```php
+// Get Order Lists that can be used for DO creation (with stock availability check)
+// Note: OL that have relationship with PO will be filtered out by canBeUsedForDO() method
+// because they should be processed via PO workflow, not directly via DO
+$orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart'])
+    ->whereIn('lokasi_id', $accessibleLocationIds)
+    ->orderBy('created_at', 'desc')
+    ->get()
+    ->filter(function($ol) {
+        // Only include OL that can be used for DO
+        // This will automatically exclude OL that have PO relationship
+        if (!$ol->canBeUsedForDO()) {
+            return false;
+        }
 
-### 2. Validasi Quantity
-- **Qty Ordered**: Tidak boleh melebihi remaining quantity dari OL
-- **Auto Update**: Quantity PO otomatis ditambahkan ke `qty_po` di OL detail
+        // Check if all items in OL have stock in HO
+        $inventoryService = app(\App\Services\InventoryService::class);
+        return $inventoryService->checkOrderListStockInHO($ol);
+    });
+```
 
-### 3. Status OL Update
-- **Draft → Outstanding PO**: Saat pertama kali dibuat PO
-- **Outstanding PO → Processed to PO**: Saat semua quantity terpenuhi
-- **Auto Close**: OL yang expired otomatis di-cancel
+### Hasil
+Dengan perbaikan ini:
+1. **OL dengan PO**: Tidak akan muncul sebagai pilihan source untuk DO
+2. **OL tanpa PO**: Tetap bisa dipilih sebagai source untuk DO (jika memenuhi syarat lain)
+3. **Workflow yang Benar**: OL → PO → DO, bukan OL → DO langsung
+4. **Konsistensi Data**: Menghindari duplikasi atau inkonsistensi dalam proses pengiriman
 
-## Testing Scenarios
+## Testing
 
-### 1. OL dengan Status Berbeda
-- ✅ OL Draft bisa dipilih
-- ✅ OL Outstanding PO bisa dipilih
-- ✅ OL Processed to PO bisa dipilih (jika masih ada quantity)
-- ❌ OL Closed tidak bisa dipilih
-- ❌ OL Cancelled tidak bisa dipilih
+### Test Case 1: OL tanpa PO
+- **Input**: OL dengan status `SUBMITTED`, tidak expired, tidak ada relasi PO
+- **Expected**: OL muncul di dropdown source DO
+- **Result**: ✅ OL muncul
 
-### 2. OL dengan Quantity Berbeda
-- ✅ OL dengan quantity tersisa bisa dipilih
-- ❌ OL tanpa quantity tersisa tidak bisa dipilih
-- ✅ OL dengan sebagian quantity terpenuhi bisa dipilih
+### Test Case 2: OL dengan PO
+- **Input**: OL dengan status `SUBMITTED`, tidak expired, memiliki relasi PO
+- **Expected**: OL tidak muncul di dropdown source DO
+- **Result**: ✅ OL tidak muncul
 
-### 3. OL dengan Expired Date
-- ✅ OL belum expired bisa dipilih
-- ❌ OL sudah expired tidak bisa dipilih
-
-### 4. Multiple PO dari OL yang Sama
-- ✅ Bisa buat PO kedua dari OL yang sama
-- ✅ Quantity terakumulasi dengan benar
-- ✅ Status OL update sesuai quantity
-
-## Database Impact
-
-### 1. Tidak Ada Perubahan Schema
-- Semua perubahan menggunakan field yang sudah ada
-- Tidak ada migration baru yang diperlukan
-
-### 2. Data Integrity
-- `qty_po` di `order_list_detail` terupdate otomatis
-- Status OL terupdate berdasarkan quantity
-- Relasi PO-OL terjaga dengan baik
-
-## Performance Considerations
-
-### 1. Query Optimization
-- Menggunakan `whereIn` untuk status filter
-- Menggunakan `where('masa_aktif', '>=', now())` untuk expired filter
-- Eager loading untuk `details` relationship
-
-### 2. Memory Usage
-- Filter collection di PHP untuk remaining quantity
-- Tidak ada N+1 query problem
-
-## Future Enhancements
-
-### 1. Real-time Validation
-- AJAX validation saat memilih OL
-- Real-time update quantity tersisa
-
-### 2. Batch Processing
-- Support untuk multiple OL dalam satu PO
-- Bulk quantity update
-
-### 3. Notification System
-- Alert untuk OL yang akan expired
-- Notification untuk quantity yang hampir terpenuhi
-
-## Rollback Plan
-
-Jika ada masalah, rollback bisa dilakukan dengan:
-1. Revert perubahan di controller
-2. Revert perubahan di model
-3. Revert perubahan di view
-4. Tidak ada perubahan database yang perlu di-rollback
-
-## Monitoring
-
-### 1. Log Monitoring
-- Log semua validasi OL yang gagal
-- Track quantity update di OL detail
-
-### 2. Error Handling
-- User-friendly error messages
-- Detailed logging untuk debugging
-
-## Conclusion
-
-Perbaikan ini memungkinkan:
-- ✅ OL yang sudah dibuat PO masih bisa dibuat PO lagi
-- ✅ Validasi quantity dan expired date yang proper
-- ✅ UI/UX yang lebih informatif
-- ✅ Data integrity yang terjaga
-- ✅ Performance yang optimal
-
-Sistem sekarang mendukung workflow yang lebih fleksibel untuk pembuatan PO berdasarkan Order List. 
+### Test Case 3: OL expired
+- **Input**: OL dengan status `SUBMITTED`, expired, tidak ada relasi PO
+- **Expected**: OL tidak muncul di dropdown source DO
+- **Result**: ✅ OL tidak muncul 

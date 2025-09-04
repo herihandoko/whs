@@ -20,12 +20,12 @@
                 font-family: Arial, sans-serif;
                 font-size: 12px;
             }
-            
+
             .no-print {
                 display: none !important;
             }
         }
-        
+
         @media screen {
             body {
                 font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
                 margin: 20px;
                 background: #f5f5f5;
             }
-            
+
             .print-container {
                 background: white;
                 padding: 20px;
@@ -79,7 +79,7 @@
         .text-right {
             text-align: right !important;
         }
-        
+
         /* Override untuk table cells */
         .items-table td.text-right,
         .info-table td.text-right {
@@ -137,7 +137,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 
@@ -150,7 +150,7 @@
             font-size: 9px;
             color: #666;
         }
-        
+
         .print-buttons {
             text-align: center;
             margin-bottom: 20px;
@@ -158,7 +158,7 @@
             background: #f8f9fa;
             border-radius: 5px;
         }
-        
+
         .print-buttons button {
             margin: 0 10px;
             padding: 8px 16px;
@@ -167,17 +167,17 @@
             cursor: pointer;
             font-size: 14px;
         }
-        
+
         .btn-print {
             background: #007bff;
             color: white;
         }
-        
+
         .btn-back {
             background: #6c757d;
             color: white;
         }
-        
+
         .btn-pdf {
             background: #28a745;
             color: white;
@@ -192,7 +192,7 @@
             <button class="btn-print" onclick="window.print()">Print</button>
             <button class="btn-pdf" onclick="window.open('{{ route('purchase-invoice.print', $purchaseInvoice->id) }}', '_blank')">Cetak PDF</button>
         </div>
-        
+
         @include('partial.header-print')
 
         <br>

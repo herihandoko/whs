@@ -129,7 +129,8 @@ class PurchaseInvoiceController extends Controller
         $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_CLOSED])
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
-                      ->orWhere('delivery_location_id', Auth::user()->id_lokasi); // Cross-location
+                      ->orWhere('delivery_location_id', Auth::user()->id_lokasi) // Cross-location
+                      ->orWhereNull('delivery_location_id'); // Allow access to PO without delivery location
             })
             ->whereHas('details', function($query) {
                 // Only include POs that have details with remaining quantities
@@ -231,7 +232,7 @@ class PurchaseInvoiceController extends Controller
                 'currency' => 'IDR',
                 'lokasi_id' => Auth::user()->id_lokasi,
                 'sending_lokasi_id' => $purchaseOrder->lokasi_id,
-                'receiving_lokasi_id' => $purchaseOrder->delivery_location_id,
+                'receiving_lokasi_id' => $purchaseOrder->delivery_location_id ?? $purchaseOrder->lokasi_id, // Fallback to PO location if no delivery location
                 'created_by' => Auth::id(),
             ]);
 
@@ -786,6 +787,8 @@ class PurchaseInvoiceController extends Controller
             if ($purchaseOrder->delivery_location_id) {
                 $deliveryLokasi = \App\Models\MasterDataLokasi::find($purchaseOrder->delivery_location_id);
                 $purchaseOrder->delivery_location_name = $deliveryLokasi ? $deliveryLokasi->lokasi_nama : 'N/A';
+            } else {
+                $purchaseOrder->delivery_location_name = 'Belum ditentukan';
             }
 
             return response()->json([
@@ -796,7 +799,7 @@ class PurchaseInvoiceController extends Controller
                     'supplier' => $purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : 'N/A',
                     'tanggal_po' => $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : 'N/A',
                     'status' => $purchaseOrder->status,
-                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'N/A'
+                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'Belum ditentukan'
                 ]
             ]);
         } catch (\Exception $e) {

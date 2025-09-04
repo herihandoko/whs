@@ -54,7 +54,7 @@
         .text-right {
             text-align: right !important;
         }
-        
+
         /* Override untuk table cells */
         .items-table td.text-right,
         .info-table td.text-right {
@@ -112,7 +112,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 

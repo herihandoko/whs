@@ -189,6 +189,12 @@ class PurchaseOrderDetail extends Model
         return $this->hasMany(PurchaseInvoiceDetail::class, 'purchase_order_detail_id');
     }
 
+    // Relationship with Delivery Order Details
+    public function deliveryOrderDetails()
+    {
+        return $this->hasMany(\App\Models\DeliveryOrderDetail::class, 'purchase_order_detail_id');
+    }
+
     // Get total quantity that has been invoiced
     public function getInvoicedQuantityAttribute()
     {
@@ -203,6 +209,21 @@ class PurchaseOrderDetail extends Model
     public function getRemainingQuantityAttribute()
     {
         return max(0, $this->qty_ordered - $this->invoiced_quantity);
+    }
+
+    // Get remaining quantity that can be delivered
+    public function getRemainingQuantity()
+    {
+        // Calculate total quantity that has been ordered through DOs
+        // Use qty_ordered from DO details, not qty_delivered
+        $orderedQty = $this->deliveryOrderDetails()
+            ->whereHas('deliveryOrder', function($query) {
+                // Include all DO statuses except draft, cancelled, and in-progress ones
+                $query->whereNotIn('status', ['draft', 'cancelled', 'submitted', 'acknowledged', 'approved', 'in_transit']);
+            })
+            ->sum('qty_ordered');
+        
+        return max(0, $this->qty_ordered - $orderedQty);
     }
 
     // Check if this detail is fully invoiced
