@@ -46,6 +46,7 @@ class OrderList extends Model
     const STATUS_PROCESSED_TO_PO = 'processed_to_po';
     const STATUS_PROCESSED_TO_DO = 'processed_to_do';
     const STATUS_OUTSTANDING_PO = 'outstanding_po';
+    const STATUS_COMPLETED = 'completed';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
 
@@ -62,6 +63,7 @@ class OrderList extends Model
             self::STATUS_PROCESSED_TO_PO => 'Processed to PO',
             self::STATUS_PROCESSED_TO_DO => 'Processed to DO',
             self::STATUS_OUTSTANDING_PO => 'Outstanding PO',
+            self::STATUS_COMPLETED => 'Completed',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
         ];
@@ -97,6 +99,7 @@ class OrderList extends Model
             self::STATUS_PROCESSED_TO_PO => 'badge-light-success',
             self::STATUS_PROCESSED_TO_DO => 'badge-light-success',
             self::STATUS_OUTSTANDING_PO => 'badge-light-warning',
+            self::STATUS_COMPLETED => 'badge-light-primary',
             self::STATUS_CLOSED => 'badge-light-primary',
             self::STATUS_CANCELLED => 'badge-light-danger',
         ];
@@ -368,21 +371,70 @@ class OrderList extends Model
     public function getProcessingStatus()
     {
         // Check if this OL has been processed via DO workflow
-        $hasDO = \App\Models\DeliveryOrder::where('order_list_id', $this->id)->exists();
+        $hasDO = $this->deliveryOrders()->exists();
         $hasGR = false;
         if ($hasDO) {
-            $do = \App\Models\DeliveryOrder::where('order_list_id', $this->id)->first();
+            $do = $this->deliveryOrders()->first();
             $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
+            
+            // Debug logging
+            \Illuminate\Support\Facades\Log::info('OrderList getProcessingStatus - DO workflow check', [
+                'ol_id' => $this->id,
+                'ol_nomor' => $this->nomor_ol,
+                'hasDO' => $hasDO,
+                'do_id' => $do ? $do->id : null,
+                'do_nomor' => $do ? $do->nomor_do : null,
+                'hasGR' => $hasGR,
+                'gr_count' => $do ? \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->count() : 0
+            ]);
         }
         
         // For DO workflow, use status-based logic
         if ($hasDO) {
             if ($hasGR) {
-                return [
-                    'status' => 'Processed',
-                    'badge_class' => 'bg-success',
-                    'title' => 'Order List sudah diproses menjadi DO dan GR'
-                ];
+                // Check if GR is completed (same location as OL receiving location)
+                $do = $this->deliveryOrders()->first();
+                $gr = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->first();
+                
+                if ($gr && $gr->receiving_lokasi_id == $this->lokasi_id) {
+                    // Check if all quantities are received
+                    $allItemsReceived = true;
+                    $totalRequested = 0;
+                    $totalReceived = 0;
+                    
+                    foreach ($this->details as $detail) {
+                        $totalRequested += $detail->jumlah_permintaan;
+                        $receivedQty = $gr->details->where('sparepart_id', $detail->sparepart_id)->sum('qty_received');
+                        $totalReceived += $receivedQty;
+                        
+                        if ($receivedQty < $detail->jumlah_permintaan) {
+                            $allItemsReceived = false;
+                        }
+                    }
+                    
+                    if ($allItemsReceived && $totalReceived >= $totalRequested) {
+                        // All items fully received - Order List is completed
+                        return [
+                            'status' => 'Completed',
+                            'badge_class' => 'bg-primary',
+                            'title' => "Order List sudah selesai - semua barang sudah diterima (Qty: {$totalReceived}/{$totalRequested})"
+                        ];
+                    } else {
+                        // Partially received
+                        return [
+                            'status' => 'Partially Received',
+                            'badge_class' => 'bg-warning',
+                            'title' => "Order List sudah diproses - barang sebagian diterima (Qty: {$totalReceived}/{$totalRequested})"
+                        ];
+                    }
+                } else {
+                    // GR exists but different location or cross-location
+                    return [
+                        'status' => 'Processed',
+                        'badge_class' => 'bg-success',
+                        'title' => 'Order List sudah diproses menjadi DO dan GR'
+                    ];
+                }
             } else {
                 return [
                     'status' => 'Processed to DO',
@@ -463,6 +515,11 @@ class OrderList extends Model
     public function purchaseOrders()
     {
         return $this->belongsToMany(PurchaseOrder::class, 'purchase_order_order_list', 'order_list_id', 'purchase_order_id');
+    }
+
+    public function deliveryOrders()
+    {
+        return $this->hasMany(DeliveryOrder::class, 'order_list_id');
     }
 
     /**

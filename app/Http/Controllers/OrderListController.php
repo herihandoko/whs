@@ -498,6 +498,7 @@ class OrderListController extends Controller
             'details.sparepart',
             'workOrders.details',
             'purchaseOrders.details.sparepart',
+            'deliveryOrders',
             'creator',
             'updater'
         ])->findOrFail($id);
