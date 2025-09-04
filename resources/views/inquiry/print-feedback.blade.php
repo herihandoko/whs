@@ -3,7 +3,7 @@
     function formatDate($date) {
         return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
     }
-    
+
     // Prepare supplier groups for pagination
     $suppliersPerPage = 3;
     $supplierGroups = $suppliers->chunk($suppliersPerPage);
@@ -114,7 +114,7 @@
             padding: 4px 0;
         }
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
         .footer {
@@ -212,7 +212,7 @@
         </tr>
     </table>
     <br>
-    
+
     @foreach($supplierGroups as $groupIndex => $supplierGroup)
     <div class="supplier-page">
         @if($groupIndex > 0)
@@ -259,7 +259,7 @@
             </table>
             <br>
         @endif
-        
+
         <table class="items-table">
             <thead>
             <tr>
@@ -290,7 +290,7 @@
                         $maxBrands = max($maxBrands, $detailFeedbacks->count());
                     }
                 @endphp
-                
+
                 @for($brandIndex = 0; $brandIndex < $maxBrands; $brandIndex++)
                 <tr>
                     @if($brandIndex === 0)
@@ -299,7 +299,7 @@
                         <td rowspan="{{ $maxBrands }}" style="text-align:left;">{{ $detail->sparepart->nama_part ?? '-' }}</td>
                     @endif
                     @foreach($supplierGroup as $supplier)
-                        @php 
+                        @php
                             $supplierFeedbacks = $feedbacks->get($supplier->id, collect());
                             $detailFeedbacks = $supplierFeedbacks->get($detail->id, collect());
                             $fb = $detailFeedbacks->get($brandIndex);
@@ -333,7 +333,7 @@
             @endforeach
             </tbody>
         </table>
-        
+
         @if($groupIndex === $supplierGroups->count() - 1)
         <br>
         <table class="signature-table" style="width: 100%;">

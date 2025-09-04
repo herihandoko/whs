@@ -31,8 +31,10 @@ class InventoryController extends Controller
         $user = Auth::user();
         $query = Inventory::with(['sparepart.jenisBarang', 'lokasi', 'sparepart.interchanges']);
 
-        // Apply location-based filtering using service
-        $this->locationService->applyLocationFilter($query, 'lokasi_id');
+        // If user is not HO or super-admin, filter by their location
+        if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $query->where('lokasi_id', $user->id_lokasi);
+        }
 
         // Apply search filter
         if ($request->filled('search')) {
@@ -58,12 +60,9 @@ class InventoryController extends Controller
             }
         }
 
-        // Apply specific location filter (only if user has access to multiple locations)
-        if ($request->filled('lokasi_id')) {
-            $locationId = $request->lokasi_id;
-            if ($this->locationService->hasAccessToLocation($locationId)) {
-                $query->where('lokasi_id', $locationId);
-            }
+        // Apply specific location filter (only for HO or super-admin users)
+        if ($request->filled('lokasi_id') && $user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $query->where('lokasi_id', $request->lokasi_id);
         }
 
         // Apply jenis barang filter
@@ -75,8 +74,12 @@ class InventoryController extends Controller
 
         $inventories = $query->orderBy('updated_at', 'desc')->paginate(15);
 
-        // Get accessible locations for filter dropdown
-        $lokasi = $this->locationService->getAccessibleLocations();
+        // Get locations for filter dropdown (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        } else {
+            $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
+        }
 
         // Get jenis barang for filter dropdown
         $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->pluck('nama_jenis');
@@ -94,8 +97,12 @@ class InventoryController extends Controller
         // Get spareparts (now global)
         $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
 
-        // Get accessible locations
-        $lokasi = $this->locationService->getAccessibleLocations();
+        // Get locations (all for HO or super-admin, only user's location for site)
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $lokasi = MasterDataLokasi::orderBy('lokasi_nama')->get();
+        } else {
+            $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
+        }
 
         return view('inventory.create', compact('spareparts', 'lokasi'));
     }

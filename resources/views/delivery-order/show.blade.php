@@ -151,6 +151,18 @@
                                                 </td>
                                             </tr>
                                             <tr>
+                                                <td><strong>Nomor OL</strong></td>
+                                                <td>: 
+                                                    @if($deliveryOrder->orderList)
+                                                        <a href="{{ route('order-list.show', $deliveryOrder->orderList) }}" class="text-info">
+                                                            {{ $deliveryOrder->orderList->nomor_ol }}
+                                                        </a>
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
                                                 <td><strong>Supplier</strong></td>
                                                 <td>: {{ $deliveryOrder->supplier_name }}</td>
                                             </tr>

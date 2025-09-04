@@ -102,6 +102,11 @@
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }}">{{ $orderList->category_label }}</span>
                                 </td>
                             </tr>
+                            <tr>
+                                <td><strong>Jenis Barang</strong></td>
+                                <td>:</td>
+                                <td>{{ $orderList->jenis_barang ?: '-' }}</td>
+                            </tr>
                         </table>
                     </div>
                     <div class="col-md-6">

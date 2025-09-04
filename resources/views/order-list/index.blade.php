@@ -58,6 +58,7 @@
                                 <th>Unit Name</th>
                                 <th>Serial Number</th>
                                 <th>Category</th>
+                                <th>Jenis Barang</th>
                                 <th>Type</th>
                                 <th>Processing Status</th>
                                 <th>Status</th>
@@ -79,6 +80,7 @@
                                 <td>
                                     <span class="badge rounded-pill {{ $orderList->category_badge_class }} me-1">{{ $orderList->category_label }}</span>
                                 </td>
+                                <td>{{ $orderList->jenis_barang ?? '-' }}</td>
                                 <td>
                                     @php
                                         $orderListType = $orderList->getOrderListType();

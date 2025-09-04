@@ -581,7 +581,7 @@ class PurchaseOrder extends Model
     public function hasActiveDeliveryOrders()
     {
         return $this->deliveryOrders()
-            ->whereNotIn('status', ['closed', 'cancelled'])
+            ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'in_transit'])
             ->exists();
     }
 
@@ -666,9 +666,27 @@ class PurchaseOrder extends Model
      */
     public function canBeUsedForDO()
     {
-        return in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED]) && 
-               $this->hasReceivedGoodsReceipt() &&
-               !$this->hasActiveDeliveryOrders();
+        // Check if PO status allows DO creation
+        if (!in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED])) {
+            return false;
+        }
+        
+        // Check if PO has received Goods Receipt
+        if (!$this->hasReceivedGoodsReceipt()) {
+            return false;
+        }
+        
+        // Check if there are remaining quantities to deliver
+        if ($this->getRemainingQuantity() <= 0) {
+            return false;
+        }
+        
+        // Check if there are no active (in-progress) DOs
+        if ($this->hasActiveDeliveryOrders()) {
+            return false;
+        }
+        
+        return true;
     }
 
     /**

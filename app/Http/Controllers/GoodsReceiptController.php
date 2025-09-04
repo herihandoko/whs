@@ -152,6 +152,38 @@ class GoodsReceiptController extends Controller
                 ->withInput();
         }
 
+        // Custom validation for PO quantity
+        if ($request->gr_source === 'po') {
+            $purchaseOrder = PurchaseOrder::with(['details', 'goodsReceipts.details'])->findOrFail($request->purchase_order_id);
+            
+            foreach ($request->details as $index => $detailData) {
+                if ($detailData['qty_received'] > 0) {
+                    $poDetail = $purchaseOrder->details->where('id', $detailData['item_id'])->first();
+                    if ($poDetail) {
+                        // Calculate total received qty for this detail
+                        $totalReceived = $purchaseOrder->goodsReceipts->sum(function($gr) use ($poDetail) {
+                            return $gr->details->where('purchase_order_detail_id', $poDetail->id)->sum('qty_received');
+                        });
+                        
+                        $remainingQty = $poDetail->qty_ordered - $totalReceived;
+                        
+                        if ($detailData['qty_received'] > $remainingQty) {
+                            return redirect()->back()
+                                ->withErrors(['details.' . $index . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed remaining quantity ({$remainingQty}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                ->withInput();
+                        }
+                        
+                        // Additional validation: check if this would exceed PO total
+                        if ($detailData['qty_received'] > $poDetail->qty_ordered) {
+                            return redirect()->back()
+                                ->withErrors(['details.' . $index . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed PO ordered quantity ({$poDetail->qty_ordered}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                ->withInput();
+                        }
+                    }
+                }
+            }
+        }
+
         DB::beginTransaction();
         try {
             if ($request->gr_source === 'po') {

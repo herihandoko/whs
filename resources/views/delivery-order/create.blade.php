@@ -421,7 +421,7 @@
                                         <i data-feather="save" class="me-1" style="width: 16px; height: 16px;"></i>
                                         Simpan DO
                                     </button>
-                                    <button type="button" class="btn btn-primary me-2" id="submit-do-btn">
+                                    <button type="submit" class="btn btn-primary me-2" name="action_type" value="submit">
                                         <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>
                                         Submit Delivery Order
                                     </button>
@@ -435,38 +435,7 @@
     </div>
 </div>
 
-<!-- Confirmation Modal -->
-<div class="modal fade" id="submitConfirmationModal" tabindex="-1" aria-labelledby="submitConfirmationModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="submitConfirmationModalLabel">
-                    <i data-feather="alert-circle" class="me-2" style="width: 20px; height: 20px;"></i>
-                    Konfirmasi Submit Delivery Order
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Apakah Anda yakin ingin <strong>Submit Delivery Order</strong> ini?</p>
-                <div class="alert alert-info">
-                    <i data-feather="info" class="me-2" style="width: 16px; height: 16px;"></i>
-                    <strong>Perubahan Flow:</strong> DO akan langsung berstatus <strong>Delivered</strong> tanpa perlu proses Submit, Acknowledge, dan Approve.
-                </div>
-                <p class="mb-0">Setelah di-submit, DO akan langsung dapat diproses untuk pengiriman barang.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i data-feather="x" class="me-1" style="width: 16px; height: 16px;"></i>
-                    Batal
-                </button>
-                <button type="button" class="btn btn-primary" id="confirmSubmitBtn">
-                    <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>
-                    Ya, Submit Delivery Order
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+
 @endsection
 
 @push('scripts')
@@ -812,7 +781,7 @@ $(document).ready(function() {
                 if (response.po && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-striped">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty Remaining</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
                     html += '<tbody>';
                     
                     response.details.forEach(function(detail, index) {
@@ -823,14 +792,15 @@ $(document).ready(function() {
                         html += '<td>' + (detail.nama_merek || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.qty_ordered + '</td>';
-                        html += '<td><input type="number" class="form-control form-control-sm po-qty-deliver" name="po_items[' + index + '][qty_deliver]" value="' + detail.qty_ordered + '" min="1" max="' + detail.qty_ordered + '" style="width: 80px;" data-original-qty="' + detail.qty_ordered + '"></td>';
+                        html += '<td>' + detail.qty_remaining + '</td>';
+                        html += '<td><input type="number" class="form-control form-control-sm po-qty-deliver" name="po_items[' + index + '][qty_deliver]" value="' + detail.qty_remaining + '" min="1" max="' + detail.qty_remaining + '" style="width: 80px;" data-original-qty="' + detail.qty_remaining + '"></td>';
                         html += '<td>' + formatCurrency(detail.unit_price) + '</td>';
                         html += '<td>' + formatCurrency(detail.total_price) + '</td>';
                         html += '</tr>';
                     });
                     
                     html += '</tbody></table>';
-                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Ordered)</small></div>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Remaining)</small></div>';
                     html += '<div class="mt-2"><strong>Total Amount: ' + formatCurrency(response.po.total_amount) + '</strong></div>';
                     html += '</div>';
                     
@@ -883,158 +853,116 @@ $(document).ready(function() {
         $(this).removeClass('auto-selected-urgent auto-selected-normal');
     });
 
-    // Handle submit button click to show confirmation modal
-    $('#submit-do-btn').on('click', function(e) {
-        e.preventDefault();
-        
-        // Validate form first
-        var selectedSource = $('input[name="do_source"]:checked').val();
-        var missingFields = [];
-        
-        // Common required fields
-        var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'sending_lokasi_id', 'receiving_lokasi_id'];
-        
-        commonRequiredFields.forEach(function(fieldName) {
-            var field = $('#' + fieldName);
-            if (field.length && field.prop('required') && !field.val()) {
-                missingFields.push(fieldName);
-            }
-        });
-        
-        // Workflow-specific validation
-        if (selectedSource === 'ol') {
-            if (!$('#order_list_id').val()) {
-                missingFields.push('order_list_id');
-            }
-        } else if (selectedSource === 'po') {
-            if (!$('#purchase_order_id').val()) {
-                missingFields.push('purchase_order_id');
-            }
-            if (!$('#supplier_id').val()) {
-                missingFields.push('supplier_id');
-            }
-        } else if (selectedSource === 'manual') {
-            // Check if at least one manual item is added
-            if ($('#manual-items-tbody tr').length === 0) {
-                missingFields.push('manual_items');
-            } else {
-                // Validate each manual item
-                $('#manual-items-tbody tr').each(function(index) {
-                    var sparepart = $(this).find('.manual-sparepart-select').val();
-                    var merek = $(this).find('.manual-merek-select').val();
-                    var satuan = $(this).find('.manual-satuan-select').val();
-                    var qty = $(this).find('.manual-qty').val();
-                    
-                    if (!sparepart) {
-                        missingFields.push('manual_items[' + index + '][sparepart_id]');
-                    }
-                    if (!merek) {
-                        missingFields.push('manual_items[' + index + '][merek_id]');
-                    }
-                    if (!satuan) {
-                        missingFields.push('manual_items[' + index + '][satuan_id]');
-                    }
-                    if (!qty || qty <= 0) {
-                        missingFields.push('manual_items[' + index + '][qty]');
-                    }
-                });
-            }
-        }
-        
-        if (missingFields.length > 0) {
-            console.error('Missing required fields:', missingFields);
-            alert('Mohon lengkapi semua field yang diperlukan: ' + missingFields.join(', '));
-            return false;
-        }
-        
-        // Validate locations
-        if (!validateLocations()) {
-            alert('Lokasi tujuan tidak boleh sama dengan lokasi pengirim');
-            return false;
-        }
-        
-        // Show confirmation modal
-        $('#submitConfirmationModal').modal('show');
-    });
-    
-    // Handle confirmation button click
-    $('#confirmSubmitBtn').on('click', function() {
-        // Hide modal
-        $('#submitConfirmationModal').modal('hide');
-        
-        // Show loading state
-        $('#submit-do-btn').prop('disabled', true).html('<i data-feather="loader" class="me-1" style="width: 16px; height: 16px;"></i> Submitting...');
-        
-        // Submit form
-        $('#do-form').submit();
-    });
-    
-    // Debug form submission
+    // Handle form submission with confirmation for submit button
     $('#do-form').on('submit', function(e) {
-            console.log('Form submitting...');
-            console.log('Form data:', $(this).serialize());
+        var submitter = e.submitter;
+        if (submitter && submitter.name === 'action_type' && submitter.value === 'submit') {
+            // This is the submit button, show confirmation
+            e.preventDefault();
             
+            // Validate form first
             var selectedSource = $('input[name="do_source"]:checked').val();
             var missingFields = [];
             
             // Common required fields
             var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'sending_lokasi_id', 'receiving_lokasi_id'];
-        
-        commonRequiredFields.forEach(function(fieldName) {
-            var field = $('#' + fieldName);
-            if (field.length && field.prop('required') && !field.val()) {
-                missingFields.push(fieldName);
+            
+            commonRequiredFields.forEach(function(fieldName) {
+                var field = $('#' + fieldName);
+                if (field.length && field.prop('required') && !field.val()) {
+                    missingFields.push(fieldName);
+                }
+            });
+            
+            // Workflow-specific validation
+            if (selectedSource === 'ol') {
+                if (!$('#order_list_id').val()) {
+                    missingFields.push('order_list_id');
+                }
+            } else if (selectedSource === 'po') {
+                if (!$('#purchase_order_id').val()) {
+                    missingFields.push('purchase_order_id');
+                }
+                if (!$('#supplier_id').val()) {
+                    missingFields.push('supplier_id');
+                }
+            } else if (selectedSource === 'manual') {
+                // Check if at least one manual item is added
+                if ($('#manual-items-tbody tr').length === 0) {
+                    missingFields.push('manual_items');
+                } else {
+                    // Validate each manual item
+                    $('#manual-items-tbody tr').each(function(index) {
+                        var sparepart = $(this).find('.manual-sparepart-select').val();
+                        var merek = $(this).find('.manual-merek-select').val();
+                        var satuan = $(this).find('.manual-satuan-select').val();
+                        var qty = $(this).find('.manual-qty').val();
+                        
+                        if (!sparepart) {
+                            missingFields.push('manual_items[' + index + '][sparepart_id]');
+                        }
+                        if (!merek) {
+                            missingFields.push('manual_items[' + index + '][merek_id]');
+                        }
+                        if (!satuan) {
+                            missingFields.push('manual_items[' + index + '][satuan_id]');
+                        }
+                        if (!qty || qty <= 0) {
+                            missingFields.push('manual_items[' + index + '][qty]');
+                        }
+                    });
+                }
             }
-        });
-        
-        // Workflow-specific validation
-        if (selectedSource === 'ol') {
-            if (!$('#order_list_id').val()) {
-                missingFields.push('order_list_id');
-            }
-        } else if (selectedSource === 'po') {
-            if (!$('#purchase_order_id').val()) {
-                missingFields.push('purchase_order_id');
-            }
-            if (!$('#supplier_id').val()) {
-                missingFields.push('supplier_id');
-            }
-        } else if (selectedSource === 'manual') {
-            // Check if at least one manual item is added
-            if ($('#manual-items-tbody tr').length === 0) {
-                missingFields.push('manual_items');
-            } else {
-                // Validate each manual item
-                $('#manual-items-tbody tr').each(function(index) {
-                    var sparepart = $(this).find('.manual-sparepart-select').val();
-                    var merek = $(this).find('.manual-merek-select').val();
-                    var satuan = $(this).find('.manual-satuan-select').val();
-                    var qty = $(this).find('.manual-qty').val();
-                    
-                    if (!sparepart) {
-                        missingFields.push('manual_items[' + index + '][sparepart_id]');
-                    }
-                    if (!merek) {
-                        missingFields.push('manual_items[' + index + '][merek_id]');
-                    }
-                    if (!satuan) {
-                        missingFields.push('manual_items[' + index + '][satuan_id]');
-                    }
-                    if (!qty || qty <= 0) {
-                        missingFields.push('manual_items[' + index + '][qty]');
-                    }
+            
+            if (missingFields.length > 0) {
+                console.error('Missing required fields:', missingFields);
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    html: `
+                        <div class="text-left">
+                            <p>Mohon lengkapi field berikut:</p>
+                            <ul class="text-left">
+                                ${missingFields.map(field => `<li>${field}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `,
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
                 });
+                return false;
             }
+            
+            // Validate locations
+            if (!validateLocations()) {
+                Swal.fire({
+                    title: 'Error Validasi!',
+                    text: 'Lokasi tujuan tidak boleh sama dengan lokasi pengirim',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
+                return false;
+            }
+            
+            // Show confirmation for submit
+            Swal.fire({
+                title: 'Konfirmasi Submit Delivery Order',
+                text: 'Apakah Anda yakin ingin submit Delivery Order ini? DO akan langsung berstatus Delivered.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Submit!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Submit the form
+                    $('#do-form')[0].submit();
+                }
+            });
         }
-        
-        if (missingFields.length > 0) {
-            console.error('Missing required fields:', missingFields);
-            alert('Please fill all required fields: ' + missingFields.join(', '));
-            e.preventDefault();
-            return false;
-        }
-        
-        console.log('Form validation passed, submitting...');
+        // For save button, let it submit normally
     });
     
     // Handle manual item addition

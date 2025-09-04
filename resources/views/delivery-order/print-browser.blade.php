@@ -20,12 +20,12 @@
                 font-family: Arial, sans-serif;
                 font-size: 12px;
             }
-            
+
             .no-print {
                 display: none !important;
             }
         }
-        
+
         @media screen {
             body {
                 font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
                 margin: 20px;
                 background: #f5f5f5;
             }
-            
+
             .print-container {
                 background: white;
                 padding: 20px;
@@ -118,7 +118,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 
@@ -131,7 +131,7 @@
             font-size: 9px;
             color: #666;
         }
-        
+
         .print-buttons {
             text-align: center;
             margin-bottom: 20px;
@@ -139,7 +139,7 @@
             background: #f8f9fa;
             border-radius: 5px;
         }
-        
+
         .print-buttons button {
             margin: 0 10px;
             padding: 8px 16px;
@@ -148,17 +148,17 @@
             cursor: pointer;
             font-size: 14px;
         }
-        
+
         .btn-print {
             background: #007bff;
             color: white;
         }
-        
+
         .btn-back {
             background: #6c757d;
             color: white;
         }
-        
+
         .btn-pdf {
             background: #28a745;
             color: white;
@@ -186,7 +186,7 @@
             <button class="btn-print" onclick="window.print()">Print</button>
             <button class="btn-pdf" onclick="window.open('{{ route('delivery-order.print', $deliveryOrder->id) }}', '_blank')">Cetak PDF</button>
         </div>
-        
+
         @include('partial.header-print')
         <br>
         <table class="info-table">
@@ -262,6 +262,7 @@
                     <th>NO</th>
                     <th>PART NUMBER</th>
                     <th>PART NAME</th>
+                    <th>MEREK</th>
                     <th>QTY</th>
                     <th>REMARKS</th>
                 </tr>
@@ -272,6 +273,7 @@
                         <td class="text-center">{{ $i + 1 }}</td>
                         <td>{{ $detail->nomor_part }}</td>
                         <td>{{ $detail->nama_part }}</td>
+                        <td>{{ $detail->nama_merek ?? '-' }}</td>
                         <td class="text-center">{{ $detail->qty_ordered }}</td>
                         <td class="remarks">{{ $detail->keterangan ?? '' }}</td>
                     </tr>
@@ -300,8 +302,8 @@
             Dicetak pada: {{ now()->format('d M Y H:i:s') }}
         </div>
     </div>
-    
+
 
 </body>
 
-</html> 
+</html>

@@ -17,7 +17,7 @@
             size: A4 landscape;
             margin: 1cm;
         }
-        
+
         body {
             font-family: Arial, sans-serif;
             font-size: 10px;
@@ -112,7 +112,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 

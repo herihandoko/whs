@@ -106,7 +106,7 @@
         }
 
         .icon {
-            width: 60px;
+            width: 120px;
             text-align: center;
         }
 
@@ -240,7 +240,7 @@
             </td>
         </tr>
     </table>
-    
+
     <div class="footer">
         Dicetak pada: {{ now()->format('d M Y H:i:s') }}
     </div>
