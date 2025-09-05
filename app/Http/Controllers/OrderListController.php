@@ -368,9 +368,9 @@ class OrderListController extends Controller
         
         try {
             $request->validate([
-                'unit_code' => 'required|string|max:50',
-                'unit_name' => 'required|string|max:100',
-                'serial_number' => 'required|string|max:100',
+                'unit_code' => 'nullable|string|max:50',
+                'unit_name' => 'nullable|string|max:100',
+                'serial_number' => 'nullable|string|max:100',
                 'category' => 'required|in:urgent,normal',
                 'tanggal_ol' => 'required|date',
                 'masa_aktif' => 'required|date|after:tanggal_ol',
@@ -587,9 +587,9 @@ class OrderListController extends Controller
         
         try {
             $request->validate([
-                'unit_code' => 'required|string|max:50',
-                'unit_name' => 'required|string|max:100',
-                'serial_number' => 'required|string|max:100',
+                'unit_code' => 'nullable|string|max:50',
+                'unit_name' => 'nullable|string|max:100',
+                'serial_number' => 'nullable|string|max:100',
                 'category' => 'required|in:urgent,normal',
                 'jenis_barang' => 'required|string|max:100',
                 'tanggal_ol' => 'required|date',
@@ -972,7 +972,7 @@ class OrderListController extends Controller
      */
     public function getSparepartData(Request $request)
     {
-        $query = Sparepart::query();
+        $query = Sparepart::query()->where('deleted_at', null)->where('is_non_inventory', false);
 
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {

@@ -359,7 +359,7 @@
                 <div class="detail-section">
                     <p><strong>DATE<span style="padding-left:15px"></span>:</strong> {{ formatDate($purchaseOrder->tanggal_po) }}</p>
                     <p><strong>TO<span style="padding-left:31px"></span>:</strong> {{ $purchaseOrder->supplier_name }}</p>
-                    <p><strong>ATTN<span style="padding-left:15px"></span>:</strong> {{ $purchaseOrder->supplier_contact ?? '' }}</p>
+                    <p><strong>ATTN<span style="padding-left:15px"></span>:</strong> {{ $purchaseOrder->attendance ?? '-' }}</p>
                     <p><strong>PAGES<span style="padding-left:5px"></span>:</strong> <span id="page-info">1/1</span></p>
                 </div>
                 <div class="detail-section" style="text-align: right;">
@@ -371,12 +371,12 @@
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 5%;">NO</th>
-                        <th style="width: 8%;">QTY</th>
-                        <th style="width: 8%;">SAT</th>
-                        <th style="width: 44%;">PRODUCT / SPECIFICATION</th>
-                        <th style="width: 18%;">UNIT PRICE</th>
-                        <th style="width: 17%;">TOTAL</th>
+                        <th style="width: 5%; text-align: center;" class="align-center">NO</th>
+                        <th style="width: 8%; text-align: center;" class="align-center">QTY</th>
+                        <th style="width: 8%; text-align: center;" class="align-center">SAT</th>
+                        <th style="width: 44%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
+                        <th style="width: 18%; text-align: center;" class="align-center">UNIT PRICE</th>
+                        <th style="width: 17%; text-align: center;" class="align-center">TOTAL</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -392,7 +392,7 @@
                         <td>{{ number_format($detail->qty_ordered) }}</td>
                         <td>{{ $detail->kode_satuan }}</td>
                         <td>
-                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->nama_merek ?? '-' }}</strong><br>
+                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->kode_merek ?? '-' }}</strong><br>
                             {{ $detail->sparepart->nama_part ?? '-' }}
                         </td>
                         <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
@@ -413,16 +413,14 @@
                     @endfor
 
                     <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>TOTAL</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>TOTAL</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                     </tr>
 
                     <!-- Discount Row -->
                     @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                     <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>DISCOUNT</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>DISCOUNT</strong></td>
                         <td class="right-align"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
                     </tr>
                     @endif
@@ -430,8 +428,7 @@
                     <!-- Subtotal After Discount Row -->
                     @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                     <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                     </tr>
                     @endif
@@ -439,8 +436,7 @@
                     <!-- PPN Row -->
                     @if($purchaseOrder->ppn_percentage > 0)
                     <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>PPN</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>PPN</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                     </tr>
                     @endif
@@ -448,24 +444,21 @@
                     <!-- PPH Row -->
                     @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
                     <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>PPH</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>PPH</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
                     </tr>
                     @endif
 
                     <!-- Biaya Tambahan Row -->
                     @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
-                    <tr>
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>BIAYA TAMBAHAN</strong></td>
+                    <tr>    
+                        <td class="total-label right-align" colspan="5"><strong>BIAYA TAMBAHAN</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                     </tr>
                     @endif
 
                     <tr class="grand-total">
-                        <td colspan="4"></td>
-                        <td class="total-label"><strong>GRAND TOTAL</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>GRAND TOTAL</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
                     </tr>
                 </tbody>
@@ -478,10 +471,10 @@
                 <table class="biaya-tambahan-table">
                     <thead>
                         <tr>
-                            <th width="10%">No</th>
-                            <th width="40%">Jenis Biaya</th>
-                            <th width="25%">Nominal</th>
-                            <th width="25%">Keterangan</th>
+                            <th width="10%" class="align-center" style="text-align: center;">No</th>
+                            <th width="40%" class="align-center" style="text-align: center;">Jenis Biaya</th>
+                            <th width="25%" class="align-center" style="text-align: center;">Keterangan</th>
+                            <th width="25%" class="align-center" style="text-align: center;">Nominal</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -489,16 +482,15 @@
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $biaya->nama_biaya }}</td>
-                            <td class="right-align">{{ formatCurrency($biaya->nominal) }}</td>
                             <td>{{ $biaya->keterangan ?: '-' }}</td>
+                            <td class="right-align">{{ formatCurrency($biaya->nominal) }}</td>
                         </tr>
                         @endforeach
                     </tbody>
                     <tfoot>
                         <tr class="biaya-tambahan-total">
-                            <td colspan="2" class="total-label"><strong>TOTAL BIAYA TAMBAHAN:</strong></td>
+                            <td colspan="3" class="total-label right-align"><strong>TOTAL BIAYA TAMBAHAN:</strong></td>
                             <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal')) }}</strong></td>
-                            <td></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -518,13 +510,10 @@
 
             <!-- Payment Terms -->
             <div class="payment-terms">
-                <p><strong>- PEMBAYARAN:</strong> {{ $purchaseOrder->payment_terms ?? 'N60' }}</p>
-                <p><strong>- MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
-                @if($purchaseOrder->remarks)
-                <p><strong>- NOTE:</strong> {{ $purchaseOrder->remarks }}</p>
-                @else
-                <p><strong>- NOTE:</strong></p>
-                @endif
+                <p><strong>Note:</strong></p>
+                <p><i>{{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
+                <p><i>{{ $purchaseOrder->remarks ?? '' }}</i></p>
+                <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
             </div>
 
             <!-- Signatures -->

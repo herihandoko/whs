@@ -315,5 +315,13 @@ $(document).ready(function() {
     $(document).on('select2:open', () => {
         document.querySelector('.select2-container--open .select2-search__field').focus();
     });
+
+    $('.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: function() {
+            return $(this).data('placeholder') || 'Pilih opsi...';
+        }
+    });
 });
 

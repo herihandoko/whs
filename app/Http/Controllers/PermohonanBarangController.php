@@ -504,13 +504,13 @@ class PermohonanBarangController extends Controller
         }
 
         // Check if WO is in submitted status
-        if ($permohonan->status !== PermohonanBarang::STATUS_SUBMITTED) {
-            return back()->with('error', 'Work Order hanya dapat diakui dalam status Submitted!');
-        }
+        // if ($permohonan->status !== PermohonanBarang::STATUS_SUBMITTED) {
+        //     return back()->with('error', 'Work Order hanya dapat diakui dalam status Submitted!');
+        // }
 
         $acknowledgedByUser = Auth::user();
         $permohonan->update([
-            'status' => PermohonanBarang::STATUS_ACKNOWLEDGED,
+            'status' => $permohonan->status === PermohonanBarang::STATUS_APPROVED ? PermohonanBarang::STATUS_APPROVED : PermohonanBarang::STATUS_ACKNOWLEDGED,
             'acknowledged_by' => $acknowledgedByUser->name,
             'acknowledged_by_user_id' => $acknowledgedByUser->id,
             'acknowledged_at' => now(),
@@ -725,7 +725,7 @@ class PermohonanBarangController extends Controller
         $currentUser = Auth::user();
         $search = $request->get('search', '');
 
-        $query = Sparepart::with(['jenisBarang']);
+        $query = Sparepart::with(['jenisBarang'])->where('deleted_at', null)->where('is_non_inventory', false);
 
         // Apply search
         if ($search) {

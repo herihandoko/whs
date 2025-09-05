@@ -29,7 +29,11 @@ class InventoryController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Inventory::with(['sparepart.jenisBarang', 'lokasi', 'sparepart.interchanges']);
+        $query = Inventory::with(['sparepart.jenisBarang', 'lokasi', 'sparepart.interchanges'])
+            ->whereHas('sparepart', function($q) {
+                $q->whereNull('deleted_at')
+                  ->where('is_non_inventory', 0);
+            });
 
         // If user is not HO or super-admin, filter by their location
         if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
@@ -94,8 +98,11 @@ class InventoryController extends Controller
     {
         $user = Auth::user();
 
-        // Get spareparts (now global)
-        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
+        // Get spareparts (now global) - only non-deleted and inventory items
+        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])
+            ->whereNull('deleted_at')
+            ->where('is_non_inventory', 0)
+            ->get();
 
         // Get locations (all for HO or super-admin, only user's location for site)
         if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
@@ -188,8 +195,11 @@ class InventoryController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk mengedit inventory ini.');
         }
 
-        // Get spareparts (now global)
-        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])->get();
+        // Get spareparts (now global) - only non-deleted and inventory items
+        $spareparts = Sparepart::with(['jenisBarang', 'supplier'])
+            ->whereNull('deleted_at')
+            ->where('is_non_inventory', 0)
+            ->get();
 
         // Get accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();

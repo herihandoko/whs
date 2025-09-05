@@ -350,7 +350,7 @@
                                         Jenis Barang
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" 
+                                    <select class="form-control select-two form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" 
                                             id="jenis_barang_id" name="jenis_barang_id" required onchange="handleJenisBarangChange()">
                                         <option value="">Pilih Jenis Barang</option>
                                         @foreach($jenisBarang as $jenis)
@@ -404,7 +404,7 @@
                                         Priority
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('priority') is-invalid @enderror" 
+                                    <select class="form-control form-control-enhanced @error('priority') is-invalid @enderror select-two" 
                                             id="priority" name="priority" required>
                                         <option value="">Pilih Priority</option>
                                         @foreach($priorities as $key => $label)
@@ -905,7 +905,7 @@
 
         </td>
         <td>
-            <select class="form-control satuan-select" name="details[{index}][satuan_id]" required>
+            <select class="form-control satuan-select select-two" name="details[{index}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
                     <option value="{{ $s->id }}">{{ $s->kode_satuan }}</option>
@@ -949,7 +949,7 @@
     <tr class="biaya-tambahan-row">
         <td class="biaya-no" style="font-size: 0.75rem;"></td>
         <td>
-            <select class="form-control form-control-sm biaya-tambahan-select" name="biaya_tambahan[{index}][master_biaya_tambahan_id]" onchange="updateBiayaNama(this)" style="font-size: 0.75rem;">
+            <select class="form-control form-control-sm biaya-tambahan-select select-two" name="biaya_tambahan[{index}][master_biaya_tambahan_id]" onchange="updateBiayaNama(this)" style="font-size: 0.75rem;">
                 <option value="">Pilih Jenis Biaya</option>
                 @foreach($biayaTambahan as $bt)
                     <option value="{{ $bt->id }}" data-nama="{{ $bt->nama_biaya }}">{{ $bt->nama_biaya }}</option>
@@ -1235,6 +1235,12 @@ function addItem() {
             }
         }
     }
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 // Remove item from table
@@ -1494,6 +1500,13 @@ function attachEventListeners() {
                 }
             });
         }
+
+        $('select.select-two').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih opsi...',
+            allowClear: true
+        });
     }
 }
 
@@ -1692,6 +1705,12 @@ function handleOrderListSelection(olId, isChecked) {
         itemIndex = 0;
         calculateTotal();
     }
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 // Add hidden input for selected Order List
@@ -2183,6 +2202,12 @@ function addItemFromOrderList(item, olId) {
     
     itemIndex++;
     updateItemNumbers();
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 // Clear all Order List items
@@ -2816,6 +2841,12 @@ function addBiayaTambahan() {
     }
     
     calculateTotal();
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 function removeBiayaTambahan(button) {

@@ -41,7 +41,6 @@
                                 <th>Nama Part</th>
                                 <th>Ukuran</th>
                                 <th>Jenis Barang</th>
-                                <th>Peringatan Stock</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -53,7 +52,6 @@
                                 <td>{{ $sparepart->nama_part }}</td>
                                 <td>{{ $sparepart->ukuran_sparepart }}</td>
                                 <td>{{ $sparepart->jenisBarang ? $sparepart->jenisBarang->nama_jenis : '-' }}</td>
-                                <td>{{ $sparepart->peringatan_stock ?? '-' }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">

@@ -21,7 +21,7 @@ class SparepartController extends Controller
     {
         $this->middleware(['permission:view_sparepart']);
 
-        $query = Sparepart::with(['jenisBarang']); // Spareparts are now global
+        $query = Sparepart::with(['jenisBarang'])->where('is_non_inventory', false); // Spareparts are now global
 
         // Filter by nomor_part
         if ($request->has('nomor_part') && $request->nomor_part !== null) {
