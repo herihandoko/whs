@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.0.23, for macos10.15 (x86_64)
 --
--- Host: 127.0.0.1    Database: db_wms
+-- Host: localhost    Database: db_wms
 -- ------------------------------------------------------
 -- Server version	8.0.23
 
@@ -14,16 +14,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `db_wms`
---
-
-/*!40000 DROP DATABASE IF EXISTS `db_wms`*/;
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `db_wms` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `db_wms`;
 
 --
 -- Table structure for table `activity_log`
@@ -2510,10 +2500,6 @@ INSERT INTO `users` VALUES (1,'Super Admin','admin@admin.com',NULL,NULL,'2025-06
 UNLOCK TABLES;
 
 --
--- Dumping events for database 'db_wms'
---
-
---
 -- Dumping routines for database 'db_wms'
 --
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -2526,4 +2512,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-05  7:14:51
+-- Dump completed on 2025-09-05 14:30:06
