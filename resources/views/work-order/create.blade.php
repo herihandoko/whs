@@ -144,7 +144,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
-                                <select class="form-select @error('priority') is-invalid @enderror" 
+                                <select class="form-select @error('priority') is-invalid @enderror select-two" 
                                         id="priority" name="priority" required>
                                     <option value="">Pilih Priority</option>
                                     @foreach(['normal' => 'Normal','urgent' => 'Urgent'] as $key => $value)
@@ -438,7 +438,7 @@ document.addEventListener('DOMContentLoaded', function() {
             '<td style="width: 25%;"><select class="form-select sparepart-select" name="details[' + itemCounter + '][sparepart_id]" required><option value="">Pilih Sparepart</option></select></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control nomor-part" name="details[' + itemCounter + '][nomor_part]" readonly></td>' +
             '<td style="width: 15%;"><input type="text" class="form-control nama-part" name="details[' + itemCounter + '][nama_part]" readonly></td>' +
-            '<td style="width: 8%;"><select class="form-select satuan-select" name="details[' + itemCounter + '][satuan_id]" required>' + getSatuanOptions((typeof detail !== 'undefined' && detail && detail.satuan_id) ? detail.satuan_id : null) + '</select></td>' +
+            '<td style="width: 8%;"><select class="form-select satuan-select select-two" name="details[' + itemCounter + '][satuan_id]" required>' + getSatuanOptions((typeof detail !== 'undefined' && detail && detail.satuan_id) ? detail.satuan_id : null) + '</select></td>' +
             '<td style="width: 8%;"><input type="number" class="form-control sisa-barang" name="details[' + itemCounter + '][sisa_barang]" value="0" min="0" readonly></td>' +
             '<td style="width: 8%;"><input type="text" class="form-control qty-input" name="details[' + itemCounter + '][jumlah_permintaan]" value="1" required data-original-value="1"></td>' +
             '<td style="width: 12%;"><input type="text" class="form-control" name="details[' + itemCounter + '][keterangan]"></td>' +
@@ -579,6 +579,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         }
+        $('select.select-two').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih opsi...',
+            allowClear: true
+        });
 
         // Reinitialize feather icons
         if (typeof feather !== 'undefined') {

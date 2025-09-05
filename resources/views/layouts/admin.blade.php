@@ -111,7 +111,7 @@
     <!-- END: Theme JS-->
 
     <!-- BEGIN: Custom JS-->
-    <script src="{{ asset('assets/js/custom.js') }}"></script>
+    <script src="{{ asset('assets/js/custom.js') }}?v={{ time() }}"></script>
     <!-- END: Custom JS-->
 
     <!-- SweetAlert2 JS -->

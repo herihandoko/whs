@@ -83,16 +83,6 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mb-1">
-                                <label class="form-label" for="peringatan_stock">Peringatan Stock</label>
-                                <input type="number" class="form-control @error('peringatan_stock') is-invalid @enderror"
-                                       id="peringatan_stock" name="peringatan_stock" value="{{ old('peringatan_stock') }}" min="0">
-                                @error('peringatan_stock')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
                         <div class="col-md-12">
                             <div class="mb-1">
                                 <label class="form-label" for="description_sparepart">Deskripsi</label>

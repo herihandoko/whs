@@ -1073,7 +1073,7 @@ function validateForm() {
         if (qtyReceived > maxQty) {
             isValid = false;
             errorMessage = `Quantity validation failed. Please check all items.`;
-            break;
+            return false; // Exit the each loop early
         }
     });
     
