@@ -1792,6 +1792,8 @@ class PurchaseOrderController extends Controller
         // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         
         // Configure DomPDF for better compatibility
+        // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
+        /** untuk cetak pdf ke kantor */
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         
         // Set paper size and orientation
