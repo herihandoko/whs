@@ -158,7 +158,7 @@
                                             @endif
 
                                             {{-- Cancel Button --}}
-                                            @if(in_array($deliveryOrder->status, ['draft', 'submitted']))
+                                            @if($deliveryOrder->canBeCancelled())
                                                 @can('delivery-order-submit')
                                                 <li>
                                                     <a class="dropdown-item text-danger" href="#" onclick="confirmCancelDO({{ $deliveryOrder->id }}, '{{ $deliveryOrder->nomor_do }}')">
@@ -170,7 +170,7 @@
                                             @endif
 
                                             {{-- Revisi Button --}}
-                                            @if(in_array($deliveryOrder->status, ['submitted', 'acknowledged', 'approved']))
+                                            @if($deliveryOrder->canBeRevised())
                                                 @can('delivery-order-edit')
                                                 <li>
                                                     <a class="dropdown-item" href="{{ route('delivery-order.edit', $deliveryOrder) }}">
