@@ -662,6 +662,34 @@ class PurchaseOrder extends Model
     }
 
     /**
+     * Check if PO items are in any Delivery Order
+     */
+    public function hasItemsInDeliveryOrder()
+    {
+        return $this->deliveryOrders()
+            ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'in_transit', 'delivered', 'received'])
+            ->exists();
+    }
+
+    /**
+     * Check if PO items are in any Goods Receipt
+     */
+    public function hasItemsInGoodsReceipt()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'received'])
+            ->exists();
+    }
+
+    /**
+     * Check if PO can be fully edited (no items in DO or GR)
+     */
+    public function canBeFullyEdited()
+    {
+        return !$this->hasItemsInDeliveryOrder() && !$this->hasItemsInGoodsReceipt();
+    }
+
+    /**
      * Check if PO can be used for DO creation
      */
     public function canBeUsedForDO()

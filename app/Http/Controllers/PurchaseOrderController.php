@@ -686,9 +686,12 @@ class PurchaseOrderController extends Controller
     public function edit(PurchaseOrder $purchaseOrder)
     {
         // Check if PO can be edited
-        if (!in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
+        $canEditDraft = in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED]);
+        $canEditForRevision = $purchaseOrder->canBeRevised() && $purchaseOrder->canBeFullyEdited();
+        
+        if (!$canEditDraft && !$canEditForRevision) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
-                ->with('error', 'Purchase Order tidak dapat diedit dalam status ini.');
+                ->with('error', 'Purchase Order tidak dapat diedit dalam status ini atau sudah ada item yang diproses di DO/GR.');
         }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
@@ -765,9 +768,12 @@ class PurchaseOrderController extends Controller
         $shouldSubmit = $request->input('action_type') === 'submit';
         
         // Check if PO can be edited (only for update action, not submit)
-        if (!$shouldSubmit && !in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED])) {
+        $canEditDraft = in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED]);
+        $canEditForRevision = $purchaseOrder->canBeRevised() && $purchaseOrder->canBeFullyEdited();
+        
+        if (!$shouldSubmit && !$canEditDraft && !$canEditForRevision) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
-                ->with('error', 'Purchase Order tidak dapat diedit dalam status ini.');
+                ->with('error', 'Purchase Order tidak dapat diedit dalam status ini atau sudah ada item yang diproses di DO/GR.');
         }
 
         // Get jenis barang info for conditional validation
@@ -955,6 +961,14 @@ class PurchaseOrderController extends Controller
                 $updateData['status'] = PurchaseOrder::STATUS_SUBMITTED;
             }
             
+            // Check if this is a revision (PO can be revised and fully edited)
+            $isRevision = $canEditForRevision && !$canEditDraft;
+            
+            if ($isRevision) {
+                // Create revision record before updating
+                $purchaseOrder->createRevision('Full edit - items not in DO/GR', []);
+            }
+            
             // Update PO
             $purchaseOrder->update($updateData);
 
@@ -1099,9 +1113,15 @@ class PurchaseOrderController extends Controller
                 'status' => $purchaseOrder->status
             ]);
 
-            $successMessage = $shouldSubmit ? 
-                             'Purchase Order berhasil diperbarui dan disubmit!' : 
-                             'Purchase Order berhasil diperbarui!';
+            if ($isRevision) {
+                $successMessage = $shouldSubmit ? 
+                                 'Purchase Order berhasil direvisi dan disubmit!' : 
+                                 'Purchase Order berhasil direvisi!';
+            } else {
+                $successMessage = $shouldSubmit ? 
+                                 'Purchase Order berhasil diperbarui dan disubmit!' : 
+                                 'Purchase Order berhasil diperbarui!';
+            }
             
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('success', $successMessage);
@@ -1412,6 +1432,15 @@ class PurchaseOrderController extends Controller
         if (!$purchaseOrder->canBeRevised()) {
             return redirect()->back()
                 ->with('error', 'Purchase Order ini tidak dapat direvisi.');
+        }
+
+        // Check if PO can be fully edited (no items in DO or GR)
+        $canBeFullyEdited = $purchaseOrder->canBeFullyEdited();
+        
+        // If can be fully edited, redirect to edit form instead of revision form
+        if ($canBeFullyEdited) {
+            return redirect()->route('purchase-order.edit', $purchaseOrder)
+                ->with('info', 'Purchase Order dapat diedit secara penuh karena belum ada item yang diproses di DO atau GR.');
         }
 
         return view('purchase-order.revision-form', compact('purchaseOrder'));
