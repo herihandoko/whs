@@ -156,6 +156,30 @@
                                                 </li>
                                                 @endcan
                                             @endif
+
+                                            {{-- Cancel Button --}}
+                                            @if(in_array($deliveryOrder->status, ['draft', 'submitted']))
+                                                @can('delivery-order-submit')
+                                                <li>
+                                                    <a class="dropdown-item text-danger" href="#" onclick="confirmCancelDO({{ $deliveryOrder->id }}, '{{ $deliveryOrder->nomor_do }}')">
+                                                        <i data-feather="x-circle" class="me-50"></i>
+                                                        <span>Cancel</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                            @endif
+
+                                            {{-- Revisi Button --}}
+                                            @if(in_array($deliveryOrder->status, ['submitted', 'acknowledged', 'approved']))
+                                                @can('delivery-order-edit')
+                                                <li>
+                                                    <a class="dropdown-item" href="{{ route('delivery-order.edit', $deliveryOrder) }}">
+                                                        <i data-feather="edit-3" class="me-50"></i>
+                                                        <span>Revisi</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                            @endif
                                         </ul>
                                     </div>
                                 </td>
@@ -190,5 +214,35 @@
             });
         }
     });
+
+    // Function to confirm cancel DO with Sweet Alert
+    function confirmCancelDO(doId, doNumber) {
+        Swal.fire({
+            title: 'Konfirmasi Cancel',
+            text: `Apakah Anda yakin ingin membatalkan Delivery Order ${doNumber}?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Cancel!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Create form and submit
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/delivery-order/${doId}/cancel`;
+                
+                const csrfToken = document.createElement('input');
+                csrfToken.type = 'hidden';
+                csrfToken.name = '_token';
+                csrfToken.value = '{{ csrf_token() }}';
+                
+                form.appendChild(csrfToken);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
 </script>
 @endpush 
