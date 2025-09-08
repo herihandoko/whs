@@ -259,6 +259,27 @@
             color: #666;
         }
 
+        .ol-grid {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+            justify-content: flex-end;
+        }
+
+        .ol-column {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ol-item {
+            font-size: 9px;
+            padding: 1px 3px;
+            min-width: 80px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
         .right-align {
             text-align: right;
         }
@@ -537,7 +558,29 @@
             @if($purchaseOrder->orderLists && $purchaseOrder->orderLists->count() > 0)
             <div class="ol-number">
                 <strong>Order List:</strong><br>
-                {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
+                <div class="ol-grid">
+                    @php
+                        $orderLists = $purchaseOrder->orderLists->pluck('nomor_ol');
+                        $totalOL = $orderLists->count();
+                        $rowsPerColumn = 5;
+                        $columns = ceil($totalOL / $rowsPerColumn);
+                    @endphp
+                    
+                    @for($col = 0; $col < $columns; $col++)
+                        <div class="ol-column">
+                            @for($row = 0; $row < $rowsPerColumn; $row++)
+                                @php
+                                    $index = $col * $rowsPerColumn + $row;
+                                @endphp
+                                @if($index < $totalOL)
+                                    <div class="ol-item">{{ $orderLists[$index] }}</div>
+                                @else
+                                    <div class="ol-item">&nbsp;</div>
+                                @endif
+                            @endfor
+                        </div>
+                    @endfor
+                </div>
             </div>
             @endif
         </div>
