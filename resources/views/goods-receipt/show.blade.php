@@ -25,6 +25,30 @@
                             </form>
                             @endcan
                         @endif
+
+                        @if($goodsReceipt->canBeCancelled())
+                            @can('goods-receipt-delete')
+                            <button type="button" class="btn btn-danger mr-1" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>&nbsp;
+                            @endcan
+                        @endif
+
+                        @if($goodsReceipt->canBeRevised())
+                            @can('goods-receipt-edit')
+                            <a href="{{ route('goods-receipt.revision-form', $goodsReceipt) }}" class="btn btn-warning mr-1">
+                                <i class="fas fa-edit"></i> Revisi
+                            </a>&nbsp;
+                            @endcan
+                        @endif
+
+                        @if($goodsReceipt->canBeEdited())
+                            @can('goods-receipt-edit')
+                            <a href="{{ route('goods-receipt.edit', $goodsReceipt) }}" class="btn btn-primary mr-1">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>&nbsp;
+                            @endcan
+                        @endif
                     </div>
                 </div>
             </div>
@@ -216,6 +240,35 @@
         </div>
     </div>
 </div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Goods Receipt</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('goods-receipt.cancel', $goodsReceipt) }}" method="POST" id="cancelForm">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancellation_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="3" required placeholder="Masukkan alasan pembatalan..."></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan. Goods Receipt akan diubah statusnya menjadi "Cancelled".
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Ya, Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection 
 
 @push('scripts')
@@ -261,6 +314,38 @@ document.addEventListener('DOMContentLoaded', function() {
                     this.submit();
                 }
             });
+        });
+    });
+
+    // Cancel GR
+    document.getElementById('cancelForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const reason = document.getElementById('cancellation_reason').value.trim();
+        
+        if (!reason) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Alasan pembatalan harus diisi.',
+                icon: 'error',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Konfirmasi Cancel',
+            text: 'Apakah Anda yakin ingin membatalkan Goods Receipt ini?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Cancel!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.submit();
+            }
         });
     });
 });

@@ -191,6 +191,9 @@ Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'g
 
     // Goods Receipt Routes
     Route::post('goods-receipt/{goods_receipt}/submit', [GoodsReceiptController::class, 'submit'])->name('goods-receipt.submit');
+    Route::post('goods-receipt/{goods_receipt}/cancel', [GoodsReceiptController::class, 'cancel'])->name('goods-receipt.cancel');
+    Route::get('goods-receipt/{goods_receipt}/revision-form', [GoodsReceiptController::class, 'showRevisionForm'])->name('goods-receipt.revision-form');
+    Route::post('goods-receipt/{goods_receipt}/revision', [GoodsReceiptController::class, 'createRevision'])->name('goods-receipt.revision');
     Route::get('goods-receipt/po/{id}/details', [GoodsReceiptController::class, 'getPODetails'])->name('goods-receipt.po.details');
     Route::get('goods-receipt/do/{id}/details', [GoodsReceiptController::class, 'getDODetails'])->name('goods-receipt.do.details');
     Route::get('goods-receipt/search-po', [GoodsReceiptController::class, 'searchPO'])->name('goods-receipt.search-po');
