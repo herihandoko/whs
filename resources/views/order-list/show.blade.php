@@ -230,14 +230,14 @@
                                         <tbody>
                                             @foreach($orderList->details as $index => $detail)
                                                 @php
-                                                    $detailPoItems = $poItems->where('order_list_detail_id', $detail->id);
+                                                    $detailPoItems = $poItems->where('order_list_detail_id', $detail->id)->values();
                                                     $hasPoItems = $detailPoItems->count() > 0;
                                                 @endphp
                                                 
                                                 @if($hasPoItems)
-                                                    @foreach($detailPoItems as $poIndex => $poItem)
+                                                    @foreach($detailPoItems as $localIndex => $poItem)
                                                         <tr>
-                                                            @if($poIndex === 0)
+                                                            @if($localIndex === 0)
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $index + 1 }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nomor_part }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nama_part }}</td>
@@ -255,7 +255,7 @@
                                                             <td>{{ $poItem->nomor_po }}</td>
                                                             <td>{{ $poItem->supplier_name }}</td>
                                                             <td>{{ $poItem->tanggal_po ? $poItem->tanggal_po->format('d/m/Y') : '-' }}</td>
-                                                            @if($poIndex === 0)
+                                                            @if($localIndex === 0)
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->keterangan ?: '-' }}</td>
                                                             @endif
                                                         </tr>

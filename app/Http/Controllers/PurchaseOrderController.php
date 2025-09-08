@@ -614,6 +614,16 @@ class PurchaseOrderController extends Controller
                                     $olDetail->update([
                                         'qty_po' => $olDetail->qty_po + $detail['qty_ordered']
                                     ]);
+                                    
+                                    // Create OrderListPo record to track PO information
+                                    \App\Models\OrderListPo::create([
+                                        'order_list_id' => $ol->id,
+                                        'order_list_detail_id' => $olDetail->id,
+                                        'nomor_po' => $purchaseOrder->nomor_po,
+                                        'supplier_name' => $purchaseOrder->supplier_name ?: ($purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : '-'),
+                                        'qty_po' => $detail['qty_ordered'],
+                                        'tanggal_po' => $purchaseOrder->tanggal_po
+                                    ]);
                                 }
                             }
                         }

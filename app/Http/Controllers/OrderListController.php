@@ -502,29 +502,12 @@ class OrderListController extends Controller
             'purchaseOrders.details.sparepart',
             'deliveryOrders',
             'creator',
-            'updater'
+            'updater',
+            'poItems' // Load PO items directly from order_list_po table
         ])->findOrFail($id);
 
-        // Get PO information from purchase orders
-        $poItems = collect();
-        
-        foreach ($orderList->purchaseOrders as $po) {
-            foreach ($po->details as $poDetail) {
-                // Find matching order list detail
-                $olDetail = $orderList->details->where('sparepart_id', $poDetail->sparepart_id)->first();
-                
-                if ($olDetail) {
-                    $poItems->push((object) [
-                        'order_list_detail_id' => $olDetail->id,
-                        'nomor_po' => $po->nomor_po,
-                        'supplier_name' => $po->supplier_name ?: ($po->supplier ? $po->supplier->nama_supplier : '-'),
-                        'tanggal_po' => $po->tanggal_po,
-                        'qty_po' => $poDetail->qty_ordered,
-                        'orderListDetail' => $olDetail
-                    ]);
-                }
-            }
-        }
+        // Get PO information from order_list_po table (direct relationship)
+        $poItems = $orderList->poItems;
 
         return view('order-list.show', compact('orderList', 'poItems'));
     }
