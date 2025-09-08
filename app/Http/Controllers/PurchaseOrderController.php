@@ -1147,10 +1147,10 @@ class PurchaseOrderController extends Controller
      */
     public function acknowledge(PurchaseOrder $purchaseOrder)
     {
-        if (!$purchaseOrder->canBeAcknowledged()) {
-            return redirect()->back()
-                ->with('error', 'Purchase Order tidak dapat diakui dalam status ini.');
-        }
+        // if (!$purchaseOrder->canBeAcknowledged()) {
+        //     return redirect()->back()
+        //         ->with('error', 'Purchase Order tidak dapat diakui dalam status ini.');
+        // }
 
         try {
             $purchaseOrder->update([

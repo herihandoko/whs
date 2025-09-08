@@ -29,6 +29,7 @@ class OrderList extends Model
         'masa_aktif',
         'keterangan',
         'cancelled_reason',
+        'revision_reason',
         'lokasi_id',
         'created_by',
         'updated_by',
@@ -43,6 +44,7 @@ class OrderList extends Model
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
+    const STATUS_REVISION = 'revision';
     const STATUS_PROCESSED_TO_PO = 'processed_to_po';
     const STATUS_PROCESSED_TO_DO = 'processed_to_do';
     const STATUS_OUTSTANDING_PO = 'outstanding_po';
@@ -60,6 +62,7 @@ class OrderList extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_REVISION => 'Revision',
             self::STATUS_PROCESSED_TO_PO => 'Processed to PO',
             self::STATUS_PROCESSED_TO_DO => 'Processed to DO',
             self::STATUS_OUTSTANDING_PO => 'Outstanding PO',
@@ -96,6 +99,7 @@ class OrderList extends Model
         $classes = [
             self::STATUS_DRAFT => 'badge-light-secondary',
             self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_REVISION => 'badge-light-warning',
             self::STATUS_PROCESSED_TO_PO => 'badge-light-success',
             self::STATUS_PROCESSED_TO_DO => 'badge-light-success',
             self::STATUS_OUTSTANDING_PO => 'badge-light-warning',
@@ -228,13 +232,19 @@ class OrderList extends Model
     // Check if OL can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+    }
+
+    // Check if OL can be revised
+    public function canBeRevised()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
     }
 
     // Check if OL can be submitted
     public function canBeSubmitted()
     {
-        return $this->status === self::STATUS_DRAFT;
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_REVISION]);
     }
 
     // Submit OL to HO
@@ -247,10 +257,24 @@ class OrderList extends Model
         return false;
     }
 
+    // Request revision for OL
+    public function requestRevision($revisionReason = null)
+    {
+        if ($this->canBeRevised()) {
+            $updateData = ['status' => self::STATUS_REVISION];
+            if ($revisionReason) {
+                $updateData['revision_reason'] = $revisionReason;
+            }
+            $this->update($updateData);
+            return true;
+        }
+        return false;
+    }
+
     // Check if OL can be closed
     public function canBeClosed()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_REVISION, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
     }
 
     // Auto close expired OLs

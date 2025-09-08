@@ -248,6 +248,8 @@ class OrderListController extends Controller
         // If user is not HO or super-admin, filter by their location
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
+        }else{
+            $query->whereIn('status', [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO, OrderList::STATUS_PROCESSED_TO_DO, OrderList::STATUS_OUTSTANDING_PO, OrderList::STATUS_CLOSED]);
         }
 
         // Apply filters
@@ -534,7 +536,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
 
-        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO])) {
             return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
 
@@ -578,7 +580,7 @@ class OrderListController extends Controller
         $orderList = OrderList::findOrFail($id);
         \Log::info('Order List Update - Current status: ' . $orderList->status);
 
-        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO])) {
             \Log::warning('Order List Update - Invalid status for editing: ' . $orderList->status);
             return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
         }
@@ -736,7 +738,7 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
 
-        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_PROCESSED_TO_PO])) {
+        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO])) {
             return back()->with('error', 'Order List yang sudah diproses tidak dapat dihapus!');
         }
 
@@ -777,6 +779,34 @@ class OrderListController extends Controller
         ]);
 
         return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil dibatalkan!');
+    }
+
+    /**
+     * Request revision for Order List
+     */
+    public function requestRevision(Request $request, string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+
+        if (!$orderList->canBeRevised()) {
+            return back()->with('error', 'Order List tidak dapat direvisi!');
+        }
+
+        $request->validate([
+            'revision_reason' => 'required|string|max:500'
+        ]);
+
+        if ($orderList->requestRevision($request->revision_reason)) {
+            $orderList->update(['updated_by' => Auth::id()]);
+            
+            activity()
+                ->performedOn($orderList)
+                ->log('Order List requested for revision');
+
+            return redirect()->route('order-list.show', $id)->with('success', 'Order List berhasil diminta untuk revisi!');
+        }
+
+        return back()->with('error', 'Gagal meminta revisi Order List.');
     }
 
     /**

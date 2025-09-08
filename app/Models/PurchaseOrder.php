@@ -466,7 +466,7 @@ class PurchaseOrder extends Model
     // Check if PO can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED]);
     }
 
     // Check if PO can be acknowledged
