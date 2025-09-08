@@ -47,6 +47,7 @@ class CleanOperationalData extends Command
             // Clean Purchase Order related data
             $this->info('🗑️ Membersihkan data Purchase Order...');
             DB::table('purchase_order_details')->truncate();
+            DB::table('purchase_order_biaya_tambahan')->truncate();
             DB::table('purchase_order_order_list')->truncate();
             DB::table('purchase_orders')->truncate();
 
@@ -106,6 +107,7 @@ class CleanOperationalData extends Command
             // Clean Activity Log related to operational data
             $this->info('🗑️ Membersihkan Activity Log...');
             DB::table('activity_log')->where('subject_type', 'App\Models\PurchaseOrder')->delete();
+            DB::table('activity_log')->where('subject_type', 'App\Models\PurchaseOrderBiayaTambahan')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\OrderList')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\PermohonanBarang')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\Inquiry')->delete();
@@ -122,6 +124,7 @@ class CleanOperationalData extends Command
             $this->info('');
             $this->info('📋 Data yang dibersihkan:');
             $this->info('   • Purchase Orders dan detailnya');
+            $this->info('   • Purchase Order Biaya Tambahan');
             $this->info('   • Order Lists dan detailnya');
             $this->info('   • Work Orders (Permohonan Barang) dan detailnya');
             $this->info('   • Inquiries dan detailnya');
