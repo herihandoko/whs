@@ -20,7 +20,7 @@
         @media print {
             body {
                 margin: 0;
-                padding: 20px;
+                padding: 5px;
                 font-family: Arial, sans-serif;
                 background: white;
             }
@@ -45,8 +45,8 @@
 
             .print-container {
                 background: white;
-                padding: 30px;
-                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+                padding: 10px;
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);
                 max-width: 800px;
                 margin: 0 auto;
                 border-radius: 8px;
@@ -80,19 +80,19 @@
             max-width: 100%;
             margin: 0 auto;
             background: white;
-            padding: 20px;
+            padding: 5px;
         }
 
         .header {
             display: flex;
             align-items: center;
             border-bottom: 2px solid #2c5530;
-            padding-bottom: 15px;
+            padding-bottom: 1px;
         }
 
         .logo {
             width: 120px;
-            height: 72px;
+            /* height: 0px; */
             text-align: center;
             margin-right: 15px;
         }
@@ -102,7 +102,7 @@
         }
 
         .company-name {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             color: #2c5530;
             margin-bottom: 5px;
@@ -110,19 +110,19 @@
 
         .company-subtitle {
             color: #666;
-            font-size: 14px;
-            margin-bottom: 10px;
+            font-size: 12px;
+            margin-bottom: 0px;
         }
 
         .company-details {
-            font-size: 12px;
+            font-size: 10px;
             color: #333;
             line-height: 1.4;
         }
 
         .po-info {
             text-align: right;
-            font-size: 16px;
+            font-size: 12px;
             font-weight: bold;
         }
 
@@ -135,18 +135,18 @@
         .detail-section h3 {
             color: #2c5530;
             margin-bottom: 10px;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .detail-section p {
             margin: 5px 0;
-            font-size: 13px;
+            font-size: 10px;
         }
 
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 5px;
         }
 
         .items-table th {
@@ -159,7 +159,7 @@
         }
 
         .items-table td {
-            padding: 8px;
+            padding: 5px;
             border: 1px solid #000;
             font-size: 9px;
         }
@@ -172,14 +172,14 @@
 
         .invoice-section {
             background: #f9f9f9;
-            padding: 15px;
-            margin-bottom: 20px;
+            padding: 7px;
+            margin-bottom: 5px;
             border: 1px solid #ddd;
         }
 
         .invoice-section h4 {
             margin: 0 0 10px 0;
-            font-size: 12px;
+            font-size: 10px;
             color: #333;
         }
 
@@ -215,25 +215,25 @@
         }
 
         .payment-terms {
-            margin-bottom: 30px;
+            margin-bottom: 5px;
         }
 
         .payment-terms h4 {
             color: #2c5530;
-            margin-bottom: 10px;
-            font-size: 14px;
+            margin-bottom: 5px;
+            font-size: 12px;
         }
 
         .payment-terms p {
             margin: 5px 0;
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .signatures {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             gap: 20px;
-            margin-top: 40px;
+            margin-top: 15px;
         }
 
         .signature-block {
@@ -241,20 +241,20 @@
         }
 
         .signature-label {
-            font-size: 12px;
+            font-size: 10px;
             font-weight: bold;
             margin-bottom: 60px;
         }
 
         .signature-name {
-            font-size: 12px;
+            font-size: 10px;
             border-top: 1px solid #333;
             padding-top: 5px;
         }
 
         .ol-number {
             text-align: right;
-            font-size: 12px;
+            font-size: 10px;
             margin-top: 20px;
             color: #666;
         }
@@ -264,8 +264,8 @@
         }
 
         .biaya-tambahan-section {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 7px;
+            padding: 7px;
             background: #f9f9f9;
             border: 1px solid #ddd;
             border-radius: 5px;
@@ -274,14 +274,14 @@
         .biaya-tambahan-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 5px;
         }
 
         .biaya-tambahan-table th {
             background: #e0e0e0;
-            padding: 8px;
+            padding: 5px;
             text-align: left;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
             border: 1px solid #000;
         }
@@ -289,7 +289,7 @@
         .biaya-tambahan-table td {
             padding: 8px;
             border: 1px solid #000;
-            font-size: 11px;
+            font-size: 10px;
         }
 
         .biaya-tambahan-total {
@@ -392,8 +392,7 @@
                         <td>{{ number_format($detail->qty_ordered) }}</td>
                         <td>{{ $detail->kode_satuan }}</td>
                         <td>
-                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->kode_merek ?? '-' }}</strong><br>
-                            {{ $detail->sparepart->nama_part ?? '-' }}
+                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->sparepart->nama_part ?? '-' }} </strong> | {{ $detail->kode_merek ?? '-' }}  
                         </td>
                         <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
                         <td class="right-align">{{ formatCurrency($detail->total_price) }}</td>
@@ -401,7 +400,7 @@
                     @endforeach
 
                     <!-- Empty rows for additional items -->
-                    @for($i = count($purchaseOrder->details); $i < 6; $i++)
+                    @for($i = count($purchaseOrder->details); $i < 4; $i++)
                     <tr>
                         <td>&nbsp;</td>
                         <td>&nbsp;</td>
@@ -466,8 +465,9 @@
 
             <!-- Biaya Tambahan Section -->
             @if($purchaseOrder->biayaTambahan->count() > 0)
-            <div class="biaya-tambahan-section" style="margin-bottom: 10px;">
-                <h4>RINCIAN BIAYA TAMBAHAN</h4>
+            <div class="biaya-tambahan-section" style="margin-bottom: 5px;">
+                {{-- <h5>RINCIAN BIAYA TAMBAHAN</h5> --}}
+                <p style="padding-bottom: 5px; padding-top: 0px; font-size: 12px; margin-bottom: 0px; margin-top: 0px; font-weight: bold;">RINCIAN BIAYA TAMBAHAN</p>
                 <table class="biaya-tambahan-table">
                     <thead>
                         <tr>
@@ -496,7 +496,10 @@
                 </table>
             </div>
             @endif
-
+            <div class="payment-terms">
+                <p><i>- <strong>Pembayaran :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
+                <p><i>- <strong>Catatan :</strong> {{ $purchaseOrder->remarks ?? '' }}</i></p>
+            </div>
             <!-- Invoice Section -->
             <div class="invoice-section">
                 <h4>INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
@@ -511,8 +514,6 @@
             <!-- Payment Terms -->
             <div class="payment-terms">
                 <p><strong>Note:</strong></p>
-                <p><i>{{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
-                <p><i>{{ $purchaseOrder->remarks ?? '' }}</i></p>
                 <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
             </div>
 
@@ -535,7 +536,8 @@
             <!-- OL Number -->
             @if($purchaseOrder->orderLists && $purchaseOrder->orderLists->count() > 0)
             <div class="ol-number">
-                OL: {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
+                <strong>Order List:</strong><br>
+                {{ $purchaseOrder->orderLists->pluck('nomor_ol')->implode(', ') }}
             </div>
             @endif
         </div>

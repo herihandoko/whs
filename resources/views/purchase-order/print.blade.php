@@ -486,7 +486,11 @@
             </table>
         </div>
         @endif
-
+        <div style="margin-bottom: 30px;">
+            <p><strong>Note:</strong></p>
+            <p><i>- <strong>Pembayaran :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
+            <p><i>- <strong>Catatan :</strong> {{ $purchaseOrder->remarks ?? '' }}</i></p>
+        </div>
         <!-- Invoice Section -->
         <div style="background-color: #f9f9f9; padding: 15px; margin-bottom: 20px; border: 1px solid #000000;">
             <h4 style="margin: 0 0 10px 0; font-size: 9px; color: #333;">INVOICE & FAKTUR PAJAK DIBUKA ATAS NAMA:</h4>
@@ -501,8 +505,6 @@
         <!-- Payment Terms -->
         <div style="margin-bottom: 30px;">
             <p><strong>Note:</strong></p>
-            <p><i>{{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
-            <p><i>{{ $purchaseOrder->remarks ?? '' }}</i></p>
             <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
         </div>
 
