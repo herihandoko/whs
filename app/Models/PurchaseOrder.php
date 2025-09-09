@@ -87,6 +87,7 @@ class PurchaseOrder extends Model
     const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
+    const STATUS_OUTSTANDING = 'outstanding';
 
     // Priority Constants
     const PRIORITY_LOW = 'low';
@@ -108,6 +109,7 @@ class PurchaseOrder extends Model
             self::STATUS_PENDING_CONFIRMATION => 'Pending Confirmation',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_OUTSTANDING => 'Outstanding',
         ];
     }
 

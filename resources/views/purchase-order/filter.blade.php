@@ -15,7 +15,7 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Status</label>
-                    <select name="status" class="form-control">
+                    <select name="status" class="form-control select2-status">
                         <option value="">Semua Status</option>
                         @foreach($statuses as $key => $label)
                             <option value="{{ $key }}" {{ request('status') == $key ? 'selected' : '' }}>
@@ -185,6 +185,12 @@ $(document).ready(function() {
         classes: {
             "ui-autocomplete": "autocomplete-dropdown"
         }
+    });
+
+    $('.select2-status').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        allowClear: true,
     });
 });
 </script>
