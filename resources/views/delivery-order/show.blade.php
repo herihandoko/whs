@@ -76,6 +76,14 @@
                             </form>
                             @endcan
                         @endif
+
+                        @if($deliveryOrder->canBeRevised())
+                            @can('delivery-order-edit')
+                            <a href="{{ route('delivery-order.edit', $deliveryOrder) }}" class="btn btn-warning mr-1">
+                                <i class="fas fa-edit"></i> Revisi
+                            </a>&nbsp;
+                            @endcan
+                        @endif
                     </div>
                 </div>
             </div>

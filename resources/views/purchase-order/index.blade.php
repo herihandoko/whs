@@ -298,7 +298,8 @@
                                                 </form>
                                             </li>
                                             @endif
-                                            @if(in_array($po->status, ['draft', 'submitted']))
+                                            @if(in_array($po->status, ['draft', 'submitted', 'processed']))
+                                            @can('purchase-order-submit')
                                             <li>
                                                 <form method="POST" action="{{ route('purchase-order.cancel', $po->id) }}" 
                                                       style="display: inline;" class="cancel-po-form">
@@ -308,6 +309,7 @@
                                                     </button>
                                                 </form>
                                             </li>
+                                            @endcan
                                             @endif
                                         </ul>
                                     </div>

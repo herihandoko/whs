@@ -347,7 +347,13 @@ class DeliveryOrder extends Model
     // Check if DO can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_DELIVERED]);
+    }
+
+    // Check if DO can be revised
+    public function canBeRevised()
+    {
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED, self::STATUS_APPROVED, self::STATUS_DELIVERED]);
     }
 
     // Calculate total amount

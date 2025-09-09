@@ -87,6 +87,7 @@ class PurchaseOrder extends Model
     const STATUS_PENDING_CONFIRMATION = 'pending_confirmation';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
+    const STATUS_OUTSTANDING = 'outstanding';
 
     // Priority Constants
     const PRIORITY_LOW = 'low';
@@ -108,6 +109,7 @@ class PurchaseOrder extends Model
             self::STATUS_PENDING_CONFIRMATION => 'Pending Confirmation',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_OUTSTANDING => 'Outstanding',
         ];
     }
 
@@ -466,7 +468,7 @@ class PurchaseOrder extends Model
     // Check if PO can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED]);
     }
 
     // Check if PO can be acknowledged
@@ -659,6 +661,34 @@ class PurchaseOrder extends Model
         return $this->goodsReceipts()
             ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED])
             ->exists();
+    }
+
+    /**
+     * Check if PO items are in any Delivery Order
+     */
+    public function hasItemsInDeliveryOrder()
+    {
+        return $this->deliveryOrders()
+            ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'in_transit', 'delivered', 'received'])
+            ->exists();
+    }
+
+    /**
+     * Check if PO items are in any Goods Receipt
+     */
+    public function hasItemsInGoodsReceipt()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'received'])
+            ->exists();
+    }
+
+    /**
+     * Check if PO can be fully edited (no items in DO or GR)
+     */
+    public function canBeFullyEdited()
+    {
+        return !$this->hasItemsInDeliveryOrder() && !$this->hasItemsInGoodsReceipt();
     }
 
     /**

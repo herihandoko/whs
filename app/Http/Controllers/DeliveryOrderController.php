@@ -458,8 +458,16 @@ class DeliveryOrderController extends Controller
                 Log::info('DO Store: Processing PO workflow', ['purchase_order_id' => $request->purchase_order_id]);
 
                 // PO workflow: Get PO and supplier info
-                $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier'])->findOrFail($request->purchase_order_id);
+                $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier', 'orderLists'])->findOrFail($request->purchase_order_id);
                 $supplier = MasterSupplier::findOrFail($request->supplier_id);
+                
+                // Check if PO is related to any Order List
+                $relatedOrderList = $purchaseOrder->orderLists->first();
+                Log::info('DO Store: PO Order Lists check', [
+                    'purchase_order_id' => $purchaseOrder->id,
+                    'related_order_lists_count' => $purchaseOrder->orderLists->count(),
+                    'first_order_list_id' => $relatedOrderList ? $relatedOrderList->id : null
+                ]);
 
                 // Validate quantities against remaining quantities in PO
                 foreach ($request->po_items as $index => $poItem) {
@@ -480,9 +488,14 @@ class DeliveryOrderController extends Controller
                          DeliveryOrder::STATUS_DRAFT;
                 
                 // Create DO for PO workflow
+                Log::info('DO Store: Creating DO for PO workflow', [
+                    'order_list_id' => $relatedOrderList ? $relatedOrderList->id : null,
+                    'purchase_order_id' => $request->purchase_order_id
+                ]);
+                
                 $deliveryOrder = DeliveryOrder::create([
                     'nomor_do' => $request->nomor_do,
-                    'order_list_id' => null,
+                    'order_list_id' => $relatedOrderList ? $relatedOrderList->id : null,
                     'purchase_order_id' => $request->purchase_order_id,
                     'supplier_id' => $request->supplier_id,
                     'supplier_name' => $supplier->nama_supplier,
@@ -652,7 +665,7 @@ class DeliveryOrderController extends Controller
     public function edit(DeliveryOrder $deliveryOrder)
     {
         // Check if DO can be edited
-        if (!in_array($deliveryOrder->status, [DeliveryOrder::STATUS_DRAFT, DeliveryOrder::STATUS_REJECTED])) {
+        if (!$deliveryOrder->canBeRevised()) {
             return redirect()->route('delivery-order.show', $deliveryOrder)
                 ->with('error', 'Delivery Order tidak dapat diedit dalam status ini.');
         }
@@ -672,7 +685,7 @@ class DeliveryOrderController extends Controller
     public function update(Request $request, DeliveryOrder $deliveryOrder)
     {
         // Check if DO can be edited
-        if (!in_array($deliveryOrder->status, [DeliveryOrder::STATUS_DRAFT, DeliveryOrder::STATUS_REJECTED])) {
+        if (!$deliveryOrder->canBeRevised()) {
             return redirect()->route('delivery-order.show', $deliveryOrder)
                 ->with('error', 'Delivery Order tidak dapat diedit dalam status ini.');
         }

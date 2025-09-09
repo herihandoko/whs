@@ -150,6 +150,28 @@
                                             </li>
                                             @endif
                                             @endcan
+
+                                            {{-- Cancel Button --}}
+                                            @if($invoice->canBeCancelled())
+                                                @can('purchase-invoice-submit')
+                                                <li>
+                                                    <button type="button" class="dropdown-item text-danger" onclick="confirmCancel({{ $invoice->id }}, '{{ $invoice->nomor_invoice }}')">
+                                                        <i class="fas fa-times-circle me-1"></i> Cancel
+                                                    </button>
+                                                </li>
+                                                @endcan
+                                            @endif
+
+                                            {{-- Revisi Button --}}
+                                            @if(in_array($invoice->status, ['submitted', 'acknowledged', 'approved']))
+                                                @can('purchase-invoice-edit')
+                                                <li>
+                                                    <a class="dropdown-item" href="{{ route('purchase-invoice.edit', $invoice->id) }}">
+                                                        <i class="fas fa-edit me-1"></i> Revisi
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                            @endif
                                         </ul>
                                     </div>
                                 </td>
@@ -300,6 +322,35 @@ function confirmDelete(invoiceId) {
             
             form.appendChild(csrfToken);
             form.appendChild(methodField);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+// Cancel Confirmation
+function confirmCancel(invoiceId, invoiceNumber) {
+    Swal.fire({
+        title: 'Konfirmasi Cancel',
+        text: `Apakah Anda yakin ingin membatalkan Purchase Invoice ${invoiceNumber}?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Ya, Cancel!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/purchase-invoice/${invoiceId}/cancel`;
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '_token';
+            csrfToken.value = '{{ csrf_token() }}';
+            
+            form.appendChild(csrfToken);
             document.body.appendChild(form);
             form.submit();
         }

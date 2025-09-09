@@ -231,8 +231,8 @@
                                         <td>{{ $detail->nomor_part }}</td>
                                         <td>{{ $detail->nama_part }}</td>
                                         <td>{{ $detail->nama_merek ?? '-' }}</td>
-                                        <td class="text-center">{{ $detail->qty_requested }}</td>
-                                        <td class="text-center">{{ $detail->qty_ordered }}</td>
+                                        <td class="text-center">{{ number_format($detail->qty_requested, 0, ',', '.') }}</td>
+                                        <td class="text-center">{{ number_format($detail->qty_ordered, 0, ',', '.') }}</td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
                                         <td class="text-end">Rp {{ number_format($detail->qty_ordered * $detail->unit_price, 0, ',', '.') }}</td>
                                         <td>{{ $detail->keterangan ?: '-' }}</td>
@@ -545,19 +545,19 @@
                                         <div class="row text-center">
                                             <div class="col-4">
                                                 <div class="border rounded p-2">
-                                                    <h6 class="mb-0 text-primary">{{ $purchaseOrder->details->sum('qty_ordered') }}</h6>
+                                                    <h6 class="mb-0 text-primary">{{ number_format($purchaseOrder->details->sum('qty_ordered'), 0, ',', '.') }}</h6>
                                                     <small class="text-muted">Ordered</small>
                                                 </div>
                                             </div>
                                             <div class="col-4">
                                                 <div class="border rounded p-2">
-                                                    <h6 class="mb-0 text-success">{{ $purchaseOrder->getTotalDeliveredQuantity() }}</h6>
+                                                    <h6 class="mb-0 text-success">{{ number_format($purchaseOrder->getTotalDeliveredQuantity(), 0, ',', '.') }}</h6>
                                                     <small class="text-muted">Delivered</small>
                                                 </div>
                                             </div>
                                             <div class="col-4">
                                                 <div class="border rounded p-2">
-                                                    <h6 class="mb-0 text-warning">{{ $purchaseOrder->getRemainingQuantity() }}</h6>
+                                                    <h6 class="mb-0 text-warning">{{ number_format($purchaseOrder->getRemainingQuantity(), 0, ',', '.') }}</h6>
                                                     <small class="text-muted">Remaining</small>
                                                 </div>
                                             </div>
