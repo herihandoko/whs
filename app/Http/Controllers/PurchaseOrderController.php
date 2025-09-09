@@ -1480,13 +1480,25 @@ class PurchaseOrderController extends Controller
                     $changes = [];
                     
                     // Check if qty_ordered changed
-                    if (isset($detailData['qty_ordered']) && $detailData['qty_ordered'] != $originalDetail->qty_ordered) {
-                        $changes['qty_ordered'] = (int) $detailData['qty_ordered'];
+                    if (isset($detailData['qty_ordered'])) {
+                        // Remove thousand separators from formatted number
+                        $qtyValue = str_replace(['.', ','], '', $detailData['qty_ordered']);
+                        $qtyValue = (int) $qtyValue;
+                        
+                        if ($qtyValue != $originalDetail->qty_ordered) {
+                            $changes['qty_ordered'] = $qtyValue;
+                        }
                     }
                     
                     // Check if unit_price changed
-                    if (isset($detailData['unit_price']) && $detailData['unit_price'] != $originalDetail->unit_price) {
-                        $changes['unit_price'] = (float) $detailData['unit_price'];
+                    if (isset($detailData['unit_price'])) {
+                        // Remove thousand separators from formatted number
+                        $priceValue = str_replace(['.', ','], '', $detailData['unit_price']);
+                        $priceValue = (float) $priceValue;
+                        
+                        if ($priceValue != $originalDetail->unit_price) {
+                            $changes['unit_price'] = $priceValue;
+                        }
                     }
                     
                     if (!empty($changes)) {
