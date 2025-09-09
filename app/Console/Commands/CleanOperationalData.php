@@ -47,6 +47,7 @@ class CleanOperationalData extends Command
             // Clean Purchase Order related data
             $this->info('🗑️ Membersihkan data Purchase Order...');
             DB::table('purchase_order_details')->truncate();
+            DB::table('purchase_order_biaya_tambahan')->truncate();
             DB::table('purchase_order_order_list')->truncate();
             DB::table('purchase_orders')->truncate();
 
@@ -103,9 +104,14 @@ class CleanOperationalData extends Command
                 'updated_at' => now()
             ]);
 
+            // Clean Notifications related to operational data
+            $this->info('🗑️ Membersihkan Notifications...');
+            DB::table('notifications')->truncate();
+
             // Clean Activity Log related to operational data
             $this->info('🗑️ Membersihkan Activity Log...');
             DB::table('activity_log')->where('subject_type', 'App\Models\PurchaseOrder')->delete();
+            DB::table('activity_log')->where('subject_type', 'App\Models\PurchaseOrderBiayaTambahan')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\OrderList')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\PermohonanBarang')->delete();
             DB::table('activity_log')->where('subject_type', 'App\Models\Inquiry')->delete();
@@ -122,6 +128,7 @@ class CleanOperationalData extends Command
             $this->info('');
             $this->info('📋 Data yang dibersihkan:');
             $this->info('   • Purchase Orders dan detailnya');
+            $this->info('   • Purchase Order Biaya Tambahan');
             $this->info('   • Order Lists dan detailnya');
             $this->info('   • Work Orders (Permohonan Barang) dan detailnya');
             $this->info('   • Inquiries dan detailnya');
@@ -131,6 +138,7 @@ class CleanOperationalData extends Command
             $this->info('   • Delivery Order dan detailnya');
             $this->info('   • Purchase Invoice dan detailnya');
             $this->info('   • Stock Management quantities (direset ke 0, min_stock=5, max_stock=20)');
+            $this->info('   • Notifications (semua notifikasi dihapus)');
             $this->info('   • Activity Log terkait');
             $this->info('');
             $this->info('🚀 Siap untuk testing end-to-end!');

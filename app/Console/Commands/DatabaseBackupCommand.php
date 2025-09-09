@@ -40,10 +40,17 @@ class DatabaseBackupCommand extends Command
         $username = config('database.connections.mysql.username');
         $password = config('database.connections.mysql.password');
 
+        // Create backup directory
+        $backupDir = base_path('database_backups');
+        if (!is_dir($backupDir)) {
+            mkdir($backupDir, 0755, true);
+        }
+
         // Generate filename
         $timestamp = Carbon::now()->format('Y-m-d_H-i-s');
         $filename = $this->option('filename') ?: "backup_{$database}_{$timestamp}";
         $filename .= '.sql';
+        $filename = $backupDir . '/' . $filename;
 
         // Build mysqldump command
         $mysqldump = "mysqldump";

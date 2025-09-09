@@ -147,6 +147,21 @@
                                                 @endcan
                                             @endif
 
+                                            @if($orderList->status == 'submitted')
+                                                @can('edit_order_list')
+                                                <a class="dropdown-item" href="#" onclick="showRevisionModal({{ $orderList->id }})">
+                                                    <i data-feather="edit-3" class="me-50"></i>
+                                                    <span>Revisi</span>
+                                                </a>
+                                                @endcan
+                                                @can('cancel_order_list')
+                                                <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
+                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <span>Cancel</span>
+                                                </a>
+                                                @endcan
+                                            @endif
+
                                             @if(in_array($orderList->status, ['processed_to_po', 'outstanding_po']))
                                                 @can('close_order_list')
                                                 <a class="dropdown-item" href="{{ route('order-list.close', $orderList->id) }}" onclick="return confirm('Apakah Anda yakin ingin close Order List ini?')">
@@ -212,6 +227,31 @@
         </div>
     </div>
 </div>
+
+<!-- Revision Modal -->
+<div class="modal fade" id="revisionModal" tabindex="-1" aria-labelledby="revisionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="revisionModalLabel">Request Revision</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="revisionForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="revision_reason" class="form-label">Alasan Revisi <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="revision_reason" name="revision_reason" rows="3" required placeholder="Masukkan alasan mengapa Order List ini perlu direvisi..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning">Request Revision</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('js')
@@ -220,6 +260,12 @@ function showCancelModal(orderListId) {
     document.getElementById('cancelForm').action = '{{ url("order-list") }}/' + orderListId + '/cancel';
     document.getElementById('cancelled_reason').value = '';
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
+}
+
+function showRevisionModal(orderListId) {
+    document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
+    document.getElementById('revision_reason').value = '';
+    new bootstrap.Modal(document.getElementById('revisionModal')).show();
 }
 
 function confirmSubmitOrderList(orderListId) {

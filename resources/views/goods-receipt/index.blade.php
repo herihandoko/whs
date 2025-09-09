@@ -118,7 +118,7 @@
                                                     <i class="fas fa-eye me-1"></i> Detail
                                                 </a>
                                             </li>
-                                            @if(in_array($goodsReceipt->status, ['draft', 'rejected']))
+                                            @if($goodsReceipt->canBeEdited())
                                                 @can('goods-receipt-edit')
                                                 <li>
                                                     <a class="dropdown-item" href="{{ route('goods-receipt.edit', $goodsReceipt) }}">
@@ -136,6 +136,27 @@
                                                             <i class="fas fa-trash me-1"></i> Hapus
                                                         </button>
                                                     </form>
+                                                </li>
+                                                @endcan
+                                            @endif
+
+                                            @if($goodsReceipt->canBeCancelled())
+                                                @can('goods-receipt-delete')
+                                                <li>
+                                                    <a class="dropdown-item text-danger" href="#" 
+                                                       onclick="showCancelModal({{ $goodsReceipt->id }}, '{{ $goodsReceipt->nomor_gr }}')">
+                                                        <i class="fas fa-times me-1"></i> Cancel
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                            @endif
+
+                                            @if($goodsReceipt->canBeRevised())
+                                                @can('goods-receipt-edit')
+                                                <li>
+                                                    <a class="dropdown-item text-warning" href="{{ route('goods-receipt.revision-form', $goodsReceipt) }}">
+                                                        <i class="fas fa-edit me-1"></i> Revisi
+                                                    </a>
                                                 </li>
                                                 @endcan
                                             @endif
@@ -159,11 +180,49 @@
         </div>
     </div>
 </div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Cancel Goods Receipt</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancelForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancellation_reason" class="form-label">Alasan Pembatalan <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="3" required placeholder="Masukkan alasan pembatalan..."></textarea>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan. Goods Receipt akan diubah statusnya menjadi "Cancelled".
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Ya, Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+    // Function to show cancel modal
+    function showCancelModal(grId, grNumber) {
+        const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+        const form = document.getElementById('cancelForm');
+        form.action = `/goods-receipt/${grId}/cancel`;
+        document.getElementById('cancelModalLabel').textContent = `Cancel Goods Receipt - ${grNumber}`;
+        modal.show();
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         // Pastikan jQuery tersedia
         if (typeof jQuery !== 'undefined') {
@@ -172,6 +231,39 @@
                 jQuery('#filter-form').submit();
             });
         }
+
+        // Cancel form submission
+        document.getElementById('cancelForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reason = document.getElementById('cancellation_reason').value.trim();
+            
+            if (!reason) {
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Alasan pembatalan harus diisi.',
+                    icon: 'error',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Konfirmasi Cancel',
+                text: 'Apakah Anda yakin ingin membatalkan Goods Receipt ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, Cancel!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
     });
 </script>
 @endpush 

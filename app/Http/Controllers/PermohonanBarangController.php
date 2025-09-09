@@ -48,6 +48,8 @@ class PermohonanBarangController extends Controller
         // If user is not HO or super-admin, filter by their location
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
+        }else{
+            $query->whereIn('status', [PermohonanBarang::STATUS_SUBMITTED, PermohonanBarang::STATUS_ACKNOWLEDGED, PermohonanBarang::STATUS_APPROVED,PermohonanBarang::STATUS_CLOSED]);
         }
 
         // Apply filters

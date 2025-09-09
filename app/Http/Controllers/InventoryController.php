@@ -53,7 +53,7 @@ class InventoryController extends Controller
         if ($request->filled('stock_status')) {
             switch ($request->stock_status) {
                 case 'available':
-                    $query->available();
+                    $query->inStock();
                     break;
                 case 'low_stock':
                     $query->lowStock();

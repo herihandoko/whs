@@ -124,23 +124,24 @@
                                                 <strong>{{ $detail->nama_part }}</strong><br>
                                                 <small class="text-muted">{{ $detail->nomor_part }}</small>
                                             </td>
-                                            <td>{{ $detail->qty_requested }}</td>
-                                            <td>{{ $detail->qty_ordered }}</td>
+                                            <td>{{ number_format($detail->qty_requested, 0, ',', '.') }}</td>
+                                            <td>{{ number_format($detail->qty_ordered, 0, ',', '.') }}</td>
                                             <td>
-                                                <input type="number" 
+                                                <input type="text" 
                                                        name="details[{{ $detail->id }}][qty_ordered]" 
                                                        value="{{ $detail->qty_ordered }}" 
-                                                       min="1" 
-                                                       class="form-control form-control-sm">
+                                                       class="form-control form-control-sm qty-ordered-input"
+                                                       data-original-value="{{ $detail->qty_ordered }}"
+                                                       placeholder="0">
                                             </td>
                                             <td>Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
                                             <td>
-                                                <input type="number" 
+                                                <input type="text" 
                                                        name="details[{{ $detail->id }}][unit_price]" 
                                                        value="{{ $detail->unit_price }}" 
-                                                       min="0" 
-                                                       step="0.01" 
-                                                       class="form-control form-control-sm">
+                                                       class="form-control form-control-sm unit-price-input"
+                                                       data-original-value="{{ $detail->unit_price }}"
+                                                       placeholder="0">
                                             </td>
                                         </tr>
                                         @endforeach
@@ -183,3 +184,88 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Format number function for Indonesian format
+function formatNumber(value) {
+    if (!value || value === '') return '';
+    
+    // Remove any existing formatting first
+    var cleanValue = value.toString().replace(/[.,]/g, '');
+    
+    // Convert to number
+    var num = parseFloat(cleanValue);
+    if (isNaN(num)) return '';
+    
+    // Format with Indonesian thousands separator (dots)
+    return num.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    });
+}
+
+// Unformat number (remove Indonesian thousand separators)
+function unformatNumber(value) {
+    if (!value || value === '') return '';
+    // Remove dots (thousand separators) but keep commas (decimal separators if any)
+    return value.toString().replace(/\./g, '');
+}
+
+$(document).ready(function() {
+    // Initialize inputs - format existing values from server
+    $('.qty-ordered-input, .unit-price-input').each(function() {
+        if (this.value) {
+            this.value = formatNumber(this.value);
+        }
+    });
+    
+    // Format number on input for qty ordered (real-time formatting)
+    $(document).on('input', '.qty-ordered-input', function() {
+        if (this.value && this.value.trim() !== '') {
+            this.value = formatNumber(this.value);
+        }
+    });
+    
+    // Format number on input for unit price (real-time formatting)
+    $(document).on('input', '.unit-price-input', function() {
+        if (this.value && this.value.trim() !== '') {
+            this.value = formatNumber(this.value);
+        }
+    });
+    
+    // Allow only numbers for input (prevent invalid characters)
+    $(document).on('keypress', '.qty-ordered-input, .unit-price-input', function(e) {
+        // Allow: backspace, delete, tab, escape, enter
+        if ([8, 9, 27, 13, 46].indexOf(e.keyCode) !== -1 ||
+            // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+            (e.keyCode === 65 && e.ctrlKey === true) ||
+            (e.keyCode === 67 && e.ctrlKey === true) ||
+            (e.keyCode === 86 && e.ctrlKey === true) ||
+            (e.keyCode === 88 && e.ctrlKey === true)) {
+            return;
+        }
+        // Ensure that it is a number and stop the keypress
+        if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+            e.preventDefault();
+        }
+    });
+    
+    // Convert formatted values back to numeric before form submission
+    $('form').on('submit', function(e) {
+        $('.qty-ordered-input').each(function() {
+            if (this.value && this.value.trim() !== '') {
+                this.value = unformatNumber(this.value);
+            }
+        });
+        
+        $('.unit-price-input').each(function() {
+            if (this.value && this.value.trim() !== '') {
+                this.value = unformatNumber(this.value);
+            }
+        });
+    });
+});
+</script>
+@endpush
+

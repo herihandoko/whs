@@ -29,6 +29,7 @@ class OrderList extends Model
         'masa_aktif',
         'keterangan',
         'cancelled_reason',
+        'revision_reason',
         'lokasi_id',
         'created_by',
         'updated_by',
@@ -43,12 +44,14 @@ class OrderList extends Model
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
+    const STATUS_REVISION = 'revision';
     const STATUS_PROCESSED_TO_PO = 'processed_to_po';
     const STATUS_PROCESSED_TO_DO = 'processed_to_do';
     const STATUS_OUTSTANDING_PO = 'outstanding_po';
     const STATUS_COMPLETED = 'completed';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
+    const STATUS_EXPIRED = 'expired';
 
     // Category Constants
     const CATEGORY_URGENT = 'urgent';
@@ -60,12 +63,14 @@ class OrderList extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_REVISION => 'Revision',
             self::STATUS_PROCESSED_TO_PO => 'Processed to PO',
             self::STATUS_PROCESSED_TO_DO => 'Processed to DO',
             self::STATUS_OUTSTANDING_PO => 'Outstanding PO',
             self::STATUS_COMPLETED => 'Completed',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_EXPIRED => 'Expired',
         ];
     }
 
@@ -96,12 +101,14 @@ class OrderList extends Model
         $classes = [
             self::STATUS_DRAFT => 'badge-light-secondary',
             self::STATUS_SUBMITTED => 'badge-light-info',
+            self::STATUS_REVISION => 'badge-light-warning',
             self::STATUS_PROCESSED_TO_PO => 'badge-light-success',
             self::STATUS_PROCESSED_TO_DO => 'badge-light-success',
             self::STATUS_OUTSTANDING_PO => 'badge-light-warning',
             self::STATUS_COMPLETED => 'badge-light-primary',
             self::STATUS_CLOSED => 'badge-light-primary',
             self::STATUS_CANCELLED => 'badge-light-danger',
+            self::STATUS_EXPIRED => 'badge-light-danger',
         ];
 
         return $classes[$this->status] ?? 'badge-light-secondary';
@@ -228,13 +235,19 @@ class OrderList extends Model
     // Check if OL can be cancelled
     public function canBeCancelled()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+    }
+
+    // Check if OL can be revised
+    public function canBeRevised()
+    {
+        return $this->status === self::STATUS_SUBMITTED;
     }
 
     // Check if OL can be submitted
     public function canBeSubmitted()
     {
-        return $this->status === self::STATUS_DRAFT;
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_REVISION]);
     }
 
     // Submit OL to HO
@@ -247,23 +260,37 @@ class OrderList extends Model
         return false;
     }
 
+    // Request revision for OL
+    public function requestRevision($revisionReason = null)
+    {
+        if ($this->canBeRevised()) {
+            $updateData = ['status' => self::STATUS_REVISION];
+            if ($revisionReason) {
+                $updateData['revision_reason'] = $revisionReason;
+            }
+            $this->update($updateData);
+            return true;
+        }
+        return false;
+    }
+
     // Check if OL can be closed
     public function canBeClosed()
     {
-        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_REVISION, self::STATUS_PROCESSED_TO_PO, self::STATUS_OUTSTANDING_PO]);
     }
 
     // Auto close expired OLs
     public static function closeExpiredOLs()
     {
         $expiredOLs = self::where('masa_aktif', '<', now())
-                         ->where('status', self::STATUS_DRAFT)
+                         ->whereIn('status', [self::STATUS_DRAFT, self::STATUS_SUBMITTED])
                          ->get();
 
         foreach ($expiredOLs as $ol) {
             $ol->update([
-                'status' => self::STATUS_CANCELLED,
-                'cancelled_reason' => 'Order List expired automatically'
+                'status' => self::STATUS_EXPIRED,
+                'cancelled_reason' => 'Order List expired automatically based on masa_aktif'
             ]);
         }
 
@@ -370,6 +397,15 @@ class OrderList extends Model
      */
     public function getProcessingStatus()
     {
+        // First check if OL is expired based on masa_aktif
+        if ($this->isExpired()) {
+            return [
+                'status' => 'Expired',
+                'badge_class' => 'bg-danger',
+                'title' => 'Order List sudah expired berdasarkan masa aktif'
+            ];
+        }
+        
         // Check if this OL has been processed via DO workflow
         $hasDO = $this->deliveryOrders()->exists();
         $hasGR = false;

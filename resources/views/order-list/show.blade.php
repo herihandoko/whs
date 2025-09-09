@@ -143,6 +143,17 @@
                                 <td>:</td>
                                 <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
                             </tr>
+                            @if($orderList->revision_reason)
+                            <tr>
+                                <td><strong>Revision Reason</strong></td>
+                                <td>:</td>
+                                <td>
+                                    <div class="alert alert-warning alert-sm mb-0">
+                                        {{ $orderList->revision_reason }}
+                                    </div>
+                                </td>
+                            </tr>
+                            @endif
                         </table>
                     </div>
                 </div>
@@ -219,14 +230,14 @@
                                         <tbody>
                                             @foreach($orderList->details as $index => $detail)
                                                 @php
-                                                    $detailPoItems = $poItems->where('order_list_detail_id', $detail->id);
+                                                    $detailPoItems = $poItems->where('order_list_detail_id', $detail->id)->values();
                                                     $hasPoItems = $detailPoItems->count() > 0;
                                                 @endphp
                                                 
                                                 @if($hasPoItems)
-                                                    @foreach($detailPoItems as $poIndex => $poItem)
+                                                    @foreach($detailPoItems as $localIndex => $poItem)
                                                         <tr>
-                                                            @if($poIndex === 0)
+                                                            @if($localIndex === 0)
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $index + 1 }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nomor_part }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nama_part }}</td>
@@ -244,7 +255,7 @@
                                                             <td>{{ $poItem->nomor_po }}</td>
                                                             <td>{{ $poItem->supplier_name }}</td>
                                                             <td>{{ $poItem->tanggal_po ? $poItem->tanggal_po->format('d/m/Y') : '-' }}</td>
-                                                            @if($poIndex === 0)
+                                                            @if($localIndex === 0)
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->keterangan ?: '-' }}</td>
                                                             @endif
                                                         </tr>
@@ -352,7 +363,7 @@
                 <div class="row mt-3">
                     <div class="col-12">
                         <div class="d-flex justify-content-start">
-                            @if(in_array($orderList->status, ['draft', 'processed_to_po']))
+                            @if(in_array($orderList->status, ['draft', 'revision', 'processed_to_po']))
                                 @can('edit_order_list')
                                 <a href="{{ route('order-list.edit', $orderList->id) }}" class="btn btn-warning me-2">
                                     <i data-feather="edit"></i> Edit
@@ -368,7 +379,23 @@
                                 @endcan
                             @endif
                             
-                            @if(in_array($orderList->status, ['processed_to_po', 'outstanding_po']))
+                            @if($orderList->status == 'submitted')
+                                @can('edit_order_list')
+                                <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }})">
+                                    <i data-feather="edit-3"></i> Request Revision
+                                </button>
+                                @endcan
+                            @endif
+                            
+                            @if($orderList->status == 'revision')
+                                @can('edit_order_list')
+                                <a href="{{ route('order-list.submit', $orderList->id) }}" class="btn btn-info me-2" onclick="return confirm('Apakah Anda yakin ingin submit ulang Order List ini?')">
+                                    <i data-feather="send"></i> Submit Ulang
+                                </a>
+                                @endcan
+                            @endif
+                            
+                            @if(in_array($orderList->status, ['revision', 'processed_to_po', 'outstanding_po']))
                                 @can('close_order_list')
                                 <a href="{{ route('order-list.close', $orderList->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin close Order List ini?')">
                                     <i data-feather="lock"></i> Close
@@ -407,6 +434,31 @@
         </div>
     </div>
 </div>
+
+<!-- Revision Modal -->
+<div class="modal fade" id="revisionModal" tabindex="-1" aria-labelledby="revisionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="revisionModalLabel">Request Revision</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="revisionForm" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-1">
+                        <label for="revision_reason" class="form-label">Alasan Revisi <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="revision_reason" name="revision_reason" rows="3" required placeholder="Masukkan alasan mengapa Order List ini perlu direvisi..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning">Request Revision</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('js')
@@ -417,6 +469,10 @@ function showCancelModal(orderListId) {
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
 
-
+function showRevisionModal(orderListId) {
+    document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
+    document.getElementById('revision_reason').value = '';
+    new bootstrap.Modal(document.getElementById('revisionModal')).show();
+}
 </script>
 @endpush 

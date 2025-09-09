@@ -63,6 +63,13 @@ class GoodsReceipt extends Model
     // Status Constants
     const STATUS_DRAFT = 'draft';
     const STATUS_SUBMITTED = 'submitted';
+    const STATUS_ACKNOWLEDGED = 'acknowledged';
+    const STATUS_APPROVED = 'approved';
+    const STATUS_REJECTED = 'rejected';
+    const STATUS_INSPECTED = 'inspected';
+    const STATUS_RECEIVED = 'received';
+    const STATUS_CLOSED = 'closed';
+    const STATUS_CANCELLED = 'cancelled';
 
     // Priority Constants
     const PRIORITY_LOW = 'low';
@@ -76,6 +83,13 @@ class GoodsReceipt extends Model
         return [
             self::STATUS_DRAFT => 'Draft',
             self::STATUS_SUBMITTED => 'Submitted',
+            self::STATUS_ACKNOWLEDGED => 'Acknowledged',
+            self::STATUS_APPROVED => 'Approved',
+            self::STATUS_REJECTED => 'Rejected',
+            self::STATUS_INSPECTED => 'Inspected',
+            self::STATUS_RECEIVED => 'Received',
+            self::STATUS_CLOSED => 'Closed',
+            self::STATUS_CANCELLED => 'Cancelled',
         ];
     }
 
@@ -105,7 +119,14 @@ class GoodsReceipt extends Model
     {
         $classes = [
             self::STATUS_DRAFT => 'bg-secondary',
-            self::STATUS_SUBMITTED => 'bg-success',
+            self::STATUS_SUBMITTED => 'bg-info',
+            self::STATUS_ACKNOWLEDGED => 'bg-primary',
+            self::STATUS_APPROVED => 'bg-success',
+            self::STATUS_REJECTED => 'bg-danger',
+            self::STATUS_INSPECTED => 'bg-warning',
+            self::STATUS_RECEIVED => 'bg-success',
+            self::STATUS_CLOSED => 'bg-dark',
+            self::STATUS_CANCELLED => 'bg-danger',
         ];
 
         return $classes[$this->status] ?? 'bg-secondary';
@@ -229,6 +250,37 @@ class GoodsReceipt extends Model
     public function canBeSubmitted()
     {
         return $this->status === self::STATUS_DRAFT;
+    }
+
+    // Check if GR can be cancelled
+    public function canBeCancelled()
+    {
+        return in_array($this->status, [
+            self::STATUS_DRAFT,
+            self::STATUS_SUBMITTED,
+            self::STATUS_ACKNOWLEDGED,
+            self::STATUS_APPROVED
+        ]);
+    }
+
+    // Check if GR can be revised
+    public function canBeRevised()
+    {
+        return in_array($this->status, [
+            self::STATUS_SUBMITTED,
+            self::STATUS_ACKNOWLEDGED,
+            self::STATUS_APPROVED,
+            self::STATUS_REJECTED
+        ]);
+    }
+
+    // Check if GR can be edited
+    public function canBeEdited()
+    {
+        return in_array($this->status, [
+            self::STATUS_DRAFT,
+            self::STATUS_REJECTED
+        ]);
     }
 
     // Calculate total amount
