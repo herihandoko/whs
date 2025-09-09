@@ -51,6 +51,7 @@ class OrderList extends Model
     const STATUS_COMPLETED = 'completed';
     const STATUS_CLOSED = 'closed';
     const STATUS_CANCELLED = 'cancelled';
+    const STATUS_EXPIRED = 'expired';
 
     // Category Constants
     const CATEGORY_URGENT = 'urgent';
@@ -69,6 +70,7 @@ class OrderList extends Model
             self::STATUS_COMPLETED => 'Completed',
             self::STATUS_CLOSED => 'Closed',
             self::STATUS_CANCELLED => 'Cancelled',
+            self::STATUS_EXPIRED => 'Expired',
         ];
     }
 
@@ -106,6 +108,7 @@ class OrderList extends Model
             self::STATUS_COMPLETED => 'badge-light-primary',
             self::STATUS_CLOSED => 'badge-light-primary',
             self::STATUS_CANCELLED => 'badge-light-danger',
+            self::STATUS_EXPIRED => 'badge-light-danger',
         ];
 
         return $classes[$this->status] ?? 'badge-light-secondary';
@@ -281,13 +284,13 @@ class OrderList extends Model
     public static function closeExpiredOLs()
     {
         $expiredOLs = self::where('masa_aktif', '<', now())
-                         ->where('status', self::STATUS_DRAFT)
+                         ->whereIn('status', [self::STATUS_DRAFT, self::STATUS_SUBMITTED])
                          ->get();
 
         foreach ($expiredOLs as $ol) {
             $ol->update([
-                'status' => self::STATUS_CANCELLED,
-                'cancelled_reason' => 'Order List expired automatically'
+                'status' => self::STATUS_EXPIRED,
+                'cancelled_reason' => 'Order List expired automatically based on masa_aktif'
             ]);
         }
 
@@ -394,6 +397,15 @@ class OrderList extends Model
      */
     public function getProcessingStatus()
     {
+        // First check if OL is expired based on masa_aktif
+        if ($this->isExpired()) {
+            return [
+                'status' => 'Expired',
+                'badge_class' => 'bg-danger',
+                'title' => 'Order List sudah expired berdasarkan masa aktif'
+            ];
+        }
+        
         // Check if this OL has been processed via DO workflow
         $hasDO = $this->deliveryOrders()->exists();
         $hasGR = false;

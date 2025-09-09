@@ -636,7 +636,9 @@ class GoodsReceiptController extends Controller
         try {
             // Update GR status
             $goodsReceipt->update([
-                'status' => GoodsReceipt::STATUS_SUBMITTED,
+                'status' => GoodsReceipt::STATUS_RECEIVED,
+                'received_by' => Auth::id(),
+                'received_at' => now(),
                 'updated_by' => Auth::id(),
             ]);
 
@@ -680,6 +682,9 @@ class GoodsReceiptController extends Controller
                     }
                 }
             }
+
+            // Update Order List status to completed if applicable
+            $this->updateOrderListStatusToCompleted($goodsReceipt);
 
             // Handle PO closing logic based on location
             // COMMENTED: PO closing logic moved to Purchase Invoice
@@ -1049,5 +1054,66 @@ class GoodsReceiptController extends Controller
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membuat revisi Goods Receipt.');
         }
+    }
+
+    /**
+     * Update Order List status to completed when GR is finished
+     */
+    private function updateOrderListStatusToCompleted($goodsReceipt)
+    {
+        try {
+            // Check if GR is from DO workflow
+            if ($goodsReceipt->delivery_order_id) {
+                $deliveryOrder = $goodsReceipt->deliveryOrder;
+                if ($deliveryOrder && $deliveryOrder->order_list_id) {
+                    $orderList = $deliveryOrder->orderList;
+                    
+                    // Check if all items are fully received at the same location as OL
+                    if ($this->isOrderListFullyReceived($orderList, $goodsReceipt)) {
+                        $orderList->update([
+                            'status' => \App\Models\OrderList::STATUS_COMPLETED,
+                            'updated_by' => \Illuminate\Support\Facades\Auth::id(),
+                        ]);
+                        
+                        \Illuminate\Support\Facades\Log::info('Order List status updated to completed', [
+                            'order_list_id' => $orderList->id,
+                            'order_list_nomor' => $orderList->nomor_ol,
+                            'goods_receipt_id' => $goodsReceipt->id,
+                            'goods_receipt_nomor' => $goodsReceipt->nomor_gr
+                        ]);
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error updating Order List status to completed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Check if Order List is fully received
+     */
+    private function isOrderListFullyReceived($orderList, $goodsReceipt)
+    {
+        // Check if GR is at the same location as OL receiving location
+        if ($goodsReceipt->receiving_lokasi_id != $orderList->lokasi_id) {
+            return false;
+        }
+
+        // Check if all quantities are received
+        $allItemsReceived = true;
+        $totalRequested = 0;
+        $totalReceived = 0;
+        
+        foreach ($orderList->details as $detail) {
+            $totalRequested += $detail->jumlah_permintaan;
+            $receivedQty = $goodsReceipt->details->where('sparepart_id', $detail->sparepart_id)->sum('qty_received');
+            $totalReceived += $receivedQty;
+            
+            if ($receivedQty < $detail->jumlah_permintaan) {
+                $allItemsReceived = false;
+            }
+        }
+        
+        return $allItemsReceived && $totalReceived >= $totalRequested;
     }
 }
