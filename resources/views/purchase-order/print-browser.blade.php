@@ -1,14 +1,18 @@
 @php
     // Helper for date formatting
-    function formatDate($date)
-    {
-        return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
+    if (!function_exists('formatDate')) {
+        function formatDate($date)
+        {
+            return $date ? \Carbon\Carbon::parse($date)->format('d-m-Y') : '-';
+        }
     }
 
     // Helper for currency formatting
-    function formatCurrency($amount)
-    {
-        return 'RP ' . number_format($amount, 0, ',', '.');
+    if (!function_exists('formatCurrency')) {
+        function formatCurrency($amount)
+        {
+            return 'RP ' . number_format($amount, 0, ',', '.');
+        }
     }
 @endphp
 <!DOCTYPE html>
@@ -407,21 +411,53 @@
                     </tr>
                     @endif
 
-                    @foreach($purchaseOrder->details as $index => $detail)
+                    @php
+                        // Group items by nomor_part and kode_merek
+                        $groupedItems = [];
+                        foreach($purchaseOrder->details as $detail) {
+                            $nomorPart = $detail->sparepart->nomor_part ?? '-';
+                            $kodeMerek = $detail->kode_merek ?? '-';
+                            $key = $nomorPart . '|' . $kodeMerek;
+                            
+                            if (!isset($groupedItems[$key])) {
+                                $groupedItems[$key] = [
+                                    'nomor_part' => $nomorPart,
+                                    'nama_part' => $detail->sparepart->nama_part ?? '-',
+                                    'kode_merek' => $kodeMerek,
+                                    'kode_satuan' => $detail->kode_satuan,
+                                    'unit_price' => (float) $detail->unit_price,
+                                    'total_qty' => 0,
+                                    'total_price' => 0.0
+                                ];
+                            }
+                            
+                            $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
+                            $groupedItems[$key]['total_price'] += (float) $detail->total_price;
+                        }
+                        
+                        // Calculate average unit price for grouped items
+                        foreach($groupedItems as $key => $item) {
+                            if ($item['total_qty'] > 0) {
+                                $groupedItems[$key]['unit_price'] = (float) ($item['total_price'] / $item['total_qty']);
+                            }
+                        }
+                    @endphp
+                    
+                    @foreach($groupedItems as $index => $item)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td>{{ number_format($detail->qty_ordered) }}</td>
-                        <td>{{ $detail->kode_satuan }}</td>
+                        <td>{{ $loop->iteration }}</td>
+                        <td>{{ number_format($item['total_qty']) }}</td>
+                        <td>{{ $item['kode_satuan'] }}</td>
                         <td>
-                            <strong>{{ $detail->sparepart->nomor_part ?? '-' }} - {{ $detail->sparepart->nama_part ?? '-' }} </strong> | {{ $detail->kode_merek ?? '-' }}  
+                            <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}  
                         </td>
-                        <td class="right-align">{{ formatCurrency($detail->unit_price) }}</td>
-                        <td class="right-align">{{ formatCurrency($detail->total_price) }}</td>
+                        <td class="right-align">{{ formatCurrency($item['unit_price']) }}</td>
+                        <td class="right-align">{{ formatCurrency($item['total_price']) }}</td>
                     </tr>
                     @endforeach
 
                     <!-- Empty rows for additional items -->
-                    @for($i = count($purchaseOrder->details); $i < 4; $i++)
+                    @for($i = count($groupedItems); $i < 4; $i++)
                     <tr>
                         <td>&nbsp;</td>
                         <td>&nbsp;</td>
