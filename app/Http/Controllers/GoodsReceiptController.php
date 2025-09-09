@@ -88,7 +88,8 @@ class GoodsReceiptController extends Controller
         $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
-                      ->orWhere('lokasi_id', '!=', Auth::user()->id_lokasi); // Cross-location
+                      ->orWhere('delivery_location_id', Auth::user()->id_lokasi) // Cross-location
+                      ->orWhereNull('delivery_location_id'); // Allow access to PO without delivery location
             })
             ->with(['supplier', 'details.sparepart.satuan', 'goodsReceipts.details'])
             ->orderBy('created_at', 'desc')
@@ -210,7 +211,7 @@ class GoodsReceiptController extends Controller
                     'currency' => 'IDR',
                     'lokasi_id' => Auth::user()->id_lokasi,
                     'sending_lokasi_id' => $purchaseOrder->lokasi_id,
-                    'receiving_lokasi_id' => Auth::user()->id_lokasi,
+                    'receiving_lokasi_id' => $purchaseOrder->delivery_location_id ?? $purchaseOrder->lokasi_id, // Fallback to PO location if no delivery location
                     'created_by' => Auth::id(),
                 ]);
 
