@@ -382,7 +382,7 @@
                             @if($orderList->status == 'submitted')
                                 @can('edit_order_list')
                                 <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }})">
-                                    <i data-feather="edit-3"></i> Request Revision
+                                    <i data-feather="edit-3"></i> Revisi
                                 </button>
                                 @endcan
                             @endif
