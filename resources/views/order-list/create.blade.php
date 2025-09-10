@@ -8,24 +8,24 @@
     #items-table {
         font-size: 0.875rem;
     }
-    
+
     #items-table th,
     #items-table td {
         vertical-align: middle;
         padding: 0.5rem;
     }
-    
+
     #items-table .form-control,
     #items-table .form-select {
         font-size: 0.875rem;
         padding: 0.375rem 0.5rem;
     }
-    
+
     #items-table .btn-sm {
         padding: 0.25rem 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     .table-responsive {
         margin-bottom: 0;
     }
@@ -41,7 +41,7 @@
     #unit_code + .select2-container .select2-selection__arrow {
         display: none !important;
     }
-    
+
     #unit_code + .select2-container .select2-selection--single {
         padding-right: 0.75rem !important;
     }
@@ -339,7 +339,7 @@
 
                 <form action="{{ route('order-list.store') }}" method="POST" id="order-list-form">
                     @csrf
-                    
+
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -351,7 +351,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="tanggal_ol" class="form-label">Tanggal OL <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_ol') is-invalid @enderror" 
+                                <input type="date" class="form-control @error('tanggal_ol') is-invalid @enderror"
                                        id="tanggal_ol" name="tanggal_ol" value="{{ old('tanggal_ol', date('Y-m-d')) }}" required>
                                 @error('tanggal_ol')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -397,7 +397,7 @@
                                 <select class="form-control @error('unit_code') is-invalid @enderror" id="unit_code" name="unit_code">
                                     <option value="">Pilih Unit</option>
                                     @foreach($units as $unit)
-                                    <option value="{{ $unit->kode_unit }}" 
+                                    <option value="{{ $unit->kode_unit }}"
                                             data-unit-name="{{ $unit->nama_unit }}"
                                             data-serial-number="{{ $unit->serial_number }}"
                                             {{ old('unit_code') == $unit->kode_unit ? 'selected' : '' }}>
@@ -428,7 +428,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="masa_aktif" class="form-label">Masa Aktif <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('masa_aktif') is-invalid @enderror" 
+                                <input type="date" class="form-control @error('masa_aktif') is-invalid @enderror"
                                        id="masa_aktif" name="masa_aktif" value="{{ old('masa_aktif', $masaAktif) }}" readonly>
                                 @error('masa_aktif')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -442,7 +442,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea class="form-control @error('keterangan') is-invalid @enderror" 
+                                <textarea class="form-control @error('keterangan') is-invalid @enderror"
                                           id="keterangan" name="keterangan" rows="3">{{ old('keterangan') }}</textarea>
                                 @error('keterangan')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -495,7 +495,7 @@
                                                     <i data-feather="check-square" class="me-1"></i>
                                                     Work Orders
                                                 </label>
-                                                
+
                                                 <!-- Search and Filter Section -->
                                                 <div class="row mb-1">
                                                     <div class="col-md-6">
@@ -503,7 +503,7 @@
                                                             <span class="input-group-text">
                                                                 <i data-feather="search"></i>
                                                             </span>
-                                                            <input type="text" class="form-control" id="work-order-search" 
+                                                            <input type="text" class="form-control" id="work-order-search"
                                                                    placeholder="Cari Work Order (nomor, keperluan, priority)...">
                                                         </div>
                                                     </div>
@@ -520,7 +520,7 @@
                                                         </button>
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div class="work-order-checkboxes border rounded p-1" id="work-order-checkboxes" style="max-height: 200px; overflow-y: auto;">
                                                     <!-- Will be populated via AJAX based on selected unit -->
                                                     <div class="text-muted text-center py-3">
@@ -590,9 +590,9 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
+                                {{-- <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
                                     <i data-feather="file-text" class="me-1"></i> Simpan sebagai Draft
-                                </button>
+                                </button> --}}
                                 <button type="submit" class="btn btn-primary" name="action_type" value="submit">
                                     <i data-feather="send" class="me-1"></i> Submit to HO
                                 </button>
@@ -825,11 +825,11 @@ var formatConfig = {
 // Function to format number with thousands separator
 function formatNumber(value) {
     if (!value) return '';
-    
+
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
-    
+
     // Format with thousands separator
     return num.toLocaleString('id-ID', {
         minimumFractionDigits: 0,
@@ -854,19 +854,19 @@ var workOrderItems = {}; // Track items from each work order
 document.addEventListener('DOMContentLoaded', function() {
     // Add first item
     addItem();
-    
+
     // Initialize Select2 for unit selection
     $('#unit_code').select2({
         placeholder: 'Pilih Unit',
         allowClear: true,
         width: '100%'
     });
-    
+
     // Work Order Search and Filter Event Listeners
     const workOrderSearchInput = document.getElementById('work-order-search');
     const workOrderPriorityFilter = document.getElementById('work-order-priority-filter');
     const clearWorkOrderSearchBtn = document.getElementById('clear-work-order-search');
-    
+
     // Search input event (with debounce)
     let workOrderSearchTimeout;
     if (workOrderSearchInput) {
@@ -877,21 +877,21 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 300);
         });
     }
-    
+
     // Priority filter change
     if (workOrderPriorityFilter) {
         workOrderPriorityFilter.addEventListener('change', function() {
             searchWorkOrders();
         });
     }
-    
+
     // Clear search button
     if (clearWorkOrderSearchBtn) {
         clearWorkOrderSearchBtn.addEventListener('click', function() {
             clearWorkOrderSearchAndFilters();
         });
     }
-    
+
     // Unit change handler
     $('#unit_code').on('select2:select', function(e) {
         var selectedOption = e.params.data;
@@ -901,23 +901,23 @@ document.addEventListener('DOMContentLoaded', function() {
             if (optionElement) {
                 var unitName = optionElement.getAttribute('data-unit-name');
                 var serialNumber = optionElement.getAttribute('data-serial-number');
-                
+
                 document.getElementById('unit_name').value = unitName || '';
                 document.getElementById('serial_number').value = serialNumber || '';
-                
+
                 // Load work orders for this unit
                 loadWorkOrders(selectedOption.id);
             }
         }
     });
-    
+
     $('#unit_code').on('select2:clear', function(e) {
         document.getElementById('unit_name').value = '';
         document.getElementById('serial_number').value = '';
         document.getElementById('work-order-checkboxes').innerHTML = '<div class="text-muted text-center py-3"><i data-feather="info" class="me-1"></i>Pilih unit terlebih dahulu untuk melihat Work Order</div>';
         clearAllWorkOrderItems();
     });
-    
+
     // Initialize feather icons
     if (typeof feather !== 'undefined') {
         feather.replace();
@@ -927,34 +927,34 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('global-non-inventory').addEventListener('change', function() {
         toggleGlobalNonInventory();
     });
-    
+
     // Add event listener for tanggal_ol to calculate masa_aktif
     const tanggalOlInput = document.getElementById('tanggal_ol');
     const masaAktifInput = document.getElementById('masa_aktif');
     const configDays = {{ config_app('order_list_masa_aktif_days', 30) }};
-    
+
     if (tanggalOlInput && masaAktifInput) {
         tanggalOlInput.addEventListener('change', function() {
             calculateMasaAktif();
         });
-        
+
         // Calculate masa aktif on page load
         calculateMasaAktif();
     }
-    
+
     function calculateMasaAktif() {
         const tanggalOl = tanggalOlInput.value;
         if (tanggalOl) {
             const tanggalOlDate = new Date(tanggalOl);
             const masaAktifDate = new Date(tanggalOlDate);
             masaAktifDate.setDate(masaAktifDate.getDate() + configDays);
-            
+
             // Format date to YYYY-MM-DD
             const year = masaAktifDate.getFullYear();
             const month = String(masaAktifDate.getMonth() + 1).padStart(2, '0');
             const day = String(masaAktifDate.getDate()).padStart(2, '0');
             const masaAktifFormatted = `${year}-${month}-${day}`;
-            
+
             masaAktifInput.value = masaAktifFormatted;
         }
     }
@@ -965,10 +965,10 @@ function addItem() {
     var tbody = document.getElementById('items-tbody');
     var row = document.createElement('tr');
     row.id = 'item-row-' + rowNumber;
-    
+
     // Check global non-inventory setting
     var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
-    
+
     row.innerHTML = `
         <td class="text-center">${rowNumber}</td>
         <td>
@@ -1000,19 +1000,19 @@ function addItem() {
         </td>
         <td class="text-center">
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
-                <i data-feather="trash"></i>
+                <i class="fa fa-trash"></i>
             </button>
         </td>
     `;
-    
+
     tbody.appendChild(row);
-    
+
     // Handle Sparepart column visibility for new row
     if (isGlobalNonInventory) {
         var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
         sparepartCell.style.display = 'none';
     }
-    
+
     // Initialize QTY input formatting
     var qtyInput = row.querySelector('.qty-input');
     if (qtyInput) {
@@ -1028,7 +1028,7 @@ function addItem() {
                 }
             }
         });
-        
+
         // Unformat on focus
         qtyInput.addEventListener('focus', function() {
             var value = this.value;
@@ -1038,7 +1038,7 @@ function addItem() {
             }
         });
     }
-    
+
     // Initialize Select2 for the new sparepart dropdown
     var newSparepartSelect = row.querySelector('.sparepart-select');
     if (newSparepartSelect && !isGlobalNonInventory) {
@@ -1046,7 +1046,7 @@ function addItem() {
         if ($(newSparepartSelect).hasClass('select2-hidden-accessible')) {
             $(newSparepartSelect).select2('destroy');
         }
-        
+
         // Initialize new Select2 instance
         $(newSparepartSelect).select2({
             theme: 'bootstrap-5',
@@ -1065,7 +1065,7 @@ function addItem() {
                 },
                 processResults: function(data, params) {
                     params.page = params.page || 1;
-                    
+
                     return {
                         results: data.data.map(function(item) {
                             return {
@@ -1083,7 +1083,7 @@ function addItem() {
         }).on('select2:select', function(e) {
             var data = e.params.data;
             var rowId = this.id.replace('sparepart-select-', '');
-            
+
             // Fetch sparepart details
             fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                 .then(response => response.json())
@@ -1109,7 +1109,7 @@ function toggleGlobalNonInventory() {
     var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
     var rows = document.querySelectorAll('#items-tbody tr');
     var table = document.getElementById('items-table');
-    
+
     // Toggle Sparepart column visibility
     var sparepartHeader = table.querySelector('thead tr th:nth-child(2)'); // Sparepart column
     if (isGlobalNonInventory) {
@@ -1117,7 +1117,7 @@ function toggleGlobalNonInventory() {
     } else {
         sparepartHeader.style.display = 'table-cell';
     }
-    
+
     rows.forEach(function(row) {
         var rowNumber = row.id.replace('item-row-', '');
         var sparepartSelect = document.getElementById('sparepart-select-' + rowNumber);
@@ -1125,7 +1125,7 @@ function toggleGlobalNonInventory() {
         var namaPartInput = document.getElementById('nama-part-' + rowNumber);
         var manualNomorPartInput = document.getElementById('manual-nomor-part-' + rowNumber);
         var manualNamaPartInput = document.getElementById('manual-nama-part-' + rowNumber);
-        
+
         // Toggle Sparepart column cell visibility
         var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
         if (isGlobalNonInventory) {
@@ -1133,30 +1133,30 @@ function toggleGlobalNonInventory() {
         } else {
             sparepartCell.style.display = 'table-cell';
         }
-        
+
         if (isGlobalNonInventory) {
             // Non-inventory mode - enable manual input, disable dropdown
             // Destroy Select2 if exists
             if ($(sparepartSelect).hasClass('select2-hidden-accessible')) {
                 $(sparepartSelect).select2('destroy');
             }
-            
+
             sparepartSelect.disabled = true;
             sparepartSelect.required = false;
             $(sparepartSelect).val('').trigger('change');
-            
+
             // Hide readonly inputs, show manual inputs
             nomorPartInput.style.display = 'none';
             namaPartInput.style.display = 'none';
             manualNomorPartInput.style.display = 'block';
             manualNamaPartInput.style.display = 'block';
-            
+
             // Enable manual inputs
             manualNomorPartInput.disabled = false;
             manualNamaPartInput.disabled = false;
             manualNomorPartInput.required = true;
             manualNamaPartInput.required = true;
-            
+
             // Clear values
             nomorPartInput.value = '';
             namaPartInput.value = '';
@@ -1164,23 +1164,23 @@ function toggleGlobalNonInventory() {
             // Inventory mode - enable dropdown, disable manual input
             sparepartSelect.disabled = false;
             sparepartSelect.required = true;
-            
+
             // Show readonly inputs, hide manual inputs
             nomorPartInput.style.display = 'block';
             namaPartInput.style.display = 'block';
             manualNomorPartInput.style.display = 'none';
             manualNamaPartInput.style.display = 'none';
-            
+
             // Disable manual inputs
             manualNomorPartInput.disabled = true;
             manualNamaPartInput.disabled = true;
             manualNomorPartInput.required = false;
             manualNamaPartInput.required = false;
-            
+
             // Clear manual values
             manualNomorPartInput.value = '';
             manualNamaPartInput.value = '';
-            
+
             // Re-initialize Select2 if not already initialized
             if (!$(sparepartSelect).hasClass('select2-hidden-accessible')) {
                 $(sparepartSelect).select2({
@@ -1200,7 +1200,7 @@ function toggleGlobalNonInventory() {
                         },
                         processResults: function(data, params) {
                             params.page = params.page || 1;
-                            
+
                             return {
                                 results: data.data.map(function(item) {
                                     return {
@@ -1218,7 +1218,7 @@ function toggleGlobalNonInventory() {
                 }).on('select2:select', function(e) {
                     var data = e.params.data;
                     var rowId = this.id.replace('sparepart-select-', '');
-                    
+
                     // Fetch sparepart details
                     fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                         .then(response => response.json())
@@ -1249,7 +1249,7 @@ function renumberItems() {
         var counter = index + 1;
         row.id = 'item-row-' + counter;
         row.cells[0].textContent = counter;
-        
+
         // Update form field names
         var inputs = row.querySelectorAll('input, select');
         inputs.forEach(function(input) {
@@ -1281,7 +1281,7 @@ function loadWorkOrders(unitCode) {
         .then(data => {
             var container = document.getElementById('work-order-checkboxes');
             container.innerHTML = '';
-            
+
             if (data.length === 0) {
                 container.innerHTML = '<div class="text-muted text-center py-3">Tidak ada Work Order yang tersedia</div>';
             } else {
@@ -1305,7 +1305,7 @@ function loadWorkOrders(unitCode) {
                     `;
                     container.appendChild(div);
                 });
-                
+
                 // Initialize feather icons
                 if (typeof feather !== 'undefined') {
                     feather.replace();
@@ -1322,27 +1322,27 @@ function searchWorkOrders() {
     const searchTerm = document.getElementById('work-order-search').value.toLowerCase();
     const priorityFilter = document.getElementById('work-order-priority-filter').value;
     const workOrderItems = document.querySelectorAll('.work-order-item');
-    
+
     workOrderItems.forEach(item => {
         const nomor = item.getAttribute('data-nomor').toLowerCase();
         const keperluan = item.getAttribute('data-keperluan').toLowerCase();
         const priority = item.getAttribute('data-priority');
-        
+
         let matchesSearch = true;
         let matchesPriority = true;
-        
+
         // Check search term
         if (searchTerm) {
-            matchesSearch = nomor.includes(searchTerm) || 
-                           keperluan.includes(searchTerm) || 
+            matchesSearch = nomor.includes(searchTerm) ||
+                           keperluan.includes(searchTerm) ||
                            priority.includes(searchTerm);
         }
-        
+
         // Check priority filter
         if (priorityFilter) {
             matchesPriority = priority === priorityFilter;
         }
-        
+
         // Show/hide item
         if (matchesSearch && matchesPriority) {
             item.style.display = 'block';
@@ -1350,11 +1350,11 @@ function searchWorkOrders() {
             item.style.display = 'none';
         }
     });
-    
+
     // Show message if no results
     const visibleItems = document.querySelectorAll('.work-order-item[style="display: block"], .work-order-item:not([style*="display: none"])');
     const noResultsDiv = document.getElementById('no-work-order-results');
-    
+
     if (visibleItems.length === 0 && (searchTerm || priorityFilter)) {
         if (!noResultsDiv) {
             const div = document.createElement('div');
@@ -1372,13 +1372,13 @@ function searchWorkOrders() {
 function clearWorkOrderSearchAndFilters() {
     document.getElementById('work-order-search').value = '';
     document.getElementById('work-order-priority-filter').value = '';
-    
+
     // Show all items
     const workOrderItems = document.querySelectorAll('.work-order-item');
     workOrderItems.forEach(item => {
         item.style.display = 'block';
     });
-    
+
     // Remove no results message
     const noResultsDiv = document.getElementById('no-work-order-results');
     if (noResultsDiv) {
@@ -1391,41 +1391,41 @@ function advancedSearchWorkOrders() {
     const unitCode = document.getElementById('unit_code').value;
     const searchTerm = document.getElementById('work-order-search').value;
     const priorityFilter = document.getElementById('work-order-priority-filter').value;
-    
+
     if (!unitCode) {
         return;
     }
-    
+
     // Show loading
     const checkboxesContainer = document.getElementById('work-order-checkboxes');
     checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="loader" class="me-1"></i> Mencari Work Order...</div>';
-    
+
     // Build query parameters
     const params = new URLSearchParams();
     params.append('unit_code', unitCode);
     if (searchTerm) params.append('search', searchTerm);
     if (priorityFilter) params.append('priority', priorityFilter);
-    
+
     fetch(`{{ route('order-list.search-work-orders') }}?${params.toString()}`)
         .then(response => response.json())
         .then(data => {
             checkboxesContainer.innerHTML = '';
-            
+
             if (data.length === 0) {
                 checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="search" class="me-1"></i> Tidak ada Work Order yang sesuai dengan pencarian</div>';
                 return;
             }
-            
+
             data.forEach(wo => {
                 const div = document.createElement('div');
                 div.className = 'form-check work-order-item';
                 div.setAttribute('data-nomor', wo.nomor_permohonan);
                 div.setAttribute('data-keperluan', wo.keperluan);
                 div.setAttribute('data-priority', wo.priority);
-                
+
                 div.innerHTML = `
-                    <input type="checkbox" class="form-check-input work-order-checkbox" 
-                           id="work-order-${wo.id}" value="${wo.id}" 
+                    <input type="checkbox" class="form-check-input work-order-checkbox"
+                           id="work-order-${wo.id}" value="${wo.id}"
                            onchange="handleWorkOrderSelection(${wo.id}, this.checked)"
                            style="margin-left: 1px;">
                     <label class="form-check-label" for="work-order-${wo.id}">
@@ -1438,10 +1438,10 @@ function advancedSearchWorkOrders() {
                         </small>
                     </label>
                 `;
-                
+
                 checkboxesContainer.appendChild(div);
             });
-            
+
             // Reinitialize feather icons
             if (typeof feather !== 'undefined') {
                 feather.replace();
@@ -1457,7 +1457,7 @@ function updateHiddenInputs() {
     var selectedWOs = Array.from(document.querySelectorAll('#work-order-checkboxes input[type="checkbox"]:checked')).map(checkbox => checkbox.value);
     var hiddenInputsDiv = document.getElementById('work-order-hidden-inputs');
     hiddenInputsDiv.innerHTML = '';
-    
+
     selectedWOs.forEach(function(woId) {
         var hiddenInput = document.createElement('input');
         hiddenInput.type = 'hidden';
@@ -1473,7 +1473,7 @@ function autoSelectCategoryBasedOnWorkOrders(selectedWOs) {
         setCategoryToNormal();
         return;
     }
-    
+
     // Check if any selected WO has urgent priority
     var hasUrgentWO = false;
     selectedWOs.forEach(function(woId) {
@@ -1489,7 +1489,7 @@ function autoSelectCategoryBasedOnWorkOrders(selectedWOs) {
             }
         }
     });
-    
+
     if (hasUrgentWO) {
         setCategoryToUrgent();
     } else {
@@ -1503,7 +1503,7 @@ function setCategoryToUrgent() {
         categorySelect.value = 'urgent';
         categorySelect.classList.add('auto-selected-urgent');
         categorySelect.classList.remove('auto-selected-normal');
-        
+
         // Show auto-select message
         showAutoSelectMessage('Category set to Urgent based on selected Work Orders');
     }
@@ -1515,7 +1515,7 @@ function setCategoryToNormal() {
         categorySelect.value = 'normal';
         categorySelect.classList.add('auto-selected-normal');
         categorySelect.classList.remove('auto-selected-urgent');
-        
+
         // Clear auto-select message
         clearAutoSelectMessage();
     }
@@ -1524,19 +1524,19 @@ function setCategoryToNormal() {
 function showAutoSelectMessage(message) {
     // Remove existing message
     clearAutoSelectMessage();
-    
+
     // Create message element
     var messageDiv = document.createElement('div');
     messageDiv.id = 'auto-select-message';
     messageDiv.className = 'alert alert-info alert-sm mt-2';
     messageDiv.innerHTML = '<i data-feather="info" class="me-1"></i>' + message;
-    
+
     // Insert after category select
     var categorySelect = document.getElementById('category');
     if (categorySelect && categorySelect.parentNode) {
         categorySelect.parentNode.appendChild(messageDiv);
     }
-    
+
     // Reinitialize feather icons
     if (window.feather) {
         window.feather.replace();
@@ -1565,36 +1565,36 @@ document.addEventListener('DOMContentLoaded', function() {
 function handleWorkOrderSelection() {
     var selectedWOs = Array.from(document.querySelectorAll('#work-order-checkboxes input[type="checkbox"]:checked')).map(checkbox => checkbox.value);
     var allWOs = Array.from(document.querySelectorAll('#work-order-checkboxes input[type="checkbox"]')).map(checkbox => checkbox.value);
-    
+
     // Update hidden inputs for form submission
     updateHiddenInputs();
-    
+
     // Auto-select category based on selected work orders
     autoSelectCategoryBasedOnWorkOrders(selectedWOs);
-    
+
     if (selectedWOs.length === 0) {
         // If no WO selected, clear all WO items
         clearAllWorkOrderItems();
         return;
     }
-    
+
     // Show loading indicator
     var loadingDiv = document.createElement('div');
     loadingDiv.id = 'loading-wo-items';
     loadingDiv.innerHTML = '<div class="alert alert-info">Loading items from Work Order...</div>';
     document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
-    
+
     // Fetch items from all work orders for this unit
     fetch(`{{ route('order-list.work-orders-by-unit') }}?unit_code=${document.getElementById('unit_code').value}&get_items=true&wo_ids=${allWOs.join(',')}`)
         .then(response => response.json())
         .then(data => {
             // Remove loading indicator
             document.getElementById('loading-wo-items').remove();
-            
+
             if (data.items && data.items.length > 0) {
                 // Clear all existing work order items
                 clearAllWorkOrderItems();
-                
+
                 // Group items by work order
                 var itemsByWO = {};
                 data.items.forEach(function(item) {
@@ -1603,7 +1603,7 @@ function handleWorkOrderSelection() {
                     }
                     itemsByWO[item.work_order_id].push(item);
                 });
-                
+
                 // Add items only from selected work orders
                 selectedWOs.forEach(function(woId) {
                     if (itemsByWO[woId]) {
@@ -1612,12 +1612,12 @@ function handleWorkOrderSelection() {
                         });
                     }
                 });
-                
+
                 // Show success message
                 var totalItems = selectedWOs.reduce(function(total, woId) {
                     return total + (itemsByWO[woId] ? itemsByWO[woId].length : 0);
                 }, 0);
-                
+
                 if (totalItems > 0) {
                     showAlert(totalItems + ' items berhasil ditambahkan dari Work Order yang dipilih!', 'success');
                 } else {
@@ -1643,11 +1643,11 @@ function handleWorkOrderSelection() {
 
 function addItemFromWorkOrder(item) {
     var tbody = document.getElementById('items-tbody');
-    
+
     // Cek apakah ada row kosong di awal (row yang belum diisi)
     var existingRows = tbody.querySelectorAll('tr');
     var firstEmptyRow = null;
-    
+
     // Cari row pertama yang kosong (belum ada data)
     for (var i = 0; i < existingRows.length; i++) {
         var row = existingRows[i];
@@ -1657,7 +1657,7 @@ function addItemFromWorkOrder(item) {
             break;
         }
     }
-    
+
     if (firstEmptyRow) {
         // Isi row kosong yang sudah ada
         console.log('Found empty row, filling with item:', item.nomor_part);
@@ -1672,7 +1672,7 @@ function addItemFromWorkOrder(item) {
 function fillEmptyRow(emptyRow, item) {
     // Cek nomor urut yang tepat untuk row ini
     var rowNumber = getRowNumberForEmptyRow(emptyRow);
-    
+
     // Satuan dropdown options
     var satuanOptions = '<option value="">Pilih Satuan</option>';
     satuanList.forEach(function(s) {
@@ -1709,14 +1709,14 @@ function fillEmptyRow(emptyRow, item) {
         </td>
         <td class="text-center">
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
-                <i data-feather="trash"></i>
+                <i class="fa fa-trash"></i>
             </button>
         </td>
     `;
-    
+
     // Initialize QTY input formatting for WO items
     initializeQtyInput(emptyRow);
-    
+
     console.log('Filled empty row with item:', item.nomor_part);
 }
 
@@ -1759,13 +1759,13 @@ function createNewWorkOrderRow(item) {
         </td>
         <td class="text-center">
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${rowNumber})">
-                <i data-feather="trash"></i>
+                <i class="fa fa-trash"></i>
             </button>
         </td>
     `;
-    
+
     tbody.appendChild(row);
-    
+
     // Initialize QTY input formatting for WO items
     initializeQtyInput(row);
 }
@@ -1774,14 +1774,14 @@ function getRowNumberForEmptyRow(emptyRow) {
     // Cari posisi row kosong dalam tbody
     var tbody = document.getElementById('items-tbody');
     var allRows = tbody.querySelectorAll('tr');
-    
+
     for (var i = 0; i < allRows.length; i++) {
         if (allRows[i] === emptyRow) {
             // Row kosong berada di posisi i+1
             return i + 1;
         }
     }
-    
+
     // Fallback jika tidak ditemukan
     return getNextRowNumber();
 }
@@ -1790,12 +1790,12 @@ function getNextRowNumber() {
     // Hitung jumlah row yang sudah ada (termasuk kosong)
     var tbody = document.getElementById('items-tbody');
     var allRows = tbody.querySelectorAll('tr');
-    
+
     // Jika tidak ada row sama sekali, mulai dari 1
     if (allRows.length === 0) {
         return 1;
     }
-    
+
     // Cari nomor terbesar yang sudah ada
     var maxNumber = 0;
     for (var i = 0; i < allRows.length; i++) {
@@ -1809,12 +1809,12 @@ function getNextRowNumber() {
             }
         }
     }
-    
+
     // Jika maxNumber masih 0, berarti semua row kosong, mulai dari 1
     if (maxNumber === 0) {
         return 1;
     }
-    
+
     return maxNumber + 1;
 }
 
@@ -1833,7 +1833,7 @@ function initializeQtyInput(row) {
                 }
             }
         });
-        
+
         // Unformat on focus
         qtyInput.addEventListener('focus', function() {
             var value = this.value;
@@ -1843,7 +1843,7 @@ function initializeQtyInput(row) {
             }
         });
     }
-    
+
     if (typeof feather !== 'undefined') {
         feather.replace();
     }
@@ -1863,7 +1863,7 @@ function clearAllWorkOrderItems() {
     });
     renumberItems();
     updateHiddenInputs();
-    
+
     // Reset work order item counter
     workOrderItemCounter = 0;
 }
@@ -1874,11 +1874,11 @@ function clearItemsFromWorkOrders() {
     woItems.forEach(function(item) {
         item.remove();
     });
-    
+
     // Reset item counter to the last manual item
     var remainingItems = document.querySelectorAll('#items-tbody tr:not(.wo-item)');
     itemCounter = remainingItems.length;
-    
+
     // Re-number the remaining items
     remainingItems.forEach(function(item, index) {
         var numberCell = item.querySelector('td:first-child');
@@ -1886,7 +1886,7 @@ function clearItemsFromWorkOrders() {
             numberCell.textContent = index + 1;
         }
     });
-    
+
     // Update work order selection
     updateWorkOrderSelection();
 }
@@ -1897,7 +1897,7 @@ function showAlert(message, type) {
     existingAlerts.forEach(function(alert) {
         alert.remove();
     });
-    
+
     // Create new alert
     var alertDiv = document.createElement('div');
     alertDiv.className = `alert alert-${type} alert-auto alert-dismissible fade show`;
@@ -1905,11 +1905,11 @@ function showAlert(message, type) {
         ${message}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
-    
+
     // Insert at the top of the form
     var form = document.getElementById('order-list-form');
     form.insertBefore(alertDiv, form.firstChild);
-    
+
     // Auto remove after 5 seconds
     setTimeout(function() {
         if (alertDiv.parentNode) {
@@ -1921,7 +1921,7 @@ function showAlert(message, type) {
 // Form validation with SweetAlert2
 document.getElementById('order-list-form').addEventListener('submit', function(e) {
     e.preventDefault();
-    
+
     var items = document.querySelectorAll('#items-tbody tr');
     if (items.length === 0) {
         Swal.fire({
@@ -1933,12 +1933,12 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
         });
         return false;
     }
-    
+
     // Check if all required fields are filled
     var requiredFields = document.querySelectorAll('#order-list-form [required]');
     var isValid = true;
     var emptyFields = [];
-    
+
     requiredFields.forEach(function(field) {
         if (!field.value.trim()) {
             field.classList.add('is-invalid');
@@ -1949,7 +1949,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
             field.classList.remove('is-invalid');
         }
     });
-    
+
     if (!isValid) {
         Swal.fire({
             title: 'Error Validasi!',
@@ -1967,18 +1967,18 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
         });
         return false;
     }
-    
+
     // Get which button was clicked
     var actionType = e.submitter ? e.submitter.value : 'draft';
     console.log('Order List action type:', actionType);
-    
+
     var title = actionType === 'submit' ? 'Konfirmasi Submit to HO' : 'Konfirmasi Simpan Draft';
-    var text = actionType === 'submit' ? 
-              'Apakah Anda yakin ingin submit Order List ini ke HO? Order List akan langsung dikirim untuk approval.' : 
+    var text = actionType === 'submit' ?
+              'Apakah Anda yakin ingin submit Order List ini ke HO? Order List akan langsung dikirim untuk approval.' :
               'Apakah Anda yakin ingin menyimpan Order List ini sebagai draft?';
     var confirmText = actionType === 'submit' ? 'Ya, Submit to HO!' : 'Ya, Simpan Draft!';
     var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
-    
+
     // Show confirmation dialog
     Swal.fire({
         title: title,
@@ -1998,20 +1998,20 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
                     input.value = unformatNumber(input.value);
                 }
             });
-            
+
             // Add action_type to form before submit
             var actionTypeInput = document.createElement('input');
             actionTypeInput.type = 'hidden';
             actionTypeInput.name = 'action_type';
             actionTypeInput.value = actionType;
             this.appendChild(actionTypeInput);
-            
+
             console.log('Order List submitting with action:', actionType);
-            
+
             // Submit the form
             this.submit();
         }
     });
 });
 </script>
-@endpush 
+@endpush

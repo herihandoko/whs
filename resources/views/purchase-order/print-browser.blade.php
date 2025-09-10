@@ -389,6 +389,9 @@
                 </div>
                 <div class="detail-section" style="text-align: right;">
                     <p><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></p>
+                    @if($purchaseOrder->isRevision())
+                        <p><strong>REVISION: {{ $purchaseOrder->revisi_no }}</strong></p>
+                    @endif
                 </div>
             </div>
 
@@ -554,8 +557,9 @@
             </div>
             @endif
             <div class="payment-terms">
-                <p><i>- <strong>Pembayaran :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
-                <p><i>- <strong>Catatan :</strong> {{ $purchaseOrder->remarks ?? '' }}</i></p>
+                <p>- <strong>PEMBAYARAN :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</p>
+                <p>- <strong>MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
+                <p>- <strong>NOTE :</strong> {{ $purchaseOrder->remarks ?? '' }}</p>
             </div>
             <!-- Invoice Section -->
             <div class="invoice-section">
@@ -570,7 +574,7 @@
 
             <!-- Payment Terms -->
             <div class="payment-terms">
-                <p><strong>Note:</strong></p>
+                <p><strong>NOTE:</strong></p>
                 <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
             </div>
 

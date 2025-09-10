@@ -72,7 +72,7 @@
                                                 <i data-feather="eye" class="me-50"></i>
                                                 <span>Detail</span>
                                             </a>
-                                            @if($out->status === 'draft')
+                                            @if($out->status === 'draft' || $out->status === 'submitted')
                                             <a class="dropdown-item" href="{{ route('stock-outs.edit', $out->id) }}">
                                                 <i data-feather="edit-2" class="me-50"></i>
                                                 <span>Edit</span>

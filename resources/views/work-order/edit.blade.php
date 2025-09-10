@@ -160,9 +160,9 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
+                                {{-- <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
                                     <i data-feather="save" class="me-1"></i> Simpan Perubahan
-                                </button>
+                                </button> --}}
                                 <button type="submit" class="btn btn-primary" name="action_type" value="submit">
                                     <i data-feather="send" class="me-1"></i> Submit Work Order
                                 </button>

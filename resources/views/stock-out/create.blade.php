@@ -316,9 +316,9 @@
                     <!-- Action Buttons -->
                     <div class="row mt-2">
                         <div class="col-12">
-                            <button type="submit" name="action_type" value="save" class="btn btn-secondary me-2">
+                            {{-- <button type="submit" name="action_type" value="save" class="btn btn-secondary me-2">
                                 <i data-feather="file-text" class="me-1"></i> Simpan sebagai Draft
-                            </button>
+                            </button> --}}
                             <button type="submit" name="action_type" value="submit" class="btn btn-primary">
                                 <i data-feather="send" class="me-1"></i> Submit Barang Keluar
                             </button>

@@ -135,6 +135,7 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
     Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
     Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
+    Route::get('order-list/{id}/check-revision-eligibility', [OrderListController::class, 'checkRevisionEligibility'])->name('order-list.check-revision-eligibility');
     Route::post('order-list/{id}/request-revision', [OrderListController::class, 'requestRevision'])->name('order-list.request-revision');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
@@ -158,6 +159,7 @@ Route::middleware('auth')->group(function () {
     Route::post('purchase-order/{purchase_order}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
     Route::post('purchase-order/{purchase_order}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
     Route::post('purchase-order/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+Route::get('purchase-order/{purchase_order}/check-revision-eligibility', [PurchaseOrderController::class, 'checkRevisionEligibility'])->name('purchase-order.check-revision-eligibility');
 Route::get('purchase-order/{purchase_order}/revision-form', [PurchaseOrderController::class, 'showRevisionForm'])->name('purchase-order.revision-form');
 Route::post('purchase-order/{purchase_order}/create-revision', [PurchaseOrderController::class, 'createRevision'])->name('purchase-order.create-revision');
 Route::get('purchase-order/{purchase_order}/revision-history', [PurchaseOrderController::class, 'revisionHistory'])->name('purchase-order.revision-history');
@@ -181,6 +183,7 @@ Route::get('purchase-order/{id}/print-browser', [PurchaseOrderController::class,
     Route::post('delivery-order/{delivery_order}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery-order.cancel');
     Route::get('delivery-order/po/{id}/details', [DeliveryOrderController::class, 'getPODetails'])->name('delivery-order.po.details');
 Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'getOLDetails'])->name('delivery-order.ol.details');
+    Route::get('delivery-order/{delivery_order}/check-revision-eligibility', [DeliveryOrderController::class, 'checkRevisionEligibility'])->name('delivery-order.check-revision-eligibility');
     Route::get('delivery-order/{id}/print', [DeliveryOrderController::class, 'print'])->name('delivery-order.print');
     Route::get('delivery-order/{id}/print-browser', [DeliveryOrderController::class, 'printBrowser'])->name('delivery-order.print-browser');
     Route::resource('delivery-order', DeliveryOrderController::class);

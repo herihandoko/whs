@@ -305,9 +305,9 @@
 
                     <div class="row">
                         <div class="col-12">
-                            <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
+                            {{-- <button type="submit" class="btn btn-secondary me-2" name="action_type" value="update">
                                 <i data-feather="save"></i> Simpan DO
-                            </button>
+                            </button> --}}
                             <button type="submit" class="btn btn-primary" name="action_type" value="submit">
                                 <i data-feather="send"></i> Submit DO
                             </button>

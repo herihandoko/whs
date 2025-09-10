@@ -224,9 +224,9 @@
                                                 </a>
                                             </li>
                                             @can('purchase-order-edit')
-                                            @if(in_array($po->status, ['draft', 'rejected']))
+                                            @if(in_array($po->status, ['draft', 'rejected','acknowledged','pending_approval','processed','approved']))
                                             <li>
-                                                <a class="dropdown-item" href="{{ route('purchase-order.edit', $po->id) }}">
+                                                <a class="dropdown-item" href="#" onclick="checkPORevisionEligibility({{ $po->id }})">
                                                     <i class="fas fa-edit me-1"></i> Edit
                                                 </a>
                                             </li>
@@ -644,5 +644,35 @@ document.addEventListener('DOMContentLoaded', function() {
     updateSelectedCount();
     updateBulkButtons();
 });
+
+// Function to check PO revision eligibility
+function checkPORevisionEligibility(poId) {
+    // Check revision eligibility first
+    fetch('{{ url("purchase-order") }}/' + poId + '/check-revision-eligibility')
+        .then(response => response.json())
+        .then(data => {
+            if (data.can_revise) {
+                // Redirect to edit page
+                window.location.href = '{{ url("purchase-order") }}/' + poId + '/edit';
+            } else {
+                // Show SweetAlert with error message
+                Swal.fire({
+                    title: 'Tidak Dapat Direvisi',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+}
 </script>
 @endpush 

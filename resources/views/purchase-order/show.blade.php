@@ -57,8 +57,8 @@
                         @endif
                         @endcan
                         @if($purchaseOrder->canBeRevised())
-                        <a href="{{ route('purchase-order.revision-form', $purchaseOrder->id) }}" class="dt-button btn btn-warning me-1">
-                            <i class="fas fa-edit"></i> Revisi
+                        <a href="#" onclick="checkPORevisionEligibility({{ $purchaseOrder->id }})" class="dt-button btn btn-warning me-1">
+                            <i class="fas fa-edit"></i> Edit
                         </a>
                         @endif
                         @if($purchaseOrder->revisionHistory()->count() > 0)
@@ -841,5 +841,35 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Function to check PO revision eligibility
+function checkPORevisionEligibility(poId) {
+    // Check revision eligibility first
+    fetch('{{ url("purchase-order") }}/' + poId + '/check-revision-eligibility')
+        .then(response => response.json())
+        .then(data => {
+            if (data.can_revise) {
+                // Redirect to edit page
+                window.location.href = '{{ url("purchase-order") }}/' + poId + '/edit';
+            } else {
+                // Show SweetAlert with error message
+                Swal.fire({
+                    title: 'Tidak Dapat Direvisi',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+}
 </script>
 @endpush 

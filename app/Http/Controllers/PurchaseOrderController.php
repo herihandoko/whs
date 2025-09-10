@@ -1435,6 +1435,38 @@ class PurchaseOrderController extends Controller
     }
 
     /**
+     * Check if Purchase Order can be revised (AJAX endpoint)
+     */
+    public function checkRevisionEligibility(PurchaseOrder $purchaseOrder)
+    {
+        // Check basic revision eligibility
+        if (!$purchaseOrder->canBeRevised()) {
+            return response()->json([
+                'can_revise' => false,
+                'message' => 'Purchase Order tidak dapat direvisi karena status tidak sesuai!'
+            ]);
+        }
+        
+        // Check if PO has related GR
+        $relatedData = $purchaseOrder->hasRelatedGoodsReceipt();
+        
+        if ($relatedData['has_gr']) {
+            $message = 'Purchase Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
+            
+            return response()->json([
+                'can_revise' => false,
+                'message' => $message,
+                'related_data' => $relatedData
+            ]);
+        }
+        
+        return response()->json([
+            'can_revise' => true,
+            'message' => 'Purchase Order dapat direvisi.'
+        ]);
+    }
+
+    /**
      * Show revision form
      */
     public function showRevisionForm(PurchaseOrder $purchaseOrder)
@@ -1444,16 +1476,25 @@ class PurchaseOrderController extends Controller
                 ->with('error', 'Purchase Order ini tidak dapat direvisi.');
         }
 
+        // Check if PO has related GR
+        $relatedData = $purchaseOrder->hasRelatedGoodsReceipt();
+        if ($relatedData['has_gr']) {
+            $message = 'Purchase Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
+            
+            return redirect()->back()
+                ->with('error', $message);
+        }
+
         // Check if PO can be fully edited (no items in DO or GR)
         $canBeFullyEdited = $purchaseOrder->canBeFullyEdited();
         
         // If can be fully edited, redirect to edit form instead of revision form
-        if ($canBeFullyEdited) {
+        // if ($canBeFullyEdited) {
             return redirect()->route('purchase-order.edit', $purchaseOrder)
                 ->with('info', 'Purchase Order dapat diedit secara penuh karena belum ada item yang diproses di DO atau GR.');
-        }
+        // }
 
-        return view('purchase-order.revision-form', compact('purchaseOrder'));
+        // return view('purchase-order.revision-form', compact('purchaseOrder'));
     }
 
     /**

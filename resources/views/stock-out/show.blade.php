@@ -9,7 +9,7 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h4 class="card-title mb-0">Detail GI (Goods Issue)</h4>
                 <div class="d-flex gap-2">
-                    @if($stockOut->status === 'draft')
+                    @if($stockOut->status === 'draft' || $stockOut->status === 'submitted')
                         <a href="{{ route('stock-outs.edit', $stockOut->id) }}" class="btn btn-primary btn-sm">
                             <i data-feather="edit"></i> Edit
                         </a>

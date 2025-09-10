@@ -160,6 +160,32 @@
             <td>{{ $deliveryOrder->purchaseOrder ? $deliveryOrder->purchaseOrder->nomor_po : '-' }}</td>
         </tr>
         <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>OL NUMBER</td>
+            <td>:</td>
+            <td>
+                @php
+                    $olNumbers = [];
+                    // Get OL from direct relationship
+                    if ($deliveryOrder->orderList) {
+                        $olNumbers[] = $deliveryOrder->orderList->nomor_ol;
+                    }
+                    // Get OL from Purchase Order relationship
+                    if ($deliveryOrder->purchaseOrder && $deliveryOrder->purchaseOrder->orderLists) {
+                        foreach ($deliveryOrder->purchaseOrder->orderLists as $ol) {
+                            if (!in_array($ol->nomor_ol, $olNumbers)) {
+                                $olNumbers[] = $ol->nomor_ol;
+                            }
+                        }
+                    }
+                    $olNumbersString = !empty($olNumbers) ? implode(',', $olNumbers) : '-';
+                @endphp
+                {{ $olNumbersString }}
+            </td>
+        </tr>
+        <tr>
             <td>ATTN</td>
             <td>:</td>
             <td>{{ $deliveryOrder->creator ? $deliveryOrder->creator->name : '-' }}</td>
