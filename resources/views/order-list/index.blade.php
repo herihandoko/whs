@@ -151,7 +151,7 @@
                                                 @can('edit_order_list')
                                                 <a class="dropdown-item" href="#" onclick="showRevisionModal({{ $orderList->id }})">
                                                     <i data-feather="edit-3" class="me-50"></i>
-                                                    <span>Revisi</span>
+                                                    <span>Edit</span>
                                                 </a>
                                                 @endcan
                                                 @can('cancel_order_list')
@@ -263,9 +263,34 @@ function showCancelModal(orderListId) {
 }
 
 function showRevisionModal(orderListId) {
-    document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
-    document.getElementById('revision_reason').value = '';
-    new bootstrap.Modal(document.getElementById('revisionModal')).show();
+    // Check revision eligibility first
+    fetch('{{ url("order-list") }}/' + orderListId + '/check-revision-eligibility')
+        .then(response => response.json())
+        .then(data => {
+            if (data.can_revise) {
+                // Show revision modal
+                document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
+                document.getElementById('revision_reason').value = '';
+                new bootstrap.Modal(document.getElementById('revisionModal')).show();
+            } else {
+                // Show SweetAlert with error message
+                Swal.fire({
+                    title: 'Tidak Dapat Direvisi',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
 }
 
 function confirmSubmitOrderList(orderListId) {

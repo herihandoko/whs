@@ -37,7 +37,7 @@
                         @if($goodsReceipt->canBeRevised())
                             @can('goods-receipt-edit')
                             <a href="{{ route('goods-receipt.revision-form', $goodsReceipt) }}" class="btn btn-warning mr-1">
-                                <i class="fas fa-edit"></i> Revisi
+                                <i class="fas fa-edit"></i> Edit
                             </a>&nbsp;
                             @endcan
                         @endif

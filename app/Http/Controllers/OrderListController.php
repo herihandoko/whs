@@ -16,6 +16,7 @@ use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class OrderListController extends Controller
@@ -291,6 +292,20 @@ class OrderListController extends Controller
             });
         }
 
+        // Apply PO filter
+        if ($request->filled('nomor_po')) {
+            $query->where(function($q) use ($request) {
+                // Check in purchaseOrders relationship
+                $q->whereHas('purchaseOrders', function($subQ) use ($request) {
+                    $subQ->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
+                })
+                // Check in poItems relationship
+                ->orWhereHas('poItems', function($subQ) use ($request) {
+                    $subQ->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
+                });
+            });
+        }
+
         // Apply jenis barang filter
         if ($request->filled('jenis_barang')) {
             $query->where('jenis_barang', $request->jenis_barang);
@@ -303,6 +318,27 @@ class OrderListController extends Controller
 
         // Get spareparts for filter autocomplete
         $spareparts = Sparepart::all();
+
+        // Get POs for filter autocomplete - get unique PO numbers from both relationships
+        $pos = collect();
+        
+        // Get POs from purchaseOrders relationship
+        $purchaseOrderPos = DB::table('purchase_order_order_list')
+            ->join('purchase_orders', 'purchase_order_order_list.purchase_order_id', '=', 'purchase_orders.id')
+            ->select('purchase_orders.nomor_po', 'purchase_orders.supplier_name')
+            ->distinct()
+            ->get();
+        
+        // Get POs from poItems relationship
+        $poItemPos = DB::table('order_list_po')
+            ->select('nomor_po', 'supplier_name')
+            ->distinct()
+            ->get();
+        
+        // Combine and deduplicate
+        $pos = $purchaseOrderPos->concat($poItemPos)
+            ->unique('nomor_po')
+            ->values();
 
         // Get actual status data from database
         $statusData = OrderList::select('status')
@@ -331,7 +367,7 @@ class OrderListController extends Controller
             ->pluck('jenis_barang')
             ->toArray();
 
-        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'statusData', 'categoryData', 'jenisBarangData'));
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'pos', 'statusData', 'categoryData', 'jenisBarangData'));
     }
 
     /**
@@ -765,14 +801,78 @@ class OrderListController extends Controller
     }
 
     /**
+     * Check if Order List can be revised (AJAX endpoint)
+     */
+    public function checkRevisionEligibility(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+        
+        // Check basic revision eligibility
+        if (!$orderList->canBeRevised()) {
+            return response()->json([
+                'can_revise' => false,
+                'message' => 'Order List tidak dapat direvisi karena status tidak sesuai!'
+            ]);
+        }
+        
+        // Check if OL has related PO or DO
+        $relatedData = $orderList->hasRelatedPOOrDO();
+        
+        if ($relatedData['has_any']) {
+            $message = 'Order List tidak dapat direvisi karena sudah dibuatkan ';
+            $relatedItems = [];
+            
+            if ($relatedData['has_po']) {
+                $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
+            }
+            
+            if ($relatedData['has_do']) {
+                $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
+            }
+            
+            $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
+            
+            return response()->json([
+                'can_revise' => false,
+                'message' => $message,
+                'related_data' => $relatedData
+            ]);
+        }
+        
+        return response()->json([
+            'can_revise' => true,
+            'message' => 'Order List dapat direvisi.'
+        ]);
+    }
+
+    /**
      * Request revision for Order List
      */
-    public function requestRevision(Request $request, string $id)
+public function requestRevision(Request $request, string $id)
     {
         $orderList = OrderList::findOrFail($id);
 
         if (!$orderList->canBeRevised()) {
             return back()->with('error', 'Order List tidak dapat direvisi!');
+        }
+
+        // Check if OL has related PO or DO
+        $relatedData = $orderList->hasRelatedPOOrDO();
+        if ($relatedData['has_any']) {
+            $message = 'Order List tidak dapat direvisi karena sudah dibuatkan ';
+            $relatedItems = [];
+            
+            if ($relatedData['has_po']) {
+                $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
+            }
+            
+            if ($relatedData['has_do']) {
+                $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
+            }
+            
+            $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
+            
+            return back()->with('error', $message);
         }
 
         $request->validate([

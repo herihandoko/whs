@@ -40,7 +40,7 @@
                             <h4 class="card-title">Invoice Information</h4>
                             <div class="heading-elements">
                                 @can('purchase-invoice-edit')
-                                @if(in_array($purchaseInvoice->status, ['draft', 'rejected']))
+                                @if(in_array($purchaseInvoice->status, ['draft', 'rejected','acknowledged','pending_approval','processed','approved','submitted']))
                                 <a href="{{ route('purchase-invoice.edit', $purchaseInvoice->id) }}" class="btn btn-warning">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>

@@ -199,9 +199,9 @@
                     <!-- Action Buttons -->
                     <div class="row mt-2">
                         <div class="col-12">
-                            <button type="submit" name="action_type" value="update" class="btn btn-secondary me-2">
+                            {{-- <button type="submit" name="action_type" value="update" class="btn btn-secondary me-2">
                                 <i data-feather="file-text" class="me-1"></i> Simpan Perubahan
-                            </button>
+                            </button> --}}
                             @if($stockOut->status === 'draft')
                             <button type="submit" name="action_type" value="submit" class="btn btn-primary">
                                 <i data-feather="send" class="me-1"></i> Submit Barang Keluar

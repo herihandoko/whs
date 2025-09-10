@@ -674,6 +674,27 @@ class PurchaseOrder extends Model
     }
 
     /**
+     * Check if PO has related Goods Receipt that prevents revision
+     */
+    public function hasRelatedGoodsReceipt()
+    {
+        $hasGR = $this->goodsReceipts()->exists();
+        
+        return [
+            'has_gr' => $hasGR,
+            'gr_numbers' => $hasGR ? $this->getRelatedGRNumbers() : []
+        ];
+    }
+
+    /**
+     * Get related GR numbers
+     */
+    public function getRelatedGRNumbers()
+    {
+        return $this->goodsReceipts()->pluck('nomor_gr')->unique()->toArray();
+    }
+
+    /**
      * Check if PO items are in any Goods Receipt
      */
     public function hasItemsInGoodsReceipt()

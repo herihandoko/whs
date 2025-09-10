@@ -97,7 +97,7 @@
                                                 </a>
                                             </li>
                                             @can('purchase-invoice-edit')
-                                            @if(in_array($invoice->status, ['draft', 'rejected']))
+                                            @if(in_array($invoice->status, ['draft', 'rejected','acknowledged','pending_approval','processed','approved','submitted']))
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('purchase-invoice.edit', $invoice->id) }}">
                                                     <i class="fas fa-edit me-1"></i> Edit

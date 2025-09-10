@@ -155,7 +155,7 @@
                                                 @can('goods-receipt-edit')
                                                 <li>
                                                     <a class="dropdown-item text-warning" href="{{ route('goods-receipt.revision-form', $goodsReceipt) }}">
-                                                        <i class="fas fa-edit me-1"></i> Revisi
+                                                        <i class="fas fa-edit me-1"></i> Edit
                                                     </a>
                                                 </li>
                                                 @endcan

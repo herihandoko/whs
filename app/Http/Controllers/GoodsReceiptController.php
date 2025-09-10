@@ -511,6 +511,43 @@ class GoodsReceiptController extends Controller
                 ->withInput();
         }
 
+        // Custom validation for PO quantity (for update)
+        if ($goodsReceipt->purchase_order_id) {
+            $purchaseOrder = PurchaseOrder::with(['details', 'goodsReceipts.details'])->findOrFail($goodsReceipt->purchase_order_id);
+            
+            foreach ($request->details as $detailId => $detailData) {
+                if ($detailData['qty_received'] > 0) {
+                    $grDetail = GoodsReceiptDetail::find($detailId);
+                    if ($grDetail && $grDetail->goods_receipt_id === $goodsReceipt->id) {
+                        $poDetail = $purchaseOrder->details->where('id', $grDetail->purchase_order_detail_id)->first();
+                        if ($poDetail) {
+                            // Calculate total received qty for this detail from OTHER GRs (excluding current GR)
+                            $totalReceivedFromOtherGRs = $purchaseOrder->goodsReceipts
+                                ->where('id', '!=', $goodsReceipt->id) // Exclude current GR
+                                ->sum(function($gr) use ($poDetail) {
+                                    return $gr->details->where('purchase_order_detail_id', $poDetail->id)->sum('qty_received');
+                                });
+                            
+                            $remainingQty = $poDetail->qty_ordered - $totalReceivedFromOtherGRs;
+                            
+                            if ($detailData['qty_received'] > $remainingQty) {
+                                return redirect()->back()
+                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed remaining quantity ({$remainingQty}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                    ->withInput();
+                            }
+                            
+                            // Additional validation: check if this would exceed PO total
+                            if ($detailData['qty_received'] > $poDetail->qty_ordered) {
+                                return redirect()->back()
+                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed PO ordered quantity ({$poDetail->qty_ordered}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                    ->withInput();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         DB::beginTransaction();
         try {
             // Prepare update data

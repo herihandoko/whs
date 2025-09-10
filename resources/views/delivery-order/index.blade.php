@@ -173,9 +173,9 @@
                                             @if($deliveryOrder->canBeRevised())
                                                 @can('delivery-order-edit')
                                                 <li>
-                                                    <a class="dropdown-item" href="{{ route('delivery-order.edit', $deliveryOrder) }}">
+                                                    <a class="dropdown-item" href="#" onclick="checkDORevisionEligibility({{ $deliveryOrder->id }})">
                                                         <i data-feather="edit-3" class="me-50"></i>
-                                                        <span>Revisi</span>
+                                                        <span>Edit</span>
                                                     </a>
                                                 </li>
                                                 @endcan
@@ -243,6 +243,36 @@
                 form.submit();
             }
         });
+    }
+
+    // Function to check DO revision eligibility
+    function checkDORevisionEligibility(doId) {
+        // Check revision eligibility first
+        fetch('{{ url("delivery-order") }}/' + doId + '/check-revision-eligibility')
+            .then(response => response.json())
+            .then(data => {
+                if (data.can_revise) {
+                    // Redirect to edit page
+                    window.location.href = '{{ url("delivery-order") }}/' + doId + '/edit';
+                } else {
+                    // Show SweetAlert with error message
+                    Swal.fire({
+                        title: 'Tidak Dapat Direvisi',
+                        text: data.message,
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            });
     }
 </script>
 @endpush 
