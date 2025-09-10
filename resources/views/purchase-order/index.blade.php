@@ -224,10 +224,10 @@
                                                 </a>
                                             </li>
                                             @can('purchase-order-edit')
-                                            @if(in_array($po->status, ['draft', 'rejected']))
+                                            @if(in_array($po->status, ['draft', 'rejected','acknowledged','pending_approval','processed','approved']))
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('purchase-order.edit', $po->id) }}">
-                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                    <i class="fas fa-edit me-1"></i> Revisi
                                                 </a>
                                             </li>
                                             @endif
