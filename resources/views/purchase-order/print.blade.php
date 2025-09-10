@@ -354,8 +354,16 @@
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
                 <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->supplier_name }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
-                <td style="padding: 5px 0; font-size: 9px;"></td>
-                <td style="padding: 5px 0; font-size: 9px;"></td>
+                <td style="padding: 5px 0; font-size: 9px;">
+                    @if($purchaseOrder->isRevision())
+                        REVISION:
+                    @endif
+                </td>
+                <td style="padding: 5px 0; font-size: 9px;">
+                    @if($purchaseOrder->isRevision())
+                        {{ $purchaseOrder->revisi_no }}
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td style="padding: 5px 0; font-size: 9px;"><strong>ATTN:</strong></td>
@@ -535,8 +543,9 @@
         </div>
         @endif
         <div style="margin-bottom: 5px;">
-            <p><i>- <strong>Pembayaran :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</i></p>
-            <p><i>- <strong>Catatan :</strong> {{ $purchaseOrder->remarks ?? '' }}</i></p>
+            <p>- <strong>PEMBAYARAN :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</p>
+            <p>- <strong>MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
+            <p>- <strong>NOTE :</strong> {{ $purchaseOrder->remarks ?? '' }}</p>
         </div>
         <!-- Invoice Section -->
         <div style="background-color: #f9f9f9; padding: 5px; margin-bottom: 5px; border: 1px solid #000000;">
@@ -551,8 +560,8 @@
 
         <!-- Payment Terms -->
         <div style="margin-bottom: 5px;">
-            <p><strong>Note:</strong></p>
-            <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
+            <p><strong>NOTE:</strong></p>
+            <p>{{ $purchaseOrder->keterangan ?? '' }}</p>
         </div>
 
         <!-- Signatures -->

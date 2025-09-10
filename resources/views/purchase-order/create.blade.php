@@ -296,6 +296,162 @@
                 <form method="POST" action="{{ route('purchase-order.store') }}" id="poForm">
                     @csrf
                     
+                    <!-- Order List Selection Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="check-square"></i>
+                            </div>
+                            <h5>Pilih Order List (Opsional)</h5>
+                            <span class="info-badge ms-auto">
+                                <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
+                                Order List yang belum expired dan masih ada quantity tersisa
+                            </span>
+                        </div>
+                        
+                        <!-- Search and Filter Controls -->
+                        <div class="search-controls">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i data-feather="search"></i>
+                                        </span>
+                                        <input type="text" class="form-control" id="order-list-search" 
+                                               placeholder="Cari Order List (nomor, unit, kategori)...">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-control" id="order-list-category-filter">
+                                        <option value="">Semua Kategori</option>
+                                        <option value="normal">Normal</option>
+                                        <option value="urgent">Urgent</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" class="btn btn-outline-secondary" id="clear-search">
+                                        <i data-feather="refresh-cw"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-list-checkboxes p-3" id="order-list-checkboxes">
+                            @if($orderLists->count() > 0)
+                                @foreach($orderLists as $ol)
+                                    @php
+                                        $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
+                                        $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+                                    @endphp
+                                    <div class="form-check mb-1 order-list-item" 
+                                         data-nomor="{{ $ol->nomor_ol }}" 
+                                         data-unit="{{ $ol->unit_name }}" 
+                                         data-category="{{ $ol->category }}">
+                                        <input type="checkbox" class="form-check-input order-list-checkbox" 
+                                               id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
+                                               onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
+                                        <label class="form-check-label" for="order-list-{{ $ol->id }}">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <strong>{{ $ol->nomor_ol }}</strong> - {{ $ol->unit_name }}
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
+                                                        <span class="badge badge-light-secondary">{{ $ol->status_label }}</span>
+                                                        • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
+                                                        @php
+                                                            $itemsWithRemaining = $ol->getItemsWithRemainingQty();
+                                                            $totalRemaining = $itemsWithRemaining->sum('remaining_qty');
+                                                        @endphp
+                                                        @if($totalRemaining > 0)
+                                                            <span class="badge badge-light-success">{{ $totalRemaining }} qty tersisa</span>
+                                                        @endif
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="text-muted text-center py-2">
+                                    <i data-feather="info" class="me-1"></i>
+                                    Tidak ada Order List yang dapat digunakan
+                                    <br>
+                                    <small>Semua Order List sudah expired, tidak memiliki quantity tersisa, atau dalam status yang tidak dapat diproses</small>
+                                </div>
+                            @endif
+                        </div>
+                        
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="clearAllOrderListItems()">
+                                <i data-feather="refresh-cw"></i> Clear Items dari OL
+                            </button>
+                            <small class="form-text text-muted d-block mt-1">
+                                <i data-feather="help-circle" class="me-1"></i>
+                                Klik untuk menghapus items yang berasal dari Order List
+                            </small>
+                        </div>
+                        
+                        <!-- Hidden inputs for form submission -->
+                        <div id="order-list-hidden-inputs">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Items Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="package"></i>
+                            </div>
+                            <h5>Detail Items</h5>
+                        </div>
+                        
+                        <!-- Non-Inventory Items Option -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1">
+                                    <label class="form-check-label" for="global-non-inventory">
+                                        <strong>Non-Inventory Items</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block mt-1">
+                                        Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm" id="itemsTable">
+                                <thead>
+                                    <tr>
+                                        <th width="4%">No</th>
+                                        <th width="16%">Sparepart</th>
+                                        <th width="8%">Merek</th>
+                                        <th width="7%">Satuan</th>
+                                        <th width="7%">Qty Req</th>
+                                        <th width="7%">Qty Ord</th>
+                                        <th width="10%">Unit Price</th>
+                                        <th width="10%">Total Price</th>
+                                        <th width="8%">Status</th>
+                                        <th width="8%">Keterangan</th>
+                                        <th width="9%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsBody">
+                                    <!-- Items will be added here dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-success btn-enhanced btn-sm" onclick="addItem()">
+                                <i data-feather="plus"></i> Tambah Item
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Basic Information Section -->
                     <div class="form-section">
                         <div class="form-section-header">
@@ -592,162 +748,6 @@
                                     @enderror
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Order List Selection Section -->
-                    <div class="form-section">
-                        <div class="form-section-header">
-                            <div class="icon">
-                                <i data-feather="check-square"></i>
-                            </div>
-                            <h5>Pilih Order List (Opsional)</h5>
-                            <span class="info-badge ms-auto">
-                                <i data-feather="info" class="me-1" style="width: 12px; height: 12px;"></i>
-                                Order List yang belum expired dan masih ada quantity tersisa
-                            </span>
-                        </div>
-                        
-                        <!-- Search and Filter Controls -->
-                        <div class="search-controls">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="input-group">
-                                        <span class="input-group-text">
-                                            <i data-feather="search"></i>
-                                        </span>
-                                        <input type="text" class="form-control" id="order-list-search" 
-                                               placeholder="Cari Order List (nomor, unit, kategori)...">
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <select class="form-control" id="order-list-category-filter">
-                                        <option value="">Semua Kategori</option>
-                                        <option value="normal">Normal</option>
-                                        <option value="urgent">Urgent</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <button type="button" class="btn btn-outline-secondary" id="clear-search">
-                                        <i data-feather="refresh-cw"></i> Clear
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="order-list-checkboxes p-3" id="order-list-checkboxes">
-                            @if($orderLists->count() > 0)
-                                @foreach($orderLists as $ol)
-                                    @php
-                                        $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
-                                        $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
-                                    @endphp
-                                    <div class="form-check mb-1 order-list-item" 
-                                         data-nomor="{{ $ol->nomor_ol }}" 
-                                         data-unit="{{ $ol->unit_name }}" 
-                                         data-category="{{ $ol->category }}">
-                                        <input type="checkbox" class="form-check-input order-list-checkbox" 
-                                               id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
-                                               onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
-                                        <label class="form-check-label" for="order-list-{{ $ol->id }}">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <strong>{{ $ol->nomor_ol }}</strong> - {{ $ol->unit_name }}
-                                                    <br>
-                                                    <small class="text-muted">
-                                                        <span class="badge {{ $categoryClass }}">{{ $categoryText }}</span>
-                                                        <span class="badge badge-light-secondary">{{ $ol->status_label }}</span>
-                                                        • {{ $ol->tanggal_ol->format('d/m/Y') }} • {{ $ol->details->count() }} items
-                                                        @php
-                                                            $itemsWithRemaining = $ol->getItemsWithRemainingQty();
-                                                            $totalRemaining = $itemsWithRemaining->sum('remaining_qty');
-                                                        @endphp
-                                                        @if($totalRemaining > 0)
-                                                            <span class="badge badge-light-success">{{ $totalRemaining }} qty tersisa</span>
-                                                        @endif
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    </div>
-                                @endforeach
-                            @else
-                                <div class="text-muted text-center py-2">
-                                    <i data-feather="info" class="me-1"></i>
-                                    Tidak ada Order List yang dapat digunakan
-                                    <br>
-                                    <small>Semua Order List sudah expired, tidak memiliki quantity tersisa, atau dalam status yang tidak dapat diproses</small>
-                                </div>
-                            @endif
-                        </div>
-                        
-                        <div class="mt-2">
-                            <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="clearAllOrderListItems()">
-                                <i data-feather="refresh-cw"></i> Clear Items dari OL
-                            </button>
-                            <small class="form-text text-muted d-block mt-1">
-                                <i data-feather="help-circle" class="me-1"></i>
-                                Klik untuk menghapus items yang berasal dari Order List
-                            </small>
-                        </div>
-                        
-                        <!-- Hidden inputs for form submission -->
-                        <div id="order-list-hidden-inputs">
-                            <!-- Will be populated dynamically -->
-                        </div>
-                    </div>
-
-                    <!-- Items Section -->
-                    <div class="form-section">
-                        <div class="form-section-header">
-                            <div class="icon">
-                                <i data-feather="package"></i>
-                            </div>
-                            <h5>Detail Items</h5>
-                        </div>
-                        
-                        <!-- Non-Inventory Items Option -->
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1">
-                                    <label class="form-check-label" for="global-non-inventory">
-                                        <strong>Non-Inventory Items</strong>
-                                    </label>
-                                    <small class="form-text text-muted d-block mt-1">
-                                        Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-sm" id="itemsTable">
-                                <thead>
-                                    <tr>
-                                        <th width="4%">No</th>
-                                        <th width="16%">Sparepart</th>
-                                        <th width="8%">Merek</th>
-                                        <th width="7%">Satuan</th>
-                                        <th width="7%">Qty Req</th>
-                                        <th width="7%">Qty Ord</th>
-                                        <th width="10%">Unit Price</th>
-                                        <th width="10%">Total Price</th>
-                                        <th width="8%">Status</th>
-                                        <th width="8%">Keterangan</th>
-                                        <th width="9%">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="itemsBody">
-                                    <!-- Items will be added here dynamically -->
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        <div class="mt-2">
-                            <button type="button" class="btn btn-success btn-enhanced btn-sm" onclick="addItem()">
-                                <i data-feather="plus"></i> Tambah Item
-                            </button>
                         </div>
                     </div>
 

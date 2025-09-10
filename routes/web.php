@@ -159,6 +159,7 @@ Route::middleware('auth')->group(function () {
     Route::post('purchase-order/{purchase_order}/process', [PurchaseOrderController::class, 'process'])->name('purchase-order.process');
     Route::post('purchase-order/{purchase_order}/close', [PurchaseOrderController::class, 'close'])->name('purchase-order.close');
     Route::post('purchase-order/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-order.cancel');
+Route::get('purchase-order/{purchase_order}/check-revision-eligibility', [PurchaseOrderController::class, 'checkRevisionEligibility'])->name('purchase-order.check-revision-eligibility');
 Route::get('purchase-order/{purchase_order}/revision-form', [PurchaseOrderController::class, 'showRevisionForm'])->name('purchase-order.revision-form');
 Route::post('purchase-order/{purchase_order}/create-revision', [PurchaseOrderController::class, 'createRevision'])->name('purchase-order.create-revision');
 Route::get('purchase-order/{purchase_order}/revision-history', [PurchaseOrderController::class, 'revisionHistory'])->name('purchase-order.revision-history');
