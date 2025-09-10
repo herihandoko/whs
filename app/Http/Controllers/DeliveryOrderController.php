@@ -1364,7 +1364,9 @@ class DeliveryOrderController extends Controller
         $deliveryOrder = DeliveryOrder::with([
             'details.sparepart',
             'details.satuan',
+            'orderList',
             'purchaseOrder.details',
+            'purchaseOrder.orderLists',
             'supplier',
             'creator',
             'updater',
@@ -1390,7 +1392,9 @@ class DeliveryOrderController extends Controller
         $deliveryOrder = DeliveryOrder::with([
             'details.sparepart',
             'details.satuan',
+            'orderList',
             'purchaseOrder.details',
+            'purchaseOrder.orderLists',
             'supplier',
             'creator',
             'updater',

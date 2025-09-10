@@ -175,7 +175,7 @@
                                                 <li>
                                                     <a class="dropdown-item" href="#" onclick="checkDORevisionEligibility({{ $deliveryOrder->id }})">
                                                         <i data-feather="edit-3" class="me-50"></i>
-                                                        <span>Revisi</span>
+                                                        <span>Edit</span>
                                                     </a>
                                                 </li>
                                                 @endcan

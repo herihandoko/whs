@@ -80,7 +80,7 @@
                         @if($deliveryOrder->canBeRevised())
                             @can('delivery-order-edit')
                             <a href="#" onclick="checkDORevisionEligibility({{ $deliveryOrder->id }})" class="btn btn-warning mr-1">
-                                <i class="fas fa-edit"></i> Revisi
+                                <i class="fas fa-edit"></i> Edit
                             </a>&nbsp;
                             @endcan
                         @endif
