@@ -847,9 +847,9 @@
 
                     <!-- Submit Section -->
                     <div class="text-left mt-3">
-                        <button type="submit" class="btn btn-secondary me-2" name="action_type" value="save">
+                        {{-- <button type="submit" class="btn btn-secondary me-2" name="action_type" value="save">
                             <i data-feather="save" class="me-2"></i> Simpan Purchase Order
-                        </button>
+                        </button> --}}
                         <button type="submit" class="btn btn-primary" name="action_type" value="submit">
                             <i data-feather="send" class="me-2"></i> Submit Purchase Order
                         </button>

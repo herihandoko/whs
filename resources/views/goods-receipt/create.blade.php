@@ -400,9 +400,9 @@
                     <!-- Submit Buttons -->
                     <div class="row mt-3">
                         <div class="col-12 text-left">
-                            <button type="submit" name="action_type" value="save" class="btn btn-secondary me-2">
+                            {{-- <button type="submit" name="action_type" value="save" class="btn btn-secondary me-2">
                                 <i class="fas fa-save"></i> Simpan sebagai Draft
-                            </button>
+                            </button> --}}
                             <button type="submit" name="action_type" value="submit" class="btn btn-primary">
                                 <i class="fas fa-paper-plane"></i> Submit Goods Receipt
                             </button>

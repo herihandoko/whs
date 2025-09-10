@@ -590,9 +590,9 @@
                     <div class="row">
                         <div class="col-12">
                             <div class="d-flex">
-                                <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
+                                {{-- <button type="submit" class="btn btn-secondary me-2" name="action_type" value="draft">
                                     <i data-feather="file-text" class="me-1"></i> Simpan sebagai Draft
-                                </button>
+                                </button> --}}
                                 <button type="submit" class="btn btn-primary" name="action_type" value="submit">
                                     <i data-feather="send" class="me-1"></i> Submit to HO
                                 </button>
