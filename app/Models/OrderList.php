@@ -244,6 +244,43 @@ class OrderList extends Model
         return $this->status === self::STATUS_SUBMITTED;
     }
 
+    // Check if OL has related PO or DO that prevents revision
+    public function hasRelatedPOOrDO()
+    {
+        $hasPO = $this->purchaseOrders()->exists() || $this->poItems()->exists();
+        $hasDO = $this->deliveryOrders()->exists();
+        
+        return [
+            'has_po' => $hasPO,
+            'has_do' => $hasDO,
+            'has_any' => $hasPO || $hasDO,
+            'po_numbers' => $hasPO ? $this->getRelatedPONumbers() : [],
+            'do_numbers' => $hasDO ? $this->getRelatedDONumbers() : []
+        ];
+    }
+
+    // Get related PO numbers
+    public function getRelatedPONumbers()
+    {
+        $poNumbers = [];
+        
+        // Get PO numbers from purchaseOrders relationship
+        $purchaseOrders = $this->purchaseOrders()->pluck('nomor_po')->toArray();
+        $poNumbers = array_merge($poNumbers, $purchaseOrders);
+        
+        // Get PO numbers from poItems relationship
+        $poItems = $this->poItems()->pluck('nomor_po')->unique()->toArray();
+        $poNumbers = array_merge($poNumbers, $poItems);
+        
+        return array_unique(array_filter($poNumbers));
+    }
+
+    // Get related DO numbers
+    public function getRelatedDONumbers()
+    {
+        return $this->deliveryOrders()->pluck('nomor_do')->unique()->toArray();
+    }
+
     // Check if OL can be submitted
     public function canBeSubmitted()
     {

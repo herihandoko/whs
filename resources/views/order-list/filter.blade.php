@@ -60,6 +60,10 @@
                     <label class="form-label">Nomor Sparepart</label>
                     <input type="text" class="form-control autocomplete-input" name="nomor_sparepart" value="{{ request('nomor_sparepart') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
                 </div>
+                <div class="col-md-3 mb-1">
+                    <label class="form-label">Nomor PO</label>
+                    <input type="text" class="form-control autocomplete-input" name="nomor_po" value="{{ request('nomor_po') }}" placeholder="Ketik minimal 3 karakter..." data-source="pos" data-field="nomor_po" data-display="nomor_po">
+                </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
                         <i data-feather="search"></i> Cari
@@ -81,6 +85,7 @@ $(document).ready(function() {
     // Data for autocomplete
     const units = @json($units);
     const spareparts = @json($spareparts);
+    const pos = @json($pos);
     
     // Initialize autocomplete for Unit Code
     $('input[name="unit_code"]').autocomplete({
@@ -151,6 +156,33 @@ $(document).ready(function() {
             ).map(sparepart => ({
                 label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
                 value: sparepart.nomor_part
+            }));
+            
+            response(matches.slice(0, 10)); // Limit to 10 results
+        },
+        minLength: 3,
+        delay: 300,
+        autoFocus: true,
+        classes: {
+            "ui-autocomplete": "autocomplete-dropdown"
+        }
+    });
+    
+    // Initialize autocomplete for Nomor PO
+    $('input[name="nomor_po"]').autocomplete({
+        source: function(request, response) {
+            const term = request.term.toLowerCase();
+            if (term.length < 3) {
+                response([]);
+                return;
+            }
+            
+            const matches = pos.filter(po => 
+                po.nomor_po.toLowerCase().includes(term) ||
+                (po.supplier_name && po.supplier_name.toLowerCase().includes(term))
+            ).map(po => ({
+                label: `${po.nomor_po}${po.supplier_name ? ' - ' + po.supplier_name : ''}`,
+                value: po.nomor_po
             }));
             
             response(matches.slice(0, 10)); // Limit to 10 results

@@ -135,6 +135,7 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
     Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
     Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
+    Route::get('order-list/{id}/check-revision-eligibility', [OrderListController::class, 'checkRevisionEligibility'])->name('order-list.check-revision-eligibility');
     Route::post('order-list/{id}/request-revision', [OrderListController::class, 'requestRevision'])->name('order-list.request-revision');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');

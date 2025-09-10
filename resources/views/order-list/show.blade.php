@@ -382,7 +382,7 @@
                             @if($orderList->status == 'submitted')
                                 @can('edit_order_list')
                                 <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }})">
-                                    <i data-feather="edit-3"></i> Revisi
+                                    <i data-feather="edit-3"></i> Edit
                                 </button>
                                 @endcan
                             @endif
@@ -470,9 +470,34 @@ function showCancelModal(orderListId) {
 }
 
 function showRevisionModal(orderListId) {
-    document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
-    document.getElementById('revision_reason').value = '';
-    new bootstrap.Modal(document.getElementById('revisionModal')).show();
+    // Check revision eligibility first
+    fetch('{{ url("order-list") }}/' + orderListId + '/check-revision-eligibility')
+        .then(response => response.json())
+        .then(data => {
+            if (data.can_revise) {
+                // Show revision modal
+                document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
+                document.getElementById('revision_reason').value = '';
+                new bootstrap.Modal(document.getElementById('revisionModal')).show();
+            } else {
+                // Show SweetAlert with error message
+                Swal.fire({
+                    title: 'Tidak Dapat Direvisi',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
 }
 </script>
 @endpush 

@@ -1448,12 +1448,12 @@ class PurchaseOrderController extends Controller
         $canBeFullyEdited = $purchaseOrder->canBeFullyEdited();
         
         // If can be fully edited, redirect to edit form instead of revision form
-        if ($canBeFullyEdited) {
+        // if ($canBeFullyEdited) {
             return redirect()->route('purchase-order.edit', $purchaseOrder)
                 ->with('info', 'Purchase Order dapat diedit secara penuh karena belum ada item yang diproses di DO atau GR.');
-        }
+        // }
 
-        return view('purchase-order.revision-form', compact('purchaseOrder'));
+        // return view('purchase-order.revision-form', compact('purchaseOrder'));
     }
 
     /**
