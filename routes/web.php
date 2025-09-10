@@ -183,6 +183,7 @@ Route::get('purchase-order/{id}/print-browser', [PurchaseOrderController::class,
     Route::post('delivery-order/{delivery_order}/cancel', [DeliveryOrderController::class, 'cancel'])->name('delivery-order.cancel');
     Route::get('delivery-order/po/{id}/details', [DeliveryOrderController::class, 'getPODetails'])->name('delivery-order.po.details');
 Route::get('delivery-order/ol/{id}/details', [DeliveryOrderController::class, 'getOLDetails'])->name('delivery-order.ol.details');
+    Route::get('delivery-order/{delivery_order}/check-revision-eligibility', [DeliveryOrderController::class, 'checkRevisionEligibility'])->name('delivery-order.check-revision-eligibility');
     Route::get('delivery-order/{id}/print', [DeliveryOrderController::class, 'print'])->name('delivery-order.print');
     Route::get('delivery-order/{id}/print-browser', [DeliveryOrderController::class, 'printBrowser'])->name('delivery-order.print-browser');
     Route::resource('delivery-order', DeliveryOrderController::class);

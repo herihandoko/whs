@@ -660,6 +660,38 @@ class DeliveryOrderController extends Controller
     }
 
     /**
+     * Check if Delivery Order can be revised (AJAX endpoint)
+     */
+    public function checkRevisionEligibility(DeliveryOrder $deliveryOrder)
+    {
+        // Check basic revision eligibility
+        if (!$deliveryOrder->canBeRevised()) {
+            return response()->json([
+                'can_revise' => false,
+                'message' => 'Delivery Order tidak dapat direvisi karena status tidak sesuai!'
+            ]);
+        }
+        
+        // Check if DO has related GR
+        $relatedData = $deliveryOrder->hasRelatedGoodsReceipt();
+        
+        if ($relatedData['has_gr']) {
+            $message = 'Delivery Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
+            
+            return response()->json([
+                'can_revise' => false,
+                'message' => $message,
+                'related_data' => $relatedData
+            ]);
+        }
+        
+        return response()->json([
+            'can_revise' => true,
+            'message' => 'Delivery Order dapat direvisi.'
+        ]);
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit(DeliveryOrder $deliveryOrder)
@@ -668,6 +700,15 @@ class DeliveryOrderController extends Controller
         if (!$deliveryOrder->canBeRevised()) {
             return redirect()->route('delivery-order.show', $deliveryOrder)
                 ->with('error', 'Delivery Order tidak dapat diedit dalam status ini.');
+        }
+
+        // Check if DO has related GR
+        $relatedData = $deliveryOrder->hasRelatedGoodsReceipt();
+        if ($relatedData['has_gr']) {
+            $message = 'Delivery Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
+            
+            return redirect()->route('delivery-order.show', $deliveryOrder)
+                ->with('error', $message);
         }
 
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();

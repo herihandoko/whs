@@ -79,7 +79,7 @@
 
                         @if($deliveryOrder->canBeRevised())
                             @can('delivery-order-edit')
-                            <a href="{{ route('delivery-order.edit', $deliveryOrder) }}" class="btn btn-warning mr-1">
+                            <a href="#" onclick="checkDORevisionEligibility({{ $deliveryOrder->id }})" class="btn btn-warning mr-1">
                                 <i class="fas fa-edit"></i> Revisi
                             </a>&nbsp;
                             @endcan
@@ -502,4 +502,37 @@
     color: #666;
 }
 </style>
+
+@push('scripts')
+<script>
+// Function to check DO revision eligibility
+function checkDORevisionEligibility(doId) {
+    // Check revision eligibility first
+    fetch('{{ url("delivery-order") }}/' + doId + '/check-revision-eligibility')
+        .then(response => response.json())
+        .then(data => {
+            if (data.can_revise) {
+                // Redirect to edit page
+                window.location.href = '{{ url("delivery-order") }}/' + doId + '/edit';
+            } else {
+                // Show SweetAlert with error message
+                Swal.fire({
+                    title: 'Tidak Dapat Direvisi',
+                    text: data.message,
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error',
+                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        });
+}
+</script>
 @endpush 

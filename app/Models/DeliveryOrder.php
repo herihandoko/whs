@@ -356,6 +356,27 @@ class DeliveryOrder extends Model
         return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SUBMITTED, self::STATUS_ACKNOWLEDGED, self::STATUS_APPROVED, self::STATUS_DELIVERED]);
     }
 
+    /**
+     * Check if DO has related Goods Receipt that prevents revision
+     */
+    public function hasRelatedGoodsReceipt()
+    {
+        $hasGR = $this->goodsReceipts()->exists();
+        
+        return [
+            'has_gr' => $hasGR,
+            'gr_numbers' => $hasGR ? $this->getRelatedGRNumbers() : []
+        ];
+    }
+
+    /**
+     * Get related GR numbers
+     */
+    public function getRelatedGRNumbers()
+    {
+        return $this->goodsReceipts()->pluck('nomor_gr')->unique()->toArray();
+    }
+
     // Calculate total amount
     public function calculateTotalAmount()
     {
