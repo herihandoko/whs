@@ -1033,7 +1033,7 @@ function renumberItems() {
 }
 
 function loadWorkOrders(unitCode) {
-    fetch(`{{ route('order-list.work-orders-by-unit') }}?unit_code=${unitCode}`)
+    fetch(`{{ route('order-list.work-orders-by-unit') }}?unit_code=${unitCode}&order_list_id={{ $orderList->id }}`)
         .then(response => response.json())
         .then(data => {
             var container = document.getElementById('work-orders-container');
@@ -1160,6 +1160,7 @@ function advancedSearchWorkOrders() {
     // Build query parameters
     const params = new URLSearchParams();
     params.append('unit_code', unitCode);
+    params.append('order_list_id', '{{ $orderList->id }}');
     if (searchTerm) params.append('search', searchTerm);
     if (priorityFilter) params.append('priority', priorityFilter);
     
