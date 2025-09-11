@@ -1,0 +1,21 @@
+WMS Database Backup Information
+===============================
+Backup Date: Fri Sep 12 06:18:39 WIB 2025
+Database: db_wms
+Host: 127.0.0.1:3306
+Username: root
+Database Size: 4.64 MB
+Table Count: 59
+Backup File: /Library/WebServer/wms/database_backups/backup_complete_db_wms_20250912_061839.sql
+
+Backup Options Used:
+- Single transaction (consistent backup)
+- All routines (stored procedures, functions)
+- All triggers
+- All events
+- Drop database/table statements
+- Extended insert (faster restore)
+- Lock tables disabled (non-blocking)
+
+Restore Command:
+mysql -h127.0.0.1 -P3306 -uroot -pNd45mulh0 < /Library/WebServer/wms/database_backups/backup_complete_db_wms_20250912_061839.sql
