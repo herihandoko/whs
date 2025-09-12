@@ -485,19 +485,6 @@ $(document).ready(function() {
             }
         }, 100);
     });
-
-    // Handle Bootstrap collapse icon change with immediate toggle
-    $('[data-bs-toggle="collapse"]').on('click', function() {
-        var $icon = $(this).find('i');
-        var target = $(this).data('bs-target');
-        
-        // Immediately toggle icon
-        if ($icon.hasClass('fa-plus')) {
-            $icon.removeClass('fa-plus').addClass('fa-minus');
-        } else {
-            $icon.removeClass('fa-minus').addClass('fa-plus');
-        }
-    });
 });
 </script>
 
