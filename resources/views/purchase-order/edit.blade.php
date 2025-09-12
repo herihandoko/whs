@@ -1131,6 +1131,7 @@ var existingDetails = @json($details);
 var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
+let itemIndex = existingDetails.length;
 
 function renderItems() {
     const tbody = document.getElementById('itemsBody');
@@ -1928,19 +1929,15 @@ function handleOrderListSelection(olId, isChecked) {
     if (isChecked) {
         selectedOrderLists.push(olId);
         addOrderListHiddenInput(olId);
+        
+        // Load items from the newly selected Order List only
+        loadOrderListItemsForSingleOL(olId);
     } else {
         selectedOrderLists = selectedOrderLists.filter(id => id !== olId);
         removeOrderListHiddenInput(olId);
-    }
-
-    // Load items from selected Order Lists
-    if (selectedOrderLists.length > 0) {
-        loadOrderListItems();
-    } else {
-        // Clear items when no Order List selected
-        document.getElementById('itemsBody').innerHTML = '';
-        itemIndex = 0;
-        calculateTotal();
+        
+        // Remove items from the deselected Order List
+        removeOrderListItems(olId);
     }
 }
 
@@ -1963,11 +1960,109 @@ function removeOrderListHiddenInput(olId) {
     }
 }
 
-// Load Order List items
+// Load items from a single Order List
+function loadOrderListItemsForSingleOL(olId) {
+    // Show loading indicator
+    const loadingDiv = document.createElement('div');
+    loadingDiv.id = `loading-ol-items-${olId}`;
+    loadingDiv.innerHTML = '<div class="alert alert-info">Loading items dari Order List...</div>';
+    document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
+    
+    fetch(`/purchase-order/order-list/${olId}/items`)
+        .then(response => response.json())
+        .then(items => {
+            let totalItems = 0;
+            items.forEach(item => {
+                // Check if this item already exists (either as ol-item or existing item)
+                const existingOlItem = document.querySelector(`tr.ol-item[data-ol-id="${olId}"] .sparepart-select option[value="${item.sparepart_id}"]`);
+                const existingItem = document.querySelector(`tr.item-row:not(.ol-item) .sparepart-select option[value="${item.sparepart_id}"]`);
+                
+                if (!existingOlItem && !existingItem) {
+                    addItemFromOrderList(item, olId);
+                    totalItems++;
+                }
+            });
+            
+            // Remove loading indicator
+            const loadingElement = document.getElementById(`loading-ol-items-${olId}`);
+            if (loadingElement) {
+                loadingElement.remove();
+            }
+            
+            // Show success message
+            if (totalItems > 0) {
+                showAlert(totalItems + ' items berhasil ditambahkan dari Order List!', 'success');
+            } else {
+                showAlert('Tidak ada items ditemukan dari Order List.', 'warning');
+            }
+            
+            calculateTotal();
+        })
+        .catch(error => {
+            console.error('Error loading Order List items:', error);
+            
+            // Remove loading indicator
+            const loadingElement = document.getElementById(`loading-ol-items-${olId}`);
+            if (loadingElement) {
+                loadingElement.remove();
+            }
+            showAlert('Terjadi kesalahan saat memuat items dari Order List.', 'error');
+        });
+}
+
+// Remove items from a specific Order List
+function removeOrderListItems(olId) {
+    // Remove items that are marked as ol-item from this specific Order List
+    const olItems = document.querySelectorAll(`#itemsBody tr.ol-item[data-ol-id="${olId}"]`);
+    olItems.forEach(item => {
+        item.remove();
+    });
+    
+    // Also remove existing items that might be from this Order List
+    // We need to identify them by checking if they have the same sparepart_id
+    // This is a workaround since existing items don't have order_list_id
+    fetch(`/purchase-order/order-list/${olId}/items`)
+        .then(response => response.json())
+        .then(items => {
+            items.forEach(item => {
+                // Find existing items with the same sparepart_id
+                const existingItems = document.querySelectorAll(`#itemsBody tr.item-row:not(.ol-item) .sparepart-select option[value="${item.sparepart_id}"]`);
+                existingItems.forEach(option => {
+                    const row = option.closest('tr');
+                    if (row && !row.classList.contains('ol-item')) {
+                        // Check if this item was likely added from Order List
+                        // by checking if it has the same sparepart details
+                        const nomorPart = row.querySelector('.nomor-part');
+                        const namaPart = row.querySelector('.nama-part');
+                        if (nomorPart && namaPart && 
+                            nomorPart.value === item.nomor_part && 
+                            namaPart.value === item.nama_part) {
+                            row.remove();
+                        }
+                    }
+                });
+            });
+            updateItemNumbers();
+            calculateTotal();
+        })
+        .catch(error => {
+            console.error('Error loading Order List items for removal:', error);
+            updateItemNumbers();
+            calculateTotal();
+        });
+}
+
+// Load Order List items (legacy function - kept for compatibility)
 function loadOrderListItems() {
-    // Clear existing items
-    document.getElementById('itemsBody').innerHTML = '';
-    itemIndex = 0;
+    // In edit mode, don't clear existing items - only clear OL items
+    const existingOlItems = document.querySelectorAll('#itemsBody tr.ol-item');
+    existingOlItems.forEach(item => {
+        item.remove();
+    });
+    
+    // Reset itemIndex to current count of non-OL items
+    const nonOlItems = document.querySelectorAll('#itemsBody tr.item-row:not(.ol-item)');
+    itemIndex = nonOlItems.length;
     
     // Show loading indicator
     const loadingDiv = document.createElement('div');
@@ -1978,14 +2073,18 @@ function loadOrderListItems() {
     let totalItems = 0;
     let processedOLs = 0;
     
-    // Load items from selected OLs
+    // Load items from ALL selected OLs (not just the newly selected one)
     selectedOrderLists.forEach(olId => {
         fetch(`/purchase-order/order-list/${olId}/items`)
             .then(response => response.json())
             .then(items => {
                 items.forEach(item => {
-                    addItemFromOrderList(item, olId);
-                    totalItems++;
+                    // Check if this item already exists from the same Order List
+                    const existingItem = document.querySelector(`tr.ol-item[data-ol-id="${olId}"] .sparepart-select option[value="${item.sparepart_id}"]`);
+                    if (!existingItem) {
+                        addItemFromOrderList(item, olId);
+                        totalItems++;
+                    }
                 });
                 
                 processedOLs++;
@@ -2194,56 +2293,29 @@ function addItemFromOrderList(item, olId) {
     if (item.satuan_id) {
         lastRow.querySelector('.satuan-select').value = item.satuan_id;
     }
-    lastRow.querySelector('.qty-requested').value = item.qty_requested;
-    lastRow.querySelector('.qty-ordered').value = item.qty_ordered;
-    lastRow.querySelector('.unit-price').value = item.unit_price;
+    lastRow.querySelector('.qty-requested').value = formatNumber(item.qty_requested);
+    lastRow.querySelector('.qty-requested').setAttribute('readonly', true);
+    lastRow.querySelector('.qty-ordered').value = formatNumber(item.qty_ordered);
+    lastRow.querySelector('.unit-price').value = formatNumber(item.unit_price);
     lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');
     
-    // Initialize Select2 for sparepart dropdown with pre-selected value
-    const sparepartSelect = lastRow.querySelector('.sparepart-select');
-    if (sparepartSelect) {
-        $(sparepartSelect).select2({
+    // Set keterangan field
+    const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
+    if (keteranganInput && item.keterangan) {
+        keteranganInput.value = item.keterangan;
+    }
+    
+    // Initialize Select2 for merek dropdown AFTER setting values
+    const merekSelect = lastRow.querySelector('.merek-select');
+    if (merekSelect && typeof $ !== 'undefined' && $.fn.select2) {
+        $(merekSelect).select2({
             theme: 'bootstrap-5',
             width: '100%',
-            placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+            placeholder: 'Pilih Merek (ketik untuk mencari...)',
             allowClear: true,
-            ajax: {
-                url: '{{ route("purchase-order.sparepart.data") }}',
-                dataType: 'json',
-                delay: 250,
-                data: function(params) {
-                    return {
-                        search: params.term,
-                        page: params.page || 1
-                    };
-                },
-                processResults: function(data, params) {
-                    params.page = params.page || 1;
-                    
-                    var results = [];
-                    data.forEach(function(item, index) {
-                        results.push({
-                            id: item.id,
-                            text: item.nomor_part + ' - ' + item.nama_part + ' (Stock: ' + (item.current_stock || 0) + ')',
-                            nomor_part: item.nomor_part,
-                            nama_part: item.nama_part,
-                            nama_merek: item.nama_merek || '-',
-                            current_stock: item.current_stock || 0
-                        });
-                    });
-                    
-                    return {
-                        results: results,
-                        pagination: {
-                            more: false
-                        }
-                    };
-                },
-                cache: true
-            },
             language: {
                 noResults: function() {
-                    return "Tidak ada sparepart yang ditemukan";
+                    return "Tidak ada merek yang ditemukan";
                 },
                 searching: function() {
                     return "Mencari...";
@@ -2253,71 +2325,144 @@ function addItemFromOrderList(item, olId) {
                 if (data.loading) return data.text;
                 if (!data.id) return data.text;
                 
-                return $(`
-                    <div class="d-flex justify-content-between align-items-center">
+                // Get data from option element
+                var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                if (optionElement && typeof $ !== 'undefined') {
+                    var kode = optionElement.getAttribute('data-kode') || '';
+                    var nama = optionElement.getAttribute('data-nama') || '';
+                    return $(`
                         <div>
-                            <strong>${data.nomor_part || ''}</strong><br>
-                            <small>${data.nama_part || ''}</small>
+                            <strong>${kode}</strong><br>
+                            <small>${nama}</small>
                         </div>
-                        <span class="badge rounded-pill badge-light-info">Stock: ${data.current_stock || 0}</span>
-                    </div>
-                `);
+                    `);
+                }
+                return data.text;
             },
             templateSelection: function(data) {
                 if (!data.id) return data.text;
-                return (data.nomor_part || '') + ' - ' + (data.nama_part || '');
-            }
-        });
-
-        // Set the selected option with the sparepart data from Order List
-        const selectedText = item.nomor_part + ' - ' + item.nama_part;
-        const newOption = new Option(selectedText, item.sparepart_id, true, true);
-        $(sparepartSelect).append(newOption).trigger('change');
-
-        // Add event handlers
-        $(sparepartSelect).on('select2:select', function(e) {
-            var selectedData = e.params.data;
-            var row = this.closest('tr');
-
-            if (row && selectedData) {
-                var nomorPart = row.querySelector('.nomor-part');
-                var namaPart = row.querySelector('.nama-part');
-                var namaMerek = row.querySelector('.nama-merek');
-                var merekSelect = row.querySelector('.merek-select');
-                var satuanSelect = row.querySelector('.satuan-select');
-
-                if (nomorPart) nomorPart.value = selectedData.nomor_part || '';
-                if (namaPart) namaPart.value = selectedData.nama_part || '';
-                if (namaMerek) namaMerek.value = selectedData.nama_merek || '-';
                 
-                // Set satuan if available from sparepart
-                if (satuanSelect && selectedData.satuan_id) {
-                    satuanSelect.value = selectedData.satuan_id;
+                // Get data from option element
+                var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
+                if (optionElement) {
+                    var kode = optionElement.getAttribute('data-kode') || '';
+                    var nama = optionElement.getAttribute('data-nama') || '';
+                    return kode + ' - ' + nama;
                 }
-            }
-        });
-
-        $(sparepartSelect).on('select2:clear', function(e) {
-            var row = this.closest('tr');
-
-            if (row) {
-                var nomorPart = row.querySelector('.nomor-part');
-                var namaPart = row.querySelector('.nama-part');
-                var namaMerek = row.querySelector('.nama-merek');
-                var merekSelect = row.querySelector('.merek-select');
-                var satuanSelect = row.querySelector('.satuan-select');
-
-                if (nomorPart) nomorPart.value = '';
-                if (namaPart) namaPart.value = '';
-                if (namaMerek) namaMerek.value = '';
-                if (merekSelect) merekSelect.value = '';
-                if (satuanSelect) satuanSelect.value = '';
+                return data.text;
             }
         });
     }
     
+    // Initialize Select2 for satuan dropdown AFTER setting values
+    const satuanSelect = lastRow.querySelector('.satuan-select');
+    if (satuanSelect && typeof $ !== 'undefined' && $.fn.select2) {
+        $(satuanSelect).select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: 'Pilih Satuan...',
+            allowClear: true
+        });
+    }
+    
+    // Add event listeners to the new row (same as create page)
+    const qtyOrdered = lastRow.querySelector('.qty-ordered');
+    const unitPrice = lastRow.querySelector('.unit-price');
+    const qtyRequested = lastRow.querySelector('.qty-requested');
+    
+    // Quantity and price change with number formatting
+    if (qtyOrdered) {
+        qtyOrdered.addEventListener('input', function() {
+            const originalValue = this.value;
+            const formattedValue = formatNumber(originalValue);
+            if (formattedValue !== originalValue) {
+                this.value = formattedValue;
+            }
+            calculateItemTotal(this);
+        });
+        
+        // Format on blur
+        qtyOrdered.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = formatNumber(this.value);
+            }
+        });
+    }
+    
+    if (unitPrice) {
+        unitPrice.addEventListener('input', function() {
+            const originalValue = this.value;
+            const formattedValue = formatNumber(originalValue);
+            if (formattedValue !== originalValue) {
+                this.value = formattedValue;
+            }
+            calculateItemTotal(this);
+        });
+        
+        // Format on blur
+        unitPrice.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = formatNumber(this.value);
+            }
+        });
+    }
+    
+    // Qty requested change with number formatting
+    if (qtyRequested) {
+        qtyRequested.addEventListener('input', function() {
+            const originalValue = this.value;
+            const formattedValue = formatNumber(originalValue);
+            if (formattedValue !== originalValue) {
+                this.value = formattedValue;
+            }
+            
+            const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
+            if (qtyOrdered && !qtyOrdered.value) {
+                qtyOrdered.value = this.value;
+                calculateItemTotal(qtyOrdered);
+            }
+        });
+        
+        // Format on blur
+        qtyRequested.addEventListener('blur', function() {
+            if (this.value) {
+                this.value = formatNumber(this.value);
+            }
+        });
+    }
+    
+    // Initialize sparepart dropdown with static option (same as create page)
+    const sparepartSelect = lastRow.querySelector('.sparepart-select');
+    if (sparepartSelect) {
+        sparepartSelect.innerHTML = '';
+        const opt = document.createElement('option');
+        opt.value = item.sparepart_id;
+        opt.textContent = item.nomor_part + ' - ' + item.nama_part;
+        opt.selected = true;
+        sparepartSelect.appendChild(opt);
+        
+        // Initialize Select2 with simple config (same as create page)
+        if (typeof $ !== 'undefined' && $.fn.select2) {
+            $(sparepartSelect).select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
+                allowClear: true,
+                minimumResultsForSearch: 10 // hide search box if only 1 option
+            });
+        }
+    }
+    
     itemIndex++;
     updateItemNumbers();
+    
+    // Initialize Select2 for other dropdowns (same as create page)
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
 }
 
 // Clear all Order List items
