@@ -209,7 +209,7 @@ class PurchaseInvoiceController extends Controller
                      PurchaseInvoice::STATUS_SUBMITTED : 
                      PurchaseInvoice::STATUS_DRAFT;
             
-            // Create Purchase Invoice
+            // Create Purchase Invoice with financial data from PO
             $purchaseInvoice = PurchaseInvoice::create([
                 'nomor_invoice' => $request->nomor_invoice,
                 'nomor_invoice_supplier' => $request->nomor_invoice_supplier,
@@ -225,8 +225,11 @@ class PurchaseInvoiceController extends Controller
                 'tanggal_jatuh_tempo' => $request->tanggal_invoice, // Default to invoice date
                 'status' => $status,
                 'priority' => PurchaseInvoice::PRIORITY_NORMAL,
-                'discount_percentage' => $request->discount_percentage ?? 0,
-                'tax_percentage' => $request->tax_percentage ?? 0,
+                // Copy financial data from PO
+                'discount_percentage' => $purchaseOrder->discount_percentage ?? 0,
+                'ppn_percentage' => $purchaseOrder->ppn_percentage ?? 0,
+                'pph23_percentage' => $purchaseOrder->pph23_percentage ?? 0,
+                'biaya_tambahan_total' => $purchaseOrder->biayaTambahan()->sum('nominal') ?? 0,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'currency' => 'IDR',
@@ -799,7 +802,18 @@ class PurchaseInvoiceController extends Controller
                     'supplier' => $purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : 'N/A',
                     'tanggal_po' => $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : 'N/A',
                     'status' => $purchaseOrder->status,
-                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'Belum ditentukan'
+                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'Belum ditentukan',
+                    // Financial data from PO
+                    'discount_percentage' => $purchaseOrder->discount_percentage ?? 0,
+                    'ppn_percentage' => $purchaseOrder->ppn_percentage ?? 0,
+                    'pph23_percentage' => $purchaseOrder->pph23_percentage ?? 0,
+                    'biaya_tambahan_total' => $purchaseOrder->biayaTambahan()->sum('nominal') ?? 0,
+                    'calculated_subtotal' => $purchaseOrder->calculated_subtotal ?? 0,
+                    'calculated_discount_total' => $purchaseOrder->calculated_discount_total ?? 0,
+                    'calculated_subtotal_after_discount' => $purchaseOrder->calculated_subtotal_after_discount ?? 0,
+                    'calculated_ppn_amount' => $purchaseOrder->calculated_ppn_amount ?? 0,
+                    'calculated_pph23_amount' => $purchaseOrder->calculated_pph23_amount ?? 0,
+                    'calculated_grand_total' => $purchaseOrder->calculated_grand_total ?? 0
                 ]
             ]);
         } catch (\Exception $e) {
