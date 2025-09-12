@@ -293,12 +293,39 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
-                                    <label for="tax_percentage" class="form-label-enhanced">
+                                    <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Tax Percentage (%)
+                                        PPN Percentage (%)
                                     </label>
-                                    <input type="number" name="tax_percentage" id="tax_percentage" class="form-control form-control-enhanced @error('tax_percentage') is-invalid @enderror" value="{{ $purchaseInvoice->tax_percentage }}" min="0" max="100" step="0.01">
-                                    @error('tax_percentage')
+                                    <input type="number" name="ppn_percentage" id="ppn_percentage" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" value="{{ $purchaseInvoice->ppn_percentage }}" min="0" max="100" step="0.01">
+                                    @error('ppn_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="pph23_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPH23 Percentage (%)
+                                    </label>
+                                    <input type="number" name="pph23_percentage" id="pph23_percentage" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" value="{{ $purchaseInvoice->pph23_percentage }}" min="0" max="100" step="0.01">
+                                    @error('pph23_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="biaya_tambahan_total" class="form-label-enhanced">
+                                        <i data-feather="dollar-sign" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Biaya Tambahan (Rp)
+                                    </label>
+                                    <input type="number" name="biaya_tambahan_total" id="biaya_tambahan_total" class="form-control form-control-enhanced @error('biaya_tambahan_total') is-invalid @enderror" value="{{ $purchaseInvoice->biaya_tambahan_total }}" min="0" step="0.01">
+                                    @error('biaya_tambahan_total')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -577,11 +604,11 @@ $(document).ready(function() {
     });
 });
 
-// Auto calculate totals when discount or tax percentage changes
-$('#discount_percentage, #tax_percentage').on('input', function() {
+// Auto calculate totals when financial fields change
+$('#discount_percentage, #ppn_percentage, #pph23_percentage, #biaya_tambahan_total').on('input', function() {
     let value = parseFloat($(this).val());
     if (value < 0) $(this).val(0);
-    if (value > 100) $(this).val(100);
+    if ($(this).attr('id') !== 'biaya_tambahan_total' && value > 100) $(this).val(100);
     
     // Auto calculate totals
     calculateTotals();
@@ -591,15 +618,22 @@ $('#discount_percentage, #tax_percentage').on('input', function() {
 function calculateTotals() {
     const subtotal = {{ $purchaseInvoice->subtotal ?? 0 }};
     const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
-    const taxPercentage = parseFloat($('#tax_percentage').val()) || 0;
+    const ppnPercentage = parseFloat($('#ppn_percentage').val()) || 0;
+    const pph23Percentage = parseFloat($('#pph23_percentage').val()) || 0;
+    const biayaTambahan = parseFloat($('#biaya_tambahan_total').val()) || 0;
     
     const discountAmount = (subtotal * discountPercentage) / 100;
-    const taxAmount = ((subtotal - discountAmount) * taxPercentage) / 100;
-    const totalAmount = subtotal - discountAmount + taxAmount;
+    const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
+    const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
+    const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
+    const totalAmount = subtotalAfterDiscount + ppnAmount + pph23Amount + biayaTambahan;
     
     // Update display
     $('#discount_amount_display').text('Rp ' + discountAmount.toLocaleString('id-ID'));
-    $('#tax_amount_display').text('Rp ' + taxAmount.toLocaleString('id-ID'));
+    $('#subtotal_after_discount_display').text('Rp ' + subtotalAfterDiscount.toLocaleString('id-ID'));
+    $('#ppn_amount_display').text('Rp ' + ppnAmount.toLocaleString('id-ID'));
+    $('#pph23_amount_display').text('Rp ' + pph23Amount.toLocaleString('id-ID'));
+    $('#biaya_tambahan_display').text('Rp ' + biayaTambahan.toLocaleString('id-ID'));
     $('#total_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
     $('#remaining_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
 }

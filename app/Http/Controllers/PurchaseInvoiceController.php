@@ -205,9 +205,14 @@ class PurchaseInvoiceController extends Controller
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
             // Determine status based on action_type
-            $status = $request->input('action_type') === 'submit' ? 
+            $actionType = $request->input('action_type');
+            Log::info('PI Store - Action type received:', ['action_type' => $actionType]);
+            
+            $status = $actionType === 'submit' ? 
                      PurchaseInvoice::STATUS_SUBMITTED : 
                      PurchaseInvoice::STATUS_DRAFT;
+                     
+            Log::info('PI Store - Determined status:', ['status' => $status]);
             
             // Create Purchase Invoice with financial data from PO
             $purchaseInvoice = PurchaseInvoice::create([
@@ -420,7 +425,9 @@ class PurchaseInvoiceController extends Controller
             'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_invoice' => 'required|date',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
-            'tax_percentage' => 'nullable|numeric|min:0|max:100',
+            'ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'pph23_percentage' => 'nullable|numeric|min:0|max:100',
+            'biaya_tambahan_total' => 'nullable|numeric|min:0',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'action_type' => 'nullable|in:update,submit',
@@ -455,7 +462,9 @@ class PurchaseInvoiceController extends Controller
                 'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo ?? $request->tanggal_invoice,
                 'priority' => $request->priority ?? $purchaseInvoice->priority,
                 'discount_percentage' => $request->discount_percentage ?? 0,
-                'tax_percentage' => $request->tax_percentage ?? 0,
+                'ppn_percentage' => $request->ppn_percentage ?? 0,
+                'pph23_percentage' => $request->pph23_percentage ?? 0,
+                'biaya_tambahan_total' => $request->biaya_tambahan_total ?? 0,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'updated_by' => Auth::id(),
@@ -710,6 +719,29 @@ class PurchaseInvoiceController extends Controller
                 'paid_at' => now(),
                 'updated_by' => Auth::id(),
             ]);
+
+            // Check if invoice is fully paid and close related PO if applicable
+            if ($status === PurchaseInvoice::STATUS_PAID) {
+                $purchaseOrder = $purchaseInvoice->purchaseOrder;
+                if ($purchaseOrder && $purchaseOrder->canBeClosed()) {
+                    // Check if PO is fully invoiced
+                    $purchaseOrder->load('details.purchaseInvoiceDetails.purchaseInvoice');
+                    $isFullyInvoiced = $purchaseOrder->details->every(function($detail) {
+                        return $detail->isFullyInvoiced();
+                    });
+                    
+                    if ($isFullyInvoiced) {
+                        $purchaseOrder->update([
+                            'status' => PurchaseOrder::STATUS_CLOSED,
+                            'updated_by' => Auth::id(),
+                        ]);
+                        
+                        activity()
+                            ->performedOn($purchaseOrder)
+                            ->log('Purchase Order closed after invoice fully paid and all items invoiced');
+                    }
+                }
+            }
 
             activity()
                 ->performedOn($purchaseInvoice)

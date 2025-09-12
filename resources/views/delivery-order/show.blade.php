@@ -341,7 +341,7 @@
                                 <div class="timeline-wrapper">
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-user"></i>
+                                            <i class="fa fa-user"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Created</h6>
@@ -355,7 +355,7 @@
                                     @if($deliveryOrder->acknowledged_by)
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-check"></i>
+                                            <i class="fa fa-check"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Acknowledged</h6>
@@ -370,7 +370,7 @@
                                     @if($deliveryOrder->approved_by)
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-check-circle"></i>
+                                            <i class="fa fa-check"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Approved</h6>
@@ -385,7 +385,7 @@
                                     @if($deliveryOrder->rejected_by)
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-x-circle"></i>
+                                            <i class="fa fa-times"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Rejected</h6>
@@ -401,7 +401,7 @@
                                     @if($deliveryOrder->delivered_by)
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-package"></i>
+                                            <i class="fa fa-box"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Delivered</h6>
@@ -416,7 +416,7 @@
                                     @if($deliveryOrder->received_by)
                                     <div class="timeline-item">
                                         <div class="timeline-badge">
-                                            <i class="feather icon-download"></i>
+                                            <i class="fa fa-download"></i>
                                         </div>
                                         <div class="timeline-content">
                                             <h6 class="timeline-title">Received</h6>

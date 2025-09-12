@@ -492,9 +492,22 @@ $(document).ready(function() {
         updateTotals();
     });
     
+    // Handle button clicks to store action_type
+    let currentActionType = 'save';
+    
+    $('#purchaseInvoiceForm button[type="submit"]').on('click', function(e) {
+        currentActionType = $(this).val();
+        console.log('PI Button clicked - Button:', $(this));
+        console.log('PI Button clicked - Name:', $(this).attr('name'));
+        console.log('PI Button clicked - Value:', $(this).val());
+        console.log('PI Button clicked - Action type:', currentActionType);
+    });
+    
     // Form submit handler with SweetAlert error handling
     $('#purchaseInvoiceForm').on('submit', function(e) {
         e.preventDefault();
+        
+        console.log('PI Submit - Action type:', currentActionType);
         
         // Show loading state
         const submitBtn = $(this).find('button[type="submit"]');
@@ -502,12 +515,20 @@ $(document).ready(function() {
         submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...').prop('disabled', true);
         
         // Submit form via AJAX
+        const formData = $(this).serialize();
+        const dataWithAction = formData + '&action_type=' + currentActionType;
+        
+        console.log('PI Submit - Form data:', formData);
+        console.log('PI Submit - Data with action:', dataWithAction);
+        
         $.ajax({
             url: $(this).attr('action'),
             method: 'POST',
-            data: $(this).serialize(),
+            data: dataWithAction,
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
             },
             success: function(response) {
                 if (response.success) {
