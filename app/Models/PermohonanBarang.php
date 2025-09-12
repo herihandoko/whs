@@ -35,6 +35,8 @@ class PermohonanBarang extends Model
         'approved_at',
         'closed_by',
         'closed_at',
+        'cancelled_reason',
+        'rejection_reason',
         'lokasi_id',
         'created_by',
         'updated_by',
