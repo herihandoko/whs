@@ -750,7 +750,7 @@ function addItem(existingDetail = null) {
             <input type="text" class="form-control manual-input" name="details[${itemCounter}][manual_nama_part]" id="manual-nama-part-${itemCounter}" value="${manualNamaPart}" placeholder="Nama Part" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" ${isGlobalNonInventory ? 'required' : ''}>
         </td>
         <td>
-            <select class="form-select" name="details[${itemCounter}][satuan_id]" required>
+            <select class="form-select select-two" name="details[${itemCounter}][satuan_id]" required>
                 <option value="">Pilih Satuan</option>
                 @foreach($satuan as $s)
                     <option value="{{ $s->id }}" ${satuanId == '{{ $s->id }}' ? 'selected' : ''}>{{ $s->kode_satuan }}</option>
@@ -807,57 +807,92 @@ function addItem(existingDetail = null) {
                 },
                 processResults: function(data, params) {
                     params.page = params.page || 1;
-                    var results = [];
-                    data.forEach(function(item, index) {
-                        results.push({
-                            id: item.id,
-                            text: item.nomor_part + ' - ' + item.nama_part,
-                            nomor_part: item.nomor_part,
-                            nama_part: item.nama_part,
-                            nama_merek: '-'
-                        });
-                    });
+
                     return {
-                        results: results,
+                        results: data.data.map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.nomor_part + ' - ' + item.nama_part
+                            };
+                        }),
                         pagination: {
-                            more: false
+                            more: data.next_page_url != null
                         }
                     };
+                    // params.page = params.page || 1;
+                    // var results = [];
+                    // data.forEach(function(item, index) {
+                    //     console.log('item', item);
+                    //     results.push({
+                    //         id: item.id,
+                    //         text: item.nomor_part + ' - ' + item.nama_part,
+                    //         nomor_part: item.nomor_part,
+                    //         nama_part: item.nama_part,
+                    //         nama_merek: '-'
+                    //     });
+                    // });
+                    // return {
+                    //     results: results,
+                    //     pagination: {
+                    //         more: false
+                    //     }
+                    // };
                 },
                 cache: true
             },
-            language: {
-                noResults: function() {
-                    return "Tidak ada sparepart yang ditemukan";
-                },
-                searching: function() {
-                    return "Mencari...";
-                }
-            },
-            templateResult: function(data) {
-                if (data.loading) return data.text;
-                if (!data.id) return data.text;
-                var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
-                var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
-                var namaMerek = data.nama_merek || (data.element && data.element.getAttribute('data-nama_merek')) || '-';
-                return $(`
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong>${nomorPart}</strong><br>
-                            <small>${namaPart}</small>
-                        </div>
-                        <small class="text-muted">${namaMerek}</small>
-                    </div>
-                `);
-            },
-            templateSelection: function(data) {
-                if (!data.id) return data.text;
-                var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
-                var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
-                return (nomorPart ? nomorPart : '') + (namaPart ? ' - ' + namaPart : '');
-            }
+            // language: {
+            //     noResults: function() {
+            //         return "Tidak ada sparepart yang ditemukan";
+            //     },
+            //     searching: function() {
+            //         return "Mencari...";
+            //     }
+            // },
+            // templateResult: function(data) {
+            //     if (data.loading) return data.text;
+            //     if (!data.id) return data.text;
+            //     var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
+            //     var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
+            //     var namaMerek = data.nama_merek || (data.element && data.element.getAttribute('data-nama_merek')) || '-';
+            //     return $(`
+            //         <div class="d-flex justify-content-between align-items-center">
+            //             <div>
+            //                 <strong>${nomorPart}</strong><br>
+            //                 <small>${namaPart}</small>
+            //             </div>
+            //             <small class="text-muted">${namaMerek}</small>
+            //         </div>
+            //     `);
+            // },
+            // templateSelection: function(data) {
+            //     if (!data.id) return data.text;
+            //     var nomorPart = data.nomor_part || (data.element && data.element.getAttribute('data-nomor_part')) || '';
+            //     var namaPart = data.nama_part || (data.element && data.element.getAttribute('data-nama_part')) || '';
+            //     return (nomorPart ? nomorPart : '') + (namaPart ? ' - ' + namaPart : '');
+            // }
+        }).on('select2:select', function(e) {
+            var data = e.params.data;
+            var rowId = this.id.replace('sparepart-select-', '');
+
+            // Fetch sparepart details
+            fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
+                .then(response => response.json())
+                .then(sparepart => {
+                    document.getElementById('nomor-part-' + rowId).value = sparepart.nomor_part;
+                    document.getElementById('nama-part-' + rowId).value = sparepart.nama_part;
+                })
+                .catch(error => {
+                    console.error('Error fetching sparepart details:', error);
+                });
         });
     }
+
+    $('select.select-two').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Pilih opsi...',
+        allowClear: true
+    });
     
     // Initialize feather icons
     if (typeof feather !== 'undefined') {
@@ -1223,6 +1258,7 @@ function handleWorkOrderSelection(woId, isChecked) {
 }
 
 function loadWorkOrderItems(woId) {
+
     fetch(`{{ route('order-list.work-order-items') }}?work_order_id=${woId}`)
         .then(response => response.json())
         .then(data => {
@@ -1244,6 +1280,7 @@ function removeWorkOrderItems(woId) {
 }
 
 function addItemFromWorkOrder(item) {
+    console.log('addItemFromWorkOrder', item);
     itemCounter++;
     var tbody = document.getElementById('items-tbody');
     var row = document.createElement('tr');
@@ -1252,9 +1289,6 @@ function addItemFromWorkOrder(item) {
     row.setAttribute('data-wo-id', item.work_order_id);
     row.innerHTML = `
         <td>${itemCounter}</td>
-        <td>
-            <input type="checkbox" class="form-check-input" name="details[${itemCounter}][is_non_inventory]" value="1" ${item.is_non_inventory ? 'checked' : ''}>
-        </td>
         <td>
             <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
             <input type="hidden" name="details[${itemCounter}][sparepart_id]" value="${item.sparepart_id}" required>
@@ -1266,13 +1300,14 @@ function addItemFromWorkOrder(item) {
             <input type="text" class="form-control" name="details[${itemCounter}][nama_part]" id="nama-part-${itemCounter}" value="${item.nama_part}" readonly>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][nama_merek]" id="nama-merek-${itemCounter}" value="${item.nama_merek}" readonly>
+            <input type="text" class="form-control" name="details[${itemCounter}][nama_satuan]" id="nama-satuan-${itemCounter}" value="${item.nama_satuan}" readonly>
+            <input type="hidden" name="details[${itemCounter}][satuan_id]" value="${item.satuan_id}" required>
         </td>
         <td>
             <input type="number" class="form-control" name="details[${itemCounter}][jumlah_permintaan]" value="${item.jumlah_permintaan}" min="1" required>
         </td>
         <td>
-            <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${item.keterangan || ''}">
+            <input type="text" class="form-control" name="details[${itemCounter}][keterangan]" value="${item.keterangan || ''}" placeholder="Keterangan (opsional)">
         </td>
         <td>
             <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${itemCounter})">
