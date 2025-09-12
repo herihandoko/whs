@@ -381,7 +381,7 @@
                             
                             @if($orderList->status == 'submitted')
                                 @can('edit_order_list')
-                                <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }})">
+                                <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }}, '{{ $orderList->nomor_ol }}')">
                                     <i data-feather="edit-3"></i> Edit
                                 </button>
                                 @endcan
@@ -435,30 +435,6 @@
     </div>
 </div>
 
-<!-- Revision Modal -->
-<div class="modal fade" id="revisionModal" tabindex="-1" aria-labelledby="revisionModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="revisionModalLabel">Request Revision</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="revisionForm" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-1">
-                        <label for="revision_reason" class="form-label">Alasan Revisi <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="revision_reason" name="revision_reason" rows="3" required placeholder="Masukkan alasan mengapa Order List ini perlu direvisi..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-warning">Request Revision</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 @endsection
 
 @push('js')
@@ -469,20 +445,32 @@ function showCancelModal(orderListId) {
     new bootstrap.Modal(document.getElementById('cancelModal')).show();
 }
 
-function showRevisionModal(orderListId) {
+function showRevisionModal(orderListId, olNumber) {
     // Check revision eligibility first
     fetch('{{ url("order-list") }}/' + orderListId + '/check-revision-eligibility')
         .then(response => response.json())
         .then(data => {
             if (data.can_revise) {
-                // Show revision modal
-                document.getElementById('revisionForm').action = '{{ url("order-list") }}/' + orderListId + '/request-revision';
-                document.getElementById('revision_reason').value = '';
-                new bootstrap.Modal(document.getElementById('revisionModal')).show();
-            } else {
-                // Show SweetAlert with error message
+                // Show confirmation dialog for editing
                 Swal.fire({
-                    title: 'Tidak Dapat Direvisi',
+                    title: 'Konfirmasi Edit',
+                    text: 'Anda yakin ingin edit OL Number ' + olNumber + '?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Ya, Edit!',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Redirect to revision form like PO does
+                        window.location.href = '{{ url("order-list") }}/' + orderListId + '/revision-form';
+                    }
+                });
+            } else {
+                // Show SweetAlert with error message for related PO/DO
+                Swal.fire({
+                    title: 'Tidak Dapat Diedit',
                     text: data.message,
                     icon: 'warning',
                     confirmButtonText: 'OK'
@@ -493,7 +481,7 @@ function showRevisionModal(orderListId) {
             console.error('Error:', error);
             Swal.fire({
                 title: 'Error',
-                text: 'Terjadi kesalahan saat mengecek kelayakan revisi.',
+                text: 'Terjadi kesalahan saat mengecek kelayakan edit.',
                 icon: 'error',
                 confirmButtonText: 'OK'
             });

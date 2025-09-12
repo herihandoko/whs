@@ -555,8 +555,8 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
 
-        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO])) {
-            return redirect()->route('order-list.show', $id)->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
+        if (!$orderList->canBeRevised()) {
+            return redirect()->route('order-list.show', $id)->with('error', 'Order List ini tidak dapat diedit.');
         }
 
         $spareparts = Sparepart::all(); // Now all spareparts are global
@@ -568,8 +568,17 @@ class OrderListController extends Controller
         $usedWOIds = DB::table('order_list_work_order')
             ->where('order_list_id', '!=', $orderList->id)
             ->pluck('permohonan_barang_id')->toArray();
+        
+        // Get current OL's work orders to include them in the list
+        $currentOLWorkOrderIds = DB::table('order_list_work_order')
+            ->where('order_list_id', $orderList->id)
+            ->pluck('permohonan_barang_id')->toArray();
+        
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->whereNotIn('id', $usedWOIds)
+            ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
+                $query->whereNotIn('id', $usedWOIds)
+                      ->orWhereIn('id', $currentOLWorkOrderIds);
+            })
             ->get();
 
         $details = $orderList->details->map(function($d) {
@@ -599,9 +608,9 @@ class OrderListController extends Controller
         $orderList = OrderList::findOrFail($id);
         \Log::info('Order List Update - Current status: ' . $orderList->status);
 
-        if (!in_array($orderList->status, [OrderList::STATUS_DRAFT, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO])) {
+        if (!$orderList->canBeRevised()) {
             \Log::warning('Order List Update - Invalid status for editing: ' . $orderList->status);
-            return back()->with('error', 'Order List yang sudah diproses tidak dapat diedit!');
+            return back()->with('error', 'Order List ini tidak dapat diedit.');
         }
 
         \Log::info('Order List Update - Starting validation...');
@@ -811,7 +820,7 @@ class OrderListController extends Controller
         if (!$orderList->canBeRevised()) {
             return response()->json([
                 'can_revise' => false,
-                'message' => 'Order List tidak dapat direvisi karena status tidak sesuai!'
+                'message' => 'Order List tidak dapat diedit karena status tidak sesuai!'
             ]);
         }
         
@@ -819,7 +828,7 @@ class OrderListController extends Controller
         $relatedData = $orderList->hasRelatedPOOrDO();
         
         if ($relatedData['has_any']) {
-            $message = 'Order List tidak dapat direvisi karena sudah dibuatkan ';
+            $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
             $relatedItems = [];
             
             if ($relatedData['has_po']) {
@@ -841,8 +850,45 @@ class OrderListController extends Controller
         
         return response()->json([
             'can_revise' => true,
-            'message' => 'Order List dapat direvisi.'
+            'message' => 'Order List dapat diedit.'
         ]);
+    }
+
+    /**
+     * Show revision form - redirect to edit like PO
+     */
+    public function showRevisionForm(string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+
+        if (!$orderList->canBeRevised()) {
+            return redirect()->back()
+                ->with('error', 'Order List ini tidak dapat diedit.');
+        }
+
+        // Check if OL has related PO or DO
+        $relatedData = $orderList->hasRelatedPOOrDO();
+        if ($relatedData['has_any']) {
+            $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
+            $relatedItems = [];
+            
+            if ($relatedData['has_po']) {
+                $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
+            }
+            
+            if ($relatedData['has_do']) {
+                $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
+            }
+            
+            $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
+            
+            return redirect()->back()
+                ->with('error', $message);
+        }
+
+        // Redirect to edit form like PO does
+        return redirect()->route('order-list.edit', $orderList)
+            ->with('info', 'Order List dapat diedit karena belum ada item yang diproses di PO atau DO.');
     }
 
     /**
@@ -859,7 +905,7 @@ public function requestRevision(Request $request, string $id)
         // Check if OL has related PO or DO
         $relatedData = $orderList->hasRelatedPOOrDO();
         if ($relatedData['has_any']) {
-            $message = 'Order List tidak dapat direvisi karena sudah dibuatkan ';
+            $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
             $relatedItems = [];
             
             if ($relatedData['has_po']) {
@@ -951,6 +997,7 @@ public function requestRevision(Request $request, string $id)
     public function getWorkOrdersByUnit(Request $request)
     {
         $unitCode = $request->unit_code;
+        $orderListId = $request->order_list_id; // For edit mode
 
         // If requesting items from specific work orders
         if ($request->get_items && $request->wo_ids) {
@@ -984,13 +1031,35 @@ public function requestRevision(Request $request, string $id)
         }
 
         // Filter WO yang sudah pernah dipakai di OL lain
-        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
-        $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->where('unit_code', $unitCode)
-            ->whereNotIn('id', $usedWOIds)
-            ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
-            ->with(['details'])
-            ->get();
+        if ($orderListId) {
+            // Edit mode: exclude WO used in other OLs, but include WO already connected to this OL
+            $usedWOIds = DB::table('order_list_work_order')
+                ->where('order_list_id', '!=', $orderListId)
+                ->pluck('permohonan_barang_id')->toArray();
+            
+            $currentOLWorkOrderIds = DB::table('order_list_work_order')
+                ->where('order_list_id', $orderListId)
+                ->pluck('permohonan_barang_id')->toArray();
+            
+            $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+                ->where('unit_code', $unitCode)
+                ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
+                    $query->whereNotIn('id', $usedWOIds)
+                          ->orWhereIn('id', $currentOLWorkOrderIds);
+                })
+                ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
+                ->with(['details'])
+                ->get();
+        } else {
+            // Create mode: exclude all WO used in any OL
+            $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
+            $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+                ->where('unit_code', $unitCode)
+                ->whereNotIn('id', $usedWOIds)
+                ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
+                ->with(['details'])
+                ->get();
+        }
 
         return response()->json($workOrders);
     }
@@ -1031,16 +1100,36 @@ public function requestRevision(Request $request, string $id)
     public function searchWorkOrders(Request $request)
     {
         $unitCode = $request->unit_code;
+        $orderListId = $request->order_list_id; // For edit mode
 
         if (!$unitCode) {
             return response()->json([]);
         }
 
         // Filter WO yang sudah pernah dipakai di OL lain
-        $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
-        $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->where('unit_code', $unitCode)
-            ->whereNotIn('id', $usedWOIds);
+        if ($orderListId) {
+            // Edit mode: exclude WO used in other OLs, but include WO already connected to this OL
+            $usedWOIds = DB::table('order_list_work_order')
+                ->where('order_list_id', '!=', $orderListId)
+                ->pluck('permohonan_barang_id')->toArray();
+            
+            $currentOLWorkOrderIds = DB::table('order_list_work_order')
+                ->where('order_list_id', $orderListId)
+                ->pluck('permohonan_barang_id')->toArray();
+            
+            $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+                ->where('unit_code', $unitCode)
+                ->where(function($q) use ($usedWOIds, $currentOLWorkOrderIds) {
+                    $q->whereNotIn('id', $usedWOIds)
+                      ->orWhereIn('id', $currentOLWorkOrderIds);
+                });
+        } else {
+            // Create mode: exclude all WO used in any OL
+            $usedWOIds = DB::table('order_list_work_order')->pluck('permohonan_barang_id')->toArray();
+            $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
+                ->where('unit_code', $unitCode)
+                ->whereNotIn('id', $usedWOIds);
+        }
 
         // Search by nomor_permohonan, keperluan, or status
         if ($request->filled('search')) {

@@ -184,7 +184,7 @@
                                                 </a>
                                             @endif
 
-                                            @if($workOrder->acknowledged_at == null && $workOrder->status != 'draft')
+                                            @if($workOrder->acknowledged_at == null && $workOrder->status != 'draft' && $workOrder->status != 'cancelled')
                                                 @can('acknowledge_work_order')
                                                     <a class="dropdown-item" href="#" onclick="confirmAcknowledge('{{ route('work-order.acknowledge', $workOrder->id) }}', '{{ $workOrder->nomor_permohonan }}')">
                                                         <i data-feather="check" class="me-50"></i>

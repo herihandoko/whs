@@ -241,7 +241,11 @@ class OrderList extends Model
     // Check if OL can be revised
     public function canBeRevised()
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return in_array($this->status, [
+            self::STATUS_DRAFT,
+            self::STATUS_SUBMITTED,
+            self::STATUS_REVISION
+        ]);
     }
 
     // Check if OL has related PO or DO that prevents revision

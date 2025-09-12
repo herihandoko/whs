@@ -126,7 +126,7 @@ class PurchaseInvoiceController extends Controller
     public function create()
     {
         // Get processed POs that can be invoiced (has remaining quantities)
-        $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_CLOSED])
+        $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED, PurchaseOrder::STATUS_CLOSED])
             ->where(function($query) {
                 $query->where('lokasi_id', Auth::user()->id_lokasi) // Same location
                       ->orWhere('delivery_location_id', Auth::user()->id_lokasi) // Cross-location
