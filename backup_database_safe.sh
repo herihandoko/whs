@@ -126,6 +126,10 @@ mysqldump \
     --set-charset \
     --databases "$DB_DATABASE" > "$BACKUP_FILE" 2>/dev/null
 
+# Fix collation in backup file to use compatible collation
+echo "🔧 Fixing collation compatibility..."
+sed -i '' 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' "$BACKUP_FILE"
+
 # Check if backup was successful
 if [ $? -eq 0 ]; then
     # Get file size
