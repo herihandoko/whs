@@ -384,7 +384,7 @@
                         <!-- Revision Information -->
                         <div class="alert alert-warning mb-3">
                             <h6><i class="fas fa-exclamation-triangle me-2"></i>Revisi Purchase Order</h6>
-                            <p class="mb-1">Ini adalah revisi ke-{{ $purchaseOrder->revision_number }} dari PO {{ $purchaseOrder->originalPO->nomor_po }}</p>
+                            <p class="mb-1">Ini adalah revisi ke-{{ $purchaseOrder->revisi_no }} dari PO {{ $purchaseOrder->originalPO ? $purchaseOrder->originalPO->nomor_po : 'Tidak diketahui' }}</p>
                             <p class="mb-1"><strong>Alasan Revisi:</strong> {{ $purchaseOrder->revision_reason }}</p>
                             <p class="mb-0"><strong>Catatan:</strong> Hanya field "Qty Ordered" dan "Unit Price" yang dapat diedit. Field lainnya readonly.</p>
                         </div>
