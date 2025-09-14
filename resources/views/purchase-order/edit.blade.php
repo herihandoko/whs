@@ -1164,7 +1164,7 @@ function addItemRow(detail = null, idx = null) {
         <td class="item-no">${itemCounter}</td>
         <td>
             <!-- Sparepart Dropdown (for non-OTHERS) -->
-            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]" ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
+            <select class="form-control sparepart-select" name="details[${idx}][sparepart_id]" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
                 <option value="">Pilih Sparepart</option>
                 ${spareparts.map(sp => `<option value="${sp.id}" ${detail.sparepart_id == sp.id ? 'selected' : ''}>${sp.nomor_part} - ${sp.nama_part}</option>`).join('')}
             </select>
@@ -1186,7 +1186,7 @@ function addItemRow(detail = null, idx = null) {
         </td>
         <td>
             <!-- Merek Dropdown (for non-OTHERS) -->
-            <select class="form-control merek-select" name="details[${idx}][merek_id]" ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
+            <select class="form-control merek-select" name="details[${idx}][merek_id]" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
                 <option value="">Pilih Merek</option>
                 ${merek.map(m => `<option value="${m.id}" data-kode="${m.kode_merek}" data-nama="${m.nama_merek}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek} - ${m.nama_merek}</option>`).join('')}
             </select>
@@ -1195,7 +1195,7 @@ function addItemRow(detail = null, idx = null) {
             <input type="text" class="form-control manual-merek-input" name="details[${idx}][nama_merek]" placeholder="Nama Merek" value="${detail.nama_merek || ''}" style="display: none;" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
         </td>
         <td>
-            <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required ${(isRevisionPO || detail.is_revision) ? 'disabled' : ''}>
+            <select class="form-control satuan-select" name="details[${idx}][satuan_id]" required ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
                 <option value="">Pilih Satuan</option>
                 ${satuan.map(s => `<option value="${s.id}" ${(detail.satuan_id == s.id || (detail.satuan_id == null && detail.nama_satuan && detail.nama_satuan.toUpperCase() == s.nama_satuan.toUpperCase())) ? 'selected' : ''}>${s.kode_satuan}</option>`).join('')}
             </select>
@@ -1240,6 +1240,22 @@ function addItemRow(detail = null, idx = null) {
             sparepartSelect.style.display = 'none';
             sparepartSelect.disabled = true;
             sparepartSelect.required = false;
+            // Add hidden input to preserve value when disabled
+            if (sparepartSelect.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = sparepartSelect.name;
+                hiddenInput.value = sparepartSelect.value;
+                sparepartSelect.parentNode.appendChild(hiddenInput);
+            }
+            // Add hidden input to preserve value when disabled
+            if (sparepartSelect.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = sparepartSelect.name;
+                hiddenInput.value = sparepartSelect.value;
+                sparepartSelect.parentNode.appendChild(hiddenInput);
+            }
         }
         
         // Keep merek dropdown visible
@@ -1265,6 +1281,14 @@ function addItemRow(detail = null, idx = null) {
         if (nonInventoryMerekInput) {
             nonInventoryMerekInput.disabled = true;
             nonInventoryMerekInput.required = false;
+            // Add hidden input to preserve value when disabled
+            if (nonInventoryMerekInput.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = nonInventoryMerekInput.name;
+                hiddenInput.value = nonInventoryMerekInput.value;
+                nonInventoryMerekInput.parentNode.appendChild(hiddenInput);
+            }
         }
     }
     
@@ -1353,6 +1377,14 @@ function addItemRow(detail = null, idx = null) {
             }
             sparepartSelect.disabled = true;
             sparepartSelect.required = false;
+            // Add hidden input to preserve value when disabled
+            if (sparepartSelect.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = sparepartSelect.name;
+                hiddenInput.value = sparepartSelect.value;
+                sparepartSelect.parentNode.appendChild(hiddenInput);
+            }
             $(sparepartSelect).val('').trigger('change');
         }
         
@@ -1379,6 +1411,14 @@ function addItemRow(detail = null, idx = null) {
         if (nonInventoryMerekInput) {
             nonInventoryMerekInput.disabled = true;
             nonInventoryMerekInput.required = false;
+            // Add hidden input to preserve value when disabled
+            if (nonInventoryMerekInput.value) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = nonInventoryMerekInput.name;
+                hiddenInput.value = nonInventoryMerekInput.value;
+                nonInventoryMerekInput.parentNode.appendChild(hiddenInput);
+            }
         }
     }
 }
@@ -1926,17 +1966,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Handle Order List selection
 function handleOrderListSelection(olId, isChecked) {
+    console.log('handleOrderListSelection called:', { olId, isChecked });
+    
     if (isChecked) {
         selectedOrderLists.push(olId);
         addOrderListHiddenInput(olId);
         
         // Load items from the newly selected Order List only
+        console.log('Loading items for Order List ID:', olId);
         loadOrderListItemsForSingleOL(olId);
     } else {
         selectedOrderLists = selectedOrderLists.filter(id => id !== olId);
         removeOrderListHiddenInput(olId);
         
         // Remove items from the deselected Order List
+        console.log('Removing items for Order List ID:', olId);
         removeOrderListItems(olId);
     }
 }
@@ -1962,24 +2006,38 @@ function removeOrderListHiddenInput(olId) {
 
 // Load items from a single Order List
 function loadOrderListItemsForSingleOL(olId) {
+    console.log('loadOrderListItemsForSingleOL called for OL ID:', olId);
+    
     // Show loading indicator
     const loadingDiv = document.createElement('div');
     loadingDiv.id = `loading-ol-items-${olId}`;
     loadingDiv.innerHTML = '<div class="alert alert-info">Loading items dari Order List...</div>';
     document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
     
+    console.log('Fetching from URL:', `/purchase-order/order-list/${olId}/items`);
+    
     fetch(`/purchase-order/order-list/${olId}/items`)
-        .then(response => response.json())
+        .then(response => {
+            console.log('API Response status:', response.status);
+            return response.json();
+        })
         .then(items => {
+            console.log('API Response items:', items);
             let totalItems = 0;
             items.forEach(item => {
-                // Check if this item already exists (either as ol-item or existing item)
+                console.log('Processing item:', item);
+                // Check if this item already exists from the same Order List
                 const existingOlItem = document.querySelector(`tr.ol-item[data-ol-id="${olId}"] .sparepart-select option[value="${item.sparepart_id}"]`);
-                const existingItem = document.querySelector(`tr.item-row:not(.ol-item) .sparepart-select option[value="${item.sparepart_id}"]`);
                 
-                if (!existingOlItem && !existingItem) {
+                console.log('Existing OL item check:', existingOlItem);
+                
+                // Only skip if the item already exists from the same Order List
+                if (!existingOlItem) {
+                    console.log('Adding item from Order List:', item);
                     addItemFromOrderList(item, olId);
                     totalItems++;
+                } else {
+                    console.log('Item already exists from this Order List, skipping:', item);
                 }
             });
             
@@ -3355,6 +3413,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     nonInventoryMerekSelect.style.display = 'none';
                     nonInventoryMerekSelect.disabled = true;
                     nonInventoryMerekSelect.required = false;
+                    // Add hidden input to preserve value when disabled
+                    if (nonInventoryMerekSelect.value) {
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = nonInventoryMerekSelect.name;
+                        hiddenInput.value = nonInventoryMerekSelect.value;
+                        nonInventoryMerekSelect.parentNode.appendChild(hiddenInput);
+                    }
                     nonInventoryMerekSelect.value = '';
                 }
                 
@@ -3363,12 +3429,28 @@ document.addEventListener('DOMContentLoaded', function() {
                     nonInventoryInputFields.querySelectorAll('input').forEach(input => {
                         input.disabled = true;
                         input.required = false;
+                        // Add hidden input to preserve value when disabled
+                        if (input.value) {
+                            const hiddenInput = document.createElement('input');
+                            hiddenInput.type = 'hidden';
+                            hiddenInput.name = input.name;
+                            hiddenInput.value = input.value;
+                            input.parentNode.appendChild(hiddenInput);
+                        }
                         input.value = '';
                     });
                 }
                 if (nonInventoryMerekInput) {
                     nonInventoryMerekInput.disabled = true;
                     nonInventoryMerekInput.required = false;
+                    // Add hidden input to preserve value when disabled
+                    if (nonInventoryMerekInput.value) {
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = nonInventoryMerekInput.name;
+                        hiddenInput.value = nonInventoryMerekInput.value;
+                        nonInventoryMerekInput.parentNode.appendChild(hiddenInput);
+                    }
                     nonInventoryMerekInput.value = '';
                 }
                 
