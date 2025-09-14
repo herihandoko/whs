@@ -17,6 +17,7 @@ class MasterSatuan extends Model
     protected $fillable = [
         'kode_satuan',
         'nama_satuan',
+        'deskripsi',
         'created_by',
         'updated_by',
         'deleted_by'
@@ -63,5 +64,13 @@ class MasterSatuan extends Model
     public function setNamaSatuanAttribute($value)
     {
         $this->attributes['nama_satuan'] = strtoupper($value);
+    }
+
+    /**
+     * Set the deskripsi attribute to be the same as nama_satuan.
+     */
+    public function setDeskripsiAttribute($value)
+    {
+        $this->attributes['deskripsi'] = strtoupper($value);
     }
 } 
