@@ -21,6 +21,9 @@
 
     <!-- BEGIN: Vendor CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/vendors.min.css') }}">
+    <!-- Select2 CSS -->
+    <link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+    <link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
@@ -61,6 +64,8 @@
 
     <!-- BEGIN: Vendor JS-->
     <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
+    <!-- Select2 JS -->
+    <script src="{{ asset("assets/offline/select2.min.js") }}"></script>
     <!-- BEGIN Vendor JS-->
 
     <!-- BEGIN: Page Vendor JS-->

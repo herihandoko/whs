@@ -53,7 +53,7 @@
     <link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
     
     <!-- Font Awesome CSS -->
-    <link rel="stylesheet" href="{{ asset("assets/offline/font-awesome.min.css") }}" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ asset("assets/offline/font-awesome.min.css") }}" integrity="sha512-iOc5iTkILmYB8c01bOT4yqsjUym6Rjno95zwplQPdXzI+JTwukB7iioq9wuIUAs6d1PJosMIV4o/6MB1+eX/fA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
         :root {
@@ -133,6 +133,121 @@
             console.log('Feather icons initialization completed');
           }
         }
+      });
+    </script>
+
+    <!-- Global AJAX Authentication Error Handler -->
+    <script>
+      $(document).ready(function() {
+        // Prevent accidental redirects to API endpoints
+        function isValidRedirectUrl(url) {
+          // List of valid redirect URLs (not API endpoints)
+          var validUrls = [
+            '/home',
+            '/dashboard',
+            '/',
+            '{{ route("home") }}',
+            '{{ route("login") }}'
+          ];
+          
+          // Check if URL is an API endpoint (contains /api/ or ends with common API patterns)
+          var apiPatterns = [
+            '/api/',
+            '/notifications/unread-count',
+            '/notifications/recent',
+            '/data',
+            '/count',
+            '/status'
+          ];
+          
+          // If it's an API endpoint, it's not a valid redirect
+          for (var i = 0; i < apiPatterns.length; i++) {
+            if (url.includes(apiPatterns[i])) {
+              return false;
+            }
+          }
+          
+          return true;
+        }
+        
+        // Override window.location.href to prevent redirects to API endpoints
+        var originalLocationHref = Object.getOwnPropertyDescriptor(window.location, 'href');
+        if (originalLocationHref && originalLocationHref.configurable) {
+          Object.defineProperty(window.location, 'href', {
+            set: function(url) {
+              if (isValidRedirectUrl(url)) {
+                originalLocationHref.set.call(this, url);
+              } else {
+                console.warn('Prevented redirect to API endpoint:', url);
+                // Redirect to home instead
+                originalLocationHref.set.call(this, '{{ route("home") }}');
+              }
+            },
+            get: originalLocationHref.get
+          });
+        }
+        
+        // Setup global AJAX error handler for authentication errors
+        $(document).ajaxError(function(event, xhr, settings, thrownError) {
+          // Handle 401 Unauthorized and 403 Forbidden responses
+          if (xhr.status === 401 || xhr.status === 403) {
+            try {
+              var response = JSON.parse(xhr.responseText);
+              
+              // If response contains redirect URL, validate it first
+              if (response.redirect && isValidRedirectUrl(response.redirect)) {
+                window.location.href = response.redirect;
+                return;
+              }
+              
+              // If response contains error message, show it
+              if (response.message) {
+                Swal.fire({
+                  title: 'Authentication Required',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonText: 'Login',
+                  allowOutsideClick: false,
+                  allowEscapeKey: false
+                }).then(function() {
+                  window.location.href = '{{ route("login") }}';
+                });
+                return;
+              }
+            } catch (e) {
+              // If JSON parsing fails, handle as regular error
+            }
+            
+            // Default behavior for 401/403 errors
+            Swal.fire({
+              title: 'Session Expired',
+              text: 'Your session has expired. Please login again.',
+              icon: 'warning',
+              confirmButtonText: 'Login',
+              allowOutsideClick: false,
+              allowEscapeKey: false
+            }).then(function() {
+              window.location.href = '{{ route("login") }}';
+            });
+          }
+        });
+        
+        // Setup global AJAX success handler to check for authentication issues
+        $(document).ajaxSuccess(function(event, xhr, settings) {
+          // Check if response contains authentication error indicators
+          if (xhr.responseText && xhr.responseText.includes('User is not logged in')) {
+            Swal.fire({
+              title: 'Authentication Required',
+              text: 'Please login to access this resource.',
+              icon: 'warning',
+              confirmButtonText: 'Login',
+              allowOutsideClick: false,
+              allowEscapeKey: false
+            }).then(function() {
+              window.location.href = '{{ route("login") }}';
+            });
+          }
+        });
       });
     </script>
 </body>
