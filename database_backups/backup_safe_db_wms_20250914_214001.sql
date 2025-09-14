@@ -52,7 +52,7 @@ CREATE TABLE `activity_log` (
   KEY `activity_log_log_name_index` (`log_name`),
   KEY `activity_log_lokasi_id_foreign` (`lokasi_id`),
   CONSTRAINT `activity_log_lokasi_id_foreign` FOREIGN KEY (`lokasi_id`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=71 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -61,7 +61,7 @@ CREATE TABLE `activity_log` (
 
 LOCK TABLES `activity_log` WRITE;
 /*!40000 ALTER TABLE `activity_log` DISABLE KEYS */;
-INSERT INTO `activity_log` (`id`, `lokasi_id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (1,NULL,'master_satuan','updated','App\\Models\\MasterSatuan','updated',14,'App\\Models\\User',1,'{\"old\": {\"updated_at\": \"2025-07-28T15:51:38.000000Z\", \"updated_by\": null}, \"attributes\": {\"updated_at\": \"2025-09-13T23:59:53.000000Z\", \"updated_by\": 1}}',NULL,'2025-09-13 23:59:53','2025-09-13 23:59:53'),(2,NULL,'master_satuan','updated','App\\Models\\MasterSatuan','updated',15,'App\\Models\\User',1,'{\"old\": {\"updated_at\": \"2025-07-28T15:51:38.000000Z\", \"updated_by\": null}, \"attributes\": {\"updated_at\": \"2025-09-13T23:59:58.000000Z\", \"updated_by\": 1}}',NULL,'2025-09-13 23:59:58','2025-09-13 23:59:58'),(3,NULL,'master_satuan','created','App\\Models\\MasterSatuan','created',16,'App\\Models\\User',1,'{\"attributes\": {\"id\": 16, \"deskripsi\": null, \"created_at\": \"2025-09-14T00:02:38.000000Z\", \"created_by\": 1, \"deleted_at\": null, \"deleted_by\": null, \"updated_at\": \"2025-09-14T00:02:38.000000Z\", \"updated_by\": null, \"kode_satuan\": \"TON\", \"nama_satuan\": \"TON\"}}',NULL,'2025-09-14 00:02:38','2025-09-14 00:02:38'),(4,NULL,'master_satuan','updated','App\\Models\\MasterSatuan','updated',16,'App\\Models\\User',1,'{\"old\": {\"updated_at\": \"2025-09-14T00:02:38.000000Z\", \"updated_by\": null}, \"attributes\": {\"updated_at\": \"2025-09-14T00:03:51.000000Z\", \"updated_by\": 1}}',NULL,'2025-09-14 00:03:51','2025-09-14 00:03:51'),(5,NULL,'master_satuan','updated','App\\Models\\MasterSatuan','updated',16,'App\\Models\\User',1,'{\"old\": {\"deskripsi\": null, \"updated_at\": \"2025-09-14T00:03:51.000000Z\"}, \"attributes\": {\"deskripsi\": \"TONX\", \"updated_at\": \"2025-09-14T00:05:15.000000Z\"}}',NULL,'2025-09-14 00:05:15','2025-09-14 00:05:15'),(6,NULL,'master_satuan','updated','App\\Models\\MasterSatuan','updated',16,'App\\Models\\User',1,'{\"old\": {\"deskripsi\": \"TONX\", \"updated_at\": \"2025-09-14T00:05:15.000000Z\"}, \"attributes\": {\"deskripsi\": \"TON\", \"updated_at\": \"2025-09-14T00:05:24.000000Z\"}}',NULL,'2025-09-14 00:05:24','2025-09-14 00:05:24'),(7,NULL,'master_satuan','created','App\\Models\\MasterSatuan','created',17,'App\\Models\\User',1,'{\"attributes\": {\"id\": 17, \"deskripsi\": \"GRAM\", \"created_at\": \"2025-09-14T00:05:36.000000Z\", \"created_by\": 1, \"deleted_at\": null, \"deleted_by\": null, \"updated_at\": \"2025-09-14T00:05:36.000000Z\", \"updated_by\": null, \"kode_satuan\": \"G\", \"nama_satuan\": \"G\"}}',NULL,'2025-09-14 00:05:36','2025-09-14 00:05:36'),(8,NULL,'default','created','App\\Models\\PermohonanBarang','created',1,'App\\Models\\User',27,'{\"attributes\": {\"closed_at\": null, \"closed_by\": null, \"keperluan\": \"Test Keperluan\", \"unit_code\": \"EXCA-001\", \"approved_at\": null, \"approved_by\": null, \"requested_at\": \"2025-09-14T00:08:51.000000Z\", \"requested_by\": \"Sari Dewi\", \"acknowledged_at\": null, \"acknowledged_by\": null, \"tanggal_periode\": \"2025-09-13T17:00:00.000000Z\", \"nomor_permohonan\": \"0001/WO-CAB/25\"}}',NULL,'2025-09-14 00:08:51','2025-09-14 00:08:51'),(9,NULL,'default','created','App\\Models\\PermohonanBarangDetail','created',1,'App\\Models\\User',27,'{\"attributes\": {\"no_item\": 2, \"nama_part\": \"OIL FILTER\", \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-001\", \"sisa_barang\": 0, \"sparepart_id\": 53, \"permohonan_id\": 1, \"jumlah_permintaan\": 10}}',NULL,'2025-09-14 00:08:51','2025-09-14 00:08:51'),(10,NULL,'default','created','App\\Models\\PermohonanBarangDetail','created',2,'App\\Models\\User',27,'{\"attributes\": {\"no_item\": 3, \"nama_part\": \"AIR FILTER\", \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-002\", \"sisa_barang\": 0, \"sparepart_id\": 54, \"permohonan_id\": 1, \"jumlah_permintaan\": 10}}',NULL,'2025-09-14 00:08:51','2025-09-14 00:08:51'),(11,NULL,'default','updated','App\\Models\\PermohonanBarang','updated',1,'App\\Models\\User',27,'{\"old\": {\"acknowledged_at\": null, \"acknowledged_by\": null}, \"attributes\": {\"acknowledged_at\": \"2025-09-14T00:09:04.000000Z\", \"acknowledged_by\": \"Sari Dewi\"}}',NULL,'2025-09-14 00:09:04','2025-09-14 00:09:04'),(12,NULL,'default','updated','App\\Models\\PermohonanBarang','updated',1,'App\\Models\\User',27,'{\"old\": {\"approved_at\": null, \"approved_by\": null}, \"attributes\": {\"approved_at\": \"2025-09-14T00:09:08.000000Z\", \"approved_by\": \"Sari Dewi\"}}',NULL,'2025-09-14 00:09:08','2025-09-14 00:09:08'),(13,NULL,'default','created','App\\Models\\OrderList','created',1,'App\\Models\\User',27,'{\"attributes\": {\"status\": \"submitted\", \"category\": \"urgent\", \"nomor_ol\": \"0001/OL-CAB/25\", \"unit_code\": \"EXCA-001\", \"unit_name\": \"EXCAVATOR KOMATSU PC200\", \"keterangan\": null, \"masa_aktif\": \"2025-10-03T17:00:00.000000Z\", \"tanggal_ol\": \"2025-09-13T17:00:00.000000Z\", \"requested_by\": null, \"serial_number\": \"SN001-KOM-PC200\", \"acknowledged_by\": null, \"cancelled_reason\": null}}',NULL,'2025-09-14 00:09:41','2025-09-14 00:09:41'),(14,NULL,'default','created','App\\Models\\OrderListDetail','created',1,'App\\Models\\User',27,'{\"attributes\": {\"qty_po\": 0, \"nama_part\": \"OIL FILTER\", \"satuan_id\": 11, \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-001\", \"sparepart_id\": 53, \"order_list_id\": 1, \"jumlah_permintaan\": 10}}',NULL,'2025-09-14 00:09:41','2025-09-14 00:09:41'),(15,NULL,'default','created','App\\Models\\OrderListDetail','created',2,'App\\Models\\User',27,'{\"attributes\": {\"qty_po\": 0, \"nama_part\": \"AIR FILTER\", \"satuan_id\": 11, \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-002\", \"sparepart_id\": 54, \"order_list_id\": 1, \"jumlah_permintaan\": 10}}',NULL,'2025-09-14 00:09:41','2025-09-14 00:09:41'),(16,NULL,'default','created','App\\Models\\PermohonanBarang','created',2,'App\\Models\\User',27,'{\"attributes\": {\"closed_at\": null, \"closed_by\": null, \"keperluan\": \"Permintaan barang untuk unit EXCAVATOR KOMATSU PC300 (EXCA-002)\", \"unit_code\": \"EXCA-002\", \"approved_at\": null, \"approved_by\": null, \"requested_at\": \"2025-09-14T00:16:11.000000Z\", \"requested_by\": \"Sari Dewi\", \"acknowledged_at\": null, \"acknowledged_by\": null, \"tanggal_periode\": \"2025-09-13T17:00:00.000000Z\", \"nomor_permohonan\": \"0002/WO-CAB/25\"}}',NULL,'2025-09-14 00:16:11','2025-09-14 00:16:11'),(17,NULL,'default','created','App\\Models\\PermohonanBarangDetail','created',3,'App\\Models\\User',27,'{\"attributes\": {\"no_item\": 2, \"nama_part\": \"FUEL FILTER\", \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-003\", \"sisa_barang\": 0, \"sparepart_id\": 55, \"permohonan_id\": 2, \"jumlah_permintaan\": 50}}',NULL,'2025-09-14 00:16:11','2025-09-14 00:16:11'),(18,NULL,'default','created','App\\Models\\PermohonanBarangDetail','created',4,'App\\Models\\User',27,'{\"attributes\": {\"no_item\": 3, \"nama_part\": \"HYDRAULIC OIL\", \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-004\", \"sisa_barang\": 0, \"sparepart_id\": 56, \"permohonan_id\": 2, \"jumlah_permintaan\": 25}}',NULL,'2025-09-14 00:16:11','2025-09-14 00:16:11'),(19,NULL,'default','updated','App\\Models\\PermohonanBarang','updated',2,'App\\Models\\User',27,'{\"old\": {\"acknowledged_at\": null, \"acknowledged_by\": null}, \"attributes\": {\"acknowledged_at\": \"2025-09-14T00:16:18.000000Z\", \"acknowledged_by\": \"Sari Dewi\"}}',NULL,'2025-09-14 00:16:18','2025-09-14 00:16:18'),(20,NULL,'default','updated','App\\Models\\PermohonanBarang','updated',2,'App\\Models\\User',27,'{\"old\": {\"approved_at\": null, \"approved_by\": null}, \"attributes\": {\"approved_at\": \"2025-09-14T00:16:22.000000Z\", \"approved_by\": \"Sari Dewi\"}}',NULL,'2025-09-14 00:16:22','2025-09-14 00:16:22'),(21,NULL,'default','created','App\\Models\\OrderList','created',2,'App\\Models\\User',27,'{\"attributes\": {\"status\": \"submitted\", \"category\": \"normal\", \"nomor_ol\": \"0002/OL-CAB/25\", \"unit_code\": \"EXCA-002\", \"unit_name\": \"EXCAVATOR KOMATSU PC300\", \"keterangan\": null, \"masa_aktif\": \"2025-10-03T17:00:00.000000Z\", \"tanggal_ol\": \"2025-09-13T17:00:00.000000Z\", \"requested_by\": null, \"serial_number\": \"SN002-KOM-PC300\", \"acknowledged_by\": null, \"cancelled_reason\": null}}',NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10'),(22,NULL,'default','created','App\\Models\\OrderListDetail','created',3,'App\\Models\\User',27,'{\"attributes\": {\"qty_po\": 0, \"nama_part\": \"FUEL FILTER\", \"satuan_id\": 11, \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-003\", \"sparepart_id\": 55, \"order_list_id\": 2, \"jumlah_permintaan\": 50}}',NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10'),(23,NULL,'default','created','App\\Models\\OrderListDetail','created',4,'App\\Models\\User',27,'{\"attributes\": {\"qty_po\": 0, \"nama_part\": \"HYDRAULIC OIL\", \"satuan_id\": 11, \"keterangan\": null, \"nama_merek\": \"-\", \"nomor_part\": \"SPR-004\", \"sparepart_id\": 56, \"order_list_id\": 2, \"jumlah_permintaan\": 25}}',NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10'),(24,NULL,'default','created','App\\Models\\PurchaseOrder','created',1,'App\\Models\\User',24,'{\"attributes\": {\"status\": \"submitted\", \"currency\": \"IDR\", \"nomor_po\": \"0001/PO-HO/25\", \"priority\": \"urgent\", \"keterangan\": null, \"tanggal_po\": \"2025-09-13T17:00:00.000000Z\", \"supplier_id\": 9, \"total_amount\": \"0.00\", \"supplier_name\": \"PT. SUPPLIER UTAMA\", \"tanggal_dibutuhkan\": \"2025-09-20T17:00:00.000000Z\"}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(25,NULL,'default','created','App\\Models\\PurchaseOrderDetail','created',1,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"OIL FILTER\", \"keterangan\": null, \"kode_merek\": \"CAT\", \"nama_merek\": \"CATERPILLAR\", \"nomor_part\": \"SPR-001\", \"unit_price\": \"100000.00\", \"kode_satuan\": \"PCS\", \"nama_satuan\": \"PCS\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"sparepart_id\": 53, \"qty_requested\": 10, \"purchase_order_id\": 1}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(26,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"total_amount\": \"0.00\"}, \"attributes\": {\"total_amount\": \"1000000.00\"}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(27,NULL,'default','created','App\\Models\\PurchaseOrderDetail','created',2,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"AIR FILTER\", \"keterangan\": null, \"kode_merek\": \"CAT\", \"nama_merek\": \"CATERPILLAR\", \"nomor_part\": \"SPR-002\", \"unit_price\": \"100000.00\", \"kode_satuan\": \"PCS\", \"nama_satuan\": \"PCS\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"sparepart_id\": 54, \"qty_requested\": 10, \"purchase_order_id\": 1}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(28,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"total_amount\": \"1000000.00\"}, \"attributes\": {\"total_amount\": \"2000000.00\"}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(29,NULL,'default','updated','App\\Models\\OrderListDetail','updated',1,'App\\Models\\User',24,'{\"old\": {\"qty_po\": 0}, \"attributes\": {\"qty_po\": 10}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(30,NULL,'default','created','App\\Models\\OrderListPo','created',1,'App\\Models\\User',24,'{\"attributes\": {\"qty_po\": 10, \"nomor_po\": \"0001/PO-HO/25\", \"order_list_id\": 1, \"supplier_name\": \"PT. SUPPLIER UTAMA\", \"order_list_detail_id\": 1}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(31,NULL,'default','updated','App\\Models\\OrderListDetail','updated',2,'App\\Models\\User',24,'{\"old\": {\"qty_po\": 0}, \"attributes\": {\"qty_po\": 10}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(32,NULL,'default','created','App\\Models\\OrderListPo','created',2,'App\\Models\\User',24,'{\"attributes\": {\"qty_po\": 10, \"nomor_po\": \"0001/PO-HO/25\", \"order_list_id\": 1, \"supplier_name\": \"PT. SUPPLIER UTAMA\", \"order_list_detail_id\": 2}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(33,NULL,'default','created','App\\Models\\PurchaseOrderBiayaTambahan','created',1,'App\\Models\\User',24,'{\"attributes\": {\"nominal\": 250000, \"keterangan\": null, \"nama_biaya\": \"ONGKOS KIRIM\", \"purchase_order_id\": 1, \"master_biaya_tambahan_id\": 8}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(34,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"total_amount\": null}, \"attributes\": {\"total_amount\": \"2000000.00\"}}',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(35,NULL,'default','Purchase Order created','App\\Models\\PurchaseOrder',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55'),(36,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"status\": \"submitted\"}, \"attributes\": {\"status\": \"acknowledged\"}}',NULL,'2025-09-14 00:20:05','2025-09-14 00:20:05'),(37,NULL,'default','Purchase Order acknowledged','App\\Models\\PurchaseOrder',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:20:05','2025-09-14 00:20:05'),(38,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"status\": \"acknowledged\"}, \"attributes\": {\"status\": \"approved\"}}',NULL,'2025-09-14 00:20:10','2025-09-14 00:20:10'),(39,NULL,'default','Purchase Order approved','App\\Models\\PurchaseOrder',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:20:10','2025-09-14 00:20:10'),(40,NULL,'default','updated','App\\Models\\PurchaseOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"status\": \"approved\"}, \"attributes\": {\"status\": \"processed\"}}',NULL,'2025-09-14 00:20:15','2025-09-14 00:20:15'),(41,NULL,'default','Purchase Order processed','App\\Models\\PurchaseOrder',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:20:15','2025-09-14 00:20:15'),(42,NULL,'default','created','App\\Models\\GoodsReceipt','created',1,'App\\Models\\User',24,'{\"attributes\": {\"status\": \"submitted\", \"remarks\": null, \"nomor_gr\": \"0001/GR-HO/25\", \"priority\": \"urgent\", \"keterangan\": null, \"tanggal_gr\": \"2025-09-13T17:00:00.000000Z\", \"supplier_id\": 9, \"total_amount\": \"0.00\", \"supplier_name\": \"PT. SUPPLIER UTAMA\", \"delivery_order_id\": null, \"purchase_order_id\": 1, \"tanggal_penerimaan\": \"2025-09-13T17:00:00.000000Z\"}}',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(43,NULL,'default','created','App\\Models\\GoodsReceiptDetail','created',1,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"OIL FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-001\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 10, \"sparepart_id\": 53, \"qty_delivered\": 0, \"goods_receipt_id\": 1}}',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(44,NULL,'default','created','App\\Models\\GoodsReceiptDetail','created',2,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"AIR FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-002\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 10, \"sparepart_id\": 54, \"qty_delivered\": 0, \"goods_receipt_id\": 1}}',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(45,NULL,'default','updated','App\\Models\\GoodsReceipt','updated',1,'App\\Models\\User',24,'{\"old\": {\"total_amount\": \"0.00\"}, \"attributes\": {\"total_amount\": \"2000000.00\"}}',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(46,NULL,'default','updated','App\\Models\\Inventory','updated',183,'App\\Models\\User',24,'{\"old\": {\"quantity\": 0}, \"attributes\": {\"quantity\": 10}}',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(47,NULL,'default','Added 10 stock to inventory: Barang masuk dari GR: 0001/GR-HO/25','App\\Models\\Inventory',NULL,183,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34'),(48,NULL,'default','updated','App\\Models\\Inventory','updated',184,'App\\Models\\User',24,'{\"old\": {\"quantity\": 0}, \"attributes\": {\"quantity\": 10}}',NULL,'2025-09-14 00:21:35','2025-09-14 00:21:35'),(49,NULL,'default','Added 10 stock to inventory: Barang masuk dari GR: 0001/GR-HO/25','App\\Models\\Inventory',NULL,184,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:21:35','2025-09-14 00:21:35'),(50,NULL,'default','Goods Receipt submitted and inventory updated','App\\Models\\GoodsReceipt',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:21:35','2025-09-14 00:21:35'),(51,NULL,'default','Goods Receipt created','App\\Models\\GoodsReceipt',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:21:35','2025-09-14 00:21:35'),(52,NULL,'default','created','App\\Models\\DeliveryOrder','created',1,'App\\Models\\User',24,'{\"attributes\": {\"status\": \"delivered\", \"currency\": \"IDR\", \"nomor_do\": \"0001/DO-HO/25\", \"priority\": \"urgent\", \"keterangan\": null, \"tanggal_do\": \"2025-09-13T17:00:00.000000Z\", \"supplier_id\": 9, \"total_amount\": \"0.00\", \"supplier_name\": \"PT. SUPPLIER UTAMA\", \"purchase_order_id\": 1, \"tanggal_estimasi_tiba\": null}}',NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14'),(53,NULL,'default','created','App\\Models\\DeliveryOrderDetail','created',1,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"OIL FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-001\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 0, \"sparepart_id\": 53, \"qty_delivered\": 10, \"delivery_order_id\": 1}}',NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14'),(54,NULL,'default','created','App\\Models\\DeliveryOrderDetail','created',2,'App\\Models\\User',24,'{\"attributes\": {\"nama_part\": \"AIR FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-002\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 0, \"sparepart_id\": 54, \"qty_delivered\": 10, \"delivery_order_id\": 1}}',NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14'),(55,NULL,'default','updated','App\\Models\\DeliveryOrder','updated',1,'App\\Models\\User',24,'{\"old\": {\"total_amount\": null}, \"attributes\": {\"total_amount\": \"2000000.00\"}}',NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14'),(56,NULL,'default','Delivery Order created','App\\Models\\DeliveryOrder',NULL,1,'App\\Models\\User',24,'[]',NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14'),(57,NULL,'default','created','App\\Models\\GoodsReceipt','created',2,'App\\Models\\User',27,'{\"attributes\": {\"status\": \"submitted\", \"remarks\": null, \"nomor_gr\": \"0001/GR-CAB/25\", \"priority\": \"urgent\", \"keterangan\": null, \"tanggal_gr\": \"2025-09-13T17:00:00.000000Z\", \"supplier_id\": null, \"total_amount\": \"0.00\", \"supplier_name\": null, \"delivery_order_id\": 1, \"purchase_order_id\": null, \"tanggal_penerimaan\": \"2025-09-13T17:00:00.000000Z\"}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(58,NULL,'default','created','App\\Models\\GoodsReceiptDetail','created',3,'App\\Models\\User',27,'{\"attributes\": {\"nama_part\": \"OIL FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-001\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 10, \"sparepart_id\": 53, \"qty_delivered\": 10, \"goods_receipt_id\": 2}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(59,NULL,'default','created','App\\Models\\GoodsReceiptDetail','created',4,'App\\Models\\User',27,'{\"attributes\": {\"nama_part\": \"AIR FILTER\", \"keterangan\": null, \"nomor_part\": \"SPR-002\", \"unit_price\": \"100000.00\", \"qty_ordered\": 10, \"total_price\": \"1000000.00\", \"qty_received\": 10, \"sparepart_id\": 54, \"qty_delivered\": 10, \"goods_receipt_id\": 2}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(60,NULL,'default','updated','App\\Models\\GoodsReceipt','updated',2,'App\\Models\\User',27,'{\"old\": {\"total_amount\": \"0.00\"}, \"attributes\": {\"total_amount\": \"2000000.00\"}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(61,NULL,'default','updated','App\\Models\\Inventory','updated',198,'App\\Models\\User',27,'{\"old\": {\"quantity\": 0}, \"attributes\": {\"quantity\": 10}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(62,NULL,'default','Added 10 stock to inventory: Barang masuk dari GR: 0001/GR-CAB/25','App\\Models\\Inventory',NULL,198,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(63,NULL,'default','updated','App\\Models\\Inventory','updated',183,'App\\Models\\User',27,'{\"old\": {\"quantity\": 10}, \"attributes\": {\"quantity\": 0}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(64,NULL,'default','Reduced 10 stock from inventory: Barang keluar untuk GR: 0001/GR-CAB/25','App\\Models\\Inventory',NULL,183,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(65,NULL,'default','updated','App\\Models\\Inventory','updated',199,'App\\Models\\User',27,'{\"old\": {\"quantity\": 0}, \"attributes\": {\"quantity\": 10}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(66,NULL,'default','Added 10 stock to inventory: Barang masuk dari GR: 0001/GR-CAB/25','App\\Models\\Inventory',NULL,199,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(67,NULL,'default','updated','App\\Models\\Inventory','updated',184,'App\\Models\\User',27,'{\"old\": {\"quantity\": 10}, \"attributes\": {\"quantity\": 0}}',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(68,NULL,'default','Reduced 10 stock from inventory: Barang keluar untuk GR: 0001/GR-CAB/25','App\\Models\\Inventory',NULL,184,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(69,NULL,'default','Goods Receipt submitted and inventory updated','App\\Models\\GoodsReceipt',NULL,2,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23'),(70,NULL,'default','Goods Receipt created','App\\Models\\GoodsReceipt',NULL,2,'App\\Models\\User',27,'[]',NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23');
+INSERT INTO `activity_log` (`id`, `lokasi_id`, `log_name`, `description`, `subject_type`, `event`, `subject_id`, `causer_type`, `causer_id`, `properties`, `batch_uuid`, `created_at`, `updated_at`) VALUES (1,NULL,'master_satuan','created','App\\Models\\MasterSatuan','created',18,'App\\Models\\User',1,'{\"attributes\": {\"id\": 18, \"deskripsi\": \"XXXXX\", \"created_at\": \"2025-09-14T14:38:07.000000Z\", \"created_by\": 1, \"deleted_at\": null, \"deleted_by\": null, \"updated_at\": \"2025-09-14T14:38:07.000000Z\", \"updated_by\": null, \"kode_satuan\": \"X\", \"nama_satuan\": \"X\"}}',NULL,'2025-09-14 14:38:07','2025-09-14 14:38:07');
 /*!40000 ALTER TABLE `activity_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -173,7 +173,7 @@ CREATE TABLE `delivery_order_details` (
   CONSTRAINT `delivery_order_details_satuan_id_foreign` FOREIGN KEY (`satuan_id`) REFERENCES `master_satuan` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `delivery_order_details_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `delivery_order_details_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -182,7 +182,6 @@ CREATE TABLE `delivery_order_details` (
 
 LOCK TABLES `delivery_order_details` WRITE;
 /*!40000 ALTER TABLE `delivery_order_details` DISABLE KEYS */;
-INSERT INTO `delivery_order_details` (`id`, `delivery_order_id`, `order_list_detail_id`, `purchase_order_detail_id`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `satuan_id`, `qty_ordered`, `qty_delivered`, `qty_received`, `unit_price`, `total_price`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,NULL,1,53,'SPR-001','OIL FILTER','CATERPILLAR',11,10,10,0,100000.00,1000000.00,NULL,24,NULL,NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14',NULL),(2,1,NULL,2,54,'SPR-002','AIR FILTER','CATERPILLAR',11,10,10,0,100000.00,1000000.00,NULL,24,NULL,NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14',NULL);
 /*!40000 ALTER TABLE `delivery_order_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -210,8 +209,8 @@ CREATE TABLE `delivery_orders` (
   `priority` enum('low','normal','high','urgent') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'normal',
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `remarks` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `jalur_pengiriman` enum('darat','laut','udara') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `jasa_pengiriman` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `jalur_pengiriman` enum('darat','laut','udara') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `jasa_pengiriman` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `rejection_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `total_amount` decimal(15,2) DEFAULT '0.00',
   `currency` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'IDR',
@@ -264,7 +263,7 @@ CREATE TABLE `delivery_orders` (
   CONSTRAINT `delivery_orders_sending_lokasi_id_foreign` FOREIGN KEY (`sending_lokasi_id`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL,
   CONSTRAINT `delivery_orders_supplier_id_foreign` FOREIGN KEY (`supplier_id`) REFERENCES `master_supplier` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `delivery_orders_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -273,7 +272,6 @@ CREATE TABLE `delivery_orders` (
 
 LOCK TABLES `delivery_orders` WRITE;
 /*!40000 ALTER TABLE `delivery_orders` DISABLE KEYS */;
-INSERT INTO `delivery_orders` (`id`, `nomor_do`, `order_list_id`, `purchase_order_id`, `supplier_id`, `supplier_name`, `supplier_address`, `supplier_phone`, `supplier_email`, `tanggal_do`, `tanggal_estimasi_tiba`, `tanggal_aktual_tiba`, `status`, `priority`, `keterangan`, `remarks`, `jalur_pengiriman`, `jasa_pengiriman`, `rejection_reason`, `total_amount`, `currency`, `lokasi_id`, `sending_lokasi_id`, `receiving_lokasi_id`, `created_by`, `updated_by`, `deleted_by`, `approved_by`, `approved_at`, `acknowledged_by`, `acknowledged_at`, `rejected_by`, `rejected_at`, `delivered_by`, `delivered_at`, `received_by`, `received_at`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'0001/DO-HO/25',1,1,9,'PT. SUPPLIER UTAMA','Jl. Industri Raya No. 123, Jakarta Utara','021-555-0101','info@supplierutama.com','2025-09-14',NULL,NULL,'delivered','urgent',NULL,NULL,'darat','JNE',NULL,2000000.00,'IDR',18,18,19,24,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,24,'2025-09-14 00:22:14',NULL,NULL,'2025-09-14 00:22:14','2025-09-14 00:22:14',NULL);
 /*!40000 ALTER TABLE `delivery_orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -352,7 +350,7 @@ CREATE TABLE `goods_receipt_details` (
   CONSTRAINT `goods_receipt_details_satuan_id_foreign` FOREIGN KEY (`satuan_id`) REFERENCES `master_satuan` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `goods_receipt_details_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `goods_receipt_details_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -361,7 +359,6 @@ CREATE TABLE `goods_receipt_details` (
 
 LOCK TABLES `goods_receipt_details` WRITE;
 /*!40000 ALTER TABLE `goods_receipt_details` DISABLE KEYS */;
-INSERT INTO `goods_receipt_details` (`id`, `goods_receipt_id`, `delivery_order_detail_id`, `purchase_order_detail_id`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `satuan_id`, `qty_ordered`, `qty_delivered`, `qty_received`, `unit_price`, `total_price`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,NULL,1,53,'SPR-001','OIL FILTER','CATERPILLAR',11,10,0,10,100000.00,1000000.00,NULL,24,NULL,NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34',NULL),(2,1,NULL,2,54,'SPR-002','AIR FILTER','CATERPILLAR',11,10,0,10,100000.00,1000000.00,NULL,24,NULL,NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34',NULL),(3,2,1,NULL,53,'SPR-001','OIL FILTER','CATERPILLAR',11,10,10,10,100000.00,1000000.00,NULL,27,NULL,NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23',NULL),(4,2,2,NULL,54,'SPR-002','AIR FILTER','CATERPILLAR',11,10,10,10,100000.00,1000000.00,NULL,27,NULL,NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23',NULL);
 /*!40000 ALTER TABLE `goods_receipt_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -378,13 +375,13 @@ CREATE TABLE `goods_receipts` (
   `delivery_order_id` bigint unsigned DEFAULT NULL,
   `purchase_order_id` bigint unsigned DEFAULT NULL,
   `supplier_id` bigint unsigned DEFAULT NULL,
-  `supplier_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `supplier_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `supplier_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `supplier_phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `supplier_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `tanggal_gr` date NOT NULL,
   `tanggal_penerimaan` date NOT NULL,
-  `status` enum('draft','submitted') COLLATE utf8mb4_unicode_ci DEFAULT 'draft',
+  `status` enum('draft','submitted') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'draft',
   `priority` enum('low','normal','high','urgent') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'normal',
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `remarks` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
@@ -422,7 +419,7 @@ CREATE TABLE `goods_receipts` (
   CONSTRAINT `goods_receipts_sending_lokasi_id_foreign` FOREIGN KEY (`sending_lokasi_id`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL,
   CONSTRAINT `goods_receipts_supplier_id_foreign` FOREIGN KEY (`supplier_id`) REFERENCES `master_supplier` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `goods_receipts_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -431,7 +428,6 @@ CREATE TABLE `goods_receipts` (
 
 LOCK TABLES `goods_receipts` WRITE;
 /*!40000 ALTER TABLE `goods_receipts` DISABLE KEYS */;
-INSERT INTO `goods_receipts` (`id`, `nomor_gr`, `delivery_order_id`, `purchase_order_id`, `supplier_id`, `supplier_name`, `supplier_address`, `supplier_phone`, `supplier_email`, `tanggal_gr`, `tanggal_penerimaan`, `status`, `priority`, `keterangan`, `remarks`, `total_amount`, `currency`, `lokasi_id`, `sending_lokasi_id`, `receiving_lokasi_id`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'0001/GR-HO/25',NULL,1,9,'PT. SUPPLIER UTAMA','Jl. Industri Raya No. 123, Jakarta Utara','021-555-0101','info@supplierutama.com','2025-09-14','2025-09-14','submitted','urgent',NULL,NULL,2000000.00,'IDR',18,18,18,24,NULL,NULL,'2025-09-14 00:21:34','2025-09-14 00:21:34',NULL),(2,'0001/GR-CAB/25',1,NULL,NULL,NULL,NULL,NULL,NULL,'2025-09-14','2025-09-14','submitted','urgent',NULL,NULL,2000000.00,'IDR',19,18,19,27,NULL,NULL,'2025-09-14 00:24:23','2025-09-14 00:24:23',NULL);
 /*!40000 ALTER TABLE `goods_receipts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -571,7 +567,7 @@ CREATE TABLE `inquiry_supplier_feedbacks` (
   `price` decimal(15,2) DEFAULT NULL,
   `stock` int DEFAULT NULL,
   `weight` decimal(10,2) DEFAULT NULL,
-  `satuan` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `satuan` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `location` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -675,7 +671,7 @@ CREATE TABLE `inventory` (
 
 LOCK TABLES `inventory` WRITE;
 /*!40000 ALTER TABLE `inventory` DISABLE KEYS */;
-INSERT INTO `inventory` (`id`, `sparepart_id`, `lokasi_id`, `quantity`, `min_stock`, `max_stock`, `unit`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (183,53,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 00:24:23',NULL),(184,54,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 00:24:23',NULL),(185,55,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,24,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(186,56,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(187,57,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,1,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(188,58,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(189,59,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,24,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(190,60,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(191,61,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(192,62,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(198,53,19,10,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 00:24:23',NULL),(199,54,19,10,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 00:24:23',NULL),(200,55,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(201,56,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(202,57,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(203,58,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(204,59,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(205,60,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(206,61,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(207,62,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-12 22:52:03',NULL),(208,75,18,0,5,20,'PIECES','Auto created from GR: 0002/GR-HO/08/25',24,NULL,NULL,'2025-08-18 12:42:04','2025-09-12 22:52:03',NULL),(209,76,18,0,5,20,'PIECES','Auto created from GR: 0002/GR-HO/08/25',24,NULL,NULL,'2025-08-18 12:42:04','2025-09-12 22:52:03',NULL),(210,53,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(211,54,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(212,55,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(213,56,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(214,57,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(215,58,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(216,59,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(217,60,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(218,61,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(219,62,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(220,75,20,0,5,20,'PIECES','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL),(221,76,20,0,5,20,'PIECES','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-12 22:52:03',NULL);
+INSERT INTO `inventory` (`id`, `sparepart_id`, `lokasi_id`, `quantity`, `min_stock`, `max_stock`, `unit`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (183,53,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(184,54,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(185,55,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,24,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(186,56,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(187,57,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,1,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(188,58,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(189,59,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,24,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(190,60,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(191,61,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(192,62,18,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(198,53,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(199,54,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(200,55,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(201,56,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(202,57,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(203,58,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(204,59,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,27,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(205,60,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(206,61,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(207,62,19,0,5,20,'PCS','Initial inventory record for global sparepart',1,NULL,NULL,'2025-07-28 17:42:30','2025-09-14 14:37:08',NULL),(208,75,18,0,5,20,'PIECES','Auto created from GR: 0002/GR-HO/08/25',24,NULL,NULL,'2025-08-18 12:42:04','2025-09-14 14:37:08',NULL),(209,76,18,0,5,20,'PIECES','Auto created from GR: 0002/GR-HO/08/25',24,NULL,NULL,'2025-08-18 12:42:04','2025-09-14 14:37:08',NULL),(210,53,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(211,54,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(212,55,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(213,56,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(214,57,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(215,58,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(216,59,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(217,60,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(218,61,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(219,62,20,0,5,20,'PCS','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(220,75,20,0,5,20,'PIECES','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL),(221,76,20,0,5,20,'PIECES','Auto-generated for existing location',1,1,NULL,'2025-09-05 00:05:49','2025-09-14 14:37:08',NULL);
 /*!40000 ALTER TABLE `inventory` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1035,7 +1031,7 @@ CREATE TABLE `master_satuan` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `kode_satuan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `nama_satuan` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `deskripsi` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'deskripsi satuan',
+  `deskripsi` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'deskripsi satuan',
   `created_at` timestamp NULL DEFAULT NULL,
   `created_by` bigint unsigned DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -1049,7 +1045,7 @@ CREATE TABLE `master_satuan` (
   CONSTRAINT `master_satuan_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `master_satuan_deleted_by_foreign` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `master_satuan_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1058,7 +1054,7 @@ CREATE TABLE `master_satuan` (
 
 LOCK TABLES `master_satuan` WRITE;
 /*!40000 ALTER TABLE `master_satuan` DISABLE KEYS */;
-INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `deskripsi`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (11,'PCS','PCS','PIECES','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(12,'BOX','PIECES','BOX','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(13,'KG','BOX','KILOGRAM','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(14,'M','KILOGRAM','METER','2025-07-28 15:51:38',NULL,'2025-09-13 23:59:53',1,NULL,NULL),(15,'LTR','METER','LITER','2025-07-28 15:51:38',NULL,'2025-09-13 23:59:58',1,NULL,NULL),(16,'TON','LITER','TON','2025-09-14 00:02:38',1,'2025-09-14 00:05:24',1,NULL,NULL),(17,'G','TON','GRAM','2025-09-14 00:05:36',1,'2025-09-14 00:05:36',NULL,NULL,NULL);
+INSERT INTO `master_satuan` (`id`, `kode_satuan`, `nama_satuan`, `deskripsi`, `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`) VALUES (11,'PCS','PCS','PIECES','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(12,'BOX','BOX','BOX','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(13,'KG','KG','KILOGRAM','2025-07-28 15:51:37',NULL,'2025-07-28 15:51:37',NULL,NULL,NULL),(14,'M','M','METER','2025-07-28 15:51:38',NULL,'2025-09-13 23:59:53',1,NULL,NULL),(15,'LTR','LTR','LITER','2025-07-28 15:51:38',NULL,'2025-09-13 23:59:58',1,NULL,NULL),(16,'TON','TON','TON','2025-09-14 00:02:38',1,'2025-09-14 00:05:24',1,NULL,NULL),(17,'G','G','GRAM','2025-09-14 00:05:36',1,'2025-09-14 14:07:58',1,NULL,NULL);
 /*!40000 ALTER TABLE `master_satuan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1353,17 +1349,17 @@ CREATE TABLE `order_list` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `lokasi_id` bigint unsigned DEFAULT NULL,
   `nomor_ol` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `unit_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `unit_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `serial_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `unit_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `serial_number` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `category` enum('urgent','normal') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'normal',
-  `jenis_barang` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','submitted','revision','processed_to_po','processed_to_do','outstanding_po','completed','closed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `jenis_barang` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('draft','submitted','revision','processed_to_po','processed_to_do','outstanding_po','completed','closed','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
   `tanggal_ol` date NOT NULL,
   `masa_aktif` date NOT NULL,
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `cancelled_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `revision_reason` text COLLATE utf8mb4_unicode_ci,
+  `revision_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_by` bigint unsigned DEFAULT NULL,
   `updated_by` bigint unsigned DEFAULT NULL,
   `deleted_by` bigint unsigned DEFAULT NULL,
@@ -1380,7 +1376,7 @@ CREATE TABLE `order_list` (
   CONSTRAINT `order_list_deleted_by_foreign` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_list_lokasi_id_foreign` FOREIGN KEY (`lokasi_id`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_list_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1389,7 +1385,6 @@ CREATE TABLE `order_list` (
 
 LOCK TABLES `order_list` WRITE;
 /*!40000 ALTER TABLE `order_list` DISABLE KEYS */;
-INSERT INTO `order_list` (`id`, `lokasi_id`, `nomor_ol`, `unit_code`, `unit_name`, `serial_number`, `category`, `jenis_barang`, `status`, `tanggal_ol`, `masa_aktif`, `keterangan`, `cancelled_reason`, `revision_reason`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,19,'0001/OL-CAB/25','EXCA-001','EXCAVATOR KOMATSU PC200','SN001-KOM-PC200','urgent','CONSUMABLE','submitted','2025-09-14','2025-10-04',NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:09:41','2025-09-14 00:09:41',NULL),(2,19,'0002/OL-CAB/25','EXCA-002','EXCAVATOR KOMATSU PC300','SN002-KOM-PC300','normal','CONSUMABLE','submitted','2025-09-14','2025-10-04',NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10',NULL);
 /*!40000 ALTER TABLE `order_list` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1412,9 +1407,9 @@ CREATE TABLE `order_list_detail` (
   `qty_po` int NOT NULL DEFAULT '0',
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `is_non_inventory` tinyint(1) NOT NULL DEFAULT '0',
-  `manual_nomor_part` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `manual_nama_part` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `manual_nama_merek` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nomor_part` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nama_part` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nama_merek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_by` bigint unsigned DEFAULT NULL,
   `updated_by` bigint unsigned DEFAULT NULL,
   `deleted_by` bigint unsigned DEFAULT NULL,
@@ -1434,7 +1429,7 @@ CREATE TABLE `order_list_detail` (
   CONSTRAINT `order_list_detail_satuan_id_foreign` FOREIGN KEY (`satuan_id`) REFERENCES `master_satuan` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_list_detail_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_list_detail_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1443,7 +1438,6 @@ CREATE TABLE `order_list_detail` (
 
 LOCK TABLES `order_list_detail` WRITE;
 /*!40000 ALTER TABLE `order_list_detail` DISABLE KEYS */;
-INSERT INTO `order_list_detail` (`id`, `order_list_id`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `satuan_id`, `jumlah_permintaan`, `qty_po`, `keterangan`, `is_non_inventory`, `manual_nomor_part`, `manual_nama_part`, `manual_nama_merek`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,53,'SPR-001','OIL FILTER','-',11,10,10,NULL,0,NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:09:41','2025-09-14 00:19:55',NULL),(2,1,54,'SPR-002','AIR FILTER','-',11,10,10,NULL,0,NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:09:41','2025-09-14 00:19:55',NULL),(3,2,55,'SPR-003','FUEL FILTER','-',11,50,0,NULL,0,NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10',NULL),(4,2,56,'SPR-004','HYDRAULIC OIL','-',11,25,0,NULL,0,NULL,NULL,NULL,27,NULL,NULL,'2025-09-14 00:17:10','2025-09-14 00:17:10',NULL);
 /*!40000 ALTER TABLE `order_list_detail` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1469,7 +1463,7 @@ CREATE TABLE `order_list_po` (
   KEY `order_list_po_order_list_detail_id_foreign` (`order_list_detail_id`),
   CONSTRAINT `order_list_po_order_list_detail_id_foreign` FOREIGN KEY (`order_list_detail_id`) REFERENCES `order_list_detail` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_list_po_order_list_id_foreign` FOREIGN KEY (`order_list_id`) REFERENCES `order_list` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1478,7 +1472,6 @@ CREATE TABLE `order_list_po` (
 
 LOCK TABLES `order_list_po` WRITE;
 /*!40000 ALTER TABLE `order_list_po` DISABLE KEYS */;
-INSERT INTO `order_list_po` (`id`, `order_list_id`, `order_list_detail_id`, `nomor_po`, `supplier_name`, `qty_po`, `tanggal_po`, `created_at`, `updated_at`) VALUES (1,1,1,'0001/PO-HO/25','PT. SUPPLIER UTAMA',10,'2025-09-14','2025-09-14 00:19:55','2025-09-14 00:19:55'),(2,1,2,'0001/PO-HO/25','PT. SUPPLIER UTAMA',10,'2025-09-14','2025-09-14 00:19:55','2025-09-14 00:19:55');
 /*!40000 ALTER TABLE `order_list_po` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1500,7 +1493,7 @@ CREATE TABLE `order_list_work_order` (
   KEY `order_list_work_order_permohonan_barang_id_foreign` (`permohonan_barang_id`),
   CONSTRAINT `order_list_work_order_order_list_id_foreign` FOREIGN KEY (`order_list_id`) REFERENCES `order_list` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_list_work_order_permohonan_barang_id_foreign` FOREIGN KEY (`permohonan_barang_id`) REFERENCES `permohonan_barang` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1509,7 +1502,6 @@ CREATE TABLE `order_list_work_order` (
 
 LOCK TABLES `order_list_work_order` WRITE;
 /*!40000 ALTER TABLE `order_list_work_order` DISABLE KEYS */;
-INSERT INTO `order_list_work_order` (`id`, `order_list_id`, `permohonan_barang_id`, `created_at`, `updated_at`) VALUES (1,1,1,NULL,NULL),(2,2,2,NULL,NULL);
 /*!40000 ALTER TABLE `order_list_work_order` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1627,7 +1619,7 @@ CREATE TABLE `permohonan_barang` (
   `status` enum('draft','submitted','acknowledged','approved','rejected','cancelled','closed') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `unit_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `cancelled_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
-  `rejection_reason` text COLLATE utf8mb4_general_ci,
+  `rejection_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
   `created_by` bigint unsigned DEFAULT NULL,
   `updated_by` bigint unsigned DEFAULT NULL,
   `deleted_by` bigint unsigned DEFAULT NULL,
@@ -1650,7 +1642,7 @@ CREATE TABLE `permohonan_barang` (
   CONSTRAINT `permohonan_barang_ibfk_3` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `permohonan_barang_lokasi_id_foreign` FOREIGN KEY (`lokasi_id`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL,
   CONSTRAINT `permohonan_barang_requested_by_user_id_foreign` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1659,7 +1651,6 @@ CREATE TABLE `permohonan_barang` (
 
 LOCK TABLES `permohonan_barang` WRITE;
 /*!40000 ALTER TABLE `permohonan_barang` DISABLE KEYS */;
-INSERT INTO `permohonan_barang` (`id`, `lokasi_id`, `tanggal_periode`, `keperluan`, `priority`, `nomor_permohonan`, `requested_by`, `requested_by_user_id`, `requested_at`, `acknowledged_by`, `acknowledged_by_user_id`, `acknowledged_at`, `approved_by`, `approved_by_user_id`, `approved_at`, `closed_by`, `closed_at`, `status`, `unit_code`, `cancelled_reason`, `rejection_reason`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,19,'2025-09-14','Test Keperluan','urgent','0001/WO-CAB/25','Sari Dewi',27,'2025-09-14 00:08:51','Sari Dewi',27,'2025-09-14 00:09:04','Sari Dewi',27,'2025-09-14 00:09:08',NULL,NULL,'approved','EXCA-001',NULL,NULL,27,27,NULL,'2025-09-14 00:08:51','2025-09-14 00:09:08',NULL),(2,19,'2025-09-14','Permintaan barang untuk unit EXCAVATOR KOMATSU PC300 (EXCA-002)','normal','0002/WO-CAB/25','Sari Dewi',27,'2025-09-14 00:16:11','Sari Dewi',27,'2025-09-14 00:16:18','Sari Dewi',27,'2025-09-14 00:16:22',NULL,NULL,'approved','EXCA-002',NULL,NULL,27,27,NULL,'2025-09-14 00:16:11','2025-09-14 00:16:22',NULL);
 /*!40000 ALTER TABLE `permohonan_barang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1701,7 +1692,7 @@ CREATE TABLE `permohonan_barang_detail` (
   CONSTRAINT `permohonan_barang_detail_satuan_id_foreign` FOREIGN KEY (`satuan_id`) REFERENCES `master_satuan` (`id`) ON DELETE SET NULL,
   CONSTRAINT `permohonan_barang_detail_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE CASCADE,
   CONSTRAINT `permohonan_barang_detail_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1710,7 +1701,6 @@ CREATE TABLE `permohonan_barang_detail` (
 
 LOCK TABLES `permohonan_barang_detail` WRITE;
 /*!40000 ALTER TABLE `permohonan_barang_detail` DISABLE KEYS */;
-INSERT INTO `permohonan_barang_detail` (`id`, `permohonan_id`, `no_item`, `sparepart_id`, `satuan_id`, `nomor_part`, `nama_part`, `nama_merek`, `sisa_barang`, `jumlah_permintaan`, `keterangan`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,2,53,11,'SPR-001','OIL FILTER','-',0,10,NULL,27,NULL,NULL,'2025-09-14 00:08:51','2025-09-14 00:08:51',NULL),(2,1,3,54,11,'SPR-002','AIR FILTER','-',0,10,NULL,27,NULL,NULL,'2025-09-14 00:08:51','2025-09-14 00:08:51',NULL),(3,2,2,55,11,'SPR-003','FUEL FILTER','-',0,50,NULL,27,NULL,NULL,'2025-09-14 00:16:11','2025-09-14 00:16:11',NULL),(4,2,3,56,11,'SPR-004','HYDRAULIC OIL','-',0,25,NULL,27,NULL,NULL,'2025-09-14 00:16:11','2025-09-14 00:16:11',NULL);
 /*!40000 ALTER TABLE `permohonan_barang_detail` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1818,7 +1808,7 @@ DROP TABLE IF EXISTS `purchase_invoices`;
 CREATE TABLE `purchase_invoices` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `nomor_invoice` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nomor_invoice_supplier` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nomor_invoice_supplier` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `purchase_order_id` bigint unsigned NOT NULL,
   `delivery_order_id` bigint unsigned DEFAULT NULL,
   `goods_receipt_id` bigint unsigned DEFAULT NULL,
@@ -1939,7 +1929,7 @@ CREATE TABLE `purchase_order_biaya_tambahan` (
   CONSTRAINT `purchase_order_biaya_tambahan_master_biaya_tambahan_id_foreign` FOREIGN KEY (`master_biaya_tambahan_id`) REFERENCES `master_biaya_tambahan` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `purchase_order_biaya_tambahan_purchase_order_id_foreign` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `purchase_order_biaya_tambahan_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1948,7 +1938,6 @@ CREATE TABLE `purchase_order_biaya_tambahan` (
 
 LOCK TABLES `purchase_order_biaya_tambahan` WRITE;
 /*!40000 ALTER TABLE `purchase_order_biaya_tambahan` DISABLE KEYS */;
-INSERT INTO `purchase_order_biaya_tambahan` (`id`, `purchase_order_id`, `master_biaya_tambahan_id`, `nama_biaya`, `nominal`, `keterangan`, `created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,8,'ONGKOS KIRIM',250000.00,NULL,24,NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55',NULL);
 /*!40000 ALTER TABLE `purchase_order_biaya_tambahan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1966,9 +1955,9 @@ CREATE TABLE `purchase_order_details` (
   `nomor_part` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `nama_part` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `nama_merek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `kode_merek` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kode_merek` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `nama_satuan` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `kode_satuan` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kode_satuan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `qty_requested` int NOT NULL,
   `qty_ordered` int NOT NULL,
   `unit_price` decimal(15,2) NOT NULL DEFAULT '0.00',
@@ -1976,9 +1965,9 @@ CREATE TABLE `purchase_order_details` (
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `is_revision` tinyint(1) NOT NULL DEFAULT '0',
   `is_non_inventory` tinyint(1) NOT NULL DEFAULT '0',
-  `manual_nomor_part` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `manual_nama_part` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `manual_nama_merek` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nomor_part` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nama_part` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `manual_nama_merek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_by` bigint unsigned DEFAULT NULL,
   `updated_by` bigint unsigned DEFAULT NULL,
   `deleted_by` bigint unsigned DEFAULT NULL,
@@ -1996,7 +1985,7 @@ CREATE TABLE `purchase_order_details` (
   CONSTRAINT `purchase_order_details_purchase_order_id_foreign` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `purchase_order_details_sparepart_id_foreign` FOREIGN KEY (`sparepart_id`) REFERENCES `master_sparepart` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `purchase_order_details_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2005,7 +1994,6 @@ CREATE TABLE `purchase_order_details` (
 
 LOCK TABLES `purchase_order_details` WRITE;
 /*!40000 ALTER TABLE `purchase_order_details` DISABLE KEYS */;
-INSERT INTO `purchase_order_details` (`id`, `purchase_order_id`, `sparepart_id`, `nomor_part`, `nama_part`, `nama_merek`, `kode_merek`, `nama_satuan`, `kode_satuan`, `qty_requested`, `qty_ordered`, `unit_price`, `total_price`, `keterangan`, `is_revision`, `is_non_inventory`, `manual_nomor_part`, `manual_nama_part`, `manual_nama_merek`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,1,53,'SPR-001','OIL FILTER','CATERPILLAR','CAT','PCS','PCS',10,10,100000.00,1000000.00,NULL,0,0,NULL,NULL,NULL,24,NULL,NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55',NULL),(2,1,54,'SPR-002','AIR FILTER','CATERPILLAR','CAT','PCS','PCS',10,10,100000.00,1000000.00,NULL,0,0,NULL,NULL,NULL,24,NULL,NULL,'2025-09-14 00:19:55','2025-09-14 00:19:55',NULL);
 /*!40000 ALTER TABLE `purchase_order_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2027,7 +2015,7 @@ CREATE TABLE `purchase_order_order_list` (
   KEY `purchase_order_order_list_order_list_id_foreign` (`order_list_id`),
   CONSTRAINT `purchase_order_order_list_order_list_id_foreign` FOREIGN KEY (`order_list_id`) REFERENCES `order_list` (`id`) ON DELETE CASCADE,
   CONSTRAINT `purchase_order_order_list_purchase_order_id_foreign` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2036,7 +2024,6 @@ CREATE TABLE `purchase_order_order_list` (
 
 LOCK TABLES `purchase_order_order_list` WRITE;
 /*!40000 ALTER TABLE `purchase_order_order_list` DISABLE KEYS */;
-INSERT INTO `purchase_order_order_list` (`id`, `purchase_order_id`, `order_list_id`, `created_at`, `updated_at`) VALUES (1,1,1,NULL,NULL);
 /*!40000 ALTER TABLE `purchase_order_order_list` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2052,9 +2039,9 @@ CREATE TABLE `purchase_order_revision_history` (
   `purchase_order_id` bigint unsigned NOT NULL,
   `revisi_no` int unsigned NOT NULL,
   `sparepart_id` bigint unsigned NOT NULL,
-  `nomor_part` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nama_part` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nama_merek` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nomor_part` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nama_part` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nama_merek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `qty_requested` int NOT NULL,
   `qty_ordered_before` int NOT NULL,
   `qty_ordered_after` int NOT NULL,
@@ -2062,7 +2049,7 @@ CREATE TABLE `purchase_order_revision_history` (
   `unit_price_after` decimal(15,2) NOT NULL,
   `total_price_before` decimal(15,2) NOT NULL,
   `total_price_after` decimal(15,2) NOT NULL,
-  `revision_reason` text COLLATE utf8mb4_unicode_ci,
+  `revision_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `revised_by` bigint unsigned NOT NULL,
   `revised_at` timestamp NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -2114,7 +2101,7 @@ CREATE TABLE `purchase_orders` (
   `original_po_id` bigint unsigned DEFAULT NULL,
   `revised_by` bigint unsigned DEFAULT NULL,
   `revised_at` timestamp NULL DEFAULT NULL,
-  `revision_reason` text COLLATE utf8mb4_unicode_ci,
+  `revision_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `priority` enum('low','normal','high','urgent') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'normal',
   `keterangan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `remarks` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
@@ -2171,7 +2158,7 @@ CREATE TABLE `purchase_orders` (
   CONSTRAINT `purchase_orders_revised_by_foreign` FOREIGN KEY (`revised_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `purchase_orders_supplier_id_foreign` FOREIGN KEY (`supplier_id`) REFERENCES `master_supplier` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `purchase_orders_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2180,7 +2167,6 @@ CREATE TABLE `purchase_orders` (
 
 LOCK TABLES `purchase_orders` WRITE;
 /*!40000 ALTER TABLE `purchase_orders` DISABLE KEYS */;
-INSERT INTO `purchase_orders` (`id`, `lokasi_id`, `delivery_location_id`, `nomor_po`, `supplier_id`, `jenis_barang_id`, `is_manual_input`, `supplier_name`, `supplier_address`, `supplier_phone`, `supplier_email`, `tanggal_po`, `tanggal_dibutuhkan`, `status`, `revisi_no`, `revisi_form`, `revision_number`, `original_po_id`, `revised_by`, `revised_at`, `revision_reason`, `priority`, `keterangan`, `remarks`, `payment_remarks`, `attendance`, `ppn_percentage`, `pph23_percentage`, `discount_percentage`, `discount_amount`, `calculated_subtotal`, `calculated_discount_total`, `calculated_subtotal_after_discount`, `calculated_ppn_amount`, `calculated_pph23_amount`, `calculated_grand_total`, `rejection_reason`, `total_amount`, `currency`, `created_by`, `updated_by`, `deleted_by`, `approved_by`, `approved_at`, `acknowledged_by`, `acknowledged_at`, `rejected_by`, `rejected_at`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,18,18,'0001/PO-HO/25',9,12,0,'PT. SUPPLIER UTAMA','Jl. Industri Raya No. 123, Jakarta Utara','021-555-0101','info@supplierutama.com','2025-09-14','2025-09-21','processed',0,1,0,NULL,NULL,NULL,NULL,'urgent',NULL,'Pembayaran dilakukan setelah pengiriman','30 Days',NULL,10.00,5.00,5.00,0.00,2000000.00,100000.00,1900000.00,190000.00,95000.00,2435000.00,NULL,2000000.00,'IDR',24,24,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2025-09-14 00:19:55','2025-09-14 00:20:15',NULL);
 /*!40000 ALTER TABLE `purchase_orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2253,8 +2239,8 @@ CREATE TABLE `roles` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `guard_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `display_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
+  `display_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -2319,9 +2305,9 @@ CREATE TABLE `stock_opname_details` (
   `physical_quantity` decimal(10,2) NOT NULL DEFAULT '0.00',
   `variance` decimal(10,2) NOT NULL DEFAULT '0.00',
   `adjusted_quantity` decimal(10,2) DEFAULT NULL,
-  `unit` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
-  `status` enum('pending','counted','adjusted','verified') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `unit` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` enum('pending','counted','adjusted','verified') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
   `counted_by` bigint unsigned DEFAULT NULL,
   `counted_at` timestamp NULL DEFAULT NULL,
   `verified_by` bigint unsigned DEFAULT NULL,
@@ -2360,19 +2346,19 @@ DROP TABLE IF EXISTS `stock_opnames`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `stock_opnames` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `nomor_opname` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
+  `nomor_opname` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `tanggal_opname` date NOT NULL,
   `tanggal_selesai` date DEFAULT NULL,
-  `status` enum('draft','in_progress','completed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `type` enum('monthly','quarterly','yearly','special') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'monthly',
+  `status` enum('draft','in_progress','completed','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `type` enum('monthly','quarterly','yearly','special') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'monthly',
   `lokasi_id` bigint unsigned NOT NULL,
   `jenis_barang_id` bigint unsigned DEFAULT NULL,
   `created_by` bigint unsigned NOT NULL,
   `approved_by` bigint unsigned DEFAULT NULL,
   `approved_at` timestamp NULL DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -2444,13 +2430,13 @@ DROP TABLE IF EXISTS `stock_outs`;
 CREATE TABLE `stock_outs` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `nomor_transaksi` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nomor_barang_keluar` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nomor_barang_keluar` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `tanggal` date NOT NULL,
   `kelompok_id` bigint unsigned DEFAULT NULL,
   `unit_id` bigint unsigned DEFAULT NULL,
   `lokasi_id` bigint unsigned NOT NULL,
   `keterangan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
   `created_by` bigint unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -2517,7 +2503,7 @@ CREATE TABLE `users` (
   CONSTRAINT `users_id_lokasi_foreign` FOREIGN KEY (`id_lokasi`) REFERENCES `master_data_lokasi` (`id`) ON DELETE SET NULL,
   CONSTRAINT `users_jabatan_id_foreign` FOREIGN KEY (`jabatan_id`) REFERENCES `master_jabatan` (`id`) ON DELETE SET NULL,
   CONSTRAINT `users_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2526,7 +2512,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` (`id`, `name`, `email`, `phone`, `alamat`, `email_verified_at`, `password`, `remember_token`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `jabatan`, `jabatan_id`, `id_lokasi`, `is_attn`, `signature`, `avatar`, `deleted_at`) VALUES (1,'Super Admin','admin@admin.com',NULL,NULL,'2025-06-10 08:16:26','$2y$10$upt6XiT97BZa6zjfRR6VWeDF2CVrpM0p23t.7YRK2GCdZzM2cAUIy','TWhbNnIn3WcUqdjpuHgTW0UXDXAAeIg0PsXrshVPci6GpP6UAZu1XBc9wSas',NULL,NULL,NULL,'2025-06-10 08:16:26','2025-07-28 15:55:22','SPV',17,18,1,'signatures/mOjrf8B4pwpUGd72yg0N8Z6PqxgNuAbWAYkVTjda.png','avatars/brvOm9jMIA3BXxrsAR5BmLcQKpn98PTbTNoS6vml.png',NULL),(24,'Budi Santoso','budi.santoso@company.com',NULL,NULL,NULL,'$2y$10$BTmmpi4WCe.ElX6XRGK15eqoESbGwDb2sWoE48.jdgxGlfWEbd6Cy',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Manager HO',12,18,1,NULL,NULL,NULL),(25,'Ahmad Wijaya','ahmad.wijaya@company.com',NULL,NULL,NULL,'$2y$10$xv0lIYibWmVGZQ.JxSXi8uEh9hRrIauoDplifImCW9NwDXlwjkxYK',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff PO',19,18,0,NULL,NULL,NULL),(26,'Dewi Kartika','dewi.kartika@company.com',NULL,NULL,NULL,'$2y$10$0zFhyYoySt3qToYz0ofQTOFARhCO4hsSzOSHoKOO.Temh818rRmv6',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff Inquiry',15,18,0,NULL,NULL,NULL),(27,'Sari Dewi','sari.dewi@company.com',NULL,NULL,NULL,'$2y$10$BGoJaW8SxKTxw6TfmqEp4eZEJ2LwGZeFFtUfxml6Qek41.Rh462My',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Supervisor Site',13,19,1,NULL,NULL,NULL),(28,'Rudi Hermawan','rudi.hermawan@company.com',NULL,NULL,NULL,'$2y$10$wl3N/3GMOTdUQLpIquy9Du2tRYaHLbC6wVXUXPCej3hij1dTbs0V.',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff WO',15,19,0,NULL,NULL,NULL),(29,'Linda Sari','linda.sari@company.com',NULL,NULL,NULL,'$2y$10$cWss3wLooY7qO5RWMGPh9.wUhTeNsf28XjWicmMllz1jVYt/JbrsC',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff OL',15,19,0,NULL,NULL,NULL),(30,'Indra','indra@wms.com',NULL,NULL,NULL,'$2y$10$lIDEqy.7cIucOEIkXLYSAul4BdhHlRDYS4hLI7M1qGspagYdz61r6',NULL,NULL,NULL,NULL,'2025-09-03 19:07:06','2025-09-03 19:07:06',NULL,13,20,1,NULL,NULL,NULL);
+INSERT INTO `users` (`id`, `name`, `email`, `phone`, `alamat`, `email_verified_at`, `password`, `remember_token`, `created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `jabatan`, `jabatan_id`, `id_lokasi`, `is_attn`, `signature`, `avatar`, `deleted_at`) VALUES (1,'Super Admin','admin@admin.com',NULL,NULL,'2025-06-10 08:16:26','$2y$10$upt6XiT97BZa6zjfRR6VWeDF2CVrpM0p23t.7YRK2GCdZzM2cAUIy','79vPQ7FBnZVAmuJVh1P48Xc7QAXxJfTSV2mm8cCOsf51Zal95fRKVH7UXFsn',NULL,NULL,NULL,'2025-06-10 08:16:26','2025-09-14 01:29:24','SPV',17,19,1,'signatures/mOjrf8B4pwpUGd72yg0N8Z6PqxgNuAbWAYkVTjda.png','avatars/brvOm9jMIA3BXxrsAR5BmLcQKpn98PTbTNoS6vml.png',NULL),(24,'Budi Santoso','budi.santoso@company.com',NULL,NULL,NULL,'$2y$10$BTmmpi4WCe.ElX6XRGK15eqoESbGwDb2sWoE48.jdgxGlfWEbd6Cy',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Manager HO',12,18,1,NULL,NULL,NULL),(25,'Ahmad Wijaya','ahmad.wijaya@company.com',NULL,NULL,NULL,'$2y$10$xv0lIYibWmVGZQ.JxSXi8uEh9hRrIauoDplifImCW9NwDXlwjkxYK',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff PO',19,18,0,NULL,NULL,NULL),(26,'Dewi Kartika','dewi.kartika@company.com',NULL,NULL,NULL,'$2y$10$0zFhyYoySt3qToYz0ofQTOFARhCO4hsSzOSHoKOO.Temh818rRmv6',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff Inquiry',15,18,0,NULL,NULL,NULL),(27,'Sari Dewi','sari.dewi@company.com',NULL,NULL,NULL,'$2y$10$BGoJaW8SxKTxw6TfmqEp4eZEJ2LwGZeFFtUfxml6Qek41.Rh462My',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Supervisor Site',13,19,1,NULL,NULL,NULL),(28,'Rudi Hermawan','rudi.hermawan@company.com',NULL,NULL,NULL,'$2y$10$wl3N/3GMOTdUQLpIquy9Du2tRYaHLbC6wVXUXPCej3hij1dTbs0V.',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff WO',15,19,0,NULL,NULL,NULL),(29,'Linda Sari','linda.sari@company.com',NULL,NULL,NULL,'$2y$10$cWss3wLooY7qO5RWMGPh9.wUhTeNsf28XjWicmMllz1jVYt/JbrsC',NULL,NULL,NULL,NULL,'2025-07-28 15:51:29','2025-07-28 15:54:07','Staff OL',15,19,0,NULL,NULL,NULL),(30,'Indra','indra@wms.com',NULL,NULL,NULL,'$2y$10$lIDEqy.7cIucOEIkXLYSAul4BdhHlRDYS4hLI7M1qGspagYdz61r6',NULL,NULL,NULL,NULL,'2025-09-03 19:07:06','2025-09-03 19:07:06',NULL,13,20,1,NULL,NULL,NULL),(31,'Test User CIKARANG','test.cikarang@example.com',NULL,NULL,NULL,'$2y$10$iJzoVk8YAkhJJryQQnU80.8n5x/4PxIoV00GmBcwAUFGXEAlUpC86',NULL,NULL,NULL,NULL,'2025-09-14 01:29:18','2025-09-14 01:29:18',NULL,NULL,19,0,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2547,4 +2533,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-14  7:34:54
+-- Dump completed on 2025-09-14 21:40:02
