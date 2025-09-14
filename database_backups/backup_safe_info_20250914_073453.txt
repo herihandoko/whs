@@ -1,0 +1,27 @@
+WMS Safe Database Backup Information (UTF-8 Compatible)
+======================================================
+Backup Date: Sun Sep 14 07:34:53 WIB 2025
+Database: db_wms
+Host: 127.0.0.1:3306
+Username: root
+Database Size: 4.45 MB
+Table Count: 59
+Backup File: /Library/WebServer/wms/database_backups/backup_safe_db_wms_20250914_073453.sql
+
+Backup Options Used (UTF-8 Safe):
+- Single transaction (consistent backup)
+- All routines (stored procedures, functions)
+- All triggers
+- All events
+- Drop database/table statements
+- Extended insert (faster restore)
+- Lock tables disabled (non-blocking)
+- Explicit charset settings (utf8mb4)
+- Default character set utf8mb4
+- Default collation utf8mb4_unicode_ci
+
+Restore Command (Safe):
+mysql -h127.0.0.1 -P3306 -uroot -pNd45mulh0 --default-character-set=utf8mb4 < /Library/WebServer/wms/database_backups/backup_safe_db_wms_20250914_073453.sql
+
+Alternative Restore (if charset issues):
+mysql -h127.0.0.1 -P3306 -uroot -pNd45mulh0 --default-character-set=utf8mb4 -e "SET NAMES utf8mb4; SOURCE /Library/WebServer/wms/database_backups/backup_safe_db_wms_20250914_073453.sql;"
