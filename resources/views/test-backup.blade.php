@@ -2,7 +2,7 @@
 <html>
 <head>
     <title>Test Backup</title>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ asset("assets/offline/jquery-3.6.0.min.js") }}"></script>
 </head>
 <body>
     <h1>Test Backup Functionality</h1>

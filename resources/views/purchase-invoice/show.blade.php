@@ -4,7 +4,7 @@
 
 @push('styles')
 <!-- SweetAlert2 CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="{{ asset("assets/offline/sweetalert2.min.css") }}">
 <style>
     .status-badge {
         font-size: 0.875rem;
@@ -497,7 +497,7 @@
 
 @push('scripts')
 <!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script src="{{ asset("assets/offline/sweetalert2.min.js") }}"></script>
 <script>
 $(document).ready(function() {
     // Set default payment date
