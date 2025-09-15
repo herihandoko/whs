@@ -10,6 +10,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Carbon\Carbon;
 use App\Models\MasterDataLokasi;
+use App\Models\OrderListRevisionHistory;
+use Illuminate\Support\Facades\DB;
 
 class OrderList extends Model
 {
@@ -30,6 +32,10 @@ class OrderList extends Model
         'keterangan',
         'cancelled_reason',
         'revision_reason',
+        'revision_number',
+        'original_ol_id',
+        'revised_by',
+        'revised_at',
         'lokasi_id',
         'created_by',
         'updated_by',
@@ -39,6 +45,7 @@ class OrderList extends Model
     protected $casts = [
         'tanggal_ol' => 'date',
         'masa_aktif' => 'date',
+        'revised_at' => 'datetime',
     ];
 
     // Status Constants
@@ -169,6 +176,21 @@ class OrderList extends Model
     public function deleter()
     {
         return $this->belongsTo(User::class, 'deleted_by');
+    }
+
+    public function revisionHistory()
+    {
+        return $this->hasMany(OrderListRevisionHistory::class, 'order_list_id');
+    }
+
+    public function originalOL()
+    {
+        return $this->belongsTo(OrderList::class, 'original_ol_id');
+    }
+
+    public function reviser()
+    {
+        return $this->belongsTo(User::class, 'revised_by');
     }
 
     // Activity Log
@@ -649,5 +671,115 @@ class OrderList extends Model
         return $this->details->filter(function($detail) {
             return $detail->getRemainingQtyAttribute() > 0;
         });
+    }
+
+    // Revision methods
+    public function isRevision()
+    {
+        return $this->revision_number > 0;
+    }
+
+    public function isOriginal()
+    {
+        return $this->revision_number == 0;
+    }
+
+    public function getRevisionDisplayAttribute()
+    {
+        if ($this->revision_number == 0) {
+            return "Original";
+        } else {
+            return "Revisi ke-{$this->revision_number}";
+        }
+    }
+
+    public function createRevision($revisionReason = null, $updatedDetails = [])
+    {
+        DB::beginTransaction();
+        
+        try {
+            // Increment revision number
+            $this->revision_number = $this->revision_number + 1;
+            $this->save();
+            
+            // Save revision history for each detail
+            if (!empty($updatedDetails)) {
+                // Save revision history for each detail that was changed
+                foreach ($updatedDetails as $detailId => $changes) {
+                    $detail = $this->details()->find($detailId);
+                    if ($detail) {
+                        OrderListRevisionHistory::create([
+                            'order_list_id' => $this->id,
+                            'revision_number' => $this->revision_number,
+                            'sparepart_id' => $detail->sparepart_id,
+                            'nomor_part' => $detail->nomor_part,
+                            'nama_part' => $detail->nama_part,
+                            'nama_merek' => $detail->sparepart->nama_merek ?? null,
+                            'qty_requested_before' => $detail->jumlah_permintaan,
+                            'qty_requested_after' => $changes['jumlah_permintaan'] ?? $detail->jumlah_permintaan,
+                            'revision_reason' => $revisionReason,
+                            'revised_by' => auth()->id(),
+                            'revised_at' => now(),
+                        ]);
+                        
+                        // Update the detail
+                        $detail->update([
+                            'jumlah_permintaan' => $changes['jumlah_permintaan'] ?? $detail->jumlah_permintaan,
+                            'keterangan' => $changes['keterangan'] ?? $detail->keterangan,
+                        ]);
+                    }
+                }
+            } else {
+                // If no specific details changed, save revision history for all details
+                foreach ($this->details as $detail) {
+                    OrderListRevisionHistory::create([
+                        'order_list_id' => $this->id,
+                        'revision_number' => $this->revision_number,
+                        'sparepart_id' => $detail->sparepart_id,
+                        'nomor_part' => $detail->nomor_part,
+                        'nama_part' => $detail->nama_part,
+                        'nama_merek' => $detail->sparepart->nama_merek ?? null,
+                        'qty_requested_before' => $detail->jumlah_permintaan,
+                        'qty_requested_after' => $detail->jumlah_permintaan, // No change
+                        'revision_reason' => $revisionReason,
+                        'revised_by' => auth()->id(),
+                        'revised_at' => now(),
+                    ]);
+                }
+            }
+            
+            // Update revision info
+            $this->update([
+                'revision_reason' => $revisionReason,
+                'revised_by' => auth()->id(),
+                'revised_at' => now(),
+            ]);
+            
+            DB::commit();
+            return true;
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+            throw $e;
+        }
+    }
+
+    // Get all revisions (including original)
+    public function getAllRevisions()
+    {
+        if ($this->isOriginal()) {
+            // If this is original, get all revisions
+            return OrderList::where('original_ol_id', $this->id)
+                           ->orWhere('id', $this->id)
+                           ->orderBy('revision_number')
+                           ->get();
+        } else {
+            // If this is a revision, get original and all revisions
+            $originalId = $this->original_ol_id ?? $this->id;
+            return OrderList::where('original_ol_id', $originalId)
+                           ->orWhere('id', $originalId)
+                           ->orderBy('revision_number')
+                           ->get();
+        }
     }
 } 
