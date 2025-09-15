@@ -10,7 +10,7 @@
     <meta name="author" content="{{ config_app('app_author', 'WMS') }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config_app('app_name', 'WMS') }} - @yield('title','Home')</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600" rel="stylesheet">
+    <link href="{{ asset("assets/offline/montserrat.css") }}" rel="stylesheet">
 
     <link rel="icon" type="image/png" href="{{ asset('app-assets/images/favicon/favicon-96x96.png') }}" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="{{ asset('app-assets/images/favicon/favicon.svg') }}" />
@@ -46,14 +46,14 @@
     <!-- END: Custom CSS-->
 
     <!-- SweetAlert2 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{{ asset("assets/offline/sweetalert2.min.css") }}">
 
     <!-- Select2 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+    <link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
     
     <!-- Font Awesome CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ asset("assets/offline/font-awesome.min.css") }}" integrity="sha512-iOc5iTkILmYB8c01bOT4yqsjUym6Rjno95zwplQPdXzI+JTwukB7iioq9wuIUAs6d1PJosMIV4o/6MB1+eX/fA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <style>
         :root {
@@ -101,8 +101,8 @@
     <script src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
     <script src="{{ asset('app-assets/vendors/js/charts/chart.min.js') }}"></script>
     <!-- jQuery UI for autocomplete -->
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="{{ asset("assets/offline/jquery-ui.min.js") }}"></script>
+    <link rel="stylesheet" href="{{ asset("assets/offline/jquery-ui.css") }}">
     <!-- END: Vendor JS-->
 
     <!-- BEGIN: Theme JS-->
@@ -115,7 +115,7 @@
     <!-- END: Custom JS-->
 
     <!-- SweetAlert2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset("assets/offline/sweetalert2.min.js") }}"></script>
 
     <!-- Stack JS (untuk chart dashboard, dsb) -->
     @stack('js')
@@ -133,6 +133,121 @@
             console.log('Feather icons initialization completed');
           }
         }
+      });
+    </script>
+
+    <!-- Global AJAX Authentication Error Handler -->
+    <script>
+      $(document).ready(function() {
+        // Prevent accidental redirects to API endpoints
+        function isValidRedirectUrl(url) {
+          // List of valid redirect URLs (not API endpoints)
+          var validUrls = [
+            '/home',
+            '/dashboard',
+            '/',
+            '{{ route("home") }}',
+            '{{ route("login") }}'
+          ];
+          
+          // Check if URL is an API endpoint (contains /api/ or ends with common API patterns)
+          var apiPatterns = [
+            '/api/',
+            '/notifications/unread-count',
+            '/notifications/recent',
+            '/data',
+            '/count',
+            '/status'
+          ];
+          
+          // If it's an API endpoint, it's not a valid redirect
+          for (var i = 0; i < apiPatterns.length; i++) {
+            if (url.includes(apiPatterns[i])) {
+              return false;
+            }
+          }
+          
+          return true;
+        }
+        
+        // Override window.location.href to prevent redirects to API endpoints
+        var originalLocationHref = Object.getOwnPropertyDescriptor(window.location, 'href');
+        if (originalLocationHref && originalLocationHref.configurable) {
+          Object.defineProperty(window.location, 'href', {
+            set: function(url) {
+              if (isValidRedirectUrl(url)) {
+                originalLocationHref.set.call(this, url);
+              } else {
+                console.warn('Prevented redirect to API endpoint:', url);
+                // Redirect to home instead
+                originalLocationHref.set.call(this, '{{ route("home") }}');
+              }
+            },
+            get: originalLocationHref.get
+          });
+        }
+        
+        // Setup global AJAX error handler for authentication errors
+        $(document).ajaxError(function(event, xhr, settings, thrownError) {
+          // Handle 401 Unauthorized and 403 Forbidden responses
+          if (xhr.status === 401 || xhr.status === 403) {
+            try {
+              var response = JSON.parse(xhr.responseText);
+              
+              // If response contains redirect URL, validate it first
+              if (response.redirect && isValidRedirectUrl(response.redirect)) {
+                window.location.href = response.redirect;
+                return;
+              }
+              
+              // If response contains error message, show it
+              if (response.message) {
+                Swal.fire({
+                  title: 'Authentication Required',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonText: 'Login',
+                  allowOutsideClick: false,
+                  allowEscapeKey: false
+                }).then(function() {
+                  window.location.href = '{{ route("login") }}';
+                });
+                return;
+              }
+            } catch (e) {
+              // If JSON parsing fails, handle as regular error
+            }
+            
+            // Default behavior for 401/403 errors
+            Swal.fire({
+              title: 'Session Expired',
+              text: 'Your session has expired. Please login again.',
+              icon: 'warning',
+              confirmButtonText: 'Login',
+              allowOutsideClick: false,
+              allowEscapeKey: false
+            }).then(function() {
+              window.location.href = '{{ route("login") }}';
+            });
+          }
+        });
+        
+        // Setup global AJAX success handler to check for authentication issues
+        $(document).ajaxSuccess(function(event, xhr, settings) {
+          // Check if response contains authentication error indicators
+          if (xhr.responseText && xhr.responseText.includes('User is not logged in')) {
+            Swal.fire({
+              title: 'Authentication Required',
+              text: 'Please login to access this resource.',
+              icon: 'warning',
+              confirmButtonText: 'Login',
+              allowOutsideClick: false,
+              allowEscapeKey: false
+            }).then(function() {
+              window.location.href = '{{ route("login") }}';
+            });
+          }
+        });
       });
     </script>
 </body>

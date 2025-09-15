@@ -17,10 +17,13 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('app-assets/images/favicon/apple-touch-icon.png') }}" />
     <link rel="manifest" href="{{ asset('app-assets/images/favicon/site.webmanifest') }}" />
 
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600" rel="stylesheet">
+    <link href="{{ asset("assets/offline/montserrat.css") }}" rel="stylesheet">
 
     <!-- BEGIN: Vendor CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/vendors.min.css') }}">
+    <!-- Select2 CSS -->
+    <link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+    <link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
@@ -61,6 +64,8 @@
 
     <!-- BEGIN: Vendor JS-->
     <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
+    <!-- Select2 JS -->
+    <script src="{{ asset("assets/offline/select2.min.js") }}"></script>
     <!-- BEGIN Vendor JS-->
 
     <!-- BEGIN: Page Vendor JS-->

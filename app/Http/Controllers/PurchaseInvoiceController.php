@@ -205,11 +205,16 @@ class PurchaseInvoiceController extends Controller
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
             // Determine status based on action_type
-            $status = $request->input('action_type') === 'submit' ? 
+            $actionType = $request->input('action_type');
+            Log::info('PI Store - Action type received:', ['action_type' => $actionType]);
+            
+            $status = $actionType === 'submit' ? 
                      PurchaseInvoice::STATUS_SUBMITTED : 
                      PurchaseInvoice::STATUS_DRAFT;
+                     
+            Log::info('PI Store - Determined status:', ['status' => $status]);
             
-            // Create Purchase Invoice
+            // Create Purchase Invoice with financial data from PO
             $purchaseInvoice = PurchaseInvoice::create([
                 'nomor_invoice' => $request->nomor_invoice,
                 'nomor_invoice_supplier' => $request->nomor_invoice_supplier,
@@ -225,8 +230,11 @@ class PurchaseInvoiceController extends Controller
                 'tanggal_jatuh_tempo' => $request->tanggal_invoice, // Default to invoice date
                 'status' => $status,
                 'priority' => PurchaseInvoice::PRIORITY_NORMAL,
-                'discount_percentage' => $request->discount_percentage ?? 0,
-                'tax_percentage' => $request->tax_percentage ?? 0,
+                // Copy financial data from PO
+                'discount_percentage' => $purchaseOrder->discount_percentage ?? 0,
+                'ppn_percentage' => $purchaseOrder->ppn_percentage ?? 0,
+                'pph23_percentage' => $purchaseOrder->pph23_percentage ?? 0,
+                'biaya_tambahan_total' => $purchaseOrder->biayaTambahan()->sum('nominal') ?? 0,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'currency' => 'IDR',
@@ -417,7 +425,9 @@ class PurchaseInvoiceController extends Controller
             'supplier_id' => 'required|exists:master_supplier,id',
             'tanggal_invoice' => 'required|date',
             'discount_percentage' => 'nullable|numeric|min:0|max:100',
-            'tax_percentage' => 'nullable|numeric|min:0|max:100',
+            'ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'pph23_percentage' => 'nullable|numeric|min:0|max:100',
+            'biaya_tambahan_total' => 'nullable|numeric|min:0',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
             'action_type' => 'nullable|in:update,submit',
@@ -452,7 +462,9 @@ class PurchaseInvoiceController extends Controller
                 'tanggal_jatuh_tempo' => $request->tanggal_jatuh_tempo ?? $request->tanggal_invoice,
                 'priority' => $request->priority ?? $purchaseInvoice->priority,
                 'discount_percentage' => $request->discount_percentage ?? 0,
-                'tax_percentage' => $request->tax_percentage ?? 0,
+                'ppn_percentage' => $request->ppn_percentage ?? 0,
+                'pph23_percentage' => $request->pph23_percentage ?? 0,
+                'biaya_tambahan_total' => $request->biaya_tambahan_total ?? 0,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
                 'updated_by' => Auth::id(),
@@ -708,6 +720,29 @@ class PurchaseInvoiceController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
+            // Check if invoice is fully paid and close related PO if applicable
+            if ($status === PurchaseInvoice::STATUS_PAID) {
+                $purchaseOrder = $purchaseInvoice->purchaseOrder;
+                if ($purchaseOrder && $purchaseOrder->canBeClosed()) {
+                    // Check if PO is fully invoiced
+                    $purchaseOrder->load('details.purchaseInvoiceDetails.purchaseInvoice');
+                    $isFullyInvoiced = $purchaseOrder->details->every(function($detail) {
+                        return $detail->isFullyInvoiced();
+                    });
+                    
+                    if ($isFullyInvoiced) {
+                        $purchaseOrder->update([
+                            'status' => PurchaseOrder::STATUS_CLOSED,
+                            'updated_by' => Auth::id(),
+                        ]);
+                        
+                        activity()
+                            ->performedOn($purchaseOrder)
+                            ->log('Purchase Order closed after invoice fully paid and all items invoiced');
+                    }
+                }
+            }
+
             activity()
                 ->performedOn($purchaseInvoice)
                 ->log('Purchase Invoice payment recorded');
@@ -799,7 +834,18 @@ class PurchaseInvoiceController extends Controller
                     'supplier' => $purchaseOrder->supplier ? $purchaseOrder->supplier->nama_supplier : 'N/A',
                     'tanggal_po' => $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : 'N/A',
                     'status' => $purchaseOrder->status,
-                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'Belum ditentukan'
+                    'delivery_location_name' => $purchaseOrder->delivery_location_name ?? 'Belum ditentukan',
+                    // Financial data from PO
+                    'discount_percentage' => $purchaseOrder->discount_percentage ?? 0,
+                    'ppn_percentage' => $purchaseOrder->ppn_percentage ?? 0,
+                    'pph23_percentage' => $purchaseOrder->pph23_percentage ?? 0,
+                    'biaya_tambahan_total' => $purchaseOrder->biayaTambahan()->sum('nominal') ?? 0,
+                    'calculated_subtotal' => $purchaseOrder->calculated_subtotal ?? 0,
+                    'calculated_discount_total' => $purchaseOrder->calculated_discount_total ?? 0,
+                    'calculated_subtotal_after_discount' => $purchaseOrder->calculated_subtotal_after_discount ?? 0,
+                    'calculated_ppn_amount' => $purchaseOrder->calculated_ppn_amount ?? 0,
+                    'calculated_pph23_amount' => $purchaseOrder->calculated_pph23_amount ?? 0,
+                    'calculated_grand_total' => $purchaseOrder->calculated_grand_total ?? 0
                 ]
             ]);
         } catch (\Exception $e) {

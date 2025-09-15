@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- SweetAlert2 CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="{{ asset("assets/offline/sweetalert2.min.css") }}">
 <style>
     /* Standard styling for better UX */
     .form-section {
@@ -287,12 +287,39 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
-                                    <label for="tax_percentage" class="form-label-enhanced">
+                                    <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Tax Percentage (%)
+                                        PPN Percentage (%)
                                     </label>
-                                    <input type="number" name="tax_percentage" id="tax_percentage" class="form-control form-control-enhanced @error('tax_percentage') is-invalid @enderror" value="11" min="0" max="100" step="0.01" oninput="updateTotals()">
-                                    @error('tax_percentage')
+                                    <input type="number" name="ppn_percentage" id="ppn_percentage" class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" value="0" min="0" max="100" step="0.01" oninput="updateTotals()">
+                                    @error('ppn_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="pph23_percentage" class="form-label-enhanced">
+                                        <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        PPH23 Percentage (%)
+                                    </label>
+                                    <input type="number" name="pph23_percentage" id="pph23_percentage" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" value="0" min="0" max="100" step="0.01" oninput="updateTotals()">
+                                    @error('pph23_percentage')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="biaya_tambahan_total" class="form-label-enhanced">
+                                        <i data-feather="dollar-sign" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Biaya Tambahan (Rp)
+                                    </label>
+                                    <input type="number" name="biaya_tambahan_total" id="biaya_tambahan_total" class="form-control form-control-enhanced @error('biaya_tambahan_total') is-invalid @enderror" value="0" min="0" step="0.01" oninput="updateTotals()">
+                                    @error('biaya_tambahan_total')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -358,15 +385,27 @@
                                             <td class="text-end"><span id="subtotal">Rp 0</span></td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Discount :</strong></td>
+                                            <td><strong>Discount (<span id="discount_percentage_display">0.00</span>%):</strong></td>
                                             <td class="text-end"><span id="discount">Rp 0</span></td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Tax :</strong></td>
-                                            <td class="text-end"><span id="tax">Rp 0</span></td>
+                                            <td><strong>Subtotal setelah Discount:</strong></td>
+                                            <td class="text-end"><span id="subtotal_after_discount">Rp 0</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>PPN (<span id="ppn_percentage_display">0.00</span>%):</strong></td>
+                                            <td class="text-end"><span id="ppn_amount">Rp 0</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>PPH23 (<span id="pph23_percentage_display">0.00</span>%):</strong></td>
+                                            <td class="text-end"><span id="pph23_amount">Rp 0</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Biaya Tambahan:</strong></td>
+                                            <td class="text-end"><span id="biaya_tambahan_display">Rp 0</span></td>
                                         </tr>
                                         <tr class="table-active">
-                                            <td><strong>Total:</strong></td>
+                                            <td><strong>Grand Total:</strong></td>
                                             <td class="text-end"><strong><span id="total">Rp 0</span></strong></td>
                                         </tr>
                                     </table>
@@ -392,8 +431,8 @@
 @endsection
 
 @push('css')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
 @endpush
 
 @push('styles')
@@ -421,7 +460,7 @@
 
 @push('scripts')
 <!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script src="{{ asset("assets/offline/sweetalert2.min.js") }}"></script>
 <script>
 $(document).ready(function() {
     $('.select2').select2({
@@ -447,15 +486,28 @@ $(document).ready(function() {
         }
     });
     
-    // Add event listeners for discount and tax percentage
-    $(document).on('input', '#discount_percentage, #tax_percentage', function() {
-        console.log('Discount/Tax input changed:', $(this).val());
+    // Add event listeners for financial fields
+    $(document).on('input', '#discount_percentage, #ppn_percentage, #pph23_percentage, #biaya_tambahan_total', function() {
+        console.log('Financial field input changed:', $(this).attr('id'), $(this).val());
         updateTotals();
+    });
+    
+    // Handle button clicks to store action_type
+    let currentActionType = 'save';
+    
+    $('#purchaseInvoiceForm button[type="submit"]').on('click', function(e) {
+        currentActionType = $(this).val();
+        console.log('PI Button clicked - Button:', $(this));
+        console.log('PI Button clicked - Name:', $(this).attr('name'));
+        console.log('PI Button clicked - Value:', $(this).val());
+        console.log('PI Button clicked - Action type:', currentActionType);
     });
     
     // Form submit handler with SweetAlert error handling
     $('#purchaseInvoiceForm').on('submit', function(e) {
         e.preventDefault();
+        
+        console.log('PI Submit - Action type:', currentActionType);
         
         // Show loading state
         const submitBtn = $(this).find('button[type="submit"]');
@@ -463,12 +515,20 @@ $(document).ready(function() {
         submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...').prop('disabled', true);
         
         // Submit form via AJAX
+        const formData = $(this).serialize();
+        const dataWithAction = formData + '&action_type=' + currentActionType;
+        
+        console.log('PI Submit - Form data:', formData);
+        console.log('PI Submit - Data with action:', dataWithAction);
+        
         $.ajax({
             url: $(this).attr('action'),
             method: 'POST',
-            data: $(this).serialize(),
+            data: dataWithAction,
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
             },
             success: function(response) {
                 if (response.success) {
@@ -534,6 +594,7 @@ function loadPODetails(poId) {
             if (response.success) {
                 displayPODetails(response.po_info);
                 populateInvoiceDetails(response.data);
+                populateFinancialData(response.po_info);
                 $('#poDetailsSection').show();
             } else {
                 Swal.fire({
@@ -553,6 +614,17 @@ function loadPODetails(poId) {
             });
         }
     });
+}
+
+function populateFinancialData(poInfo) {
+    // Populate financial fields from PO data
+    $('#discount_percentage').val(poInfo.discount_percentage || 0);
+    $('#ppn_percentage').val(poInfo.ppn_percentage || 0);
+    $('#pph23_percentage').val(poInfo.pph23_percentage || 0);
+    $('#biaya_tambahan_total').val(poInfo.biaya_tambahan_total || 0);
+    
+    // Update totals after populating fields
+    updateTotals();
 }
 
 function displayPODetails(poInfo) {
@@ -643,28 +715,49 @@ function updateTotals() {
         subtotal += parseFloat(totalText) || 0;
     });
     
-    // Get discount and tax percentages
+    // Get financial percentages and amounts
     const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
-    const taxPercentage = parseFloat($('#tax_percentage').val()) || 0;
+    const ppnPercentage = parseFloat($('#ppn_percentage').val()) || 0;
+    const pph23Percentage = parseFloat($('#pph23_percentage').val()) || 0;
+    const biayaTambahan = parseFloat($('#biaya_tambahan_total').val()) || 0;
     
     console.log('Subtotal:', subtotal);
     console.log('Discount Percentage:', discountPercentage);
-    console.log('Tax Percentage:', taxPercentage);
+    console.log('PPN Percentage:', ppnPercentage);
+    console.log('PPH23 Percentage:', pph23Percentage);
+    console.log('Biaya Tambahan:', biayaTambahan);
     
-    // Calculate discount and tax amounts
+    // Calculate discount amount
     const discountAmount = subtotal * (discountPercentage / 100);
-    const taxAmount = (subtotal - discountAmount) * (taxPercentage / 100);  // Tax dihitung dari (subtotal - discount)
-    const total = subtotal - discountAmount + taxAmount;
+    
+    // Calculate subtotal after discount
+    const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
+    
+    // Calculate PPN amount (from subtotal after discount)
+    const ppnAmount = subtotalAfterDiscount * (ppnPercentage / 100);
+    
+    // Calculate PPH23 amount (from subtotal after discount)
+    const pph23Amount = subtotalAfterDiscount * (pph23Percentage / 100);
+    
+    // Calculate grand total
+    const total = subtotalAfterDiscount + ppnAmount + pph23Amount + biayaTambahan;
     
     console.log('Discount Amount:', discountAmount);
-    console.log('Tax Amount:', taxAmount);
-    console.log('Total:', total);
+    console.log('Subtotal After Discount:', subtotalAfterDiscount);
+    console.log('PPN Amount:', ppnAmount);
+    console.log('PPH23 Amount:', pph23Amount);
+    console.log('Grand Total:', total);
     
+    // Update display
     $('#subtotal').text('Rp ' + subtotal.toLocaleString('id-ID'));
     $('#discount_percentage_display').text(discountPercentage.toFixed(2));
     $('#discount').text('Rp ' + discountAmount.toLocaleString('id-ID'));
-    $('#tax_percentage_display').text(taxPercentage.toFixed(2));
-    $('#tax').text('Rp ' + taxAmount.toLocaleString('id-ID'));
+    $('#subtotal_after_discount').text('Rp ' + subtotalAfterDiscount.toLocaleString('id-ID'));
+    $('#ppn_percentage_display').text(ppnPercentage.toFixed(2));
+    $('#ppn_amount').text('Rp ' + ppnAmount.toLocaleString('id-ID'));
+    $('#pph23_percentage_display').text(pph23Percentage.toFixed(2));
+    $('#pph23_amount').text('Rp ' + pph23Amount.toLocaleString('id-ID'));
+    $('#biaya_tambahan_display').text('Rp ' + biayaTambahan.toLocaleString('id-ID'));
     $('#total').text('Rp ' + total.toLocaleString('id-ID'));
 }
 </script>

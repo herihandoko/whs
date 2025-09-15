@@ -47,7 +47,7 @@
                             <tr>
                                 <td>{{ $loop->iteration + $satuan->firstItem() - 1 }}</td>
                                 <td>{{ $item->kode_satuan }}</td>
-                                <td>{{ $item->nama_satuan }}</td>
+                                <td>{{ $item->deskripsi }}</td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">

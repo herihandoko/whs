@@ -978,8 +978,8 @@
 @endsection
 
 @push('css')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
 <style>
 /* Hide dropdown arrow for Select2 */
 .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -1150,7 +1150,7 @@
 @endpush
 
 @push('js')
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{{ asset("assets/offline/select2.min.js") }}"></script>
 <script>
 let itemIndex = 0;
 let selectedOrderLists = [];

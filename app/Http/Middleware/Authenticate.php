@@ -16,4 +16,32 @@ class Authenticate extends Middleware
             return route('login');
         }
     }
+
+    /**
+     * Handle an unauthenticated user.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  array  $guards
+     * @return void
+     *
+     * @throws \Illuminate\Auth\AuthenticationException
+     */
+    protected function unauthenticated($request, array $guards)
+    {
+        // For AJAX requests, return JSON response with redirect info
+        if ($request->expectsJson()) {
+            throw new \Illuminate\Auth\AuthenticationException(
+                'Unauthenticated.',
+                $guards,
+                $this->redirectTo($request)
+            );
+        }
+
+        // For regular requests, redirect to login with error message
+        throw new \Illuminate\Auth\AuthenticationException(
+            'Please login to access this page.',
+            $guards,
+            $this->redirectTo($request)
+        );
+    }
 }

@@ -22,8 +22,8 @@ class MasterSatuanController extends Controller
         $query = MasterSatuan::query();
 
         // Filter nama satuan
-        if ($request->filled('nama_satuan')) {
-            $query->where('nama_satuan', 'like', '%' . $request->nama_satuan . '%');
+        if ($request->filled('deskripsi')) {
+            $query->where('deskripsi', 'like', '%' . $request->deskripsi . '%');
         }
 
         // Filter kode satuan
@@ -51,11 +51,13 @@ class MasterSatuanController extends Controller
                 'max:20',
                 Rule::unique('master_satuan', 'kode_satuan')->whereNull('deleted_at')
             ],
-            'nama_satuan' => 'required|max:50',
+            'deskripsi' => 'required|max:50',
         ]);
 
         $data = $request->all();
         $data['created_by'] = Auth::id();
+        $data['nama_satuan'] = $data['kode_satuan']; // Otomatis isi deskripsi dengan nama_satuan
+        $data['deskripsi'] = $data['deskripsi'];
         
         MasterSatuan::create($data);
         return redirect()
@@ -87,11 +89,13 @@ class MasterSatuanController extends Controller
                     ->whereNull('deleted_at')
                     ->ignore($satuan->id)
             ],
-            'nama_satuan' => 'required|max:50',
+            'deskripsi' => 'required|max:50',
         ]);
 
         $data = $request->all();
         $data['updated_by'] = Auth::id();
+        $data['nama_satuan'] = $data['kode_satuan']; // Otomatis isi deskripsi dengan kode_satuan
+        $data['deskripsi'] = $data['deskripsi'];
         
         $satuan->update($data);
         return redirect()

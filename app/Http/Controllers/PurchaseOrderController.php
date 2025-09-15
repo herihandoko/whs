@@ -1756,7 +1756,7 @@ class PurchaseOrderController extends Controller
                 'satuan_id' => $detail->satuan_id,
                 'nama_satuan' => $detail->nama_satuan,
                 'qty_requested' => $detail->jumlah_permintaan,
-                'qty_ordered' => $remainingQty > 0 ? $remainingQty : 0, // Use remaining qty if available
+                'qty_ordered' => $remainingQty > 0 ? $remainingQty : $detail->jumlah_permintaan, // Use remaining qty if available, otherwise use requested qty
                 'qty_po' => $detail->qty_po,
                 'remaining_qty' => max(0, $remainingQty),
                 'is_fully_processed' => $isFullyProcessed,

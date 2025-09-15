@@ -3,7 +3,7 @@
 @section('title', 'Cross-Location Analytics Dashboard')
 
 @push('styles')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+<link rel="stylesheet" href="{{ asset("assets/offline/chart.min.css") }}">
 <style>
     .stat-card {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -284,7 +284,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="{{ asset("assets/offline/chart.min.js") }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Monthly Trends Chart

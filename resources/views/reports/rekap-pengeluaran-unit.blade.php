@@ -3,8 +3,8 @@
 @section('title', 'Rekap Laporan Pengeluaran Unit')
 
 @push('css')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
+<link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
 @endpush
 
 @section('content')
@@ -164,7 +164,7 @@
                                                     $poArray = explode(', ', $unit->nomor_pos);
                                                 @endphp
                                                 @if(count($poArray) > 0)
-                                                    <button type="button" class="btn btn-xs btn-outline-info ml-1" data-bs-toggle="collapse" data-bs-target="#po-{{ $loop->index }}" aria-expanded="false" aria-controls="po-{{ $loop->index }}" title="Lihat Nomor PO">
+                                                    <button type="button" class="btn btn-sm btn-outline-success ml-1 collapse-toggle-btn" data-bs-toggle="collapse" data-bs-target="#po-{{ $loop->index }}" aria-expanded="false" aria-controls="po-{{ $loop->index }}" title="Lihat Nomor PO">
                                                         <i class="fa fa-plus"></i>
                                                     </button>
                                                 @endif
@@ -316,7 +316,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{{ asset("assets/offline/select2.min.js") }}"></script>
 <script>
 $(document).ready(function() {
     // Initialize Select2
@@ -471,32 +471,21 @@ $(document).ready(function() {
     });
     */
 
-    // Handle Bootstrap collapse icon change
-    $('[data-bs-toggle="collapse"]').on('click', function() {
-        var $icon = $(this).find('i');
-        var target = $(this).data('bs-target');
-        
-        // Toggle icon after a short delay to let Bootstrap handle the collapse
-        setTimeout(function() {
-            if ($(target).hasClass('show')) {
-                $icon.removeClass('fa-plus').addClass('fa-minus');
-            } else {
-                $icon.removeClass('fa-minus').addClass('fa-plus');
-            }
-        }, 100);
+    // Handle Bootstrap collapse events to sync icon state
+    $('.collapse').on('show.bs.collapse', function() {
+        var targetId = '#' + $(this).attr('id');
+        var $button = $('[data-bs-target="' + targetId + '"]');
+        var $icon = $button.find('i');
+        $icon.removeClass('fa-plus').addClass('fa-minus');
+        $button.removeClass('btn-outline-success').addClass('btn-outline-danger');
     });
-
-    // Handle Bootstrap collapse icon change with immediate toggle
-    $('[data-bs-toggle="collapse"]').on('click', function() {
-        var $icon = $(this).find('i');
-        var target = $(this).data('bs-target');
-        
-        // Immediately toggle icon
-        if ($icon.hasClass('fa-plus')) {
-            $icon.removeClass('fa-plus').addClass('fa-minus');
-        } else {
-            $icon.removeClass('fa-minus').addClass('fa-plus');
-        }
+    
+    $('.collapse').on('hide.bs.collapse', function() {
+        var targetId = '#' + $(this).attr('id');
+        var $button = $('[data-bs-target="' + targetId + '"]');
+        var $icon = $button.find('i');
+        $icon.removeClass('fa-minus').addClass('fa-plus');
+        $button.removeClass('btn-outline-danger').addClass('btn-outline-success');
     });
 });
 </script>
@@ -575,6 +564,35 @@ $(document).ready(function() {
 /* Icon transition */
 .fa-plus, .fa-minus {
     transition: all 0.2s ease;
+}
+
+/* DataTable style collapse buttons */
+.collapse-toggle-btn {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    border-width: 1px !important;
+    transition: all 0.2s ease !important;
+}
+
+.collapse-toggle-btn i {
+    font-size: 10px !important;
+    line-height: 1 !important;
+}
+
+.collapse-toggle-btn:hover {
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+
+.collapse-toggle-btn:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25) !important;
 }
 
 /* Button hover effect */

@@ -4,7 +4,7 @@
 
 @push('styles')
 <!-- SweetAlert2 CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="{{ asset("assets/offline/sweetalert2.min.css") }}">
 <style>
     .status-badge {
         font-size: 0.875rem;
@@ -135,6 +135,7 @@
                                             <td><strong>Subtotal:</strong></td>
                                             <td><strong>Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</strong></td>
                                         </tr>
+                                        @if($purchaseInvoice->discount_percentage > 0 || $purchaseInvoice->discount_amount > 0)
                                         <tr>
                                             <td><strong>Discount:</strong></td>
                                             <td>
@@ -142,15 +143,39 @@
                                                 (Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }})
                                             </td>
                                         </tr>
+                                        @endif
+                                        @if($purchaseInvoice->subtotal_after_discount > 0)
                                         <tr>
-                                            <td><strong>Tax:</strong></td>
+                                            <td><strong>Subtotal setelah Discount:</strong></td>
+                                            <td><strong>Rp {{ number_format($purchaseInvoice->subtotal_after_discount, 0, ',', '.') }}</strong></td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->ppn_percentage > 0)
+                                        <tr>
+                                            <td><strong>PPN ({{ $purchaseInvoice->ppn_percentage }}%):</strong></td>
                                             <td>
-                                                {{ $purchaseInvoice->tax_percentage }}% 
-                                                (Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }})
+                                                Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}
                                             </td>
                                         </tr>
+                                        @endif
+                                        @if($purchaseInvoice->pph23_percentage > 0)
                                         <tr>
-                                            <td><strong>Total Amount:</strong></td>
+                                            <td><strong>PPH23 ({{ $purchaseInvoice->pph23_percentage }}%):</strong></td>
+                                            <td>
+                                                Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        @if($purchaseInvoice->biaya_tambahan_total > 0)
+                                        <tr>
+                                            <td><strong>Biaya Tambahan:</strong></td>
+                                            <td>
+                                                Rp {{ number_format($purchaseInvoice->biaya_tambahan_total, 0, ',', '.') }}
+                                            </td>
+                                        </tr>
+                                        @endif
+                                        <tr>
+                                            <td><strong>Grand Total:</strong></td>
                                             <td><strong>Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
                                         </tr>
                                         <tr>
@@ -251,20 +276,38 @@
                                     <td width="20%"><strong>Subtotal:</strong></td>
                                     <td><strong>Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</strong></td>
                                 </tr>
-                                @if($purchaseInvoice->discount_amount > 0)
+                                @if($purchaseInvoice->discount_percentage > 0 || $purchaseInvoice->discount_amount > 0)
                                 <tr>
                                     <td><strong>Discount ({{ $purchaseInvoice->discount_percentage }}%):</strong></td>
                                     <td class="text-danger">- Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
                                 </tr>
                                 @endif
-                                @if($purchaseInvoice->tax_amount > 0)
+                                @if($purchaseInvoice->subtotal_after_discount > 0)
                                 <tr>
-                                    <td><strong>Tax ({{ $purchaseInvoice->tax_percentage }}%):</strong></td>
-                                    <td class="text-success">+ Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
+                                    <td><strong>Subtotal setelah Discount:</strong></td>
+                                    <td><strong>Rp {{ number_format($purchaseInvoice->subtotal_after_discount, 0, ',', '.') }}</strong></td>
+                                </tr>
+                                @endif
+                                @if($purchaseInvoice->ppn_percentage > 0)
+                                <tr>
+                                    <td><strong>PPN ({{ $purchaseInvoice->ppn_percentage }}%):</strong></td>
+                                    <td class="text-success">+ Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                @if($purchaseInvoice->pph23_percentage > 0)
+                                <tr>
+                                    <td><strong>PPH23 ({{ $purchaseInvoice->pph23_percentage }}%):</strong></td>
+                                    <td class="text-success">+ Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}</td>
+                                </tr>
+                                @endif
+                                @if($purchaseInvoice->biaya_tambahan_total > 0)
+                                <tr>
+                                    <td><strong>Biaya Tambahan:</strong></td>
+                                    <td class="text-success">+ Rp {{ number_format($purchaseInvoice->biaya_tambahan_total, 0, ',', '.') }}</td>
                                 </tr>
                                 @endif
                                 <tr>
-                                    <td><strong>Total Amount:</strong></td>
+                                    <td><strong>Grand Total:</strong></td>
                                     <td><strong>Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
                                 </tr>
                                 <tr>
@@ -454,7 +497,7 @@
 
 @push('scripts')
 <!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script src="{{ asset("assets/offline/sweetalert2.min.js") }}"></script>
 <script>
 $(document).ready(function() {
     // Set default payment date

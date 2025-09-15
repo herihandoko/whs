@@ -40,6 +40,12 @@ class PurchaseInvoice extends Model
         'discount_percentage',
         'tax_amount',
         'tax_percentage',
+        'ppn_percentage',
+        'ppn_amount',
+        'pph23_percentage',
+        'pph23_amount',
+        'subtotal_after_discount',
+        'biaya_tambahan_total',
         'total_amount',
         'paid_amount',
         'remaining_amount',
@@ -71,6 +77,12 @@ class PurchaseInvoice extends Model
         'discount_percentage' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'tax_percentage' => 'decimal:2',
+        'ppn_percentage' => 'decimal:2',
+        'ppn_amount' => 'decimal:2',
+        'pph23_percentage' => 'decimal:2',
+        'pph23_amount' => 'decimal:2',
+        'subtotal_after_discount' => 'decimal:2',
+        'biaya_tambahan_total' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'remaining_amount' => 'decimal:2',
@@ -325,13 +337,23 @@ class PurchaseInvoice extends Model
     {
         $subtotal = $this->details()->sum('total_price');
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
-        $taxAmount = (($subtotal - $discountAmount) * $this->tax_percentage) / 100;
-        $totalAmount = $subtotal - $discountAmount + $taxAmount;
+        $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
+        
+        // Calculate PPN (VAT)
+        $ppnAmount = ($subtotalAfterDiscount * $this->ppn_percentage) / 100;
+        
+        // Calculate PPH23 (Income Tax)
+        $pph23Amount = ($subtotalAfterDiscount * $this->pph23_percentage) / 100;
+        
+        // Calculate total amount including all components
+        $totalAmount = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $this->biaya_tambahan_total;
         
         $this->update([
             'subtotal' => $subtotal,
             'discount_amount' => $discountAmount,
-            'tax_amount' => $taxAmount,
+            'subtotal_after_discount' => $subtotalAfterDiscount,
+            'ppn_amount' => $ppnAmount,
+            'pph23_amount' => $pph23Amount,
             'total_amount' => $totalAmount,
             'remaining_amount' => $totalAmount - $this->paid_amount
         ]);
