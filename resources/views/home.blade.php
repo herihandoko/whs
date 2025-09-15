@@ -175,9 +175,12 @@
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Order List Trend (Last 6 Months)</h4>
+                    @if($chartData['orderListTrend']->count() == 0)
+                        <small class="text-muted">Showing sample data for demonstration</small>
+                    @endif
                 </div>
                 <div class="card-body">
-                    <div id="orderListTrendChart" style="height: 300px;"></div>
+                    <div id="orderListTrendChart" style="height: 300px; width: 100%; position: relative;"></div>
                 </div>
             </div>
         </div>
@@ -187,9 +190,12 @@
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Order List Status</h4>
+                    @if($chartData['statusDistribution']['orderList']->count() == 0)
+                        <small class="text-muted">Showing sample data for demonstration</small>
+                    @endif
                 </div>
                 <div class="card-body">
-                    <div id="statusDistributionChart" style="height: 300px;"></div>
+                    <div id="statusDistributionChart" style="height: 300px; width: 100%; position: relative;"></div>
                 </div>
             </div>
         </div>
@@ -380,14 +386,31 @@
 @endpush
 
 @push('js')
-<script src="{{ asset('app-assets/vendors/js/charts/apexcharts.min.js') }}"></script>
+<script src="{{ asset('app-assets/vendors/js/charts/apexcharts.min.js') }}?v={{ time() }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if ApexCharts is loaded
+    if (typeof ApexCharts === 'undefined') {
+        console.error('ApexCharts is not loaded!');
+        return;
+    }
+    
     // Order List Trend Chart
     var orderListTrendData = {!! json_encode($chartData['orderListTrend']->pluck('count')) !!};
     var orderListTrendMonths = {!! json_encode($chartData['orderListTrend']->pluck('month')->map(function($month) {
         return date('M', mktime(0, 0, 0, $month, 1));
     })) !!};
+    
+    // Check if data is empty
+    if (orderListTrendData.length === 0) {
+        // No data available, will use sample data
+    }
+    
+    // If no data, use sample data for demonstration
+    if (!orderListTrendData || orderListTrendData.length === 0) {
+        orderListTrendData = [0, 0, 0, 0, 0, 1]; // Sample data to show the chart (more realistic)
+        orderListTrendMonths = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']; // Last 6 months
+    }
 
     var orderListTrendOptions = {
         series: [{
@@ -399,6 +422,9 @@ document.addEventListener('DOMContentLoaded', function() {
             height: 300,
             toolbar: {
                 show: false
+            },
+            zoom: {
+                enabled: false
             }
         },
         dataLabels: {
@@ -406,7 +432,8 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         stroke: {
             curve: 'smooth',
-            width: 2
+            width: 3,
+            colors: ['#7367F0']
         },
         colors: ['#7367F0'],
         fill: {
@@ -414,27 +441,90 @@ document.addEventListener('DOMContentLoaded', function() {
             gradient: {
                 shadeIntensity: 1,
                 opacityFrom: 0.7,
-                opacityTo: 0.2,
-                stops: [0, 90, 100]
+                opacityTo: 0.1,
+                stops: [0, 90, 100],
+                colorStops: [{
+                    offset: 0,
+                    color: '#7367F0',
+                    opacity: 0.7
+                }, {
+                    offset: 100,
+                    color: '#7367F0',
+                    opacity: 0.1
+                }]
             }
         },
         xaxis: {
-            categories: orderListTrendMonths
+            categories: orderListTrendMonths,
+            labels: {
+                style: {
+                    fontSize: '12px',
+                    fontFamily: 'inherit'
+                }
+            },
+            axisBorder: {
+                show: false
+            },
+            axisTicks: {
+                show: false
+            }
+        },
+        yaxis: {
+            labels: {
+                style: {
+                    fontSize: '12px',
+                    fontFamily: 'inherit'
+                }
+            }
+        },
+        grid: {
+            borderColor: '#f1f1f1',
+            strokeDashArray: 3,
+            xaxis: {
+                lines: {
+                    show: false
+                }
+            },
+            yaxis: {
+                lines: {
+                    show: true
+                }
+            }
         },
         tooltip: {
             x: {
                 format: 'MMM'
+            },
+            y: {
+                formatter: function (val) {
+                    return val + " orders"
+                }
             }
+        },
+        legend: {
+            show: false
         }
     };
 
-    var orderListTrendChart = new ApexCharts(document.querySelector("#orderListTrendChart"), orderListTrendOptions);
-    orderListTrendChart.render();
+    try {
+        var trendChartElement = document.querySelector("#orderListTrendChart");
+        if (trendChartElement) {
+            var orderListTrendChart = new ApexCharts(trendChartElement, orderListTrendOptions);
+            orderListTrendChart.render();
+        }
+    } catch (error) {
+        console.error('Error rendering Order List Trend Chart:', error);
+    }
 
     // Status Distribution Chart
     var statusData = {!! json_encode($chartData['statusDistribution']['orderList']) !!};
     var statusLabels = [];
     var statusCounts = [];
+
+    // Check if status data is available
+    if (statusData.length === 0) {
+        // No data available, will use sample data
+    }
 
     if (statusData && statusData.length > 0) {
         statusLabels = statusData.map(function(item) {
@@ -443,30 +533,91 @@ document.addEventListener('DOMContentLoaded', function() {
         statusCounts = statusData.map(function(item) {
             return parseInt(item.count);
         });
+    } else {
+        // Use sample data for demonstration
+        statusLabels = ['Draft', 'Submitted', 'Approved'];
+        statusCounts = [1, 1, 1]; // Sample data to show the chart (more realistic)
     }
 
     var statusDistributionOptions = {
         series: statusCounts,
         chart: {
             type: 'donut',
-            height: 300
+            height: 300,
+            toolbar: {
+                show: false
+            }
         },
         labels: statusLabels,
         colors: ['#7367F0', '#28C76F', '#FF9F43', '#EA5455', '#82868B'],
         legend: {
-            position: 'bottom'
+            position: 'bottom',
+            fontSize: '14px',
+            fontFamily: 'inherit'
         },
         plotOptions: {
             pie: {
                 donut: {
-                    size: '65%'
+                    size: '65%',
+                    labels: {
+                        show: true,
+                        name: {
+                            show: true,
+                            fontSize: '16px',
+                            fontFamily: 'inherit',
+                            color: '#6c757d'
+                        },
+                        value: {
+                            show: true,
+                            fontSize: '18px',
+                            fontFamily: 'inherit',
+                            color: '#333',
+                            formatter: function (val) {
+                                return val;
+                            }
+                        },
+                        total: {
+                            show: true,
+                            showAlways: false,
+                            label: 'Total',
+                            fontSize: '16px',
+                            fontFamily: 'inherit',
+                            color: '#6c757d',
+                            formatter: function (w) {
+                                return w.globals.seriesTotals.reduce((a, b) => {
+                                    return a + b
+                                }, 0)
+                            }
+                        }
+                    }
                 }
             }
-        }
+        },
+        dataLabels: {
+            enabled: false
+        },
+        responsive: [{
+            breakpoint: 480,
+            options: {
+                chart: {
+                    width: 200
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }]
     };
 
-    var statusDistributionChart = new ApexCharts(document.querySelector("#statusDistributionChart"), statusDistributionOptions);
-    statusDistributionChart.render();
+    try {
+        var statusChartElement = document.querySelector("#statusDistributionChart");
+        if (statusChartElement) {
+            var statusDistributionChart = new ApexCharts(statusChartElement, statusDistributionOptions);
+            statusDistributionChart.render();
+        }
+    } catch (error) {
+        console.error('Error rendering Status Distribution Chart:', error);
+    }
 });
 </script>
 @endpush

@@ -312,16 +312,38 @@ $(document).ready(function() {
     // Let Vuexy handle icon updates naturally
 
     // Let Vuexy handle everything naturally
-    $(document).on('select2:open', () => {
-        document.querySelector('.select2-container--open .select2-search__field').focus();
-    });
-
-    $('.select-two').select2({
-        theme: 'bootstrap-5',
-        width: '100%',
-        placeholder: function() {
-            return $(this).data('placeholder') || 'Pilih opsi...';
+    
+    // Select2 Safe Initialization Helper
+    function safeSelect2(selector, options) {
+        if (typeof $.fn.select2 !== 'undefined') {
+            return $(selector).select2(options);
+        } else {
+            console.warn('Select2 library not loaded. Skipping Select2 initialization for:', selector);
+            return $(selector);
         }
-    });
+    }
+    
+    // Select2 initialization with error handling
+    if (typeof $.fn.select2 !== 'undefined') {
+        $(document).on('select2:open', () => {
+            const searchField = document.querySelector('.select2-container--open .select2-search__field');
+            if (searchField) {
+                searchField.focus();
+            }
+        });
+
+        safeSelect2('.select-two', {
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: function() {
+                return $(this).data('placeholder') || 'Pilih opsi...';
+            }
+        });
+    } else {
+        console.warn('Select2 library not loaded. Select2 functionality will be disabled.');
+    }
+    
+    // Make safeSelect2 available globally for other scripts
+    window.safeSelect2 = safeSelect2;
 });
 

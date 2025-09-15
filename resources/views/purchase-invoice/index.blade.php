@@ -4,7 +4,7 @@
 
 @push('css')
 <!-- SweetAlert2 CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="{{ asset("assets/offline/sweetalert2.min.css") }}">
 @endpush
 
 @section('content')
@@ -196,7 +196,7 @@
 
 @push('scripts')
 <!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
+<script src="{{ asset("assets/offline/sweetalert2.min.js") }}"></script>
 <script>
 // Payment Modal
 function showPaymentModal(invoiceId, remainingAmount) {

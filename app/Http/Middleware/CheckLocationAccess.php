@@ -17,9 +17,17 @@ class CheckLocationAccess
      */
     public function handle(Request $request, Closure $next, $locationId = null): Response
     {
-        // Skip check if user is not authenticated
+        // Check if user is not authenticated - redirect to login
         if (!Auth::check()) {
-            return $next($request);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'error' => 'Authentication required',
+                    'message' => 'Please login to access this resource',
+                    'redirect' => route('login')
+                ], 401);
+            }
+            
+            return redirect()->route('login')->with('error', 'Please login to access this page.');
         }
 
         $user = Auth::user();

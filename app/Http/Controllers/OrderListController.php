@@ -471,19 +471,30 @@ class OrderListController extends Controller
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isNonInventory) {
-                    // Non-inventory item - create in master_sparepart first
-                    $sparepart = Sparepart::create([
-                        'nomor_part' => $detail['manual_nomor_part'] ?? '',
-                        'nama_part' => $detail['manual_nama_part'] ?? '',
-                        'ukuran_sparepart' => '',
-                        'description_sparepart' => '',
-                        'jenis_barang_id' => 8, // Use valid jenis_barang_id
-                        'peringatan_stock' => 0,
-                        'is_non_inventory' => true,
-                        'created_by' => Auth::id()
-                    ]);
+                    // Non-inventory item - check if sparepart already exists
+                    $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                    $manualNamaPart = $detail['manual_nama_part'] ?? '';
                     
-                    // Use the created sparepart_id
+                    // Try to find existing sparepart with same nomor_part
+                    $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                         ->whereNull('deleted_at')
+                                         ->first();
+                    
+                    if (!$sparepart) {
+                        // Create new sparepart if doesn't exist
+                        $sparepart = Sparepart::create([
+                            'nomor_part' => $manualNomorPart,
+                            'nama_part' => $manualNamaPart,
+                            'ukuran_sparepart' => '',
+                            'description_sparepart' => '',
+                            'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                            'peringatan_stock' => 0,
+                            'is_non_inventory' => true,
+                            'created_by' => Auth::id()
+                        ]);
+                    }
+                    
+                    // Use the sparepart_id (either existing or newly created)
                     $detailData['is_non_inventory'] = true;
                     $detailData['sparepart_id'] = $sparepart->id;
                     $detailData['nomor_part'] = $sparepart->nomor_part;
@@ -697,7 +708,7 @@ class OrderListController extends Controller
                     
                     // Try to find existing sparepart with same nomor_part
                     $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
-                                         ->where('is_non_inventory', true)
+                                         ->whereNull('deleted_at')
                                          ->first();
                     
                     if (!$sparepart) {
@@ -1340,5 +1351,36 @@ public function requestRevision(Request $request, string $id)
             'nama_part' => $sparepart->nama_part,
             'nama_merek' => '-'
         ]);
+    }
+
+    /**
+     * Check if sparepart exists by nomor_part for non-inventory items
+     */
+    public function checkSparepartExists(Request $request)
+    {
+        $nomorPart = $request->get('nomor_part');
+        
+        if (!$nomorPart) {
+            return response()->json(['exists' => false]);
+        }
+        
+        // Check if sparepart exists (both inventory and non-inventory)
+        $sparepart = Sparepart::where('nomor_part', $nomorPart)
+                             ->whereNull('deleted_at')
+                             ->first();
+        
+        if ($sparepart) {
+            return response()->json([
+                'exists' => true,
+                'sparepart' => [
+                    'id' => $sparepart->id,
+                    'nomor_part' => $sparepart->nomor_part,
+                    'nama_part' => $sparepart->nama_part,
+                    'is_non_inventory' => $sparepart->is_non_inventory
+                ]
+            ]);
+        }
+        
+        return response()->json(['exists' => false]);
     }
 }

@@ -36,12 +36,12 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label class="form-label" for="nama_satuan">Nama Satuan <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror"
-                                    id="nama_satuan" name="nama_satuan" value="{{ old('nama_satuan') }}"
+                                <label class="form-label" for="deskripsi">Nama Satuan <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control @error('deskripsi') is-invalid @enderror"
+                                    id="deskripsi" name="deskripsi" value="{{ old('deskripsi') }}"
                                     placeholder="Masukkan nama satuan" required style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()">
-                                @error('nama_satuan')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                @error('deskripsi')
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>

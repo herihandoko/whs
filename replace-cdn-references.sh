@@ -23,5 +23,20 @@ find resources/views -name "*.blade.php" -exec sed -i '' 's|https://cdnjs.cloudf
 # Ganti Google Fonts
 find resources/views -name "*.blade.php" -exec sed -i '' 's|https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600|{{ asset("assets/offline/montserrat.css") }}|g' {} \;
 
+# Ganti Chart.js CSS
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css|{{ asset("assets/offline/chart.min.css") }}|g' {} \;
+
+# Ganti Chart.js JS
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js|{{ asset("assets/offline/chart.min.js") }}|g' {} \;
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://cdn.jsdelivr.net/npm/chart.js|{{ asset("assets/offline/chart.min.js") }}|g' {} \;
+
+# Ganti jQuery
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://code.jquery.com/jquery-3.6.0.min.js|{{ asset("assets/offline/jquery-3.6.0.min.js") }}|g' {} \;
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://code.jquery.com/ui/1.13.2/jquery-ui.min.js|{{ asset("assets/offline/jquery-ui.min.js") }}|g' {} \;
+find resources/views -name "*.blade.php" -exec sed -i '' 's|https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css|{{ asset("assets/offline/jquery-ui.css") }}|g' {} \;
+
+# Ganti Nunito font di SCSS
+find resources/sass -name "*.scss" -exec sed -i '' 's|https://fonts.bunny.net/css?family=Nunito|{{ asset("assets/offline/nunito.css") }}|g' {} \;
+
 echo "CDN references replaced with local assets!"
 echo "Note: You may need to manually check and fix some references that don't match exactly"

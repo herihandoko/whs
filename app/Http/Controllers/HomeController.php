@@ -34,6 +34,9 @@ class HomeController extends Controller
         try {
             // Get current user's location
             $userLocation = auth()->user()->id_lokasi ?? null;
+            
+            // Debug: Log user location
+            \Log::info('Dashboard accessed by user: ' . auth()->user()->name . ' (ID: ' . auth()->user()->id . ') with location: ' . $userLocation);
 
             // Dashboard Statistics
             $stats = $this->getDashboardStats($userLocation);
@@ -44,8 +47,9 @@ class HomeController extends Controller
             // Chart Data
             $chartData = $this->getChartData($userLocation);
 
-            return view('home', compact('stats', 'recentData', 'chartData'));
+            return view('home', compact('stats', 'recentData', 'chartData', 'userLocation'));
         } catch (\Exception $e) {
+            \Log::error('Error in dashboard: ' . $e->getMessage());
             // If there's an error, return a simple dashboard
             return $this->getSimpleDashboard();
         }
@@ -223,27 +227,32 @@ class HomeController extends Controller
     private function getChartData($userLocation)
     {
         try {
-            // Order List Trend (Last 6 months)
+            // Order List Trend (Last 6 months) - Fixed to show all months
             $orderListTrend = OrderList::when($userLocation, function($query) use ($userLocation) {
                 return $query->where('lokasi_id', $userLocation);
             })
-            ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+            ->selectRaw('MONTH(created_at) as month, YEAR(created_at) as year, COUNT(*) as count')
             ->where('created_at', '>=', Carbon::now()->subMonths(6))
-            ->groupBy('month')
+            ->groupBy('year', 'month')
+            ->orderBy('year')
             ->orderBy('month')
             ->get();
+
+            // Fill missing months with 0
+            $orderListTrend = $this->fillMissingMonths($orderListTrend);
 
             // Purchase Order Value Trend
             $poValueTrend = PurchaseOrder::when($userLocation, function($query) use ($userLocation) {
                 return $query->where('lokasi_id', $userLocation);
             })
-            ->selectRaw('MONTH(created_at) as month, COALESCE(SUM(total_amount), 0) as total_value')
+            ->selectRaw('MONTH(created_at) as month, YEAR(created_at) as year, COALESCE(SUM(total_amount), 0) as total_value')
             ->where('created_at', '>=', Carbon::now()->subMonths(6))
-            ->groupBy('month')
+            ->groupBy('year', 'month')
+            ->orderBy('year')
             ->orderBy('month')
             ->get();
 
-            // Status Distribution
+            // Status Distribution - Get all statuses including empty ones
             $statusDistribution = [
                 'orderList' => OrderList::when($userLocation, function($query) use ($userLocation) {
                     return $query->where('lokasi_id', $userLocation);
@@ -262,6 +271,7 @@ class HomeController extends Controller
                 'statusDistribution' => $statusDistribution
             ];
         } catch (\Exception $e) {
+            \Log::error('Error in getChartData: ' . $e->getMessage());
             return [
                 'orderListTrend' => collect(),
                 'poValueTrend' => collect(),
@@ -272,5 +282,30 @@ class HomeController extends Controller
                 ]
             ];
         }
+    }
+
+    private function fillMissingMonths($data)
+    {
+        $last6Months = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = Carbon::now()->subMonths($i);
+            $last6Months[] = [
+                'month' => $date->month,
+                'year' => $date->year,
+                'count' => 0
+            ];
+        }
+
+        // Fill with actual data
+        foreach ($data as $item) {
+            foreach ($last6Months as &$month) {
+                if ($month['month'] == $item->month && $month['year'] == $item->year) {
+                    $month['count'] = $item->count;
+                    break;
+                }
+            }
+        }
+
+        return collect($last6Months);
     }
 }

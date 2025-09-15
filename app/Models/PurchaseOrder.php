@@ -51,7 +51,10 @@ class PurchaseOrder extends Model
         'updated_by',
         'deleted_by',
         'revisi_no',
-        'revisi_form'
+        'revisi_form',
+        'original_po_id',
+        'revision_reason',
+        'revised_by'
     ];
 
     protected $casts = [
@@ -281,6 +284,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderRevisionHistory::class, 'purchase_order_id');
     }
 
+    public function originalPO()
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'original_po_id');
+    }
+
     public function isRevision()
     {
         return $this->revisi_no > 0;
@@ -304,6 +312,8 @@ class PurchaseOrder extends Model
     {
         // PO bisa direvisi jika sudah approved atau processed
         return in_array($this->status, [
+            self::STATUS_ACKNOWLEDGED,
+            self::STATUS_SUBMITTED,
             self::STATUS_APPROVED,
             self::STATUS_PROCESSED,
             self::STATUS_PENDING_CONFIRMATION,
