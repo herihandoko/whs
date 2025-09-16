@@ -278,7 +278,7 @@
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->remaining_qty }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">
                                                                     @php
-                                                                        $processingStatus = $orderList->getProcessingStatus();
+                                                                        $processingStatus = $detail->getProcessingStatus();
                                                                     @endphp
                                                                     <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                                                 </td>
@@ -302,7 +302,7 @@
                                                         <td>{{ $detail->remaining_qty }}</td>
                                                         <td>
                                                             @php
-                                                                $processingStatus = $orderList->getProcessingStatus();
+                                                                $processingStatus = $detail->getProcessingStatus();
                                                             @endphp
                                                             <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                                         </td>

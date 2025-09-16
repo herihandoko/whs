@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -167,5 +168,60 @@ class OrderListDetail extends Model
     public function getDisplayNamaMerekAttribute()
     {
         return $this->is_non_inventory ? $this->manual_nama_merek : $this->nama_merek;
+    }
+
+    // Get processing status for this detail
+    public function getProcessingStatus()
+    {
+        $qtyRequested = $this->jumlah_permintaan;
+        $qtyPo = $this->qty_po ?? 0;
+        $remainingQty = $this->remaining_qty ?? 0;
+
+        // Check if there are any active (non-cancelled, non-rejected) POs for this detail
+        $hasActivePO = false;
+        $activeQtyPo = 0;
+        
+        // Get all PO items related to this detail from order_list_po table
+        $poItems = \DB::table('order_list_po')
+            ->where('order_list_detail_id', $this->id)
+            ->get();
+        
+        foreach ($poItems as $poItem) {
+            // Get the PO to check its status
+            $po = \App\Models\PurchaseOrder::where('nomor_po', $poItem->nomor_po)->first();
+            
+            if ($po && !in_array($po->status, ['cancelled', 'rejected'])) {
+                $hasActivePO = true;
+                $activeQtyPo += $poItem->qty_po ?? 0;
+            }
+        }
+
+        // If there are active POs, use the active quantity
+        if ($hasActivePO && $activeQtyPo > 0) {
+            $activeRemainingQty = $qtyRequested - $activeQtyPo;
+            
+            if ($activeQtyPo >= $qtyRequested && $activeRemainingQty <= 0) {
+                // Fully processed - all requested quantity has been ordered via active PO
+                return [
+                    'status' => 'Fully Processed',
+                    'badge_class' => 'bg-success',
+                    'title' => "Item sudah diproses sepenuhnya via PO (Qty: {$activeQtyPo}/{$qtyRequested})"
+                ];
+            } elseif ($activeQtyPo > 0 && $activeRemainingQty > 0) {
+                // Partially processed - some quantity has been ordered via active PO
+                return [
+                    'status' => 'Partially Processed',
+                    'badge_class' => 'bg-warning',
+                    'title' => "Item sudah diproses sebagian via PO (Qty: {$activeQtyPo}/{$qtyRequested}, Sisa: {$activeRemainingQty})"
+                ];
+            }
+        }
+
+        // Not processed - no active PO has been created for this item
+        return [
+            'status' => 'Not Processed',
+            'badge_class' => 'bg-secondary',
+            'title' => 'Item belum diproses via PO atau PO sudah di-cancel/reject'
+        ];
     }
 } 

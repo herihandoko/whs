@@ -158,6 +158,14 @@ class OrderList extends Model
         return $this->hasMany(OrderListPo::class, 'order_list_id');
     }
 
+    public function activePoItems()
+    {
+        return $this->hasMany(OrderListPo::class, 'order_list_id')
+            ->whereHas('purchaseOrder', function($query) {
+                $query->whereNotIn('status', ['cancelled', 'rejected']);
+            });
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

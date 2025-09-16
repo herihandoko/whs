@@ -550,11 +550,11 @@ class OrderListController extends Controller
             'deliveryOrders',
             'creator',
             'updater',
-            'poItems' // Load PO items directly from order_list_po table
+            'activePoItems.purchaseOrder' // Load only active PO items
         ])->findOrFail($id);
 
-        // Get PO information from order_list_po table (direct relationship)
-        $poItems = $orderList->poItems;
+        // Get PO information from order_list_po table (only active POs)
+        $poItems = $orderList->activePoItems;
 
         return view('order-list.show', compact('orderList', 'poItems'));
     }

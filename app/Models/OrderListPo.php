@@ -38,6 +38,11 @@ class OrderListPo extends Model
         return $this->belongsTo(OrderListDetail::class, 'order_list_detail_id');
     }
 
+    public function purchaseOrder()
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'nomor_po', 'nomor_po');
+    }
+
     // Activity Log
     public function getActivitylogOptions(): LogOptions
     {

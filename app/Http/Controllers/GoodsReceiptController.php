@@ -935,7 +935,7 @@ class GoodsReceiptController extends Controller
                               $q->where('nama_supplier', 'like', '%' . $keyword . '%');
                           });
                 })
-                ->with(['supplier', 'goodsReceipts.details'])
+                ->with(['supplier', 'goodsReceipts.details', 'details'])
                 ->limit(20)
                 ->get()
                 ->filter(function($po) {
@@ -964,7 +964,7 @@ class GoodsReceiptController extends Controller
                 ];
             });
 
-            return response()->json(['results' => $results]);
+            return response()->json(['results' => $results->values()->toArray()]);
 
         } catch (\Exception $e) {
             return response()->json([

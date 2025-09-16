@@ -455,10 +455,16 @@ $(document).ready(function() {
     function validateLocations() {
         var sendingLocation = $('#sending_lokasi_id').val();
         var receivingLocation = $('#receiving_lokasi_id').val();
+        var totalLocations = @json($locations->count());
         
         // Remove existing error styling
         $('#sending_lokasi_id, #receiving_lokasi_id').removeClass('is-invalid');
         $('.location-error-message').remove();
+        
+        // If only one location available, allow same location for sending and receiving
+        if (totalLocations === 1) {
+            return true;
+        }
         
         if (sendingLocation && receivingLocation && sendingLocation === receivingLocation) {
             // Add error styling
@@ -483,12 +489,27 @@ $(document).ready(function() {
         receivingLocationSelect.empty();
         receivingLocationSelect.append('<option value="">Pilih Lokasi Tujuan</option>');
         
+        // Count total available locations
+        var totalLocations = @json($locations->count());
+        var availableLocations = 0;
+        
         // Add all locations except the selected sending location
         @foreach($locations as $location)
             if ('{{ $location->id }}' !== selectedSendingLocation) {
                 receivingLocationSelect.append('<option value="{{ $location->id }}">{{ $location->lokasi_nama }}</option>');
+                availableLocations++;
             }
         @endforeach
+        
+        // If only one location available and user selected it as sending location,
+        // allow the same location as receiving location to prevent empty dropdown
+        if (totalLocations === 1 && availableLocations === 0) {
+            @foreach($locations as $location)
+                receivingLocationSelect.append('<option value="{{ $location->id }}">{{ $location->lokasi_nama }}</option>');
+            @endforeach
+            // Show warning message
+            $('#location-filter-info').html('<i data-feather="alert-triangle" class="me-1" style="width: 12px; height: 12px;"></i>Peringatan: Lokasi pengirim dan tujuan sama karena hanya ada 1 lokasi yang dapat diakses');
+        }
         
         // If current receiving location is the same as sending location, clear it
         if (currentReceivingLocation === selectedSendingLocation) {
@@ -935,9 +956,14 @@ $(document).ready(function() {
             
             // Validate locations
             if (!validateLocations()) {
+                var totalLocations = @json($locations->count());
+                var errorMessage = totalLocations === 1 ? 
+                    'Tidak ada lokasi tujuan yang tersedia. Silakan hubungi administrator untuk menambahkan akses lokasi.' :
+                    'Lokasi tujuan tidak boleh sama dengan lokasi pengirim';
+                    
                 Swal.fire({
                     title: 'Error Validasi!',
-                    text: 'Lokasi tujuan tidak boleh sama dengan lokasi pengirim',
+                    text: errorMessage,
                     icon: 'error',
                     confirmButtonColor: '#d33',
                     confirmButtonText: 'OK'

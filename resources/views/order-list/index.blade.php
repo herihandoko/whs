@@ -103,39 +103,39 @@
                                 <td>
                                     <div class="dropdown">
                                         <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                                            <i data-feather="more-vertical"></i>
+                                            <i class="fas fa-ellipsis-v"></i>
                                         </button>
                                         <div class="dropdown-menu">
                                             @can('view_order_list')
                                             <a class="dropdown-item" href="{{ route('order-list.show', $orderList->id) }}">
-                                                <i data-feather="eye" class="me-50"></i>
+                                                <i class="fas fa-eye me-50"></i>
                                                 <span>View</span>
                                             </a>
                                             @endcan
 
                                             <a class="dropdown-item" href="{{ route('order-list.print', $orderList->id) }}" target="_blank">
-                                                <i data-feather="file-text" class="me-50"></i>
+                                                <i class="fas fa-file-pdf me-50"></i>
                                                 <span>Cetak PDF</span>
                                             </a>
                                             
                                             <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
-                                                <i data-feather="printer" class="me-50"></i>
+                                                <i class="fas fa-print me-50"></i>
                                                 <span>Print</span>
                                             </a>
 
-                                            @if(in_array($orderList->status, ['draft', 'processed_to_po']))
+                                            @if(in_array($orderList->status, ['draft', 'revision', 'processed_to_po']))
                                                 @can('edit_order_list')
                                                 @php
                                                     $processingStatus = $orderList->getProcessingStatus();
                                                 @endphp
                                                 @if($processingStatus['status'] !== 'Expired')
                                                 <a class="dropdown-item" href="{{ route('order-list.edit', $orderList->id) }}">
-                                                    <i data-feather="edit-2" class="me-50"></i>
+                                                    <i class="fas fa-edit me-50"></i>
                                                     <span>Edit</span>
                                                 </a>
                                                 @else
                                                 <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
-                                                    <i data-feather="edit-2" class="me-50"></i>
+                                                    <i class="fas fa-edit me-50"></i>
                                                     <span>Edit</span>
                                                 </a>
                                                 @endif
@@ -149,12 +149,12 @@
                                                 @endphp
                                                 @if($processingStatus['status'] !== 'Expired')
                                                 <a class="dropdown-item" href="#" onclick="confirmSubmitOrderList({{ $orderList->id }})">
-                                                    <i data-feather="send" class="me-50"></i>
+                                                    <i class="fas fa-paper-plane me-50"></i>
                                                     <span>Submit ke HO</span>
                                                 </a>
                                                 @else
                                                 <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
-                                                    <i data-feather="send" class="me-50"></i>
+                                                    <i class="fas fa-paper-plane me-50"></i>
                                                     <span>Submit ke HO</span>
                                                 </a>
                                                 @endif
@@ -162,12 +162,12 @@
                                                 @can('cancel_order_list')
                                                 @if($processingStatus['status'] !== 'Expired')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
-                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <i class="fas fa-times-circle me-50"></i>
                                                     <span>Cancel</span>
                                                 </a>
                                                 @else
                                                 <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
-                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <i class="fas fa-times-circle me-50"></i>
                                                     <span>Cancel</span>
                                                 </a>
                                                 @endif
@@ -181,12 +181,12 @@
                                                 @endphp
                                                 @if($processingStatus['status'] !== 'Expired')
                                                 <a class="dropdown-item" href="#" onclick="showRevisionModal({{ $orderList->id }}, '{{ $orderList->nomor_ol }}')">
-                                                    <i data-feather="edit-3" class="me-50"></i>
+                                                    <i class="fas fa-edit me-50"></i>
                                                     <span>Edit</span>
                                                 </a>
                                                 @else
                                                 <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
-                                                    <i data-feather="edit-3" class="me-50"></i>
+                                                    <i class="fas fa-edit me-50"></i>
                                                     <span>Edit</span>
                                                 </a>
                                                 @endif
@@ -194,13 +194,32 @@
                                                 @can('cancel_order_list')
                                                 @if($processingStatus['status'] !== 'Expired')
                                                 <a class="dropdown-item" href="#" onclick="showCancelModal({{ $orderList->id }})">
-                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <i class="fas fa-times-circle me-50"></i>
                                                     <span>Cancel</span>
                                                 </a>
                                                 @else
                                                 <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
-                                                    <i data-feather="x-circle" class="me-50"></i>
+                                                    <i class="fas fa-times-circle me-50"></i>
                                                     <span>Cancel</span>
+                                                </a>
+                                                @endif
+                                                @endcan
+                                            @endif
+
+                                            @if($orderList->status == 'revision')
+                                                @can('edit_order_list')
+                                                @php
+                                                    $processingStatus = $orderList->getProcessingStatus();
+                                                @endphp
+                                                @if($processingStatus['status'] !== 'Expired')
+                                                <a class="dropdown-item" href="#" onclick="confirmResubmitOrderList({{ $orderList->id }})">
+                                                    <i class="fas fa-paper-plane me-50"></i>
+                                                    <span>Submit Ulang</span>
+                                                </a>
+                                                @else
+                                                <a class="dropdown-item" href="#" onclick="showExpiredAlert()">
+                                                    <i class="fas fa-paper-plane me-50"></i>
+                                                    <span>Submit Ulang</span>
                                                 </a>
                                                 @endif
                                                 @endcan
@@ -209,7 +228,7 @@
                                             @if(in_array($orderList->status, ['processed_to_po', 'outstanding_po']))
                                                 @can('close_order_list')
                                                 <a class="dropdown-item" href="#" onclick="confirmCloseOrderList({{ $orderList->id }})">
-                                                    <i data-feather="lock" class="me-50"></i>
+                                                    <i fas fa-lock class="me-50"></i>
                                                     <span>Close</span>
                                                 </a>
                                                 @endcan
@@ -221,7 +240,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item" onclick="return confirmDeleteOrderList(event)">
-                                                        <i data-feather="trash" class="me-50"></i>
+                                                        <i fas fa-trash class="me-50"></i>
                                                         <span>Delete</span>
                                                     </button>
                                                 </form>
@@ -364,6 +383,23 @@ function confirmCloseOrderList(orderListId) {
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = '{{ url("order-list") }}/' + orderListId + '/close';
+        }
+    });
+}
+
+function confirmResubmitOrderList(orderListId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit Ulang',
+        text: 'Apakah Anda yakin ingin submit ulang Order List ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit Ulang!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '{{ url("order-list") }}/' + orderListId + '/submit';
         }
     });
 }
