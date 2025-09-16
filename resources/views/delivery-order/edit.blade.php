@@ -259,46 +259,68 @@
                         </div>
                     </div>
 
-                    <!-- Items Details Preview -->
+                    <!-- Items Details Editable -->
                     <div class="row mb-3">
                         <div class="col-12">
                             <h6 class="mb-2">
                                 <i data-feather="list" class="me-1" style="width: 16px; height: 16px;"></i>
-                                Detail Items (tidak dapat diubah)
+                                Detail Items
                             </h6>
+                            <div class="alert alert-info mb-3">
+                                <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                                <strong>Catatan:</strong> Anda dapat mengubah quantity yang akan di-deliver. Informasi harga tersedia di Purchase Order terkait.
+                            </div>
                             <div class="table-responsive">
-                                <table class="table table-striped">
+                                <table class="table table-striped" id="do-items-table">
                                     <thead>
                                         <tr>
-                                            <th>No</th>
-                                            <th>Part Number</th>
-                                            <th>Nama Part</th>
-                                            <th>Merek</th>
-                                            <th>Satuan</th>
-                                            <th>Qty Ordered</th>
-                                            <th>Unit Price</th>
-                                            <th>Total Price</th>
+                                            <th width="8%">No</th>
+                                            <th width="20%">Part Number</th>
+                                            <th width="25%">Nama Part</th>
+                                            <th width="15%">Merek</th>
+                                            <th width="12%">Satuan</th>
+                                            <th width="15%">Qty Ordered</th>
+                                            <th width="5%">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse ($deliveryOrder->details as $detail)
+                                        @forelse ($deliveryOrder->details as $index => $detail)
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
-                                            <td>{{ $detail->nomor_part }}</td>
-                                            <td>{{ $detail->nama_part }}</td>
-                                            <td>{{ $detail->nama_merek }}</td>
-                                            <td>{{ $detail->satuan->nama_satuan ?? '-' }}</td>
-                                            <td>{{ $detail->qty_ordered }}</td>
-                                            <td>{{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                            <td>{{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="details[{{ $index }}][nomor_part]" value="{{ $detail->nomor_part }}" required>
+                                                <input type="hidden" name="details[{{ $index }}][id]" value="{{ $detail->id }}">
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="details[{{ $index }}][nama_part]" value="{{ $detail->nama_part }}" required>
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="details[{{ $index }}][nama_merek]" value="{{ $detail->nama_merek }}">
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control form-control-sm" name="details[{{ $index }}][satuan_name]" value="{{ $detail->satuan->nama_satuan ?? '-' }}" readonly>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm qty-ordered" name="details[{{ $index }}][qty_ordered]" value="{{ $detail->qty_ordered }}" min="1" required>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(this)">
+                                                    <i data-feather="trash-2" style="width: 14px; height: 14px;"></i>
+                                                </button>
+                                            </td>
                                         </tr>
                                         @empty
                                         <tr>
-                                            <td colspan="8" class="text-center">Tidak ada detail items</td>
+                                            <td colspan="7" class="text-center">Tidak ada detail items</td>
                                         </tr>
                                         @endforelse
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="addNewItem()">
+                                    <i data-feather="plus" style="width: 14px; height: 14px;"></i> Tambah Item
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -425,6 +447,75 @@ $(document).ready(function() {
         }
         return true;
     });
+
+    // Initialize row numbers
+    updateRowNumbers();
 });
+
+// No pricing calculation needed for DO
+
+// Add new item row
+function addNewItem() {
+    const tableBody = document.querySelector('#do-items-table tbody');
+    const rowCount = tableBody.querySelectorAll('tr').length;
+    const newIndex = rowCount;
+    
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td>${rowCount + 1}</td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="details[${newIndex}][nomor_part]" required>
+            <input type="hidden" name="details[${newIndex}][id]" value="">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="details[${newIndex}][nama_part]" required>
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="details[${newIndex}][nama_merek]">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="details[${newIndex}][satuan_name]" value="PCS" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm qty-ordered" name="details[${newIndex}][qty_ordered]" value="1" min="1" required>
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeItemRow(this)">
+                <i data-feather="trash-2" style="width: 14px; height: 14px;"></i>
+            </button>
+        </td>
+    `;
+    
+    tableBody.appendChild(newRow);
+    updateRowNumbers();
+    
+    // Reinitialize feather icons for the new row
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+}
+
+// Remove item row
+function removeItemRow(button) {
+    const row = button.closest('tr');
+    const tableBody = document.querySelector('#do-items-table tbody');
+    
+    if (tableBody.querySelectorAll('tr').length > 1) {
+        row.remove();
+        updateRowNumbers();
+    } else {
+        alert('Minimal harus ada 1 item');
+    }
+}
+
+// Update row numbers
+function updateRowNumbers() {
+    const tableBody = document.querySelector('#do-items-table tbody');
+    const rows = tableBody.querySelectorAll('tr');
+    
+    rows.forEach((row, index) => {
+        row.querySelector('td:first-child').textContent = index + 1;
+    });
+}
 </script>
 @endpush 

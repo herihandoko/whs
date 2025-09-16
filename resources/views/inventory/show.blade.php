@@ -85,6 +85,22 @@
                                     @endif
                                 </td>
                             </tr>
+                            @if(Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin'))
+                            <tr>
+                                <td><strong>Unit Price:</strong></td>
+                                <td>
+                                    @if($inventory->sparepart->unit_price)
+                                        <span class="font-weight-bold text-success">Rp {{ number_format($inventory->sparepart->unit_price, 0) }}</span>
+                                        <small class="text-muted d-block">(Manual)</small>
+                                    @elseif(isset($inventory->sparepart->last_unit_price_from_po) && $inventory->sparepart->last_unit_price_from_po)
+                                        <span class="font-weight-bold text-info">Rp {{ number_format($inventory->sparepart->last_unit_price_from_po, 0) }}</span>
+                                        <small class="text-muted d-block">(Dari PO terakhir)</small>
+                                    @else
+                                        <span class="text-muted">Belum diatur</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endif
                         </table>
                     </div>
                 </div>
@@ -195,7 +211,7 @@
                 <hr>
 
                 <!-- Set Stock -->
-                <div>
+                <div class="mb-3">
                     <h6>Atur Stock</h6>
                     <form action="{{ route('inventory.set-stock', $inventory->id) }}" method="POST">
                         @csrf
@@ -212,6 +228,34 @@
                         </button>
                     </form>
                 </div>
+
+                @if(Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin'))
+                <hr>
+
+                <!-- Unit Price Adjustment -->
+                <div>
+                    <h6>Adjustment Unit Price</h6>
+                    <form action="{{ route('inventory.update-unit-price', $inventory->id) }}" method="POST">
+                        @csrf
+                        <div class="form-group">
+                            <label class="form-label">Harga Satuan (Rp)</label>
+                            <input type="number" class="form-control" name="unit_price"
+                                   placeholder="Masukkan harga satuan" min="0" step="0.01"
+                                   value="{{ $inventory->sparepart->unit_price ?? ($inventory->sparepart->last_unit_price_from_po ?? '') }}">
+                            @if(!$inventory->sparepart->unit_price && isset($inventory->sparepart->last_unit_price_from_po) && $inventory->sparepart->last_unit_price_from_po)
+                                <small class="text-muted">Default: Rp {{ number_format($inventory->sparepart->last_unit_price_from_po, 0) }} (dari PO terakhir)</small>
+                            @endif
+                        </div>
+                        <div class="form-group mt-2">
+                            <textarea class="form-control" name="keterangan"
+                                      placeholder="Keterangan (opsional)" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm btn-block mt-2">
+                            <i data-feather="dollar-sign"></i> Update Unit Price
+                        </button>
+                    </form>
+                </div>
+                @endif
             </div>
         </div>
     </div>

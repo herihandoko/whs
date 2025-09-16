@@ -70,9 +70,9 @@
                             </a>
                         </div>
                         <div class="col-6 mb-2">
-                            <a href="{{ route('work-order.create') }}" class="btn btn-warning btn-block w-100">
+                            <a href="{{ route('reports.mutasi-pembelian') }}" class="btn btn-warning btn-block w-100">
                                 <i data-feather="file-text" class="me-50"></i>
-                                New Work Order
+                                Mutasi Pembelian
                             </a>
                         </div>
                     </div>

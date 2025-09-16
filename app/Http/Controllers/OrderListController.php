@@ -550,11 +550,11 @@ class OrderListController extends Controller
             'deliveryOrders',
             'creator',
             'updater',
-            'poItems' // Load PO items directly from order_list_po table
+            'activePoItems.purchaseOrder' // Load only active PO items
         ])->findOrFail($id);
 
-        // Get PO information from order_list_po table (direct relationship)
-        $poItems = $orderList->poItems;
+        // Get PO information from order_list_po table (only active POs)
+        $poItems = $orderList->activePoItems;
 
         return view('order-list.show', compact('orderList', 'poItems'));
     }
@@ -565,6 +565,11 @@ class OrderListController extends Controller
     public function edit(string $id)
     {
         $orderList = OrderList::with(['details.sparepart', 'workOrders'])->findOrFail($id);
+
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return redirect()->route('order-list.show', $id)->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
 
         if (!$orderList->canBeRevised()) {
             return redirect()->route('order-list.show', $id)->with('error', 'Order List ini tidak dapat diedit.');
@@ -619,6 +624,12 @@ class OrderListController extends Controller
         $orderList = OrderList::findOrFail($id);
         \Log::info('Order List Update - Current status: ' . $orderList->status);
 
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            \Log::warning('Order List Update - Order List is expired');
+            return back()->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
+
         if (!$orderList->canBeRevised()) {
             \Log::warning('Order List Update - Invalid status for editing: ' . $orderList->status);
             return back()->with('error', 'Order List ini tidak dapat diedit.');
@@ -627,7 +638,10 @@ class OrderListController extends Controller
         \Log::info('Order List Update - Starting validation...');
         
         try {
-            $request->validate([
+            // Check if this is a revision
+            $isRevision = $orderList->status === OrderList::STATUS_SUBMITTED || $request->has('revision_reason');
+            
+            $validationRules = [
                 'unit_code' => 'nullable|string|max:50',
                 'unit_name' => 'nullable|string|max:100',
                 'serial_number' => 'nullable|string|max:100',
@@ -644,7 +658,14 @@ class OrderListController extends Controller
                 'details.*.keterangan' => 'nullable|string',
                 'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
                 'action_type' => 'nullable|in:update,submit'
-            ]);
+            ];
+            
+            // Add revision reason validation if this is a revision
+            if ($isRevision) {
+                $validationRules['revision_reason'] = 'required|string|max:500';
+            }
+            
+            $request->validate($validationRules);
             \Log::info('Order List Update - Validation passed');
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Order List Update - Validation failed: ' . json_encode($e->errors()));
@@ -656,35 +677,75 @@ class OrderListController extends Controller
             // Debug action_type
             \Log::info('Order List Update - Action Type: ' . $request->input('action_type'));
             \Log::info('Order List Update - Details count: ' . count($request->details));
+            \Log::info('Order List Update - Is Revision: ' . ($isRevision ? 'Yes' : 'No'));
             
             // Determine if we should submit the order list
             $shouldSubmit = $request->input('action_type') === 'submit';
             
-            $updateData = [
-                'unit_code' => $request->unit_code,
-                'unit_name' => $request->unit_name,
-                'serial_number' => $request->serial_number,
-                'category' => $request->category,
-                'jenis_barang' => $request->jenis_barang,
-                'tanggal_ol' => $request->tanggal_ol,
-                'masa_aktif' => $request->masa_aktif,
-                'keterangan' => $request->keterangan,
-                'updated_by' => Auth::id()
-            ];
-            
-            // If submitting, update status
-            if ($shouldSubmit) {
-                $updateData['status'] = OrderList::STATUS_SUBMITTED;
-                \Log::info('Order List Update - Submitting order list');
+            // If this is a revision, use revision system
+            if ($isRevision) {
+                \Log::info('Order List Update - Processing as revision');
+                
+                // Prepare updated details for revision
+                $updatedDetails = [];
+                foreach ($request->details as $detailData) {
+                    if (isset($detailData['id'])) {
+                        $updatedDetails[$detailData['id']] = [
+                            'jumlah_permintaan' => $detailData['jumlah_permintaan'],
+                            'keterangan' => $detailData['keterangan'] ?? null
+                        ];
+                    }
+                }
+                
+                // Create revision
+                $orderList->createRevision($request->revision_reason, $updatedDetails);
+                
+                // Update main order list data
+                $orderList->update([
+                    'unit_code' => $request->unit_code,
+                    'unit_name' => $request->unit_name,
+                    'serial_number' => $request->serial_number,
+                    'category' => $request->category,
+                    'jenis_barang' => $request->jenis_barang,
+                    'tanggal_ol' => $request->tanggal_ol,
+                    'masa_aktif' => $request->masa_aktif,
+                    'keterangan' => $request->keterangan,
+                    'status' => OrderList::STATUS_REVISION,
+                    'updated_by' => Auth::id()
+                ]);
+                
+                \Log::info('Order List Update - Revision created successfully');
+            } else {
+                // Regular update (not revision)
+                $updateData = [
+                    'unit_code' => $request->unit_code,
+                    'unit_name' => $request->unit_name,
+                    'serial_number' => $request->serial_number,
+                    'category' => $request->category,
+                    'jenis_barang' => $request->jenis_barang,
+                    'tanggal_ol' => $request->tanggal_ol,
+                    'masa_aktif' => $request->masa_aktif,
+                    'keterangan' => $request->keterangan,
+                    'updated_by' => Auth::id()
+                ];
+                
+                // If submitting, update status
+                if ($shouldSubmit) {
+                    $updateData['status'] = OrderList::STATUS_SUBMITTED;
+                    \Log::info('Order List Update - Submitting order list');
+                }
+                
+                // Update main order list
+                $orderList->update($updateData);
             }
-            
-            // Update main order list
-            $orderList->update($updateData);
 
-            // Delete existing details
-            $orderList->details()->delete();
+            // Only delete and recreate details if this is NOT a revision
+            // For revisions, details are handled by createRevision method
+            if (!$isRevision) {
+                // Delete existing details
+                $orderList->details()->delete();
 
-            // Create new details
+                // Create new details
             \Log::info('Order List Update - Processing details: ' . json_encode($request->details));
             foreach ($request->details as $index => $detail) {
                 \Log::info('Order List Update - Processing detail ' . $index . ': ' . json_encode($detail));
@@ -749,6 +810,7 @@ class OrderListController extends Controller
 
                 OrderListDetail::create($detailData);
             }
+            } // End of if (!$isRevision)
 
             // Sync work orders
             $orderList->workOrders()->sync($request->work_order_ids ?? []);
@@ -803,6 +865,11 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
 
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return back()->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
+
         if (!$orderList->canBeCancelled()) {
             return back()->with('error', 'Order List tidak dapat dibatalkan!');
         }
@@ -826,6 +893,14 @@ class OrderListController extends Controller
     public function checkRevisionEligibility(string $id)
     {
         $orderList = OrderList::findOrFail($id);
+        
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return response()->json([
+                'can_revise' => false,
+                'message' => 'Order List tidak bisa di edit atau di cancel karena OL sudah expired'
+            ]);
+        }
         
         // Check basic revision eligibility
         if (!$orderList->canBeRevised()) {
@@ -872,6 +947,12 @@ class OrderListController extends Controller
     {
         $orderList = OrderList::findOrFail($id);
 
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return redirect()->back()
+                ->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
+
         if (!$orderList->canBeRevised()) {
             return redirect()->back()
                 ->with('error', 'Order List ini tidak dapat diedit.');
@@ -900,6 +981,65 @@ class OrderListController extends Controller
         // Redirect to edit form like PO does
         return redirect()->route('order-list.edit', $orderList)
             ->with('info', 'Order List dapat diedit karena belum ada item yang diproses di PO atau DO.');
+    }
+
+    /**
+     * Show revision history
+     */
+    public function showRevisionHistory(string $id)
+    {
+        $orderList = OrderList::with(['revisionHistory.reviser', 'revisionHistory.sparepart'])->findOrFail($id);
+        
+        // Get all revisions including original
+        $allRevisions = $orderList->getAllRevisions();
+        
+        return view('order-list.revision-history', compact('orderList', 'allRevisions'));
+    }
+
+    /**
+     * Process revision request
+     */
+    public function processRevision(Request $request, string $id)
+    {
+        $orderList = OrderList::findOrFail($id);
+
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return back()->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
+
+        if (!$orderList->canBeRevised()) {
+            return back()->with('error', 'Order List ini tidak dapat diedit.');
+        }
+
+        $request->validate([
+            'revision_reason' => 'required|string|max:500',
+            'updated_details' => 'required|array|min:1',
+            'updated_details.*.jumlah_permintaan' => 'required|integer|min:1',
+            'updated_details.*.keterangan' => 'nullable|string|max:255'
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            // Create revision
+            $orderList->createRevision(
+                $request->revision_reason,
+                $request->updated_details
+            );
+
+            // Update status to revision
+            $orderList->update(['status' => OrderList::STATUS_REVISION]);
+
+            DB::commit();
+
+            return redirect()->route('order-list.show', $id)
+                ->with('success', 'Order List berhasil direvisi!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan saat merevisi Order List: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -955,6 +1095,11 @@ public function requestRevision(Request $request, string $id)
     public function submit(string $id)
     {
         $orderList = OrderList::findOrFail($id);
+
+        // Check if OL is expired first
+        if ($orderList->isExpired()) {
+            return back()->with('error', 'Order List tidak bisa di edit atau di cancel karena OL sudah expired');
+        }
 
         if (!$orderList->canBeSubmitted()) {
             return back()->with('error', 'Order List tidak dapat di-submit!');

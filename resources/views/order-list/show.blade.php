@@ -44,14 +44,19 @@
                 <h4 class="card-title">Detail Order List</h4>
                 <div class="card-tools">
                     <a href="{{ route('order-list.index') }}" class="btn btn-warning">
-                        <i data-feather="arrow-left"></i> Kembali
+                        <i class="fas fa-arrow-left"></i> Kembali
                     </a>
                     <a href="{{ route('order-list.print', $orderList->id) }}" class="btn btn-info me-2" target="_blank">
-                        <i data-feather="file-text"></i> Cetak PDF
+                        <i class="fas fa-file-pdf"></i> Cetak PDF
                     </a>
                     <a href="{{ route('order-list.print-browser', $orderList->id) }}" class="btn btn-secondary me-2" target="_blank">
-                        <i data-feather="printer"></i> Print
+                        <i class="fas fa-print"></i> Print
                     </a>
+                    @if($orderList->canBeRevised() && !$orderList->isExpired())
+                    <a href="{{ route('order-list.revision-history', $orderList->id) }}" class="btn btn-info me-2">
+                        <i class="fas fa-history"></i> History Revisi
+                    </a>
+                    @endif
                 </div>
             </div>
             <div class="card-body">
@@ -143,6 +148,20 @@
                                 <td>:</td>
                                 <td>{{ $orderList->created_at ? $orderList->created_at->format('d/m/Y H:i') : '-' }}</td>
                             </tr>
+                            <tr>
+                                <td><strong>Revision</strong></td>
+                                <td>:</td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $orderList->revision_number == 0 ? 'bg-success' : 'bg-info' }}">
+                                        {{ $orderList->revision_number == 0 ? 'Original' : "Revisi ke-{$orderList->revision_number}" }}
+                                    </span>
+                                    @if($orderList->canBeRevised() && !$orderList->isExpired())
+                                        <a href="{{ route('order-list.revision-history', $orderList->id) }}" class="btn btn-sm btn-outline-info ms-2">
+                                            <i class="fas fa-history"></i> Lihat History
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
                             @if($orderList->revision_reason)
                             <tr>
                                 <td><strong>Revision Reason</strong></td>
@@ -150,6 +169,18 @@
                                 <td>
                                     <div class="alert alert-warning alert-sm mb-0">
                                         {{ $orderList->revision_reason }}
+                                    </div>
+                                </td>
+                            </tr>
+                            @endif
+                            
+                            @if($orderList->cancelled_reason)
+                            <tr>
+                                <td><strong>Cancelled Reason</strong></td>
+                                <td>:</td>
+                                <td>
+                                    <div class="alert alert-danger alert-sm mb-0">
+                                        {{ $orderList->cancelled_reason }}
                                     </div>
                                 </td>
                             </tr>
@@ -247,7 +278,7 @@
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->remaining_qty }}</td>
                                                                 <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">
                                                                     @php
-                                                                        $processingStatus = $orderList->getProcessingStatus();
+                                                                        $processingStatus = $detail->getProcessingStatus();
                                                                     @endphp
                                                                     <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                                                 </td>
@@ -271,7 +302,7 @@
                                                         <td>{{ $detail->remaining_qty }}</td>
                                                         <td>
                                                             @php
-                                                                $processingStatus = $orderList->getProcessingStatus();
+                                                                $processingStatus = $detail->getProcessingStatus();
                                                             @endphp
                                                             <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                                         </td>
@@ -347,7 +378,7 @@
                                             <div class="mb-1">
                                                 <label class="form-label-sm">&nbsp;</label>
                                                 <button type="submit" class="btn btn-primary btn-sm w-100">
-                                                    <i data-feather="plus"></i> Tambah PO Info
+                                                    <i class="fas fa-plus"></i> Tambah PO Info
                                                 </button>
                                             </div>
                                         </div>
@@ -365,41 +396,77 @@
                         <div class="d-flex justify-content-start">
                             @if(in_array($orderList->status, ['draft', 'revision', 'processed_to_po']))
                                 @can('edit_order_list')
+                                @php
+                                    $processingStatus = $orderList->getProcessingStatus();
+                                @endphp
+                                @if($processingStatus['status'] !== 'Expired')
                                 <a href="{{ route('order-list.edit', $orderList->id) }}" class="btn btn-warning me-2">
-                                    <i data-feather="edit"></i> Edit
+                                    <i class="fas fa-edit"></i> Edit
                                 </a>
+                                @else
+                                <button type="button" class="btn btn-warning me-2" onclick="showExpiredAlert()">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                @endif
                                 @endcan
                             @endif
                             
                             @if($orderList->status == 'draft')
                                 @can('cancel_order_list')
+                                @php
+                                    $processingStatus = $orderList->getProcessingStatus();
+                                @endphp
+                                @if($processingStatus['status'] !== 'Expired')
                                 <button type="button" class="btn btn-danger me-2" onclick="showCancelModal({{ $orderList->id }})">
-                                    <i data-feather="x-circle"></i> Cancel
+                                    <i class="fas fa-times-circle"></i> Cancel
                                 </button>
+                                @else
+                                <button type="button" class="btn btn-danger me-2" onclick="showExpiredAlert()">
+                                    <i class="fas fa-times-circle"></i> Cancel
+                                </button>
+                                @endif
                                 @endcan
                             @endif
                             
                             @if($orderList->status == 'submitted')
                                 @can('edit_order_list')
+                                @php
+                                    $processingStatus = $orderList->getProcessingStatus();
+                                @endphp
+                                @if($processingStatus['status'] !== 'Expired')
                                 <button type="button" class="btn btn-warning me-2" onclick="showRevisionModal({{ $orderList->id }}, '{{ $orderList->nomor_ol }}')">
-                                    <i data-feather="edit-3"></i> Edit
+                                    <i class="fas fa-edit"></i> Edit
                                 </button>
+                                @else
+                                <button type="button" class="btn btn-warning me-2" onclick="showExpiredAlert()">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                @endif
                                 @endcan
                             @endif
                             
                             @if($orderList->status == 'revision')
                                 @can('edit_order_list')
-                                <a href="{{ route('order-list.submit', $orderList->id) }}" class="btn btn-info me-2" onclick="return confirm('Apakah Anda yakin ingin submit ulang Order List ini?')">
-                                    <i data-feather="send"></i> Submit Ulang
-                                </a>
+                                @php
+                                    $processingStatus = $orderList->getProcessingStatus();
+                                @endphp
+                                @if($processingStatus['status'] !== 'Expired')
+                                <button type="button" class="btn btn-info me-2" onclick="confirmResubmitOrderList({{ $orderList->id }})">
+                                    <i class="fas fa-paper-plane"></i> Submit Ulang
+                                </button>
+                                @else
+                                <button type="button" class="btn btn-info me-2" onclick="showExpiredAlert()">
+                                    <i class="fas fa-paper-plane"></i> Submit Ulang
+                                </button>
+                                @endif
                                 @endcan
                             @endif
                             
                             @if(in_array($orderList->status, ['revision', 'processed_to_po', 'outstanding_po']))
                                 @can('close_order_list')
-                                <a href="{{ route('order-list.close', $orderList->id) }}" class="btn btn-success me-2" onclick="return confirm('Apakah Anda yakin ingin close Order List ini?')">
-                                    <i data-feather="lock"></i> Close
-                                </a>
+                                <button type="button" class="btn btn-success me-2" onclick="confirmCloseOrderList({{ $orderList->id }})">
+                                    <i class="fas fa-lock"></i> Close
+                                </button>
                                 @endcan
                             @endif
                         </div>
@@ -486,6 +553,49 @@ function showRevisionModal(orderListId, olNumber) {
                 confirmButtonText: 'OK'
             });
         });
+}
+
+function showExpiredAlert() {
+    Swal.fire({
+        title: 'Tidak Dapat Diproses',
+        text: 'Order List tidak bisa di edit atau di cancel karena OL sudah expired',
+        icon: 'warning',
+        confirmButtonText: 'OK'
+    });
+}
+
+function confirmResubmitOrderList(orderListId) {
+    Swal.fire({
+        title: 'Konfirmasi Submit Ulang',
+        text: 'Apakah Anda yakin ingin submit ulang Order List ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Submit Ulang!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '{{ url("order-list") }}/' + orderListId + '/submit';
+        }
+    });
+}
+
+function confirmCloseOrderList(orderListId) {
+    Swal.fire({
+        title: 'Konfirmasi Close',
+        text: 'Apakah Anda yakin ingin close Order List ini?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#28a745',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Close!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '{{ url("order-list") }}/' + orderListId + '/close';
+        }
+    });
 }
 </script>
 @endpush 

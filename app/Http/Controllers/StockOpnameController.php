@@ -494,20 +494,27 @@ class StockOpnameController extends Controller
         // }
 
         try {
-            $physicalQty = $request->physical_quantity ?? 0 ;
-            $variance = $physicalQty - $detail->system_quantity;
-            
-            $updateData = [
-                'physical_quantity' => $physicalQty,
-                'variance' => $variance,
-                'adjusted_quantity' => $physicalQty
-            ];
-
-            // If marking as counted, update status
+            // If marking as counted, use current physical_quantity or system_quantity
             if ($request->boolean('mark_as_counted')) {
-                $updateData['status'] = StockOpnameDetail::STATUS_COUNTED;
-                $updateData['counted_by'] = Auth::id();
-                $updateData['counted_at'] = now();
+                $physicalQty = $request->physical_quantity ?? $detail->physical_quantity ?? $detail->system_quantity;
+                $updateData = [
+                    'status' => StockOpnameDetail::STATUS_COUNTED,
+                    'counted_by' => Auth::id(),
+                    'counted_at' => now(),
+                    'physical_quantity' => $physicalQty,
+                    'variance' => $physicalQty - $detail->system_quantity,
+                    'adjusted_quantity' => $physicalQty
+                ];
+            } else {
+                // Regular physical quantity update
+                $physicalQty = $request->physical_quantity ?? 0;
+                $variance = $physicalQty - $detail->system_quantity;
+                
+                $updateData = [
+                    'physical_quantity' => $physicalQty,
+                    'variance' => $variance,
+                    'adjusted_quantity' => $physicalQty
+                ];
             }
 
             $detail->update($updateData);

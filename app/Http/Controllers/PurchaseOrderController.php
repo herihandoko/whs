@@ -1326,6 +1326,8 @@ class PurchaseOrderController extends Controller
         }
 
         try {
+            DB::beginTransaction();
+            
             $purchaseOrder->update([
                 'status' => PurchaseOrder::STATUS_REJECTED,
                 'rejection_reason' => $request->rejection_reason,
@@ -1334,14 +1336,31 @@ class PurchaseOrderController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
+            // Update qty_po in order_list_detail back to 0 for rejected PO
+            $poItems = \DB::table('order_list_po')
+                ->where('nomor_po', $purchaseOrder->nomor_po)
+                ->get();
+            
+            foreach ($poItems as $poItem) {
+                $olDetail = \App\Models\OrderListDetail::find($poItem->order_list_detail_id);
+                if ($olDetail) {
+                    $olDetail->update([
+                        'qty_po' => 0,
+                        'remaining_qty' => $olDetail->jumlah_permintaan
+                    ]);
+                }
+            }
+
             activity()
                 ->performedOn($purchaseOrder)
                 ->log('Purchase Order rejected');
 
+            DB::commit();
             return redirect()->back()
                 ->with('success', 'Purchase Order berhasil direject.');
 
         } catch (\Exception $e) {
+            DB::rollback();
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
@@ -1416,19 +1435,38 @@ class PurchaseOrderController extends Controller
         }
 
         try {
+            DB::beginTransaction();
+            
             $purchaseOrder->update([
                 'status' => PurchaseOrder::STATUS_CANCELLED,
                 'updated_by' => Auth::id(),
             ]);
 
+            // Update qty_po in order_list_detail back to 0 for cancelled PO
+            $poItems = \DB::table('order_list_po')
+                ->where('nomor_po', $purchaseOrder->nomor_po)
+                ->get();
+            
+            foreach ($poItems as $poItem) {
+                $olDetail = \App\Models\OrderListDetail::find($poItem->order_list_detail_id);
+                if ($olDetail) {
+                    $olDetail->update([
+                        'qty_po' => 0,
+                        'remaining_qty' => $olDetail->jumlah_permintaan
+                    ]);
+                }
+            }
+
             activity()
                 ->performedOn($purchaseOrder)
                 ->log('Purchase Order cancelled');
 
+            DB::commit();
             return redirect()->back()
                 ->with('success', 'Purchase Order berhasil dibatalkan.');
 
         } catch (\Exception $e) {
+            DB::rollback();
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }

@@ -106,6 +106,7 @@ Route::middleware('auth')->group(function () {
     Route::post('inventory/{inventory}/add-stock', [InventoryController::class, 'addStock'])->name('inventory.add-stock');
     Route::post('inventory/{inventory}/reduce-stock', [InventoryController::class, 'reduceStock'])->name('inventory.reduce-stock');
     Route::post('inventory/{inventory}/set-stock', [InventoryController::class, 'setStock'])->name('inventory.set-stock');
+    Route::post('inventory/{inventory}/update-unit-price', [InventoryController::class, 'updateUnitPrice'])->name('inventory.update-unit-price');
     Route::get('inventory-dashboard', [InventoryController::class, 'dashboard'])->name('inventory.dashboard');
     Route::get('inventory-export', [InventoryController::class, 'export'])->name('inventory.export');
 
@@ -134,10 +135,12 @@ Route::middleware('auth')->group(function () {
     Route::get('order-list/dashboard', [OrderListController::class, 'dashboard'])->name('order-list.dashboard');
     Route::get('order-list/{id}/close', [OrderListController::class, 'close'])->name('order-list.close');
     Route::get('order-list/{id}/submit', [OrderListController::class, 'submit'])->name('order-list.submit');
-    Route::get('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
+    Route::post('order-list/{id}/cancel', [OrderListController::class, 'cancel'])->name('order-list.cancel');
     Route::get('order-list/{id}/check-revision-eligibility', [OrderListController::class, 'checkRevisionEligibility'])->name('order-list.check-revision-eligibility');
     Route::get('order-list/{id}/revision-form', [OrderListController::class, 'showRevisionForm'])->name('order-list.revision-form');
+    Route::get('order-list/{id}/revision-history', [OrderListController::class, 'showRevisionHistory'])->name('order-list.revision-history');
     Route::post('order-list/{id}/request-revision', [OrderListController::class, 'requestRevision'])->name('order-list.request-revision');
+    Route::post('order-list/{id}/process-revision', [OrderListController::class, 'processRevision'])->name('order-list.process-revision');
     Route::post('order-list/{id}/add-po-info', [OrderListController::class, 'addPoInfo'])->name('order-list.add-po-info');
     Route::get('order-list/work-orders-by-unit', [OrderListController::class, 'getWorkOrdersByUnit'])->name('order-list.work-orders-by-unit');
     Route::get('order-list/work-order-items', [OrderListController::class, 'getWorkOrderItems'])->name('order-list.work-order-items');

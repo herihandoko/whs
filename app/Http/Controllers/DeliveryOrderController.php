@@ -824,6 +824,11 @@ class DeliveryOrderController extends Controller
             // Update DO
             $deliveryOrder->update($updateData);
 
+            // Handle detail items update
+            if ($request->has('details')) {
+                $this->updateDeliveryOrderDetails($deliveryOrder, $request->details);
+            }
+
             DB::commit();
 
             activity()
@@ -1407,5 +1412,48 @@ class DeliveryOrderController extends Controller
         ])->findOrFail($id);
 
         return view('delivery-order.print-browser', compact('deliveryOrder'));
+    }
+
+    /**
+     * Update delivery order details
+     */
+    private function updateDeliveryOrderDetails(DeliveryOrder $deliveryOrder, array $details)
+    {
+        $existingDetailIds = [];
+        
+        foreach ($details as $detailData) {
+            if (!empty($detailData['id'])) {
+                // Update existing detail
+                $detail = $deliveryOrder->details()->find($detailData['id']);
+                if ($detail) {
+                    $detail->update([
+                        'nomor_part' => $detailData['nomor_part'],
+                        'nama_part' => $detailData['nama_part'],
+                        'nama_merek' => $detailData['nama_merek'] ?? null,
+                        'qty_ordered' => $detailData['qty_ordered'],
+                        'updated_by' => Auth::id()
+                    ]);
+                    $existingDetailIds[] = $detail->id;
+                }
+            } else {
+                // Create new detail
+                $newDetail = $deliveryOrder->details()->create([
+                    'nomor_part' => $detailData['nomor_part'],
+                    'nama_part' => $detailData['nama_part'],
+                    'nama_merek' => $detailData['nama_merek'] ?? null,
+                    'satuan_id' => 1, // Default satuan ID (PCS)
+                    'qty_ordered' => $detailData['qty_ordered'],
+                    'unit_price' => 0, // No pricing in DO
+                    'total_price' => 0, // No pricing in DO
+                    'qty_delivered' => 0,
+                    'created_by' => Auth::id(),
+                    'updated_by' => Auth::id()
+                ]);
+                $existingDetailIds[] = $newDetail->id;
+            }
+        }
+        
+        // Delete details that are no longer in the request
+        $deliveryOrder->details()->whereNotIn('id', $existingDetailIds)->delete();
     }
 }

@@ -85,6 +85,34 @@
                     @csrf
                     @method('PUT')
                     
+                    @php
+                        $isRevision = session('is_revision', false) || $orderList->status === 'submitted';
+                    @endphp
+                    
+                    @if($isRevision)
+                    <!-- Revision Reason Section -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-edit me-2"></i>Revisi Order List</h6>
+                                <p class="mb-2">Anda sedang melakukan revisi pada Order List yang sudah disubmit. Silakan isi alasan revisi di bawah ini.</p>
+                                <div class="mb-2">
+                                    <label for="revision_reason" class="form-label">Alasan Revisi <span class="text-danger">*</span></label>
+                                    <textarea class="form-control @error('revision_reason') is-invalid @enderror" 
+                                              id="revision_reason" 
+                                              name="revision_reason" 
+                                              rows="3" 
+                                              placeholder="Masukkan alasan revisi..." 
+                                              required>{{ old('revision_reason') }}</textarea>
+                                    @error('revision_reason')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                    
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -754,6 +782,7 @@ function addItem(existingDetail = null) {
     row.innerHTML = `
         <td>${itemCounter}</td>
         <td>
+            ${existingDetail && existingDetail.id ? `<input type="hidden" name="details[${itemCounter}][id]" value="${existingDetail.id}">` : ''}
             ${selectHtml}
         </td>
         <td>
@@ -1347,6 +1376,7 @@ function addItemFromWorkOrder(item) {
     row.innerHTML = `
         <td>${itemCounter}</td>
         <td>
+            ${item.id ? `<input type="hidden" name="details[${itemCounter}][id]" value="${item.id}">` : ''}
             <input type="text" class="form-control" value="${item.nomor_part} - ${item.nama_part}" readonly>
             <input type="hidden" name="details[${itemCounter}][sparepart_id]" value="${item.sparepart_id}" required>
         </td>
