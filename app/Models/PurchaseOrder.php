@@ -600,11 +600,11 @@ class PurchaseOrder extends Model
     public function getTotalDeliveredQuantity()
     {
         return $this->deliveryOrders()
-            ->where('status', 'received')
+            ->whereIn('status', ['delivered', 'received'])
             ->with('details')
             ->get()
             ->sum(function($do) {
-                return $do->details->sum('qty_received');
+                return $do->details->sum('qty_delivered');
             });
     }
 

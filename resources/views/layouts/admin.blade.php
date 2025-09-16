@@ -23,6 +23,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/charts/apexcharts.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/extensions/toastr.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/forms/select/select2.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/feather-icons/feather-icons.min.css') }}">
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
@@ -100,6 +101,7 @@
     <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
     <script src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
     <script src="{{ asset('app-assets/vendors/js/charts/chart.min.js') }}"></script>
+    <script src="{{ asset('app-assets/vendors/js/feather-icons/feather-icons.min.js') }}"></script>
     <!-- jQuery UI for autocomplete -->
     <script src="{{ asset("assets/offline/jquery-ui.min.js") }}"></script>
     <link rel="stylesheet" href="{{ asset("assets/offline/jquery-ui.css") }}">
@@ -125,13 +127,17 @@
 
     <!-- Feather icon inisialisasi -->
     <script>
+      $(document).ready(function() {
+        // Initialize Feather icons when DOM is ready
+        if (typeof feather !== 'undefined') {
+          feather.replace({ width: 14, height: 14 });
+        }
+      });
+      
       $(window).on('load', function() {
-        if (window.feather && window.feather.replace) {
-          try {
-            window.feather.replace({ width: 14, height: 14 });
-          } catch (error) {
-            console.log('Feather icons initialization completed');
-          }
+        // Re-initialize Feather icons after all content is loaded
+        if (typeof feather !== 'undefined') {
+          feather.replace({ width: 14, height: 14 });
         }
       });
     </script>

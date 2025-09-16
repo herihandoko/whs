@@ -97,6 +97,9 @@
                                 <th>Min Stock</th>
                                 <th>Max Stock</th>
                                 <th>Unit</th>
+                                @if(Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin'))
+                                <th>Unit Price</th>
+                                @endif
                                 <th>Status</th>
                                 <th>Aksi</th>
                             </tr>
@@ -131,6 +134,15 @@
                                 <td>{{ $inventory->min_stock }}</td>
                                 <td>{{ $inventory->max_stock ?? '-' }}</td>
                                 <td>{{ $inventory->unit }}</td>
+                                @if(Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin'))
+                                <td class="text-right">
+                                    @if(isset($inventory->last_unit_price) && $inventory->last_unit_price > 0)
+                                        <span class="font-weight-bold text-success">Rp {{ number_format($inventory->last_unit_price, 0) }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                @endif
                                 <td>
                                     @if($inventory->stock_status == 'out_of_stock')
                                         <span class="badge rounded-pill badge-habis me-1">Habis</span>
@@ -172,7 +184,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="12" class="text-center">Data tidak ditemukan</td>
+                                <td colspan="{{ Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin') ? '13' : '12' }}" class="text-center">Data tidak ditemukan</td>
                             </tr>
                             @endforelse
                         </tbody>

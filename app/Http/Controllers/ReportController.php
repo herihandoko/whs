@@ -155,7 +155,7 @@ class ReportController extends Controller
                 'mju.nama as jenis_unit',
                 DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
                 DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
-                DB::raw('COALESCE(po.total_amount, 0) as total_value'),
+                DB::raw('SUM(DISTINCT COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) * old.jumlah_permintaan) as total_value'),
                 DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
                 DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
             ])
@@ -297,7 +297,7 @@ class ReportController extends Controller
         }
 
         if ($unitId) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), DB::raw('COLLATE utf8mb4_unicode_ci'), $unitId);
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
         }
 
         if ($jenisUnitId) {
@@ -305,7 +305,7 @@ class ReportController extends Controller
         }
 
         if ($kodeUnit) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), DB::raw('COLLATE utf8mb4_unicode_ci'), $kodeUnit);
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $kodeUnit);
         }
 
         if ($namaUnit) {
@@ -825,7 +825,7 @@ class ReportController extends Controller
         }
 
         if ($unitId) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), DB::raw('COLLATE utf8mb4_unicode_ci'), $unitId);
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
         }
 
         if ($jenisUnitId) {
@@ -833,7 +833,7 @@ class ReportController extends Controller
         }
 
         if ($kodeUnit) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), DB::raw('COLLATE utf8mb4_unicode_ci'), $kodeUnit);
+            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $kodeUnit);
         }
 
         if ($namaUnit) {
