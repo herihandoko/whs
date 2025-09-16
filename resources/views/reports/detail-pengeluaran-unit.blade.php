@@ -259,6 +259,7 @@
             </div>
         </div>
     </div>
+    @if(!Auth::user()->hasRole('site'))
     <div class="col-xl-3 col-md-6 col-12">
         <div class="card">
             <div class="card-content">
@@ -276,6 +277,7 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 @endsection
 

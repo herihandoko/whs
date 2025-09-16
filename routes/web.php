@@ -106,6 +106,7 @@ Route::middleware('auth')->group(function () {
     Route::post('inventory/{inventory}/add-stock', [InventoryController::class, 'addStock'])->name('inventory.add-stock');
     Route::post('inventory/{inventory}/reduce-stock', [InventoryController::class, 'reduceStock'])->name('inventory.reduce-stock');
     Route::post('inventory/{inventory}/set-stock', [InventoryController::class, 'setStock'])->name('inventory.set-stock');
+    Route::post('inventory/{inventory}/update-unit-price', [InventoryController::class, 'updateUnitPrice'])->name('inventory.update-unit-price');
     Route::get('inventory-dashboard', [InventoryController::class, 'dashboard'])->name('inventory.dashboard');
     Route::get('inventory-export', [InventoryController::class, 'export'])->name('inventory.export');
 

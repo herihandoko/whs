@@ -357,15 +357,27 @@ class GoodsReceiptController extends Controller
                         }
                         
                         // Reduce stock from sending location (for cross-location transfers)
+                        // Only reduce stock if this is NOT a direct delivery (PO delivery_location_id != PO lokasi_id)
                         if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
-                            $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
-                                ->where('lokasi_id', $sendingLokasiId)
-                                ->first();
-                                
-                            if ($sendingInventory) {
-                                $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                            $purchaseOrder = $goodsReceipt->purchaseOrder;
+                            
+                            // Check if this is direct delivery (supplier sends directly to delivery location)
+                            $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id && 
+                                               $purchaseOrder->delivery_location_id !== $purchaseOrder->lokasi_id;
+                            
+                            if (!$isDirectDelivery) {
+                                // Only reduce stock if it's NOT direct delivery
+                                $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                                    ->where('lokasi_id', $sendingLokasiId)
+                                    ->first();
+                                    
+                                if ($sendingInventory) {
+                                    $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                                } else {
+                                    Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                                }
                             } else {
-                                Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                                Log::info("Direct delivery detected for GR {$goodsReceipt->nomor_gr}, skipping stock reduction from sending location");
                             }
                         }
                     }
@@ -706,15 +718,27 @@ class GoodsReceiptController extends Controller
                     }
                     
                     // Reduce stock from sending location (for cross-location transfers)
+                    // Only reduce stock if this is NOT a direct delivery (PO delivery_location_id != PO lokasi_id)
                     if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
-                        $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
-                            ->where('lokasi_id', $sendingLokasiId)
-                            ->first();
-                            
-                        if ($sendingInventory) {
-                            $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                        $purchaseOrder = $goodsReceipt->purchaseOrder;
+                        
+                        // Check if this is direct delivery (supplier sends directly to delivery location)
+                        $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id && 
+                                           $purchaseOrder->delivery_location_id !== $purchaseOrder->lokasi_id;
+                        
+                        if (!$isDirectDelivery) {
+                            // Only reduce stock if it's NOT direct delivery
+                            $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
+                                ->where('lokasi_id', $sendingLokasiId)
+                                ->first();
+                                
+                            if ($sendingInventory) {
+                                $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
+                            } else {
+                                Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                            }
                         } else {
-                            Log::warning("No inventory found in sending location {$sendingLokasiId} for sparepart {$detail->sparepart_id} when processing GR {$goodsReceipt->nomor_gr}");
+                            Log::info("Direct delivery detected for GR {$goodsReceipt->nomor_gr}, skipping stock reduction from sending location");
                         }
                     }
                 }

@@ -19,6 +19,7 @@ class Sparepart extends Model
         'nama_part',
         'ukuran_sparepart',
         'description_sparepart',
+        'unit_price',
         'jenis_barang_id',
         'peringatan_stock',
         'is_non_inventory',
@@ -29,6 +30,7 @@ class Sparepart extends Model
 
     protected $casts = [
         'is_non_inventory' => 'boolean',
+        'unit_price' => 'decimal:2',
     ];
 
     protected $appends = ['current_stock'];

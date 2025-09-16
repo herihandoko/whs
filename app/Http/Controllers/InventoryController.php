@@ -35,6 +35,21 @@ class InventoryController extends Controller
                   ->where('is_non_inventory', 0);
             });
 
+        // Add last unit price for HO users
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $query->addSelect([
+                'last_unit_price' => \App\Models\PurchaseOrderDetail::select('unit_price')
+                    ->join('purchase_orders', 'purchase_order_details.purchase_order_id', '=', 'purchase_orders.id')
+                    ->join('purchase_order_order_list', 'purchase_orders.id', '=', 'purchase_order_order_list.purchase_order_id')
+                    ->join('order_list_detail', 'purchase_order_order_list.order_list_id', '=', 'order_list_detail.order_list_id')
+                    ->whereColumn('order_list_detail.sparepart_id', 'inventory.sparepart_id')
+                    ->where('purchase_orders.status', '!=', 'cancelled')
+                    ->where('purchase_orders.status', '!=', 'rejected')
+                    ->orderBy('purchase_orders.created_at', 'desc')
+                    ->limit(1)
+            ]);
+        }
+
         // If user is not HO or super-admin, filter by their location
         if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $user->id_lokasi);
@@ -178,6 +193,25 @@ class InventoryController extends Controller
         // Check if user can view this inventory
         if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
             abort(403, 'Anda tidak memiliki akses untuk melihat inventory ini.');
+        }
+
+        // Load sparepart with last unit price from PO if not set in master_sparepart
+        $inventory->load(['sparepart']);
+        
+        // If unit_price is not set in master_sparepart, get last unit price from PO
+        if (!$inventory->sparepart->unit_price && ($user->hasRole('ho') || $user->hasRole('super-admin'))) {
+            $lastUnitPrice = \App\Models\PurchaseOrderDetail::select('unit_price')
+                ->join('purchase_orders', 'purchase_order_details.purchase_order_id', '=', 'purchase_orders.id')
+                ->join('purchase_order_order_list', 'purchase_orders.id', '=', 'purchase_order_order_list.purchase_order_id')
+                ->join('order_list_detail', 'purchase_order_order_list.order_list_id', '=', 'order_list_detail.order_list_id')
+                ->where('order_list_detail.sparepart_id', $inventory->sparepart_id)
+                ->where('purchase_orders.status', '!=', 'cancelled')
+                ->where('purchase_orders.status', '!=', 'rejected')
+                ->orderBy('purchase_orders.created_at', 'desc')
+                ->value('unit_price');
+            
+            // Add last_unit_price_from_po as a dynamic attribute
+            $inventory->sparepart->last_unit_price_from_po = $lastUnitPrice;
         }
 
         return view('inventory.show', compact('inventory'));
@@ -386,6 +420,21 @@ class InventoryController extends Controller
         $user = Auth::user();
         $query = Inventory::with(['sparepart', 'lokasi']);
 
+        // Add last unit price for HO users
+        if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $query->addSelect([
+                'last_unit_price' => \App\Models\PurchaseOrderDetail::select('unit_price')
+                    ->join('purchase_orders', 'purchase_order_details.purchase_order_id', '=', 'purchase_orders.id')
+                    ->join('purchase_order_order_list', 'purchase_orders.id', '=', 'purchase_order_order_list.purchase_order_id')
+                    ->join('order_list_detail', 'purchase_order_order_list.order_list_id', '=', 'order_list_detail.order_list_id')
+                    ->whereColumn('order_list_detail.sparepart_id', 'inventory.sparepart_id')
+                    ->where('purchase_orders.status', '!=', 'cancelled')
+                    ->where('purchase_orders.status', '!=', 'rejected')
+                    ->orderBy('purchase_orders.created_at', 'desc')
+                    ->limit(1)
+            ]);
+        }
+
         // Filter by location if user is not super admin
         if (!$user->hasRole('super-admin')) {
             $query->where('lokasi_id', $user->id_lokasi);
@@ -412,11 +461,11 @@ class InventoryController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ];
 
-        $callback = function() use ($inventories) {
+        $callback = function() use ($inventories, $user) {
             $file = fopen('php://output', 'w');
 
             // CSV headers
-            fputcsv($file, [
+            $headers = [
                 'Nomor Part',
                 'Nama Part',
                 'Lokasi',
@@ -426,10 +475,17 @@ class InventoryController extends Controller
                 'Unit',
                 'Status',
                 'Keterangan'
-            ]);
+            ];
+
+            // Add Unit Price header for HO users
+            if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+                $headers[] = 'Unit Price';
+            }
+
+            fputcsv($file, $headers);
 
             foreach ($inventories as $inventory) {
-                fputcsv($file, [
+                $row = [
                     $inventory->sparepart->nomor_part,
                     $inventory->sparepart->nama_part,
                     $inventory->lokasi->lokasi_nama,
@@ -439,12 +495,69 @@ class InventoryController extends Controller
                     $inventory->unit,
                     $inventory->stock_status_text,
                     $inventory->keterangan
-                ]);
+                ];
+
+                // Add Unit Price data for HO users
+                if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+                    $unitPrice = isset($inventory->last_unit_price) && $inventory->last_unit_price > 0 
+                        ? 'Rp ' . number_format($inventory->last_unit_price, 0) 
+                        : '-';
+                    $row[] = $unitPrice;
+                }
+
+                fputcsv($file, $row);
             }
 
             fclose($file);
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Update unit price for sparepart
+     */
+    public function updateUnitPrice(Request $request, Inventory $inventory)
+    {
+        $user = Auth::user();
+
+        // Check if user can edit this inventory
+        if (!$this->locationService->hasAccessToLocation($inventory->lokasi_id)) {
+            abort(403, 'Anda tidak memiliki akses untuk mengedit inventory ini.');
+        }
+
+        // Only HO and super-admin can update unit price
+        if (!$user->hasRole('ho') && !$user->hasRole('super-admin')) {
+            abort(403, 'Hanya user HO yang dapat mengupdate unit price.');
+        }
+
+        $request->validate([
+            'unit_price' => 'nullable|numeric|min:0',
+        ]);
+
+        try {
+            $sparepart = $inventory->sparepart;
+            $oldPrice = $sparepart->unit_price;
+            
+            $sparepart->update([
+                'unit_price' => $request->unit_price,
+                'updated_by' => $user->id,
+            ]);
+
+            // Log activity
+            activity()
+                ->performedOn($sparepart)
+                ->causedBy($user)
+                ->withProperties([
+                    'old_unit_price' => $oldPrice,
+                    'new_unit_price' => $request->unit_price,
+                    'keterangan' => $request->keterangan ?? 'Unit price updated'
+                ])
+                ->log('Unit price updated from Rp ' . number_format($oldPrice ?? 0, 0) . ' to Rp ' . number_format($request->unit_price ?? 0, 0));
+
+            return redirect()->back()->with('success', 'Unit price berhasil diupdate.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal mengupdate unit price: ' . $e->getMessage());
+        }
     }
 }

@@ -151,9 +151,15 @@
             <td>TOTAL QUANTITY</td>
             <td>:</td>
             <td>{{ number_format($expenditureDetails->sum('quantity'), 0) }}</td>
+            @if(!Auth::user()->hasRole('site'))
             <td>TOTAL VALUE</td>
             <td>:</td>
             <td>Rp {{ number_format($expenditureDetails->sum('total_value'), 0) }}</td>
+            @else
+            <td></td>
+            <td></td>
+            <td></td>
+            @endif
         </tr>
         <tr>
             <td>DICETAK PADA</td>
