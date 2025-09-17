@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
 RUN curl -fsSL "https://raw.githubusercontent.com/tj/n/master/bin/n" \
     | bash -s install 22
 WORKDIR /var/www/html
+COPY ./public /var/www/html/public
 COPY . .
 RUN composer install --no-dev --prefer-dist \
     && npm install \
