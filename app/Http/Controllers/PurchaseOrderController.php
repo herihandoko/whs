@@ -647,7 +647,8 @@ class PurchaseOrderController extends Controller
                 }
             }
 
-            // Calculate total amount
+            // Recalculate totals first, then calculate total amount
+            $purchaseOrder->recalculateTotals();
             $purchaseOrder->calculateTotalAmount();
 
             DB::commit();
@@ -1109,7 +1110,8 @@ class PurchaseOrderController extends Controller
                 }
             }
 
-            // Calculate total amount
+            // Recalculate totals first, then calculate total amount
+            $purchaseOrder->recalculateTotals();
             $purchaseOrder->calculateTotalAmount();
 
             DB::commit();

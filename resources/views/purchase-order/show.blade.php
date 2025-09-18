@@ -61,7 +61,7 @@
                             <i class="fas fa-edit"></i> Edit
                         </a>
                         @endif
-                        @if($purchaseOrder->revisionHistory()->count() > 0)
+                        @if($purchaseOrder->revisi_no > 0)
                         <a href="{{ route('purchase-order.revision-history', $purchaseOrder->id) }}" class="dt-button btn btn-info me-1">
                             <i class="fas fa-history"></i> History Revisi
                         </a>
