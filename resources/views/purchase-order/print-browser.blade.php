@@ -572,12 +572,6 @@
                 </div>
             </div>
 
-            <!-- Payment Terms -->
-            <div class="payment-terms">
-                <p><strong>NOTE:</strong></p>
-                <p><i>{{ $purchaseOrder->keterangan ?? '' }}</i></p>
-            </div>
-
             <!-- Signatures -->
             <div class="signatures">
                 <div class="signature-block">

@@ -68,7 +68,7 @@ class ReportController extends Controller
         // Apply filters
         if ($lokasiId) {
             $query->where('i.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('i.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -136,8 +136,12 @@ class ReportController extends Controller
         $namaUnit = $request->get('nama_unit');
         $serialNumber = $request->get('serial_number');
 
-        // Build query for unit expenditure summary
-        $query = DB::table('order_list as ol')
+        // Get user location for filtering
+        $userLocation = Auth::user()->id_lokasi;
+        $targetLocation = $lokasiId ?: $userLocation;
+
+        // Build Order List query with all filters applied
+        $orderListQuery = DB::table('order_list as ol')
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
@@ -147,47 +151,83 @@ class ReportController extends Controller
             ->leftJoin('purchase_orders as po', 'pool.purchase_order_id', '=', 'po.id')
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
             ->whereNotNull('po.id')
-            ->select([
-                'ol.unit_code as kode_unit',
-                'ol.unit_name as nama_unit',
-                'ol.serial_number',
-                'l.lokasi_nama',
-                'mju.nama as jenis_unit',
-                DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
-                DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
-                DB::raw('SUM(DISTINCT COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) * old.jumlah_permintaan) as total_value'),
-                DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
-                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
-            ])
-            ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 'mju.nama');
+            ->where('ol.lokasi_id', $targetLocation);
 
-        // Apply filters
-        if ($lokasiId) {
-            $query->where('ol.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
-            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
-        }
-
+        // Apply additional filters to Order List
         if ($unitId) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
+            $orderListQuery->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
         }
-
         if ($jenisUnitId) {
-            $query->where('mu.id_jenis_unit', $jenisUnitId);
+            $orderListQuery->where('mu.id_jenis_unit', $jenisUnitId);
         }
-
         if ($kodeUnit) {
-            $query->where('ol.unit_code', 'like', "%{$kodeUnit}%");
+            $orderListQuery->where('ol.unit_code', 'like', "%{$kodeUnit}%");
         }
-
         if ($namaUnit) {
-            $query->where('ol.unit_name', 'like', "%{$namaUnit}%");
+            $orderListQuery->where('ol.unit_name', 'like', "%{$namaUnit}%");
         }
-
         if ($serialNumber) {
-            $query->where('ol.serial_number', 'like', "%{$serialNumber}%");
+            $orderListQuery->where('ol.serial_number', 'like', "%{$serialNumber}%");
         }
 
+        $orderListQuery->select([
+            DB::raw('CAST(ol.unit_code AS CHAR) as kode_unit'),
+            DB::raw('CAST(ol.unit_name AS CHAR) as nama_unit'),
+            DB::raw('CAST(ol.serial_number AS CHAR) as serial_number'),
+            DB::raw('CAST(l.lokasi_nama AS CHAR) as lokasi_nama'),
+            DB::raw('CAST(mju.nama AS CHAR) as jenis_unit'),
+            DB::raw('COUNT(DISTINCT ol.id) as jumlah_transaksi'),
+            DB::raw('SUM(old.jumlah_permintaan) as total_quantity'),
+            DB::raw('SUM(DISTINCT COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) * old.jumlah_permintaan) as total_value'),
+            DB::raw('COUNT(DISTINCT po.id) as jumlah_po'),
+            DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos'),
+            DB::raw("'order_list' as source_type")
+        ])
+        ->groupBy('ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 'mju.nama');
+
+        // Build StockOut query with all filters applied
+        $stockOutQuery = DB::table('stock_outs as so')
+            ->join('stock_out_items as soi', 'so.id', '=', 'soi.stock_out_id')
+            ->join('master_sparepart as s', 'soi.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'so.lokasi_id', '=', 'l.id')
+            ->leftJoin('master_unit as mu', 'so.unit_id', '=', 'mu.id')
+            ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
+            ->whereBetween('so.tanggal', [$startDate, $endDate])
+            ->where('so.status', 'approved')
+            ->where('so.lokasi_id', $targetLocation);
+
+        // Apply additional filters to StockOut
+        if ($unitId) {
+            $stockOutQuery->where('mu.id', $unitId);
+        }
+        if ($jenisUnitId) {
+            $stockOutQuery->where('mu.id_jenis_unit', $jenisUnitId);
+        }
+        if ($kodeUnit) {
+            $stockOutQuery->where('mu.kode_unit', 'like', "%{$kodeUnit}%");
+        }
+        if ($namaUnit) {
+            $stockOutQuery->where('mu.nama_unit', 'like', "%{$namaUnit}%");
+        }
+        // StockOut doesn't have serial_number, so we skip this filter
+
+        $stockOutQuery->select([
+            DB::raw('CAST(mu.kode_unit AS CHAR) as kode_unit'),
+            DB::raw('CAST(mu.nama_unit AS CHAR) as nama_unit'),
+            DB::raw('CAST(NULL AS CHAR) as serial_number'),
+            DB::raw('CAST(l.lokasi_nama AS CHAR) as lokasi_nama'),
+            DB::raw('CAST(mju.nama AS CHAR) as jenis_unit'),
+            DB::raw('COUNT(DISTINCT so.id) as jumlah_transaksi'),
+            DB::raw('SUM(soi.qty) as total_quantity'),
+            DB::raw('SUM(soi.qty * COALESCE(s.unit_price, 0)) as total_value'),
+            DB::raw('0 as jumlah_po'),
+            DB::raw('GROUP_CONCAT(DISTINCT so.nomor_barang_keluar SEPARATOR ", ") as nomor_pos'),
+            DB::raw("'stock_out' as source_type")
+        ])
+        ->groupBy('mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 'mju.nama');
+
+        // Combine both queries using UNION
+        $query = $orderListQuery->union($stockOutQuery);
         $unitExpenditures = $query->get();
 
         // Get units for filter
@@ -253,8 +293,12 @@ class ReportController extends Controller
         $serialNumber = $request->get('serial_number');
         $nomorPo = $request->get('nomor_po');
 
-        // Build query for unit expenditure details
-        $query = DB::table('order_list as ol')
+        // Get user location for filtering
+        $userLocation = Auth::user()->id_lokasi;
+        $targetLocation = $lokasiId ?: $userLocation;
+
+        // Build Order List query with all filters applied
+        $orderListQuery = DB::table('order_list as ol')
             ->join('order_list_detail as old', 'ol.id', '=', 'old.order_list_id')
             ->join('master_sparepart as s', 'old.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'ol.lokasi_id', '=', 'l.id')
@@ -267,59 +311,98 @@ class ReportController extends Controller
                      ->on('old.sparepart_id', '=', 'pod.sparepart_id');
             })
             ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
-            ->select([
-                'ol.id',
-                'ol.nomor_ol',
-                'ol.tanggal_ol',
-                'ol.status',
-                'ol.category',
-                'ol.unit_code as kode_unit',
-                'ol.unit_name as nama_unit',
-                'ol.serial_number',
-                'l.lokasi_nama',
-                's.nomor_part',
-                's.nama_part',
-                'old.jumlah_permintaan as quantity',
-                DB::raw('COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) as harga'),
-                DB::raw('"PCS" as unit'),
-                DB::raw('(COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) * old.jumlah_permintaan) as total_value'),
-                DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos')
-            ])
-            ->groupBy('ol.id', 'ol.nomor_ol', 'ol.tanggal_ol', 'ol.status', 'ol.category', 'ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'old.jumlah_permintaan')
-            ->orderBy('ol.tanggal_ol', 'desc')
-            ->orderBy('ol.nomor_ol', 'desc');
+            ->where('ol.lokasi_id', $targetLocation);
 
-        // Apply filters
-        if ($lokasiId) {
-            $query->where('ol.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
-            $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
-        }
-
+        // Apply additional filters to Order List
         if ($unitId) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
+            $orderListQuery->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $unitId);
         }
-
         if ($jenisUnitId) {
-            $query->where('mju.id', $jenisUnitId);
+            $orderListQuery->where('mju.id', $jenisUnitId);
         }
-
         if ($kodeUnit) {
-            $query->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $kodeUnit);
+            $orderListQuery->where(DB::raw('ol.unit_code COLLATE utf8mb4_unicode_ci'), $kodeUnit);
         }
-
         if ($namaUnit) {
-            $query->where('ol.unit_name', 'like', "%{$namaUnit}%");
+            $orderListQuery->where('ol.unit_name', 'like', "%{$namaUnit}%");
         }
-
         if ($serialNumber) {
-            $query->where('ol.serial_number', 'like', "%{$serialNumber}%");
+            $orderListQuery->where('ol.serial_number', 'like', "%{$serialNumber}%");
         }
-
         if ($nomorPo) {
-            $query->where('po.nomor_po', $nomorPo);
+            $orderListQuery->where('po.nomor_po', $nomorPo);
         }
 
+        $orderListQuery->select([
+            'ol.id',
+            DB::raw('CAST(ol.nomor_ol AS CHAR) as nomor_transaksi'),
+            'ol.tanggal_ol as tanggal',
+            'ol.status',
+            'ol.category',
+            DB::raw('CAST(ol.unit_code AS CHAR) as kode_unit'),
+            DB::raw('CAST(ol.unit_name AS CHAR) as nama_unit'),
+            DB::raw('CAST(ol.serial_number AS CHAR) as serial_number'),
+            DB::raw('CAST(l.lokasi_nama AS CHAR) as lokasi_nama'),
+            's.nomor_part',
+            's.nama_part',
+            'old.jumlah_permintaan as quantity',
+            DB::raw('COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) as harga'),
+            DB::raw('"PCS" as unit'),
+            DB::raw('(COALESCE((SELECT pod2.unit_price FROM purchase_order_details pod2 JOIN purchase_orders po2 ON pod2.purchase_order_id = po2.id JOIN purchase_order_order_list pool2 ON po2.id = pool2.purchase_order_id WHERE pool2.order_list_id = ol.id AND pod2.sparepart_id = old.sparepart_id LIMIT 1), 0) * old.jumlah_permintaan) as total_value'),
+            DB::raw('GROUP_CONCAT(DISTINCT po.nomor_po SEPARATOR ", ") as nomor_pos'),
+            DB::raw("'order_list' as source_type")
+        ])
+        ->groupBy('ol.id', 'ol.nomor_ol', 'ol.tanggal_ol', 'ol.status', 'ol.category', 'ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'old.jumlah_permintaan');
+
+        // Build StockOut query with all filters applied
+        $stockOutQuery = DB::table('stock_outs as so')
+            ->join('stock_out_items as soi', 'so.id', '=', 'soi.stock_out_id')
+            ->join('master_sparepart as s', 'soi.sparepart_id', '=', 's.id')
+            ->join('master_data_lokasi as l', 'so.lokasi_id', '=', 'l.id')
+            ->leftJoin('master_unit as mu', 'so.unit_id', '=', 'mu.id')
+            ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
+            ->whereBetween('so.tanggal', [$startDate, $endDate])
+            ->where('so.status', 'approved')
+            ->where('so.lokasi_id', $targetLocation);
+
+        // Apply additional filters to StockOut
+        if ($unitId) {
+            $stockOutQuery->where('mu.id', $unitId);
+        }
+        if ($jenisUnitId) {
+            $stockOutQuery->where('mju.id', $jenisUnitId);
+        }
+        if ($kodeUnit) {
+            $stockOutQuery->where('mu.kode_unit', $kodeUnit);
+        }
+        if ($namaUnit) {
+            $stockOutQuery->where('mu.nama_unit', 'like', "%{$namaUnit}%");
+        }
+        // StockOut doesn't have serial_number or PO, so we skip these filters
+
+        $stockOutQuery->select([
+            'so.id',
+            DB::raw('CAST(so.nomor_barang_keluar AS CHAR) as nomor_transaksi'),
+            'so.tanggal as tanggal',
+            'so.status',
+            DB::raw('"manual" as category'),
+            DB::raw('CAST(mu.kode_unit AS CHAR) as kode_unit'),
+            DB::raw('CAST(mu.nama_unit AS CHAR) as nama_unit'),
+            DB::raw('CAST(NULL AS CHAR) as serial_number'),
+            DB::raw('CAST(l.lokasi_nama AS CHAR) as lokasi_nama'),
+            's.nomor_part',
+            's.nama_part',
+            'soi.qty as quantity',
+            DB::raw('COALESCE(s.unit_price, 0) as harga'),
+            DB::raw('"PCS" as unit'),
+            DB::raw('(COALESCE(s.unit_price, 0) * soi.qty) as total_value'),
+            DB::raw('CAST(so.nomor_barang_keluar AS CHAR) as nomor_pos'),
+            DB::raw("'stock_out' as source_type")
+        ])
+        ->groupBy('so.id', 'so.nomor_barang_keluar', 'so.tanggal', 'so.status', 'mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'soi.qty');
+
+        // Combine both queries using UNION
+        $query = $orderListQuery->union($stockOutQuery);
         $expenditureDetails = $query->paginate(50);
 
         // Get units for filter
@@ -401,7 +484,7 @@ class ReportController extends Controller
 
         if ($lokasiId) {
             $query->where('i.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('i.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -464,7 +547,7 @@ class ReportController extends Controller
 
         if ($lokasiId) {
             $query->where('ol.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -535,7 +618,7 @@ class ReportController extends Controller
         // Apply filters
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -762,7 +845,7 @@ class ReportController extends Controller
 
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -820,7 +903,7 @@ class ReportController extends Controller
         // Apply filters
         if ($lokasiId) {
             $query->where('ol.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('ol.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -958,7 +1041,7 @@ class ReportController extends Controller
         // Apply filters
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -1016,7 +1099,7 @@ class ReportController extends Controller
 
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -1073,7 +1156,7 @@ class ReportController extends Controller
         // Apply filters
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 
@@ -1162,7 +1245,7 @@ class ReportController extends Controller
 
         if ($lokasiId) {
             $query->where('po.lokasi_id', $lokasiId);
-        } elseif (!Auth::user()->hasAnyRole('super-admin')) {
+        } elseif (!Auth::user()->hasRole('super-admin')) {
             $query->where('po.lokasi_id', Auth::user()->id_lokasi);
         }
 

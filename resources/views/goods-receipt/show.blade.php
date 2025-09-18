@@ -130,6 +130,16 @@
                                     </span>
                                 </td>
                             </tr>
+                            @elseif($goodsReceipt->purchase_order_id)
+                            <tr>
+                                <td><strong>Delivery Type</strong></td>
+                                <td>:</td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-truck"></i> Direct Supplier → {{ $goodsReceipt->lokasi->lokasi_nama ?? 'Current Location' }}
+                                    </span>
+                                </td>
+                            </tr>
                             @endif
                             <tr>
                                 <td><strong>Keterangan</strong></td>

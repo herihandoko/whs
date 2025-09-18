@@ -398,7 +398,7 @@ class PurchaseOrder extends Model
         }
     }
 
-    private function recalculateTotals()
+    public function recalculateTotals()
     {
         $subtotal = $this->details()->sum('total_price');
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
