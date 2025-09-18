@@ -559,11 +559,14 @@ class OrderList extends Model
             
             // Check PO status for this OL
             $relatedPOs = $this->purchaseOrders;
+            $hasSubmittedPO = false;
             foreach ($relatedPOs as $po) {
                 if ($po->status === \App\Models\PurchaseOrder::STATUS_PROCESSED) {
                     $hasProcessedPO = true;
                 } elseif ($po->status === \App\Models\PurchaseOrder::STATUS_DRAFT) {
                     $hasDraftPO = true;
+                } elseif ($po->status === \App\Models\PurchaseOrder::STATUS_SUBMITTED) {
+                    $hasSubmittedPO = true;
                 }
             }
             
@@ -581,12 +584,22 @@ class OrderList extends Model
             
             $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
             
-            // If there are POs but all are still Draft, show as "Not Processed"
-            if ($hasDraftPO && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
+            // If there are POs but all are still Draft or Submitted, show as "Not Processed"
+            if (($hasDraftPO || $hasSubmittedPO) && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
+                $statusText = $hasSubmittedPO ? 'Submitted' : 'Draft';
                 return [
                     'status' => 'Not Processed',
                     'badge_class' => 'bg-secondary',
-                    'title' => 'PO masih dalam status Draft, belum diproses'
+                    'title' => "PO masih dalam status {$statusText}, belum diproses"
+                ];
+            }
+            
+            // If there are Submitted POs but no Processed POs, show as "Not Processed"
+            if ($hasSubmittedPO && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
+                return [
+                    'status' => 'Not Processed',
+                    'badge_class' => 'bg-secondary',
+                    'title' => 'PO masih dalam status Submitted, belum diproses'
                 ];
             }
             

@@ -179,10 +179,12 @@ class OrderListDetail extends Model
 
         // Check if there are any active (non-cancelled, non-rejected) POs for this detail
         $hasActivePO = false;
+        $hasProcessedPO = false;
+        $hasSubmittedPO = false;
         $activeQtyPo = 0;
         
         // Get all PO items related to this detail from order_list_po table
-        $poItems = \DB::table('order_list_po')
+        $poItems = DB::table('order_list_po')
             ->where('order_list_detail_id', $this->id)
             ->get();
         
@@ -193,11 +195,27 @@ class OrderListDetail extends Model
             if ($po && !in_array($po->status, ['cancelled', 'rejected'])) {
                 $hasActivePO = true;
                 $activeQtyPo += $poItem->qty_po ?? 0;
+                
+                // Check specific PO status
+                if ($po->status === \App\Models\PurchaseOrder::STATUS_PROCESSED) {
+                    $hasProcessedPO = true;
+                } elseif ($po->status === \App\Models\PurchaseOrder::STATUS_SUBMITTED) {
+                    $hasSubmittedPO = true;
+                }
             }
         }
 
-        // If there are active POs, use the active quantity
-        if ($hasActivePO && $activeQtyPo > 0) {
+        // If there are Submitted POs but no Processed POs, show as "Not Processed"
+        if ($hasSubmittedPO && !$hasProcessedPO && $activeQtyPo > 0) {
+            return [
+                'status' => 'Not Processed',
+                'badge_class' => 'bg-secondary',
+                'title' => 'PO masih dalam status Submitted, item belum diproses'
+            ];
+        }
+        
+        // If there are active POs and at least one is Processed, use the active quantity
+        if ($hasActivePO && $activeQtyPo > 0 && $hasProcessedPO) {
             $activeRemainingQty = $qtyRequested - $activeQtyPo;
             
             if ($activeQtyPo >= $qtyRequested && $activeRemainingQty <= 0) {
