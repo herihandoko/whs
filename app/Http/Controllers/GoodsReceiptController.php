@@ -950,6 +950,8 @@ class GoodsReceiptController extends Controller
                 return response()->json(['results' => []]);
             }
 
+            $userLocationId = Auth::user()->id_lokasi;
+
             // $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
             $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_PROCESSED])
                 ->where(function($query) use ($keyword) {
@@ -958,6 +960,13 @@ class GoodsReceiptController extends Controller
                           ->orWhereHas('supplier', function($q) use ($keyword) {
                               $q->where('nama_supplier', 'like', '%' . $keyword . '%');
                           });
+                })
+                ->where(function($query) use ($userLocationId) {
+                    // Show PO if:
+                    // 1. delivery_location_id is null (for all locations)
+                    // 2. delivery_location_id matches user's location
+                    $query->whereNull('delivery_location_id')
+                          ->orWhere('delivery_location_id', $userLocationId);
                 })
                 ->with(['supplier', 'goodsReceipts.details', 'details'])
                 ->limit(20)
