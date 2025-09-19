@@ -633,11 +633,52 @@ class PurchaseOrder extends Model
             });
     }
 
+    /**
+     * Get total quantity received via Goods Receipt (direct from supplier)
+     */
+    public function getTotalReceivedQuantity()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED, GoodsReceipt::STATUS_ACKNOWLEDGED, GoodsReceipt::STATUS_APPROVED, GoodsReceipt::STATUS_RECEIVED])
+            ->with('details')
+            ->get()
+            ->sum(function($gr) {
+                return $gr->details->sum('qty_received');
+            });
+    }
+
+    /**
+     * Get total quantity received at sites (not at HO)
+     * This represents final consumption - can't be delivered further
+     */
+    public function getTotalReceivedQuantityAtSites()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED, GoodsReceipt::STATUS_ACKNOWLEDGED, GoodsReceipt::STATUS_APPROVED, GoodsReceipt::STATUS_RECEIVED])
+            ->whereHas('lokasi', function($query) {
+                // Only count GR received at sites (not at HO)
+                // Assuming HO has id 18, adjust if different
+                $query->where('id', '!=', 18);
+            })
+            ->with('details')
+            ->get()
+            ->sum(function($gr) {
+                return $gr->details->sum('qty_received');
+            });
+    }
+
     public function getRemainingQuantity()
     {
         $orderedQty = $this->details->sum('qty_ordered');
         $deliveredQty = $this->getTotalDeliveredQuantity();
-        return max(0, $orderedQty - $deliveredQty);
+        $receivedQtyAtSites = $this->getTotalReceivedQuantityAtSites();
+        
+        // Calculate remaining quantity considering:
+        // 1. Delivered via DO (to sites)
+        // 2. Received at sites (final destination)
+        // 3. GR at HO doesn't count as "consumed" - can still be delivered to sites
+        $totalConsumedQty = max($deliveredQty, $receivedQtyAtSites);
+        return max(0, $orderedQty - $totalConsumedQty);
     }
 
     public function getCompletionPercentage()
