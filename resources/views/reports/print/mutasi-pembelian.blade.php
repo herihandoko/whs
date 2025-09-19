@@ -182,7 +182,7 @@
                 <td class="text-center">{{ \Carbon\Carbon::parse($item->tanggal_po)->format('d/m/Y') }}</td>
                 <td>{{ $item->nomor_part ?? '-' }}</td>
                 <td>{{ $item->nama_part ?? '-' }}</td>
-                <td>{{ $item->nama_merek ?? '-' }}</td>
+                <td>{{ $item->kode_merek ?? '-' }}</td>
                 <td>{{ $item->nomor_po ?? '-' }}</td>
                 <td>{{ $item->supplier_name ?? '-' }}</td>
                 <td class="text-center">{{ number_format($item->qty, 0) }}</td>
@@ -216,13 +216,8 @@
                 <div>Dibuat oleh,</div>
                 <div style="margin-top: 40px;">{{ Auth::user()->name ?? '-' }}</div>
             </td>
-            <td width="33%">
-                <div>Diverifikasi oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
-            </td>
-            <td width="33%">
-                <div>Disetujui oleh,</div>
-                <div style="margin-top: 40px;">_________________</div>
+            <td width="67%">
+                <!-- Empty space -->
             </td>
         </tr>
     </table>

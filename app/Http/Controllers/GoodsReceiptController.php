@@ -210,8 +210,8 @@ class GoodsReceiptController extends Controller
                     'total_amount' => 0,
                     'currency' => 'IDR',
                     'lokasi_id' => Auth::user()->id_lokasi,
-                    'sending_lokasi_id' => $purchaseOrder->lokasi_id,
-                    'receiving_lokasi_id' => $purchaseOrder->delivery_location_id ?? $purchaseOrder->lokasi_id, // Fallback to PO location if no delivery location
+                    'sending_lokasi_id' => null, // Direct supplier delivery - no sending location
+                    'receiving_lokasi_id' => null, // Direct supplier delivery - no receiving location
                     'created_by' => Auth::id(),
                 ]);
 
@@ -950,6 +950,8 @@ class GoodsReceiptController extends Controller
                 return response()->json(['results' => []]);
             }
 
+            $userLocationId = Auth::user()->id_lokasi;
+
             // $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_APPROVED, PurchaseOrder::STATUS_PROCESSED])
             $purchaseOrders = PurchaseOrder::whereIn('status', [PurchaseOrder::STATUS_PROCESSED])
                 ->where(function($query) use ($keyword) {
@@ -958,6 +960,13 @@ class GoodsReceiptController extends Controller
                           ->orWhereHas('supplier', function($q) use ($keyword) {
                               $q->where('nama_supplier', 'like', '%' . $keyword . '%');
                           });
+                })
+                ->where(function($query) use ($userLocationId) {
+                    // Show PO if:
+                    // 1. delivery_location_id is null (for all locations)
+                    // 2. delivery_location_id matches user's location
+                    $query->whereNull('delivery_location_id')
+                          ->orWhere('delivery_location_id', $userLocationId);
                 })
                 ->with(['supplier', 'goodsReceipts.details', 'details'])
                 ->limit(20)

@@ -168,7 +168,7 @@
                                     @foreach($expenditureDetails as $index => $detail)
                                     <tr>
                                         <td class="text-center">{{ ($expenditureDetails->currentPage() - 1) * $expenditureDetails->perPage() + $index + 1 }}</td>
-                                        <td class="text-center">{{ \Carbon\Carbon::parse($detail->tanggal_ol)->format('d/m/Y') }}</td>
+                                        <td class="text-center">{{ \Carbon\Carbon::parse($detail->tanggal)->format('d/m/Y') }}</td>
                                         <td><strong>{{ $detail->kode_unit }}</strong></td>
                                         <td>{{ $detail->nama_unit }}</td>
                                         <td>{{ $detail->serial_number }}</td>

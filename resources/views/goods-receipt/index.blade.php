@@ -101,6 +101,10 @@
                                             <i class="fas fa-arrow-right"></i> 
                                             {{ $goodsReceipt->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                         </span>
+                                    @elseif($goodsReceipt->purchase_order_id)
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-truck"></i> Direct Supplier
+                                        </span>
                                     @else
                                         <span class="badge bg-secondary">Same Location</span>
                                     @endif

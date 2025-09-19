@@ -557,13 +557,6 @@
                 <strong>NPWP:</strong> 01.957.957.2-091.000
             </div>
         </div>
-
-        <!-- Payment Terms -->
-        <div style="margin-bottom: 5px;">
-            <p><strong>NOTE:</strong></p>
-            <p>{{ $purchaseOrder->keterangan ?? '' }}</p>
-        </div>
-
         <!-- Signatures -->
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 10px; font-size: 9px;">
             <tr>
