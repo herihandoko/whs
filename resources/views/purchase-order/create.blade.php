@@ -584,13 +584,10 @@
                                         <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Lokasi Pengiriman
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
-                                            id="delivery_location_id" name="delivery_location_id">
+                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" id="delivery_location_id" name="delivery_location_id">
                                         <option value="">Pilih Lokasi Pengiriman (Opsional)</option>
                                         @foreach($locations as $location)
-                                            <option value="{{ $location->id }}" 
-                                                    {{ old('delivery_location_id') == $location->id ? 'selected' : '' }}
-                                                    data-user-location="{{ auth()->user()->id_lokasi == $location->id ? 'true' : 'false' }}">
+                                            <option value="{{ $location->id }}" {{ old('delivery_location_id') == $location->id ? 'selected' : '' }} data-user-location="{{ auth()->user()->id_lokasi == $location->id ? 'true' : 'false' }}">
                                                 {{ $location->lokasi_nama }}
                                             </option>
                                         @endforeach
@@ -599,7 +596,7 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                     <small class="form-text text-muted">
-                                        <i class="fas fa-info-circle"></i> Jika tidak diisi, barang akan dikirim ke lokasi PO
+                                        <i class="fas fa-info-circle"></i> Jika tidak diisi, barang bisa dikirim ke semua lokasi
                                     </small>
                                 </div>
                             </div>
@@ -733,7 +730,7 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        {{-- <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
@@ -748,7 +745,7 @@
                                     @enderror
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <!-- Biaya Tambahan Section -->
@@ -3546,7 +3543,7 @@ function toggleGlobalNonInventory() {
 
 // Initialize auto-selection when page loads
 document.addEventListener('DOMContentLoaded', function() {
-    autoSelectDeliveryLocation();
+    // autoSelectDeliveryLocation();
     
     // Add event listener for delivery location select to allow manual override
     var deliveryLocationSelect = document.getElementById('delivery_location_id');

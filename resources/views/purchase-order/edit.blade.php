@@ -722,7 +722,7 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        {{-- <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
@@ -737,7 +737,7 @@
                                     @enderror
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <!-- Biaya Tambahan Section -->

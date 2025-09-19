@@ -186,7 +186,7 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    Rp {{ number_format($po->total_amount, 0, ',', '.') }}
+                                    Rp {{ number_format($po->calculated_grand_total, 0, ',', '.') }}
                                     @if($po->getCompletionPercentage() > 0)
                                     <br><small class="text-success">{{ $po->getCompletionPercentage() }}% complete</small>
                                     @endif

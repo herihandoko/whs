@@ -331,9 +331,40 @@ class PurchaseOrder extends Model
             $this->save();
             
             // Save revision history for each detail that was changed
-            foreach ($updatedDetails as $detailId => $changes) {
-                $detail = $this->details()->find($detailId);
-                if ($detail) {
+            if (!empty($updatedDetails)) {
+                foreach ($updatedDetails as $detailId => $changes) {
+                    $detail = $this->details()->find($detailId);
+                    if ($detail) {
+                        PurchaseOrderRevisionHistory::create([
+                            'purchase_order_id' => $this->id,
+                            'revisi_no' => $this->revisi_no,
+                            'sparepart_id' => $detail->sparepart_id,
+                            'nomor_part' => $detail->nomor_part,
+                            'nama_part' => $detail->nama_part,
+                            'nama_merek' => $detail->nama_merek,
+                            'qty_requested' => $detail->qty_requested,
+                            'qty_ordered_before' => $detail->qty_ordered,
+                            'qty_ordered_after' => $changes['qty_ordered'] ?? $detail->qty_ordered,
+                            'unit_price_before' => $detail->unit_price,
+                            'unit_price_after' => $changes['unit_price'] ?? $detail->unit_price,
+                            'total_price_before' => $detail->total_price,
+                            'total_price_after' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
+                            'revision_reason' => $revisionReason,
+                            'revised_by' => auth()->id(),
+                            'revised_at' => now(),
+                        ]);
+                        
+                        // Update the detail
+                        $detail->update([
+                            'qty_ordered' => $changes['qty_ordered'] ?? $detail->qty_ordered,
+                            'unit_price' => $changes['unit_price'] ?? $detail->unit_price,
+                            'total_price' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
+                        ]);
+                    }
+                }
+            } else {
+                // If no specific details changed, save revision history for all details
+                foreach ($this->details as $detail) {
                     PurchaseOrderRevisionHistory::create([
                         'purchase_order_id' => $this->id,
                         'revisi_no' => $this->revisi_no,
@@ -343,21 +374,14 @@ class PurchaseOrder extends Model
                         'nama_merek' => $detail->nama_merek,
                         'qty_requested' => $detail->qty_requested,
                         'qty_ordered_before' => $detail->qty_ordered,
-                        'qty_ordered_after' => $changes['qty_ordered'] ?? $detail->qty_ordered,
+                        'qty_ordered_after' => $detail->qty_ordered, // No change
                         'unit_price_before' => $detail->unit_price,
-                        'unit_price_after' => $changes['unit_price'] ?? $detail->unit_price,
+                        'unit_price_after' => $detail->unit_price, // No change
                         'total_price_before' => $detail->total_price,
-                        'total_price_after' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
+                        'total_price_after' => $detail->total_price, // No change
                         'revision_reason' => $revisionReason,
                         'revised_by' => auth()->id(),
                         'revised_at' => now(),
-                    ]);
-                    
-                    // Update the detail
-                    $detail->update([
-                        'qty_ordered' => $changes['qty_ordered'] ?? $detail->qty_ordered,
-                        'unit_price' => $changes['unit_price'] ?? $detail->unit_price,
-                        'total_price' => ($changes['qty_ordered'] ?? $detail->qty_ordered) * ($changes['unit_price'] ?? $detail->unit_price),
                     ]);
                 }
             }
@@ -374,7 +398,7 @@ class PurchaseOrder extends Model
         }
     }
 
-    private function recalculateTotals()
+    public function recalculateTotals()
     {
         $subtotal = $this->details()->sum('total_price');
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
@@ -490,9 +514,10 @@ class PurchaseOrder extends Model
     // Calculate total amount
     public function calculateTotalAmount()
     {
-        $total = $this->details()->sum('total_price');
-        $this->update(['total_amount' => $total]);
-        return $total;
+        // Use the calculated grand total instead of just subtotal
+        $grandTotal = $this->calculated_grand_total ?? 0;
+        $this->update(['total_amount' => $grandTotal]);
+        return $grandTotal;
     }
 
     // Scopes
@@ -608,11 +633,52 @@ class PurchaseOrder extends Model
             });
     }
 
+    /**
+     * Get total quantity received via Goods Receipt (direct from supplier)
+     */
+    public function getTotalReceivedQuantity()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED, GoodsReceipt::STATUS_ACKNOWLEDGED, GoodsReceipt::STATUS_APPROVED, GoodsReceipt::STATUS_RECEIVED])
+            ->with('details')
+            ->get()
+            ->sum(function($gr) {
+                return $gr->details->sum('qty_received');
+            });
+    }
+
+    /**
+     * Get total quantity received at sites (not at HO)
+     * This represents final consumption - can't be delivered further
+     */
+    public function getTotalReceivedQuantityAtSites()
+    {
+        return $this->goodsReceipts()
+            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED, GoodsReceipt::STATUS_ACKNOWLEDGED, GoodsReceipt::STATUS_APPROVED, GoodsReceipt::STATUS_RECEIVED])
+            ->whereHas('lokasi', function($query) {
+                // Only count GR received at sites (not at HO)
+                // Assuming HO has id 18, adjust if different
+                $query->where('id', '!=', 18);
+            })
+            ->with('details')
+            ->get()
+            ->sum(function($gr) {
+                return $gr->details->sum('qty_received');
+            });
+    }
+
     public function getRemainingQuantity()
     {
         $orderedQty = $this->details->sum('qty_ordered');
         $deliveredQty = $this->getTotalDeliveredQuantity();
-        return max(0, $orderedQty - $deliveredQty);
+        $receivedQtyAtSites = $this->getTotalReceivedQuantityAtSites();
+        
+        // Calculate remaining quantity considering:
+        // 1. Delivered via DO (to sites)
+        // 2. Received at sites (final destination)
+        // 3. GR at HO doesn't count as "consumed" - can still be delivered to sites
+        $totalConsumedQty = max($deliveredQty, $receivedQtyAtSites);
+        return max(0, $orderedQty - $totalConsumedQty);
     }
 
     public function getCompletionPercentage()

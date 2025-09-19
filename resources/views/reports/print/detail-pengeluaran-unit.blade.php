@@ -201,7 +201,7 @@
             @foreach ($expenditureDetails as $i => $item)
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
-                <td>{{ $item->tanggal_ol ? \Carbon\Carbon::parse($item->tanggal_ol)->format('d M Y') : '-' }}</td>
+                <td>{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d M Y') : '-' }}</td>
                 <td>{{ $item->kode_unit ?? '-' }}</td>
                 <td>{{ $item->nama_unit ?? '-' }}</td>
                 <td>{{ $item->serial_number ?? '-' }}</td>
