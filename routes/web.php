@@ -62,6 +62,10 @@ Route::get('/', function () {
 // Authentication routes with guest middleware
 Auth::routes(['register' => false]);
 
+// Test routes for image display (temporary)
+Route::get('test/avatar/{id}', [App\Http\Controllers\ProfileController::class, 'getAvatar'])->name('test.avatar');
+Route::get('test/signature/{id}', [App\Http\Controllers\ProfileController::class, 'getSignature'])->name('test.signature');
+
 // Protected routes
 Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
@@ -247,7 +251,7 @@ Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::clas
     Route::middleware(['role:super-admin'])->group(function () {
         Route::get('/impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate');
     });
-    
+
     // Test route for impersonate without middleware (temporary)
     Route::get('/test-impersonate/{user}', [App\Http\Controllers\UserController::class, 'impersonate'])->name('users.impersonate.test');
 
@@ -265,6 +269,8 @@ Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::clas
     Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::get('profile/avatar/{id}', [ProfileController::class, 'getAvatar'])->name('profile.avatar');
+    Route::get('profile/signature/{id}', [ProfileController::class, 'getSignature'])->name('profile.signature');
 
     // Brand Routes
     Route::resource('brand', BrandController::class);
@@ -298,7 +304,7 @@ Route::prefix('format-example')->name('format-example.')->group(function () {
     Route::post('/parse', [App\Http\Controllers\ExampleFormatController::class, 'parseNumbers'])->name('parse');
     Route::get('/multiple', [App\Http\Controllers\ExampleFormatController::class, 'multipleFormat'])->name('multiple');
     Route::get('/config', [App\Http\Controllers\ExampleFormatController::class, 'showConfig'])->name('config');
-    
+
     // API routes for AJAX calls
     Route::post('/api/format', [App\Http\Controllers\ExampleFormatController::class, 'apiFormat'])->name('api.format');
     Route::post('/api/parse', [App\Http\Controllers\ExampleFormatController::class, 'apiParse'])->name('api.parse');
@@ -311,7 +317,7 @@ Route::get('test-inquiry-api-no-auth', function() {
                                       ->with(['lokasi', 'details.sparepart.supplier'])
                                       ->orderByDesc('created_at')
                                       ->get();
-    
+
     return response()->json([
         'order_lists_count' => $orderLists->count(),
         'order_lists' => $orderLists->map(function($ol) {
@@ -466,7 +472,7 @@ Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/detail-pengeluaran-unit', [ReportController::class, 'detailPengeluaranUnit'])->name('detail-pengeluaran-unit');
     Route::get('/rekap-supplier', [ReportController::class, 'rekapSupplier'])->name('rekap-supplier');
     Route::get('/detail-supplier', [ReportController::class, 'detailSupplier'])->name('detail-supplier');
-    
+
     // Print routes
     Route::get('/mutasi-stock/print', [ReportController::class, 'printMutasiStock'])->name('mutasi-stock.print');
     Route::get('/mutasi-pembelian/print', [ReportController::class, 'printMutasiPembelian'])->middleware('permission:view_mutasi_pembelian')->name('mutasi-pembelian.print');
@@ -474,7 +480,7 @@ Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/detail-pengeluaran-unit/print', [ReportController::class, 'printDetailPengeluaranUnit'])->name('detail-pengeluaran-unit.print');
     Route::get('/rekap-supplier/print', [ReportController::class, 'printRekapSupplier'])->name('rekap-supplier.print');
     Route::get('/detail-supplier/print', [ReportController::class, 'printDetailSupplier'])->name('detail-supplier.print');
-    
+
     // Autocomplete for reports
     Route::get('/autocomplete', [ReportController::class, 'autocomplete'])->name('autocomplete');
 });

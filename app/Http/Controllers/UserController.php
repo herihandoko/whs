@@ -98,7 +98,10 @@ class UserController extends Controller
             'jabatan_id' => 'required|exists:master_jabatan,id',
             'id_lokasi' => 'required|exists:master_data_lokasi,id',
             'is_attn' => 'nullable|in:1',
-            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'delete_avatar' => 'nullable|boolean',
+            'delete_signature' => 'nullable|boolean'
         ]);
 
         $data = [
@@ -114,17 +117,28 @@ class UserController extends Controller
             $data['password'] = bcrypt($request->password);
         }
 
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            $avatarFile = $request->file('avatar');
+            $avatarData = base64_encode(file_get_contents($avatarFile->getRealPath()));
+            $data['avatar'] = $avatarData;
+        }
+
         // Handle signature upload
         if ($request->hasFile('signature')) {
-            // Delete old signature if exists
-            if ($user->signature && Storage::disk('public')->exists($user->signature)) {
-                Storage::disk('public')->delete($user->signature);
-            }
-            
-            $signature = $request->file('signature');
-            $signatureName = time() . '_' . $request->name . '.' . $signature->getClientOriginalExtension();
-            $signature->storeAs('public/signatures', $signatureName);
-            $data['signature'] = 'signatures/' . $signatureName;
+            $signatureFile = $request->file('signature');
+            $signatureData = base64_encode(file_get_contents($signatureFile->getRealPath()));
+            $data['signature'] = $signatureData;
+        }
+
+        // Handle delete avatar
+        if ($request->delete_avatar) {
+            $data['avatar'] = null;
+        }
+
+        // Handle delete signature
+        if ($request->delete_signature) {
+            $data['signature'] = null;
         }
 
         $user->update($data);
@@ -171,18 +185,18 @@ class UserController extends Controller
         }
 
         $adminId = session('impersonate');
-        
+
         // Direct login by ID - much simpler!
         Auth::loginUsingId($adminId);
-        
+
         // Clear impersonate session
         session()->forget('impersonate');
-        
+
         Log::info('Successfully switched back to admin', [
             'admin_id' => $adminId,
             'admin_name' => auth()->user()->name
         ]);
-        
+
         return redirect('/users')->with('success', 'Kembali ke akun admin.');
     }
 
@@ -197,7 +211,7 @@ class UserController extends Controller
         $adminId = session('impersonate');
         Auth::loginUsingId($adminId);
         session()->forget('impersonate');
-        
+
         return response()->json([
             'success' => true,
             'admin_id' => $adminId

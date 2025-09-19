@@ -266,7 +266,7 @@
                 <td style="height:80px; vertical-align: top; padding-top: 10px;">
                     @if ($permohonan->requested_by)
                         @if (isset($requestedByUser) && $requestedByUser && $requestedByUser->signature)
-                            <img src="{{ asset('storage/' . $requestedByUser->signature) }}"
+                            <img src="{{ route('test.signature', $requestedByUser->id) . '?t=' . time() }}"
                                 style="max-height: 40px; max-width: 120px;" alt="Signature">
                         @else
                             <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
@@ -280,7 +280,7 @@
                 <td style="height:80px; vertical-align: top; padding-top: 10px;">
                     @if ($permohonan->acknowledged_by)
                         @if (isset($acknowledgedByUser) && $acknowledgedByUser && $acknowledgedByUser->signature)
-                            <img src="{{ asset('storage/' . $acknowledgedByUser->signature) }}"
+                            <img src="{{ route('test.signature', $acknowledgedByUser->id) . '?t=' . time() }}"
                                 style="max-height: 40px; max-width: 120px;" alt="Signature">
                         @else
                             <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
@@ -292,7 +292,7 @@
                 <td style="height:80px; vertical-align: top; padding-top: 10px;">
                     @if ($permohonan->approved_by)
                         @if (isset($approvedByUser) && $approvedByUser && $approvedByUser->signature)
-                            <img src="{{ asset('storage/' . $approvedByUser->signature) }}"
+                            <img src="{{ route('test.signature', $approvedByUser->id) . '?t=' . time() }}"
                                 style="max-height: 40px; max-width: 120px;" alt="Signature">
                         @else
                             <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>

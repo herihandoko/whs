@@ -591,16 +591,29 @@
             <div class="signatures">
                 <div class="signature-block">
                     <div class="signature-label">ISSUE BY,</div>
+                    @if($purchaseOrder->creator && $purchaseOrder->creator->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->creator->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->creator->name ?? 'ABI' }})</div>
                 </div>
+                @if($purchaseOrder->approver)
                 <div class="signature-block">
                     <div class="signature-label">APPROVED BY,</div>
+                    @if($purchaseOrder->approver->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->approver->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})</div>
                 </div>
+                @endif
+                @if($purchaseOrder->acknowledger)
                 <div class="signature-block">
                     <div class="signature-label">ACKNOWLEDGED BY,</div>
+                    @if($purchaseOrder->acknowledger->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})</div>
                 </div>
+                @endif
             </div>
 
             <!-- OL Number -->
