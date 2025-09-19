@@ -567,7 +567,7 @@
             @endif
             @if($purchaseOrder->keterangan)
                 <div class="payment-terms-and-conditions">
-                    <div class="payment-terms-and-conditions-title"><strong>Terms and Conditions</strong></div>
+                    <div class="payment-terms-and-conditions-title"><strong>TERMS AND CONDITIONS</strong></div>
                     <div class="payment-terms-and-conditions-content">{!! $purchaseOrder->keterangan ?? '' !!}</div>
                 </div>
             @endif

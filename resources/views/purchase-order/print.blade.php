@@ -20,62 +20,62 @@
     {
         // Base content height (header, order details, etc.)
         $baseHeight = 400; // pixels
-        
+
         // Group items first to get accurate count
         $groupedItems = [];
         foreach($purchaseOrder->details as $detail) {
             $nomorPart = $detail->sparepart->nomor_part ?? '-';
             $kodeMerek = $detail->kode_merek ?? '-';
             $key = $nomorPart . '|' . $kodeMerek;
-            
+
             if (!isset($groupedItems[$key])) {
                 $groupedItems[$key] = true;
             }
         }
         $groupedCount = count($groupedItems);
-        
+
         // Items table height (each item row ~30px, header ~40px)
         $itemsHeight = 40 + ($groupedCount * 30);
-        
+
         // Empty rows height (6 empty rows max)
         $emptyRows = max(0, 6 - $groupedCount);
         $emptyRowsHeight = $emptyRows * 30;
-        
+
         // Totals section height
         $totalsHeight = 200; // includes all total rows
-        
+
         // Biaya tambahan section height
         $biayaTambahanHeight = 0;
         if ($purchaseOrder->biayaTambahan->count() > 0) {
             $biayaTambahanHeight = 100 + ($purchaseOrder->biayaTambahan->count() * 30);
         }
-        
+
         // Invoice section height
         $invoiceHeight = 100;
-        
+
         // Payment terms height
         $paymentTermsHeight = 100;
-        
+
         // Signatures height
         $signaturesHeight = 120;
-        
+
         // OL number height
         $olHeight = 30;
-        
+
         // Total content height
-        $totalHeight = $baseHeight + $itemsHeight + $emptyRowsHeight + $totalsHeight + 
-                      $biayaTambahanHeight + $invoiceHeight + $paymentTermsHeight + 
+        $totalHeight = $baseHeight + $itemsHeight + $emptyRowsHeight + $totalsHeight +
+                      $biayaTambahanHeight + $invoiceHeight + $paymentTermsHeight +
                       $signaturesHeight + $olHeight;
-        
+
         // A4 page height in pixels (approximate for PDF)
         $pageHeight = 800; // Conservative estimate for PDF
-        
+
         // Calculate total pages
         $totalPages = max(1, ceil($totalHeight / $pageHeight));
-        
+
         return $totalPages;
     }
-    
+
     $estimatedPages = estimateTotalPages($purchaseOrder);
 @endphp
 <!DOCTYPE html>
@@ -305,12 +305,12 @@
             .page-break {
                 page-break-before: always;
             }
-            
+
             /* Force page breaks for better pagination */
             .items-table {
                 page-break-inside: auto;
             }
-            
+
             .items-table tr {
                 page-break-inside: avoid;
             }
@@ -409,7 +409,7 @@
                         $nomorPart = $detail->sparepart->nomor_part ?? '-';
                         $kodeMerek = $detail->kode_merek ?? '-';
                         $key = $nomorPart . '|' . $kodeMerek;
-                        
+
                         if (!isset($groupedItems[$key])) {
                             $groupedItems[$key] = [
                                 'nomor_part' => $nomorPart,
@@ -421,11 +421,11 @@
                                 'total_price' => 0.0
                             ];
                         }
-                        
+
                         $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
                         $groupedItems[$key]['total_price'] += (float) $detail->total_price;
                     }
-                    
+
                     // Calculate average unit price for grouped items
                     foreach($groupedItems as $key => $item) {
                         if ($item['total_qty'] > 0) {
@@ -433,7 +433,7 @@
                         }
                     }
                 @endphp
-                
+
                 @foreach($groupedItems as $index => $item)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px;">{{ $loop->iteration }}</td>
@@ -482,7 +482,7 @@
 
                 <!-- PPN Row -->
                 @if($purchaseOrder->ppn_percentage > 0)
-                <tr>    
+                <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>PPN</strong></td>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
                 </tr>
@@ -503,7 +503,7 @@
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                 </tr>
                 @endif
-                <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">  
+                <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>GRAND TOTAL</strong></td>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
                 </tr>
@@ -541,6 +541,12 @@
                 </tfoot>
             </table>
         </div>
+        @endif
+        @if($purchaseOrder->keterangan)
+            <div class="payment-terms-and-conditions">
+                <div class="payment-terms-and-conditions-title"><strong>TERMS AND CONDITIONS</strong></div>
+                <div class="payment-terms-and-conditions-content">{!! $purchaseOrder->keterangan ?? '' !!}</div>
+            </div>
         @endif
         <div style="margin-bottom: 5px;">
             <p>- <strong>PEMBAYARAN :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</p>
@@ -597,7 +603,7 @@
                     $rowsPerColumn = 5;
                     $columns = ceil($totalOL / $rowsPerColumn);
                 @endphp
-                
+
                 @for($col = 0; $col < $columns; $col++)
                     <div style="display: flex; flex-direction: column; gap: 2px;">
                         @for($row = 0; $row < $rowsPerColumn; $row++)
