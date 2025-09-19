@@ -210,8 +210,8 @@ class GoodsReceiptController extends Controller
                     'total_amount' => 0,
                     'currency' => 'IDR',
                     'lokasi_id' => Auth::user()->id_lokasi,
-                    'sending_lokasi_id' => $purchaseOrder->lokasi_id,
-                    'receiving_lokasi_id' => $purchaseOrder->delivery_location_id ?? $purchaseOrder->lokasi_id, // Fallback to PO location if no delivery location
+                    'sending_lokasi_id' => null, // Direct supplier delivery - no sending location
+                    'receiving_lokasi_id' => null, // Direct supplier delivery - no receiving location
                     'created_by' => Auth::id(),
                 ]);
 
