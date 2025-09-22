@@ -277,7 +277,12 @@
             <tr>
                 <td style="height:80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
                     @if ($orderList->creator)
-                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                        @if ($orderList->creator->signature)
+                            <img src="{{ route('test.signature', $orderList->creator->id) . '?t=' . time() }}"
+                                style="max-height: 40px; max-width: 120px;" alt="Signature">
+                        @else
+                            <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                        @endif
                         <div style="font-size: 10px; margin-top: 5px;">
                             {{ $orderList->creator->name ?? '' }}<br><span
                                 style="font-size:10px;">{{ $orderList->created_at ? $orderList->created_at->format('d M Y H:i') : '' }}</span>

@@ -197,9 +197,9 @@
                 <th>SERIAL NUMBER</th>
                 <th>LOKASI</th>
                 <th>JENIS UNIT</th>
-                <th>JML OL</th>
+                {{-- <th>JML OL</th>
                 <th>JML PO</th>
-                <th>TOTAL QTY</th>
+                <th>TOTAL QTY</th> --}}
                 @if(!Auth::user()->hasRole('site'))
                 <th>TOTAL VALUE</th>
                 @endif
@@ -214,9 +214,9 @@
                 <td>{{ $item->serial_number ?? '-' }}</td>
                 <td>{{ $item->lokasi_nama ?? '-' }}</td>
                 <td>{{ $item->jenis_unit ?? '-' }}</td>
-                <td class="text-center">{{ number_format($item->jumlah_transaksi, 0) }}</td>
+                {{-- <td class="text-center">{{ number_format($item->jumlah_transaksi, 0) }}</td>
                 <td class="text-center">{{ number_format($item->jumlah_po ?? 0, 0) }}</td>
-                <td class="text-center">{{ number_format($item->total_quantity, 0) }}</td>
+                <td class="text-center">{{ number_format($item->total_quantity, 0) }}</td> --}}
                 @if(!Auth::user()->hasRole('site'))
                 <td class="text-right">Rp {{ number_format($item->total_value, 0) }}</td>
                 @endif
@@ -226,9 +226,9 @@
         <tfoot>
             <tr style="background: #f0f0f0; font-weight: bold;">
                 <td colspan="6" class="text-center">TOTAL</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+                {{-- <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
                 <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
-                <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
+                <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td> --}}
                 @if(!Auth::user()->hasRole('site'))
                 <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
                 @endif

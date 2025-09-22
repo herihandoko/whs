@@ -46,7 +46,7 @@
                                 <td>{{ $user->lokasi->lokasi_nama ?? '-' }}</td>
                                 <td>
                                     @if($user->signature)
-                                        <img src="{{ asset('storage/' . $user->signature) }}" class="img-fluid" style="max-height: 40px;" alt="Signature">
+                                        <img src="{{ route('test.signature', $user->id) . '?t=' . time() }}" class="img-fluid" style="max-height: 40px; cursor: pointer;" alt="Signature" data-bs-toggle="modal" data-bs-target="#signatureModal{{ $user->id }}">
                                     @else
                                         <span class="text-muted">-</span>
                                     @endif
@@ -120,7 +120,7 @@ $(document).ready(function() {
         responsive: true,
         order: [[3, 'desc']]
     });
-    
+
     // Show session alerts with SweetAlert2
     @if (session('success'))
         Swal.fire({
@@ -131,7 +131,7 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -160,17 +160,17 @@ function confirmDelete(userId, userName) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = `{{ url('users') }}/${userId}`;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             const methodField = document.createElement('input');
             methodField.type = 'hidden';
             methodField.name = '_method';
             methodField.value = 'DELETE';
-            
+
             form.appendChild(csrfToken);
             form.appendChild(methodField);
             document.body.appendChild(form);
@@ -197,4 +197,23 @@ function confirmImpersonate(userId, userName) {
     });
 }
 </script>
+
+<!-- Signature Modals -->
+@foreach($users as $user)
+    @if($user->signature)
+    <div class="modal fade" id="signatureModal{{ $user->id }}" tabindex="-1" aria-labelledby="signatureModalLabel{{ $user->id }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="signatureModalLabel{{ $user->id }}">Signature - {{ $user->name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="{{ route('test.signature', $user->id) . '?t=' . time() }}" class="img-fluid" alt="Signature">
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+@endforeach
 @endpush

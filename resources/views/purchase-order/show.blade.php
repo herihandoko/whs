@@ -13,9 +13,9 @@
                     <span class="badge bg-primary">{{ $purchaseOrder->getProgressPercentage() }}%</span>
                 </div>
                 <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-primary" role="progressbar" 
-                         style="width: {{ $purchaseOrder->getProgressPercentage() }}%" 
-                         aria-valuenow="{{ $purchaseOrder->getProgressPercentage() }}" 
+                    <div class="progress-bar bg-primary" role="progressbar"
+                         style="width: {{ $purchaseOrder->getProgressPercentage() }}%"
+                         aria-valuenow="{{ $purchaseOrder->getProgressPercentage() }}"
                          aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
                 <div class="d-flex justify-content-between mt-1">
@@ -141,17 +141,6 @@
                             <h6><i class="fas fa-exclamation-triangle me-2"></i>Informasi Revisi</h6>
                             <p class="mb-1">Ini adalah revisi ke-{{ $purchaseOrder->revisi_no }} dari PO yang sama</p>
                             <p class="mb-0">History revisi dapat dilihat di menu "History Revisi"</p>
-                        </div>
-                    </div>
-                </div>
-                @endif
-
-                @if($purchaseOrder->keterangan)
-                <div class="row mt-2">
-                    <div class="col-12">
-                        <div class="mb-1">
-                            <label class="form-label"><strong>Keterangan:</strong></label>
-                            <p class="mb-0">{{ $purchaseOrder->keterangan }}</p>
                         </div>
                     </div>
                 </div>
@@ -383,6 +372,22 @@
                 </div>
                 @endif
 
+                                <!-- Keterangan Section -->
+                @if($purchaseOrder->keterangan)
+                    <div class="row mt-1">
+                        <div class="col-12">
+                            <h6>Terms and Conditions</h6>
+                            <div class="card">
+                                <div class="card-body" style="padding: 5px !important;">
+                                    <div class="keterangan-content">
+                                        {!! $purchaseOrder->keterangan !!}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- Status Actions -->
                 @if($purchaseOrder->status == 'draft')
                 <div class="row mt-3">
@@ -392,15 +397,15 @@
                                 <h5 class="card-title">Status Actions</h5>
                             </div>
                             <div class="card-body">
-                                <form method="POST" action="{{ route('purchase-order.submit', $purchaseOrder->id) }}" 
+                                <form method="POST" action="{{ route('purchase-order.submit', $purchaseOrder->id) }}"
                                       style="display: inline;" class="submit-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-paper-plane me-1"></i> Submit PO
                                     </button>
                                 </form>
-                                
-                                <form method="POST" action="{{ route('purchase-order.cancel', $purchaseOrder->id) }}" 
+
+                                <form method="POST" action="{{ route('purchase-order.cancel', $purchaseOrder->id) }}"
                                       style="display: inline;" class="cancel-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-danger">
@@ -421,23 +426,23 @@
                                 <h5 class="card-title">Status Actions</h5>
                             </div>
                             <div class="card-body">
-                                <form method="POST" action="{{ route('purchase-order.acknowledge', $purchaseOrder->id) }}" 
+                                <form method="POST" action="{{ route('purchase-order.acknowledge', $purchaseOrder->id) }}"
                                       style="display: inline;" class="acknowledge-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
                                         <i class="fas fa-info-circle me-1"></i> Di Ketahui
                                     </button>
                                 </form>
-                                
-                                <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}" 
+
+                                <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}"
                                       style="display: inline;" class="approve-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-check me-1"></i> Approve PO
                                     </button>
                                 </form>
-                                
-                                <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}" 
+
+                                <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}"
                                       style="display: inline;" class="reject-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-warning">
@@ -458,15 +463,15 @@
                                 <h5 class="card-title">Status Actions</h5>
                             </div>
                             <div class="card-body">
-                                <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}" 
+                                <form method="POST" action="{{ route('purchase-order.approve', $purchaseOrder->id) }}"
                                       style="display: inline;" class="approve-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-check me-1"></i> Approve PO
                                     </button>
                                 </form>
-                                
-                                <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}" 
+
+                                <form method="POST" action="{{ route('purchase-order.reject', $purchaseOrder->id) }}"
                                       style="display: inline;" class="reject-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-warning">
@@ -487,7 +492,7 @@
                                 <h5 class="card-title">Process Actions</h5>
                             </div>
                             <div class="card-body">
-                                <form method="POST" action="{{ route('purchase-order.process', $purchaseOrder->id) }}" 
+                                <form method="POST" action="{{ route('purchase-order.process', $purchaseOrder->id) }}"
                                       style="display: inline;" class="process-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-info">
@@ -508,7 +513,7 @@
                                 <h5 class="card-title">Complete Actions</h5>
                             </div>
                             <div class="card-body">
-                                <form method="POST" action="{{ route('purchase-order.close', $purchaseOrder->id) }}" 
+                                <form method="POST" action="{{ route('purchase-order.close', $purchaseOrder->id) }}"
                                       style="display: inline;" class="close-po-form">
                                     @csrf
                                     <button type="submit" class="btn btn-success">
@@ -537,9 +542,9 @@
                                             <span class="badge bg-success">{{ $purchaseOrder->getCompletionPercentage() }}%</span>
                                         </div>
                                         <div class="progress mb-3" style="height: 10px;">
-                                            <div class="progress-bar bg-success" role="progressbar" 
-                                                 style="width: {{ $purchaseOrder->getCompletionPercentage() }}%" 
-                                                 aria-valuenow="{{ $purchaseOrder->getCompletionPercentage() }}" 
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: {{ $purchaseOrder->getCompletionPercentage() }}%"
+                                                 aria-valuenow="{{ $purchaseOrder->getCompletionPercentage() }}"
                                                  aria-valuemin="0" aria-valuemax="100"></div>
                                         </div>
                                         <div class="row text-center">
@@ -673,6 +678,29 @@
     font-family: 'Courier New', monospace;
     font-weight: 600;
 }
+
+/* Keterangan content styling */
+.keterangan-content {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.keterangan-content p {
+    margin-bottom: 0.5rem;
+}
+
+.keterangan-content ul, .keterangan-content ol {
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+}
+
+.keterangan-content strong {
+    font-weight: 600;
+}
+
+.keterangan-content em {
+    font-style: italic;
+}
 </style>
 @endpush
 
@@ -689,7 +717,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -872,4 +900,4 @@ function checkPORevisionEligibility(poId) {
         });
 }
 </script>
-@endpush 
+@endpush

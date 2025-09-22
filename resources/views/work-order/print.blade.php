@@ -203,7 +203,7 @@
             <td style="height:80px; vertical-align: top; padding-top: 10px;">
                 @if ($permohonan->requested_by)
                     @if (isset($requestedByUser) && $requestedByUser && $requestedByUser->signature)
-                        <img src="{{ base_path('storage/app/public/' . $requestedByUser->signature) }}"
+                        <img src="data:image/jpeg;base64,{{ $requestedByUser->signature }}"
                             style="max-height: 40px; max-width: 120px;" alt="Signature">
                     @else
                         <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
@@ -217,7 +217,7 @@
             <td style="height:80px; vertical-align: top; padding-top: 10px;">
                 @if ($permohonan->acknowledged_by)
                     @if (isset($acknowledgedByUser) && $acknowledgedByUser && $acknowledgedByUser->signature)
-                        <img src="{{ base_path('storage/app/public/' . $acknowledgedByUser->signature) }}"
+                        <img src="data:image/jpeg;base64,{{ $acknowledgedByUser->signature }}"
                             style="max-height: 40px; max-width: 120px;" alt="Signature">
                     @else
                         <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>
@@ -229,7 +229,7 @@
             <td style="height:80px; vertical-align: top; padding-top: 10px;">
                 @if ($permohonan->approved_by)
                     @if (isset($approvedByUser) && $approvedByUser && $approvedByUser->signature)
-                        <img src="{{ base_path('storage/app/public/' . $approvedByUser->signature) }}"
+                        <img src="data:image/jpeg;base64,{{ $approvedByUser->signature }}"
                             style="max-height: 40px; max-width: 120px;" alt="Signature">
                     @else
                         <div style="border-bottom: 1px solid #000; width: 80%; margin: 0 auto; height: 40px;"></div>

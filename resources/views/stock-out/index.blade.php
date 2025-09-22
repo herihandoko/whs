@@ -14,12 +14,12 @@
                 </a>
             </div>
             <div class="card-body">
-                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">    
+                <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
                                 <th>No</th>
-                                <th>Nomor Transaksi</th>
+                                {{-- <th>Nomor Transaksi</th> --}}
                                 <th>Nomor GI</th>
                                 <th>Tanggal</th>
                                 <th>Site/Lokasi</th>
@@ -33,7 +33,7 @@
                             @forelse($stockOuts as $out)
                             <tr>
                                 <td>{{ $loop->iteration + $stockOuts->firstItem() - 1 }}</td>
-                                <td>{{ $out->nomor_transaksi }}</td>
+                                {{-- <td>{{ $out->nomor_transaksi }}</td> --}}
                                 <td>{{ $out->nomor_barang_keluar }}</td>
                                 <td>{{ \Carbon\Carbon::parse($out->tanggal)->format('d/m/Y') }}</td>
                                 <td>{{ $out->lokasi ? $out->lokasi->lokasi_nama : '-' }}</td>
@@ -186,4 +186,4 @@ $(document).ready(function() {
     @endif
 });
 </script>
-@endpush 
+@endpush

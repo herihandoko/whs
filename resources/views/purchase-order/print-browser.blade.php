@@ -335,15 +335,24 @@
             .page-break {
                 page-break-before: always;
             }
-            
+
             /* Force page breaks for better pagination */
             .items-table {
                 page-break-inside: auto;
             }
-            
+
             .items-table tr {
                 page-break-inside: avoid;
             }
+        }
+
+        /* Keterangan content styling - force 8px font size */
+        .payment-terms-and-conditions div {
+            font-size: 12px !important;
+        }
+
+        .payment-terms-and-conditions div * {
+            font-size: 12px !important;
         }
     </style>
 </head>
@@ -421,7 +430,7 @@
                             $nomorPart = $detail->sparepart->nomor_part ?? '-';
                             $kodeMerek = $detail->kode_merek ?? '-';
                             $key = $nomorPart . '|' . $kodeMerek;
-                            
+
                             if (!isset($groupedItems[$key])) {
                                 $groupedItems[$key] = [
                                     'nomor_part' => $nomorPart,
@@ -433,11 +442,11 @@
                                     'total_price' => 0.0
                                 ];
                             }
-                            
+
                             $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
                             $groupedItems[$key]['total_price'] += (float) $detail->total_price;
                         }
-                        
+
                         // Calculate average unit price for grouped items
                         foreach($groupedItems as $key => $item) {
                             if ($item['total_qty'] > 0) {
@@ -445,14 +454,14 @@
                             }
                         }
                     @endphp
-                    
+
                     @foreach($groupedItems as $index => $item)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ number_format($item['total_qty']) }}</td>
                         <td>{{ $item['kode_satuan'] }}</td>
                         <td>
-                            <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}  
+                            <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
                         </td>
                         <td class="right-align">{{ formatCurrency($item['unit_price']) }}</td>
                         <td class="right-align">{{ formatCurrency($item['total_price']) }}</td>
@@ -510,7 +519,7 @@
 
                     <!-- Biaya Tambahan Row -->
                     @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
-                    <tr>    
+                    <tr>
                         <td class="total-label right-align" colspan="5"><strong>BIAYA TAMBAHAN</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                     </tr>
@@ -556,6 +565,12 @@
                 </table>
             </div>
             @endif
+            @if($purchaseOrder->keterangan)
+                <div class="payment-terms-and-conditions">
+                    <div class="payment-terms-and-conditions-title"><strong>TERMS AND CONDITIONS</strong></div>
+                    <div class="payment-terms-and-conditions-content">{!! $purchaseOrder->keterangan ?? '' !!}</div>
+                </div>
+            @endif
             <div class="payment-terms">
                 <p>- <strong>PEMBAYARAN :</strong> {{ $purchaseOrder->payment_remarks ?? '' }}</p>
                 <p>- <strong>MOHON CANTUMKAN NO. REFERENSI PO DI INVOICE</strong></p>
@@ -576,16 +591,29 @@
             <div class="signatures">
                 <div class="signature-block">
                     <div class="signature-label">ISSUE BY,</div>
+                    @if($purchaseOrder->creator && $purchaseOrder->creator->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->creator->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->creator->name ?? 'ABI' }})</div>
                 </div>
+                @if($purchaseOrder->approver)
                 <div class="signature-block">
                     <div class="signature-label">APPROVED BY,</div>
+                    @if($purchaseOrder->approver->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->approver->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})</div>
                 </div>
+                @endif
+                @if($purchaseOrder->acknowledger)
                 <div class="signature-block">
                     <div class="signature-label">ACKNOWLEDGED BY,</div>
+                    @if($purchaseOrder->acknowledger->signature)
+                        <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                    @endif
                     <div class="signature-name">({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})</div>
                 </div>
+                @endif
             </div>
 
             <!-- OL Number -->
@@ -599,7 +627,7 @@
                         $rowsPerColumn = 5;
                         $columns = ceil($totalOL / $rowsPerColumn);
                     @endphp
-                    
+
                     @for($col = 0; $col < $columns; $col++)
                         <div class="ol-column">
                             @for($row = 0; $row < $rowsPerColumn; $row++)
@@ -624,31 +652,31 @@
         // Function to calculate and display page numbers
         function updatePageNumbers() {
             const container = document.querySelector('.container');
-            
+
             // Estimate total pages based on content height and print page height
             const printPageHeight = 1123; // A4 height in pixels at 96 DPI
             const contentHeight = container.scrollHeight;
             const totalPages = Math.max(1, Math.ceil(contentHeight / printPageHeight));
-            
+
             // Update page info display - show only total pages
             const pageInfo = document.getElementById('page-info');
             if (pageInfo) {
                 pageInfo.textContent = totalPages;
             }
-            
+
             // Remove any existing page breaks first
             const existingPageBreaks = container.querySelectorAll('.page-break');
             existingPageBreaks.forEach(breakEl => breakEl.remove());
-            
+
 
         }
 
         // Update page numbers when page loads
         window.addEventListener('load', updatePageNumbers);
-        
+
         // Update page numbers before print
         window.addEventListener('beforeprint', updatePageNumbers);
-        
+
         // Clean up after printing
         window.addEventListener('afterprint', function() {
             // Reset page numbers display

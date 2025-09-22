@@ -25,7 +25,7 @@ DB_USERNAME=${DB_USERNAME:-"root"}
 DB_PASSWORD=${DB_PASSWORD:-""}
 
 # Backup directory
-BACKUP_DIR="/Library/WebServer/wms/database_backups"
+BACKUP_DIR="./database_backups"
 BACKUP_FILE="${BACKUP_DIR}/backup_safe_${DB_DATABASE}_${TIMESTAMP}.sql"
 BACKUP_INFO_FILE="${BACKUP_DIR}/backup_safe_info_${TIMESTAMP}.txt"
 
@@ -134,13 +134,13 @@ sed -i '' 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' "$BACKUP_FILE"
 if [ $? -eq 0 ]; then
     # Get file size
     FILE_SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
-    
+
     echo "✅ Safe database backup completed successfully!"
     echo "   📁 Backup file: $BACKUP_FILE"
     echo "   📁 Info file: $BACKUP_INFO_FILE"
     echo "   📏 File size: $FILE_SIZE"
     echo ""
-    
+
     # Show backup file info
     echo "📋 Backup Information:"
     echo "   Created: $(date)"
@@ -151,7 +151,7 @@ if [ $? -eq 0 ]; then
     echo "   Database Size: ${DB_SIZE} MB"
     echo "   Charset: utf8mb4 (UTF-8 Safe)"
     echo ""
-    
+
     # Show backup verification
     echo "🔍 Backup Verification:"
     if grep -q "CREATE DATABASE" "$BACKUP_FILE"; then
@@ -159,25 +159,25 @@ if [ $? -eq 0 ]; then
     else
         echo "   ⚠️  Database creation statement not found"
     fi
-    
+
     if grep -q "CREATE TABLE" "$BACKUP_FILE"; then
         echo "   ✅ Table creation statements found"
     else
         echo "   ⚠️  Table creation statements not found"
     fi
-    
+
     if grep -q "INSERT INTO" "$BACKUP_FILE"; then
         echo "   ✅ Data insert statements found"
     else
         echo "   ⚠️  Data insert statements not found"
     fi
-    
+
     if grep -q "utf8mb4" "$BACKUP_FILE"; then
         echo "   ✅ UTF-8 charset settings found"
     else
         echo "   ⚠️  UTF-8 charset settings not found"
     fi
-    
+
 else
     echo "❌ Error: Database backup failed!"
     echo "   Please check the error messages above"
