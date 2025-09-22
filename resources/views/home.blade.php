@@ -26,9 +26,13 @@
                     <img src="{{ asset('app-assets/images/elements/decore-left.png') }}" class="congratulations-img-left" alt="card-img-left" />
                     <img src="{{ asset('app-assets/images/elements/decore-right.png') }}" class="congratulations-img-right" alt="card-img-right" />
                     <div class="avatar avatar-xl bg-primary shadow">
-                        <div class="avatar-content">
-                            <i data-feather="award" class="font-large-1"></i>
-                        </div>
+                        @if(Auth::user()->avatar)
+                            <img src="{{ route('test.avatar', Auth::user()->id) . '?t=' . time() }}" class="avatar-content" alt="Profile Picture" style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;">
+                        @else
+                            <div class="avatar-content">
+                                <i data-feather="award" class="font-large-1"></i>
+                            </div>
+                        @endif
                     </div>
                     <div class="text-center">
                         <h1 class="mb-1 text-white">Welcome {{ Auth::user()->name }},</h1>
@@ -394,18 +398,18 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('ApexCharts is not loaded!');
         return;
     }
-    
+
     // Order List Trend Chart
     var orderListTrendData = {!! json_encode($chartData['orderListTrend']->pluck('count')) !!};
     var orderListTrendMonths = {!! json_encode($chartData['orderListTrend']->pluck('month')->map(function($month) {
         return date('M', mktime(0, 0, 0, $month, 1));
     })) !!};
-    
+
     // Check if data is empty
     if (orderListTrendData.length === 0) {
         // No data available, will use sample data
     }
-    
+
     // If no data, use sample data for demonstration
     if (!orderListTrendData || orderListTrendData.length === 0) {
         orderListTrendData = [0, 0, 0, 0, 0, 1]; // Sample data to show the chart (more realistic)

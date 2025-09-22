@@ -23,6 +23,8 @@
                 <form action="{{ route('users.update', $user->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="delete_avatar" id="delete_avatar" value="0">
+                    <input type="hidden" name="delete_signature" id="delete_signature" value="0">
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
@@ -126,6 +128,39 @@
                         </div>
                     </div>
 
+                    <!-- Avatar Upload Section -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-1">
+                                <label class="form-label">Profile Picture</label>
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <img src="{{ $user->avatar ? route('test.avatar', $user->id) . '?t=' . time() : asset('app-assets/images/portrait/small/avatar-s-11.jpg') }}"
+                                             id="avatar-preview" class="rounded" style="width: 80px; height: 80px; object-fit: cover;" alt="Profile Picture">
+                                    </div>
+                                    <div>
+                                        <input type="file" class="form-control @error('avatar') is-invalid @enderror" id="avatar" name="avatar" accept="image/*" />
+                                        <small class="form-text text-muted">Upload avatar dalam format JPG, PNG, atau GIF. Maksimal 2MB.</small>
+                                        @error('avatar')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                        @if($user->avatar)
+                                            <div class="mt-2">
+                                                <button type="button" class="btn btn-sm btn-outline-info me-2" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                                                    <i data-feather="eye" class="font-small-4 me-1"></i> Lihat
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteAvatar()">
+                                                    <i data-feather="trash-2" class="font-small-4 me-1"></i> Hapus
+                                                </button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signature Upload Section -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
@@ -142,7 +177,12 @@
                                 <label class="form-label">Preview Signature</label>
                                 <div id="signature-preview" class="border rounded p-2 text-center" style="min-height: 100px; background-color: #f8f9fa;">
                                     @if($user->signature)
-                                        <img src="{{ asset('storage/' . $user->signature) }}" class="img-fluid" style="max-height: 80px;" alt="Current Signature">
+                                        <img src="{{ route('test.signature', $user->id) . '?t=' . time() }}" class="img-fluid signature-image" style="max-height: 80px; cursor: pointer;" alt="Current Signature" data-bs-toggle="modal" data-bs-target="#signatureModal">
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSignature()">
+                                                <i data-feather="trash-2" class="font-small-4 me-1"></i> Hapus
+                                            </button>
+                                        </div>
                                     @else
                                         <small class="text-muted">Belum ada signature</small>
                                     @endif
@@ -163,6 +203,36 @@
         </div>
     </div>
 </div>
+
+<!-- Avatar Modal -->
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-labelledby="avatarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="avatarModalLabel">Profile Picture</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="{{ $user->avatar ? route('test.avatar', $user->id) . '?t=' . time() : asset('app-assets/images/portrait/small/avatar-s-11.jpg') }}" class="img-fluid" alt="Profile Picture">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Signature Modal -->
+<div class="modal fade" id="signatureModal" tabindex="-1" aria-labelledby="signatureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="signatureModalLabel">Signature</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="{{ route('test.signature', $user->id) . '?t=' . time() }}" class="img-fluid" alt="Signature">
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('css')
@@ -174,7 +244,7 @@
 <script>
 $(document).ready(function() {
     //$('#role').select2();
-    
+
     // Show validation errors with SweetAlert2
     @if ($errors->any())
         Swal.fire({
@@ -194,7 +264,7 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     // Show session alerts with SweetAlert2
     @if (session('success'))
         Swal.fire({
@@ -205,7 +275,7 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -215,12 +285,12 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     // Signature preview
     $('#signature').change(function() {
         const file = this.files[0];
         const preview = $('#signature-preview');
-        
+
         if (file) {
             // Check file size (2MB = 2 * 1024 * 1024 bytes)
             if (file.size > 2 * 1024 * 1024) {
@@ -234,7 +304,7 @@ $(document).ready(function() {
                 this.value = '';
                 return;
             }
-            
+
             // Check file type
             if (!file.type.match('image.*')) {
                 Swal.fire({
@@ -247,7 +317,61 @@ $(document).ready(function() {
                 this.value = '';
                 return;
             }
-            
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.html('<img src="' + e.target.result + '" class="img-fluid" style="max-height: 80px;" alt="Signature Preview">');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Avatar upload preview
+    $('#avatar').change(function() {
+        const file = this.files[0];
+        if (file) {
+            // Check file size (2MB = 2 * 1024 * 1024 bytes)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File terlalu besar. Maksimal 2MB.');
+                this.value = '';
+                return;
+            }
+
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar.');
+                this.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#avatar-preview').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Signature preview
+    $('#signature').change(function() {
+        const file = this.files[0];
+        const preview = $('#signature-preview');
+
+        if (file) {
+            // Check file size (2MB = 2 * 1024 * 1024 bytes)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File terlalu besar. Maksimal 2MB.');
+                this.value = '';
+                return;
+            }
+
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar.');
+                this.value = '';
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 preview.html('<img src="' + e.target.result + '" class="img-fluid" style="max-height: 80px;" alt="Signature Preview">');
@@ -256,5 +380,26 @@ $(document).ready(function() {
         }
     });
 });
+
+// Delete avatar function
+function deleteAvatar() {
+    if (confirm('Apakah Anda yakin ingin menghapus avatar?')) {
+        $('#delete_avatar').val('1');
+        $('#avatar-preview').attr('src', '{{ asset('app-assets/images/portrait/small/avatar-s-11.jpg') }}');
+        $('#avatar').val('');
+        // Hide the buttons
+        $('button[onclick="deleteAvatar()"]').parent().hide();
+        $('button[data-bs-target="#avatarModal"]').parent().hide();
+    }
+}
+
+// Delete signature function
+function deleteSignature() {
+    if (confirm('Apakah Anda yakin ingin menghapus signature?')) {
+        $('#delete_signature').val('1');
+        $('#signature-preview').html('<small class="text-muted">Belum ada signature</small>');
+        $('#signature').val('');
+    }
+}
 </script>
 @endpush

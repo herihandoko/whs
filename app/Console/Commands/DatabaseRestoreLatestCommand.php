@@ -79,7 +79,7 @@ class DatabaseRestoreLatestCommand extends Command
             $this->warn('⚠️ WARNING: This will overwrite the current database!');
             $this->warn('All existing data will be lost!');
             $this->warn("📁 Using backup file: " . basename($filename));
-            
+
             if (!$this->confirm('Are you sure you want to continue?')) {
                 $this->info('Restore cancelled.');
                 return 0;
@@ -120,7 +120,7 @@ class DatabaseRestoreLatestCommand extends Command
         // Execute restore
         $this->info("🔄 Starting database restore from latest backup...");
         $this->info("Executing: {$command}");
-        
+
         $startTime = microtime(true);
         $result = shell_exec($command . ' 2>&1');
         $endTime = microtime(true);
@@ -154,7 +154,7 @@ class DatabaseRestoreLatestCommand extends Command
     {
         $backupDir = storage_path('backups');
         $rootDir = base_path();
-        
+
         // Create backup directory if it doesn't exist
         if (!is_dir($backupDir)) {
             mkdir($backupDir, 0755, true);
@@ -162,19 +162,19 @@ class DatabaseRestoreLatestCommand extends Command
 
         // Search in both backup directory and root directory
         $files = [];
-        
+
         // Search in storage/backups
         $backupFiles = glob($backupDir . '/*.sql*');
         if ($backupFiles) {
             $files = array_merge($files, $backupFiles);
         }
-        
+
         // Search in root directory
         $rootFiles = glob($rootDir . '/*.sql*');
         if ($rootFiles) {
             $files = array_merge($files, $rootFiles);
         }
-        
+
         if (empty($files)) {
             return null;
         }
@@ -194,9 +194,9 @@ class DatabaseRestoreLatestCommand extends Command
     {
         $backupDir = storage_path('backups');
         $rootDir = base_path();
-        
+
         $files = [];
-        
+
         // Search in storage/backups
         if (is_dir($backupDir)) {
             $backupFiles = glob($backupDir . '/*.sql*');
@@ -204,13 +204,13 @@ class DatabaseRestoreLatestCommand extends Command
                 $files = array_merge($files, $backupFiles);
             }
         }
-        
+
         // Search in root directory
         $rootFiles = glob($rootDir . '/*.sql*');
         if ($rootFiles) {
             $files = array_merge($files, $rootFiles);
         }
-        
+
         if (empty($files)) {
             $this->warn("📁 No backup files found in {$backupDir} or {$rootDir}");
             return;
@@ -239,11 +239,11 @@ class DatabaseRestoreLatestCommand extends Command
     private function formatBytes($bytes, $precision = 2)
     {
         $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        
+
         for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
             $bytes /= 1024;
         }
-        
+
         return round($bytes, $precision) . ' ' . $units[$i];
     }
-} 
+}

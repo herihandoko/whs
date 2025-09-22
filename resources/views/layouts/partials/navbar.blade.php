@@ -65,7 +65,7 @@
                     </li>
                 </ul>
             </li>
-            
+
             <li class="nav-item dropdown dropdown-user">
                 <a class="nav-link dropdown-toggle dropdown-user-link" id="dropdown-user" href="#" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <div class="user-nav d-sm-flex d-none">
@@ -73,7 +73,7 @@
                         <span class="user-status">{{ Auth::user()->roles->first()->name }}</span>
                     </div>
                     <span class="avatar">
-                        <img class="round" src="{{ asset('app-assets/images/portrait/small/avatar-s-11.jpg') }}" alt="avatar" height="40" width="40">
+                        <img class="round" src="{{ Auth::user()->avatar ? route('test.avatar', Auth::user()->id) . '?t=' . time() : asset('app-assets/images/portrait/small/avatar-s-11.jpg') }}" alt="avatar" height="40" width="40">
                         <span class="avatar-status-online"></span>
                     </span>
                 </a>
@@ -105,10 +105,10 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Load notifications on page load
     loadNotifications();
-    
+
     // Refresh notifications every 30 seconds
     setInterval(loadNotifications, 30000);
-    
+
     function loadNotifications() {
         // Load unread count
         fetch('{{ route("notifications.unread-count") }}')
@@ -117,12 +117,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 const countElement = document.getElementById('notification-count');
                 const totalCountElement = document.getElementById('notification-total-count');
                 const sidebarCountElement = document.getElementById('sidebar-notification-count');
-                
+
                 if (data.count > 0) {
                     countElement.textContent = data.count;
                     countElement.style.display = 'inline';
                     totalCountElement.textContent = data.count;
-                    
+
                     // Update sidebar badge
                     if (sidebarCountElement) {
                         sidebarCountElement.textContent = data.count;
@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     countElement.style.display = 'none';
                     totalCountElement.textContent = '0';
-                    
+
                     // Hide sidebar badge
                     if (sidebarCountElement) {
                         sidebarCountElement.style.display = 'none';
@@ -141,21 +141,21 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch(error => {
                 console.error('Error loading notification count:', error);
             });
-        
+
         // Load recent notifications
         fetch('{{ route("notifications.recent") }}')
             .then(response => response.json())
             .then(data => {
                 const notificationList = document.getElementById('notification-list');
-                
+
                 if (data.length === 0) {
                     notificationList.innerHTML = '<li class="dropdown-item">Tidak ada notifikasi baru</li>';
                     return;
                 }
-                
+
                 // Clear existing content
                 notificationList.innerHTML = '';
-                
+
                 // Add notifications using createElement for safety
                 data.forEach(notification => {
                     const li = document.createElement('li');
@@ -163,11 +163,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     li.style.cursor = 'pointer';
                     li.setAttribute('data-id', notification.id);
                     li.setAttribute('data-url', notification.url || '');
-                    
+
                     // Create structure using createElement to avoid innerHTML issues
                     const div = document.createElement('div');
                     div.className = 'd-flex';
-                    
+
                     const avatarDiv = document.createElement('div');
                     avatarDiv.className = 'me-1';
                     avatarDiv.innerHTML = `
@@ -177,39 +177,39 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                         </div>
                     `;
-                    
+
                     const contentDiv = document.createElement('div');
                     contentDiv.className = 'd-flex flex-column';
-                    
+
                     const titleSpan = document.createElement('span');
                     titleSpan.className = 'fw-bolder';
                     titleSpan.textContent = notification.work_order_number || 'N/A';
-                    
+
                     const messageSmall = document.createElement('small');
                     messageSmall.className = 'text-muted';
                     messageSmall.textContent = notification.message || 'N/A';
-                    
+
                     const timeSmall = document.createElement('small');
                     timeSmall.className = 'text-muted';
                     timeSmall.textContent = notification.created_at || 'N/A';
-                    
+
                     contentDiv.appendChild(titleSpan);
                     contentDiv.appendChild(messageSmall);
                     contentDiv.appendChild(timeSmall);
-                    
+
                     div.appendChild(avatarDiv);
                     div.appendChild(contentDiv);
                     li.appendChild(div);
-                    
+
                     li.addEventListener('click', function() {
                         handleNotificationClick(this);
                     });
-                    
+
                     notificationList.appendChild(li);
                 });
             });
     }
-    
+
     window.markAsRead = function(notificationId) {
         fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
             method: 'POST',
@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Get data from element attributes
         const notificationId = element.getAttribute('data-id');
         const url = element.getAttribute('data-url');
-        
+
         // Mark as read first
         fetch(`{{ url('notifications') }}/${notificationId}/mark-as-read`, {
             method: 'POST',

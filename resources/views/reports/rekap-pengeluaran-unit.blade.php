@@ -21,14 +21,14 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="start_date">Tanggal Awal</label>
-                                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                                    <input type="date" class="form-control" id="start_date" name="start_date"
                                            value="{{ $startDate }}" required>
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="end_date">Tanggal Akhir</label>
-                                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                                    <input type="date" class="form-control" id="end_date" name="end_date"
                                            value="{{ $endDate }}" required>
                                 </div>
                             </div>
@@ -38,7 +38,7 @@
                                     <select class="form-control" id="lokasi_id" name="lokasi_id">
                                         <option value="">Semua Lokasi</option>
                                         @foreach($lokasi as $lokasiItem)
-                                            <option value="{{ $lokasiItem->id }}" 
+                                            <option value="{{ $lokasiItem->id }}"
                                                     {{ $lokasiId == $lokasiItem->id ? 'selected' : '' }}>
                                                 {{ $lokasiItem->lokasi_nama }}
                                             </option>
@@ -52,7 +52,7 @@
                                     <select class="form-control" id="unit_id" name="unit_id">
                                         <option value="">Semua Unit</option>
                                         @foreach($units as $unit)
-                                            <option value="{{ $unit->kode_unit }}" 
+                                            <option value="{{ $unit->kode_unit }}"
                                                     {{ $unitId == $unit->kode_unit ? 'selected' : '' }}>
                                                 {{ $unit->kode_unit }} - {{ $unit->nama_unit }}
                                             </option>
@@ -68,7 +68,7 @@
                                     <select class="form-control" id="jenis_unit_id" name="jenis_unit_id">
                                         <option value="">Semua Jenis Unit</option>
                                         @foreach($jenisUnits as $jenisUnit)
-                                            <option value="{{ $jenisUnit->id }}" 
+                                            <option value="{{ $jenisUnit->id }}"
                                                     {{ $jenisUnitId == $jenisUnit->id ? 'selected' : '' }}>
                                                 {{ $jenisUnit->nama }}
                                             </option>
@@ -79,21 +79,21 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="kode_unit">Kode Unit</label>
-                                    <input type="text" class="form-control autocomplete" id="kode_unit" name="kode_unit" 
+                                    <input type="text" class="form-control autocomplete" id="kode_unit" name="kode_unit"
                                            value="{{ request('kode_unit') }}" placeholder="Cari kode unit..." data-type="kode_unit">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="nama_unit">Nama Unit</label>
-                                    <input type="text" class="form-control autocomplete" id="nama_unit" name="nama_unit" 
+                                    <input type="text" class="form-control autocomplete" id="nama_unit" name="nama_unit"
                                            value="{{ request('nama_unit') }}" placeholder="Cari nama unit..." data-type="nama_unit">
                                 </div>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="serial_number">Serial Number</label>
-                                    <input type="text" class="form-control autocomplete" id="serial_number" name="serial_number" 
+                                    <input type="text" class="form-control autocomplete" id="serial_number" name="serial_number"
                                            value="{{ request('serial_number') }}" placeholder="Cari serial number..." data-type="serial_number">
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                                         <a href="{{ route('reports.rekap-pengeluaran-unit') }}" class="btn btn-warning waves-effect waves-float waves-light">
                                             <i class="fa fa-refresh"></i> Reset
                                         </a>
-                                        <a href="{{ route('reports.rekap-pengeluaran-unit.print', request()->query()) }}" 
+                                        <a href="{{ route('reports.rekap-pengeluaran-unit.print', request()->query()) }}"
                                         class="btn btn-info waves-effect waves-float waves-light" target="_blank">
                                             <i class="fa fa-print"></i> Print
                                         </a>
@@ -146,9 +146,9 @@
                                         <th style="width: 10%; font-size: 10px;">Serial Number</th>
                                         <th style="width: 10%; font-size: 10px;">Lokasi</th>
                                         <th style="width: 8%; font-size: 10px;">Jenis Unit</th>
-                                        <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah OL</th>
+                                        {{-- <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah OL</th>
                                         <th style="width: 8%; font-size: 10px;" class="text-center">Jumlah PO</th>
-                                        <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th>
+                                        <th style="width: 10%; font-size: 10px;" class="text-center">Total Qty</th> --}}
                                         @if(!Auth::user()->hasRole('site'))
                                         <th style="width: 12%; font-size: 10px;" class="text-center">Total Value</th>
                                         @endif
@@ -175,7 +175,7 @@
                                         <td>{{ $unit->serial_number }}</td>
                                         <td>{{ $unit->lokasi_nama }}</td>
                                         <td>{{ $unit->jenis_unit ?? '-' }}</td>
-                                        <td class="text-center">
+                                        {{-- <td class="text-center">
                                             <span class="badge badge-info" style="color: #000;">{{ number_format($unit->jumlah_transaksi, 0) }}</span>
                                         </td>
                                         <td class="text-center">
@@ -183,7 +183,7 @@
                                         </td>
                                         <td class="text-center">
                                             <strong style="color: #000;">{{ number_format($unit->total_quantity, 0) }}</strong>
-                                        </td>
+                                        </td> --}}
                                         @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">
                                             <strong style="color: #000;">Rp {{ number_format($unit->total_value, 0) }}</strong>
@@ -202,7 +202,7 @@
                                                         <div class="d-flex flex-wrap">
                                                             @foreach($poArray as $poIndex => $po)
                                                                 <div class="mr-3 mb-1">
-                                                                    <a href="{{ route('reports.detail-pengeluaran-unit', array_merge(request()->query(), ['nomor_po' => trim($po)])) }}" 
+                                                                    <a href="{{ route('reports.detail-pengeluaran-unit', array_merge(request()->query(), ['nomor_po' => trim($po)])) }}"
                                                                        class="po-badge">
                                                                         {{ trim($po) }}
                                                                     </a>
@@ -219,9 +219,9 @@
                                 <tfoot>
                                     <tr style="background-color: #e9ecef; font-weight: bold;">
                                         <td colspan="6" class="text-center">TOTAL</td>
-                                        <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
+                                        {{-- <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_transaksi'), 0) }}</td>
                                         <td class="text-center">{{ number_format($unitExpenditures->sum('jumlah_po'), 0) }}</td>
-                                        <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td>
+                                        <td class="text-center">{{ number_format($unitExpenditures->sum('total_quantity'), 0) }}</td> --}}
                                         @if(!Auth::user()->hasRole('site'))
                                         <td class="text-right">Rp {{ number_format($unitExpenditures->sum('total_value'), 0) }}</td>
                                         @endif
@@ -326,12 +326,12 @@ $(document).ready(function() {
         placeholder: 'Pilih lokasi...',
         allowClear: true
     });
-    
+
     $('#unit_id').select2({
         placeholder: 'Pilih unit...',
         allowClear: true
     });
-    
+
     $('#jenis_unit_id').select2({
         placeholder: 'Pilih jenis unit...',
         allowClear: true
@@ -372,7 +372,7 @@ $(document).ready(function() {
         },
         minimumInputLength: 0
     });
-    
+
     $('#nama_unit').select2({
         placeholder: 'Cari nama unit...',
         allowClear: true,
@@ -407,7 +407,7 @@ $(document).ready(function() {
         },
         minimumInputLength: 0
     });
-    
+
     $('#serial_number').select2({
         placeholder: 'Cari serial number...',
         allowClear: true,
@@ -481,7 +481,7 @@ $(document).ready(function() {
         $icon.removeClass('fa-plus').addClass('fa-minus');
         $button.removeClass('btn-outline-success').addClass('btn-outline-danger');
     });
-    
+
     $('.collapse').on('hide.bs.collapse', function() {
         var targetId = '#' + $(this).attr('id');
         var $button = $('[data-bs-target="' + targetId + '"]');

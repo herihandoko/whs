@@ -12,7 +12,7 @@
         padding: 1rem;
         margin-bottom: 1rem;
     }
-    
+
     .form-section-header {
         display: flex;
         align-items: center;
@@ -20,14 +20,14 @@
         padding-bottom: 0.5rem;
         border-bottom: 1px solid #e9ecef;
     }
-    
+
     .form-section-header h5 {
         margin: 0;
         color: #495057;
         font-weight: 600;
         font-size: 1rem;
     }
-    
+
     .form-section-header .icon {
         background: #6c757d;
         color: white;
@@ -40,11 +40,11 @@
         margin-right: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     .form-group-enhanced {
         margin-bottom: 0.75rem;
     }
-    
+
     .form-label-enhanced {
         font-weight: 500;
         color: #495057;
@@ -53,37 +53,37 @@
         align-items: center;
         font-size: 0.875rem;
     }
-    
+
     .form-label-enhanced .required {
         color: #dc3545;
         margin-left: 0.25rem;
     }
-    
+
     .form-control-enhanced {
         border: 1px solid #ced4da;
         border-radius: 0.25rem;
         transition: border-color 0.15s ease-in-out;
         font-size: 0.875rem;
     }
-    
+
     .form-control-enhanced:focus {
         border-color: #80bdff;
         box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
     }
-    
+
     /* Revision readonly styling */
     .form-control[readonly], .form-control[disabled] {
         background-color: #f8f9fa;
         color: #6c757d;
         cursor: not-allowed;
     }
-    
+
     .revision-readonly {
         background-color: #fff3cd !important;
         border-color: #ffeaa7 !important;
         color: #856404 !important;
     }
-    
+
     .info-badge {
         background: #e9ecef;
         color: #6c757d;
@@ -92,13 +92,13 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
-    
+
     #itemsTable {
         font-size: 0.75rem;
         background: white;
         border: 1px solid #dee2e6;
     }
-    
+
     #itemsTable th {
         background: #f8f9fa;
         border-bottom: 1px solid #dee2e6;
@@ -107,73 +107,73 @@
         padding: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     #itemsTable td {
         vertical-align: middle;
         padding: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     #itemsTable .form-control,
     #itemsTable .form-select {
         font-size: 0.75rem;
         padding: 0.25rem 0.5rem;
     }
-    
+
     /* Ensure consistent font size for all table elements */
     #itemsTable .select2-container--bootstrap-5 .select2-selection__rendered {
         font-size: 0.75rem !important;
         line-height: 1.2;
     }
-    
+
     #itemsTable .select2-container--bootstrap-5 .select2-selection--single {
         padding: 0.25rem 0.5rem;
         min-height: 32px;
     }
-    
+
     #itemsTable .select2-container--bootstrap-5 .select2-results__option {
         font-size: 0.75rem;
         padding: 0.25rem 0.5rem;
     }
-    
+
     /* Override Select2 font size for consistency */
     #itemsTable .select2-container {
         font-size: 0.75rem;
     }
-    
+
     #itemsTable .select2-container .select2-selection--single .select2-selection__rendered {
         font-size: 0.75rem !important;
     }
-    
+
     #itemsTable .select2-container .select2-results__option {
         font-size: 0.75rem !important;
     }
-    
+
     .financial-summary-section {
         background: white;
         border: 1px solid #dee2e6;
         border-radius: 0.25rem;
         padding: 1rem;
     }
-    
+
     .financial-summary-table td {
         padding: 0.25rem 0;
         border-bottom: 1px solid #f8f9fa;
         font-size: 0.875rem;
     }
-    
+
     .financial-summary-table tr:last-child td {
         border-bottom: none;
         font-size: 1rem;
     }
-    
+
     .btn-enhanced {
         border-radius: 0.25rem;
         font-weight: 500;
         padding: 0.375rem 0.75rem;
         font-size: 0.875rem;
     }
-    
+
     .search-controls {
         background: #f8f9fa;
         border: 1px solid #e9ecef;
@@ -181,7 +181,7 @@
         padding: 0.75rem;
         margin-bottom: 0.75rem;
     }
-    
+
     .order-list-checkboxes {
         background: white;
         border: 1px solid #e9ecef;
@@ -189,57 +189,57 @@
         max-height: 200px;
         overflow-y: auto;
     }
-    
+
     .order-list-item {
         padding: 0.5rem;
         border-bottom: 1px solid #f8f9fa;
         transition: background-color 0.2s ease;
     }
-    
+
     .order-list-item:hover {
         background-color: #f8f9fa;
     }
-    
+
     .order-list-item:last-child {
         border-bottom: none;
     }
-    
+
     .form-check-input:checked {
         background-color: #007bff;
         border-color: #007bff;
     }
-    
+
     .badge {
         font-size: 0.75rem;
         padding: 0.25rem 0.5rem;
     }
-    
+
     .table-responsive {
         margin-bottom: 0;
         border-radius: 0.25rem;
         overflow: hidden;
     }
-    
+
     /* Compact form styling */
     .card-body {
         padding: 1rem;
     }
-    
+
     .row {
         margin-left: -0.5rem;
         margin-right: -0.5rem;
     }
-    
+
     .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
         padding-left: 0.5rem;
         padding-right: 0.5rem;
     }
-    
+
     /* Smaller textarea */
     textarea.form-control {
         font-size: 0.875rem;
     }
-    
+
     /* Compact table */
     .table-sm td, .table-sm th {
         padding: 0.25rem 0.5rem;
@@ -268,7 +268,7 @@
                 <form method="POST" action="{{ route('purchase-order.update', $purchaseOrder->id) }}" id="poForm">
                     @csrf
                     @method('PUT')
-                    
+
 
                     <!-- Order List Section -->
                     <div class="form-section">
@@ -278,7 +278,7 @@
                             </div>
                             <h5>Order List</h5>
                         </div>
-                        
+
                         <!-- Search and Filter Controls -->
                         <div class="search-controls">
                             <div class="row">
@@ -287,7 +287,7 @@
                                         <span class="input-group-text">
                                             <i data-feather="search"></i>
                                         </span>
-                                        <input type="text" class="form-control" id="order-list-search" 
+                                        <input type="text" class="form-control" id="order-list-search"
                                                placeholder="Cari Order List (nomor, unit, kategori)...">
                                     </div>
                                 </div>
@@ -305,7 +305,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="order-list-checkboxes p-1" id="order-list-checkboxes">
                             <!-- Debug: Order Lists count = {{ $orderLists->count() }} -->
                             <!-- Debug: Purchase Order ID = {{ $purchaseOrder->id }} -->
@@ -320,12 +320,12 @@
                                     @endphp
                                     <div class="form-check mb-1 order-list-item"
                                          style="padding-left: 15px;"
-                                         data-nomor="{{ $ol->nomor_ol }}" 
-                                         data-unit="{{ $ol->unit_name }}" 
+                                         data-nomor="{{ $ol->nomor_ol }}"
+                                         data-unit="{{ $ol->unit_name }}"
                                          data-category="{{ $ol->category }}">
                                         <!-- Debug: Checkbox for OL {{ $ol->id }} - isSelected: {{ $isSelected ? 'true' : 'false' }} -->
-                                        <input type="checkbox" class="form-check-input order-list-checkbox" 
-                                               id="order-list-{{ $ol->id }}" value="{{ $ol->id }}" 
+                                        <input type="checkbox" class="form-check-input order-list-checkbox"
+                                               id="order-list-{{ $ol->id }}" value="{{ $ol->id }}"
                                                {{ $isSelected ? 'checked' : '' }}
                                                onchange="handleOrderListSelection({{ $ol->id }}, this.checked)"
                                                style="display: inline-block !important; visibility: visible !important;">
@@ -352,7 +352,7 @@
                                 </div>
                             @endif
                         </div>
-                        
+
                         <div class="mt-2">
                             <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="clearAllOrderListItems()">
                                 <i data-feather="refresh-cw"></i> Clear Items dari OL
@@ -362,7 +362,7 @@
                                 Klik untuk menghapus items yang berasal dari Order List
                             </small>
                         </div>
-                        
+
                         <!-- Hidden inputs for form submission -->
                         <div id="order-list-hidden-inputs">
                             @foreach($purchaseOrder->orderLists as $ol)
@@ -379,7 +379,7 @@
                             </div>
                             <h5>Detail Items</h5>
                         </div>
-                        
+
                         @if($purchaseOrder->isRevision())
                         <!-- Revision Information -->
                         <div class="alert alert-warning mb-3">
@@ -389,7 +389,7 @@
                             <p class="mb-0"><strong>Catatan:</strong> Hanya field "Qty Ordered" dan "Unit Price" yang dapat diedit. Field lainnya readonly.</p>
                         </div>
                         @endif
-                        
+
                         <!-- Non-Inventory Items Option -->
                         <div class="card mb-3">
                             <div class="card-body">
@@ -410,7 +410,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="table-responsive">
                             <table class="table table-bordered table-sm" id="itemsTable">
                                 <thead>
@@ -432,7 +432,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        
+
                         <div class="mt-2">
                             <button type="button" class="btn btn-success btn-enhanced btn-sm" onclick="addItemRow()">
                                 <i data-feather="plus"></i> Tambah Item
@@ -448,7 +448,7 @@
                             </div>
                             <h5>Informasi Dasar PO</h5>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group-enhanced">
@@ -457,8 +457,8 @@
                                         Nomor PO
                                         <span class="required">*</span>
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('nomor_po') is-invalid @enderror" 
-                                           id="nomor_po" name="nomor_po" value="{{ old('nomor_po', $purchaseOrder->nomor_po) }}" 
+                                    <input type="text" class="form-control form-control-enhanced @error('nomor_po') is-invalid @enderror"
+                                           id="nomor_po" name="nomor_po" value="{{ old('nomor_po', $purchaseOrder->nomor_po) }}"
                                            placeholder="Masukkan nomor PO" required>
                                     @error('nomor_po')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -472,11 +472,11 @@
                                         Supplier
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced select2 @error('supplier_id') is-invalid @enderror" 
+                                    <select class="form-control form-control-enhanced select2 @error('supplier_id') is-invalid @enderror"
                                             id="supplier_id" name="supplier_id" required>
                                         <option value="">Pilih Supplier</option>
                                         @foreach($suppliers as $supplier)
-                                            <option value="{{ $supplier->id }}" 
+                                            <option value="{{ $supplier->id }}"
                                                     {{ old('supplier_id', $purchaseOrder->supplier_id) == $supplier->id ? 'selected' : '' }}>
                                                 {{ $supplier->nama_supplier }}
                                             </option>
@@ -494,11 +494,11 @@
                                         Jenis Barang
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" 
+                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror"
                                             id="jenis_barang_id" name="jenis_barang_id" required onchange="handleJenisBarangChange()">
                                         <option value="">Pilih Jenis Barang</option>
                                         @foreach($jenisBarang as $jenis)
-                                            <option value="{{ $jenis->id }}" 
+                                            <option value="{{ $jenis->id }}"
                                                     {{ old('jenis_barang_id', $purchaseOrder->jenis_barang_id) == $jenis->id ? 'selected' : '' }}>
                                                 {{ $jenis->nama_jenis }}
                                             </option>
@@ -519,8 +519,8 @@
                                         Tanggal PO
                                         <span class="required">*</span>
                                     </label>
-                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_po') is-invalid @enderror" 
-                                           id="tanggal_po" name="tanggal_po" 
+                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_po') is-invalid @enderror"
+                                           id="tanggal_po" name="tanggal_po"
                                            value="{{ old('tanggal_po', $purchaseOrder->tanggal_po ? $purchaseOrder->tanggal_po->format('Y-m-d') : '') }}" required>
                                     @error('tanggal_po')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -534,8 +534,8 @@
                                         Tanggal Dibutuhkan
                                         <span class="required">*</span>
                                     </label>
-                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_dibutuhkan') is-invalid @enderror" 
-                                           id="tanggal_dibutuhkan" name="tanggal_dibutuhkan" 
+                                    <input type="date" class="form-control form-control-enhanced @error('tanggal_dibutuhkan') is-invalid @enderror"
+                                           id="tanggal_dibutuhkan" name="tanggal_dibutuhkan"
                                            value="{{ old('tanggal_dibutuhkan', $purchaseOrder->tanggal_dibutuhkan ? $purchaseOrder->tanggal_dibutuhkan->format('Y-m-d') : '') }}" required>
                                     @error('tanggal_dibutuhkan')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -549,11 +549,11 @@
                                         Priority
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('priority') is-invalid @enderror" 
+                                    <select class="form-control form-control-enhanced @error('priority') is-invalid @enderror"
                                             id="priority" name="priority" required>
                                         <option value="">Pilih Priority</option>
                                         @foreach($priorities as $key => $label)
-                                            <option value="{{ $key }}" 
+                                            <option value="{{ $key }}"
                                                     {{ old('priority', $purchaseOrder->priority) == $key ? 'selected' : '' }}>
                                                 {{ $label }}
                                             </option>
@@ -573,8 +573,8 @@
                                         <i data-feather="users" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Attendance
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('attendance') is-invalid @enderror" 
-                                           id="attendance" name="attendance" value="{{ old('attendance', $purchaseOrder->attendance) }}" 
+                                    <input type="text" class="form-control form-control-enhanced @error('attendance') is-invalid @enderror"
+                                           id="attendance" name="attendance" value="{{ old('attendance', $purchaseOrder->attendance) }}"
                                            placeholder="Informasi attendance terkait PO">
                                     @error('attendance')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -587,11 +587,11 @@
                                         <i data-feather="map-pin" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Lokasi Pengiriman
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror" 
+                                    <select class="form-control form-control-enhanced @error('delivery_location_id') is-invalid @enderror"
                                             id="delivery_location_id" name="delivery_location_id">
                                         <option value="">Pilih Lokasi Pengiriman (Opsional)</option>
                                         @foreach($locations as $location)
-                                            <option value="{{ $location->id }}" 
+                                            <option value="{{ $location->id }}"
                                                     {{ old('delivery_location_id', $purchaseOrder->delivery_location_id) == $location->id ? 'selected' : '' }}
                                                     data-user-location="{{ auth()->user()->id_lokasi == $location->id ? 'true' : 'false' }}">
                                                 {{ $location->lokasi_nama }}
@@ -617,7 +617,7 @@
                             </div>
                             <h5>Informasi Keuangan</h5>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -625,8 +625,8 @@
                                         <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Remarks
                                     </label>
-                                    <textarea class="form-control form-control-enhanced @error('remarks') is-invalid @enderror" 
-                                              id="remarks" name="remarks" rows="2" 
+                                    <textarea class="form-control form-control-enhanced @error('remarks') is-invalid @enderror"
+                                              id="remarks" name="remarks" rows="2"
                                               placeholder="Catatan tambahan untuk PO">{{ old('remarks', $purchaseOrder->remarks) }}</textarea>
                                     @error('remarks')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -639,8 +639,8 @@
                                         <i data-feather="credit-card" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Payment Remarks
                                     </label>
-                                    <textarea class="form-control form-control-enhanced @error('payment_remarks') is-invalid @enderror" 
-                                              id="payment_remarks" name="payment_remarks" rows="2" 
+                                    <textarea class="form-control form-control-enhanced @error('payment_remarks') is-invalid @enderror"
+                                              id="payment_remarks" name="payment_remarks" rows="2"
                                               placeholder="Catatan pembayaran">{{ old('payment_remarks', $purchaseOrder->payment_remarks) }}</textarea>
                                     @error('payment_remarks')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -658,15 +658,15 @@
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPN(%)
                                     </label>
-                                    <input type="number" 
-                                           class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror" 
-                                           id="ppn_percentage" 
-                                           name="ppn_percentage" 
-                                           min="0" 
-                                           max="100" 
+                                    <input type="number"
+                                           class="form-control form-control-enhanced @error('ppn_percentage') is-invalid @enderror"
+                                           id="ppn_percentage"
+                                           name="ppn_percentage"
+                                           min="0"
+                                           max="100"
                                            step="0.01"
                                            value="{{ old('ppn_percentage', $purchaseOrder->ppn_percentage ?? 0) }}"
-                                           required 
+                                           required
                                            onchange="calculateTotal()"
                                            oninput="calculateTotal()">
                                     @error('ppn_percentage')
@@ -680,9 +680,9 @@
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
                                         PPH (%)
                                     </label>
-                                    <input type="number" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror" 
-                                           id="pph23_percentage" name="pph23_percentage" 
-                                           value="{{ old('pph23_percentage', $purchaseOrder->pph23_percentage ?? 0) }}" placeholder="0" 
+                                    <input type="number" class="form-control form-control-enhanced @error('pph23_percentage') is-invalid @enderror"
+                                           id="pph23_percentage" name="pph23_percentage"
+                                           value="{{ old('pph23_percentage', $purchaseOrder->pph23_percentage ?? 0) }}" placeholder="0"
                                            min="0" max="100" step="0.01"
                                            onchange="calculateTotal()">
                                     @error('pph23_percentage')
@@ -696,9 +696,9 @@
                                         <i data-feather="tag" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Discount (%)
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror" 
-                                           id="discount_percentage" name="discount_percentage" 
-                                           value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}" placeholder="0" 
+                                    <input type="text" class="form-control form-control-enhanced @error('discount_percentage') is-invalid @enderror"
+                                           id="discount_percentage" name="discount_percentage"
+                                           value="{{ old('discount_percentage', $purchaseOrder->discount_percentage) }}" placeholder="0"
                                            oninput="formatNumberInput(this)">
                                     @error('discount_percentage')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -711,9 +711,9 @@
                                         <i data-feather="minus" class="me-1" style="width: 14px; height: 14px;"></i>
                                         Discount Amount
                                     </label>
-                                    <input type="text" class="form-control form-control-enhanced @error('discount_amount') is-invalid @enderror" 
-                                           id="discount_amount" name="discount_amount" 
-                                           value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}" placeholder="0" 
+                                    <input type="text" class="form-control form-control-enhanced @error('discount_amount') is-invalid @enderror"
+                                           id="discount_amount" name="discount_amount"
+                                           value="{{ old('discount_amount', $purchaseOrder->discount_amount) }}" placeholder="0"
                                            oninput="formatNumberInput(this)">
                                     @error('discount_amount')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -722,22 +722,22 @@
                             </div>
                         </div>
 
-                        {{-- <div class="row">
+                        <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group-enhanced">
                                     <label for="keterangan" class="form-label-enhanced">
                                         <i data-feather="file-text" class="me-1" style="width: 14px; height: 14px;"></i>
-                                        Keterangan
+                                        Terms and Conditions
                                     </label>
-                                    <textarea class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror" 
-                                              id="keterangan" name="keterangan" rows="2" 
+                                    <textarea class="form-control form-control-enhanced @error('keterangan') is-invalid @enderror"
+                                              id="keterangan" name="keterangan" rows="2"
                                               placeholder="Keterangan tambahan untuk PO">{{ old('keterangan', $purchaseOrder->keterangan) }}</textarea>
                                     @error('keterangan')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
-                        </div> --}}
+                        </div>
                     </div>
 
                     <!-- Biaya Tambahan Section -->
@@ -748,7 +748,7 @@
                             </div>
                             <h5>Biaya Tambahan</h5>
                         </div>
-                        
+
                         <div class="table-responsive">
                             <table class="table table-bordered table-sm" id="biayaTambahanTable" style="font-size: 0.875rem;">
                                 <thead>
@@ -765,7 +765,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        
+
                         <div class="mt-2">
                             <button type="button" class="btn btn-info btn-enhanced btn-sm" onclick="addBiayaTambahan()">
                                 <i data-feather="plus"></i> Tambah Biaya
@@ -781,7 +781,7 @@
                             </div>
                             <h5>Ringkasan Keuangan</h5>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6 offset-md-6">
                                 <div class="financial-summary-section">
@@ -861,13 +861,13 @@
             <input type="hidden" name="details[{index}][nomor_part]" class="nomor-part">
             <input type="hidden" name="details[{index}][nama_part]" class="nama-part">
             <input type="hidden" name="details[{index}][nama_merek]" class="nama-merek">
-            
+
             <!-- Manual Input Fields (for OTHERS) -->
             <div class="manual-input-fields" style="display: none;">
                 <input type="text" class="form-control" name="details[{index}][nomor_part]" placeholder="Nomor Part">
                 <input type="text" class="form-control mt-1" name="details[{index}][nama_part]" placeholder="Nama Part">
             </div>
-            
+
             <!-- Non-Inventory Manual Input Fields -->
             <div class="non-inventory-input-fields" style="display: none;">
                 <input type="text" class="form-control" name="details[{index}][manual_nomor_part]" placeholder="Nomor Part">
@@ -884,7 +884,7 @@
                     </option>
                 @endforeach
             </select>
-            
+
             <!-- Manual Merek Input (for OTHERS) -->
             <input type="text" class="form-control manual-merek-input" name="details[{index}][nama_merek]" placeholder="Nama Merek" style="display: none;">
         </td>
@@ -897,17 +897,17 @@
             </select>
         </td>
         <td>
-            <input type="text" class="form-control qty-requested" 
+            <input type="text" class="form-control qty-requested"
                    name="details[{index}][qty_requested]" min="1" required readonly
                    oninput="formatNumberInput(this)">
         </td>
         <td>
-            <input type="text" class="form-control qty-ordered" 
+            <input type="text" class="form-control qty-ordered"
                    name="details[{index}][qty_ordered]" min="1" required
                    oninput="formatNumberInput(this)">
         </td>
         <td>
-            <input type="text" class="form-control unit-price" 
+            <input type="text" class="form-control unit-price"
                    name="details[{index}][unit_price]" min="0" step="0.01" required
                    oninput="formatNumberInput(this)">
         </td>
@@ -939,10 +939,10 @@
             <input type="hidden" name="biaya_tambahan[{index}][nama_biaya]" class="nama-biaya">
         </td>
         <td>
-            <input type="text" class="form-control form-control-sm nominal-biaya" 
-                   name="biaya_tambahan[{index}][nominal]" 
-                   placeholder="0" 
-                   oninput="formatNumberInput(this)" 
+            <input type="text" class="form-control form-control-sm nominal-biaya"
+                   name="biaya_tambahan[{index}][nominal]"
+                   placeholder="0"
+                   oninput="formatNumberInput(this)"
                    style="font-size: 0.75rem;">
         </td>
         <td>
@@ -1171,13 +1171,13 @@ function addItemRow(detail = null, idx = null) {
             <input type="hidden" name="details[${idx}][nomor_part]" class="nomor-part" value="${detail.nomor_part || ''}">
             <input type="hidden" name="details[${idx}][nama_part]" class="nama-part" value="${detail.nama_part || ''}">
             <input type="hidden" name="details[${idx}][nama_merek]" class="nama-merek" value="${detail.nama_merek || ''}">
-            
+
             <!-- Manual Input Fields (for OTHERS) -->
             <div class="manual-input-fields" style="display: none;">
                 <input type="text" class="form-control" name="details[${idx}][nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
                 <input type="text" class="form-control mt-1" name="details[${idx}][nama_part]" placeholder="Nama Part" value="${detail.nama_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
             </div>
-            
+
             <!-- Non-Inventory Manual Input Fields -->
             <div class="non-inventory-input-fields" style="display: none;">
                 <input type="text" class="form-control" name="details[${idx}][manual_nomor_part]" placeholder="Nomor Part" value="${detail.nomor_part || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
@@ -1190,7 +1190,7 @@ function addItemRow(detail = null, idx = null) {
                 <option value="">Pilih Merek</option>
                 ${merek.map(m => `<option value="${m.id}" data-kode="${m.kode_merek}" data-nama="${m.nama_merek}" ${(detail.merek_id == m.id || (detail.merek_id == null && detail.nama_merek && detail.nama_merek.toUpperCase() == m.nama_merek.toUpperCase())) ? 'selected' : ''}>${m.kode_merek} - ${m.nama_merek}</option>`).join('')}
             </select>
-            
+
             <!-- Manual Merek Input (for OTHERS) -->
             <input type="text" class="form-control manual-merek-input" name="details[${idx}][nama_merek]" placeholder="Nama Merek" value="${detail.nama_merek || ''}" style="display: none;" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
         </td>
@@ -1220,10 +1220,10 @@ function addItemRow(detail = null, idx = null) {
         </td>
     `;
     document.getElementById('itemsBody').appendChild(tr);
-    
+
     // Check if non-inventory mode is active and apply it to the new row
     const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
-    
+
     if (isGlobalNonInventory) {
         // Apply non-inventory mode to the new row
         const sparepartSelect = tr.querySelector('.sparepart-select');
@@ -1232,9 +1232,9 @@ function addItemRow(detail = null, idx = null) {
         const manualMerekInput = tr.querySelector('.manual-merek-input');
         const nonInventoryInputFields = tr.querySelector('.non-inventory-input-fields');
         const nonInventoryMerekInput = tr.querySelector('.non-inventory-merek-input');
-        
 
-        
+
+
         // Hide sparepart dropdown, show non-inventory manual inputs
         if (sparepartSelect) {
             sparepartSelect.style.display = 'none';
@@ -1257,20 +1257,20 @@ function addItemRow(detail = null, idx = null) {
                 sparepartSelect.parentNode.appendChild(hiddenInput);
             }
         }
-        
+
         // Keep merek dropdown visible
         if (merekSelect) {
             merekSelect.style.display = 'block';
             merekSelect.disabled = false;
             merekSelect.required = true;
         }
-        
+
         // Hide manual inputs for OTHERS, show non-inventory inputs
         if (manualInputFields) manualInputFields.style.display = 'none';
         if (manualMerekInput) manualMerekInput.style.display = 'none';
         if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
         if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
-        
+
         // Enable non-inventory inputs
         if (nonInventoryInputFields) {
             nonInventoryInputFields.querySelectorAll('input').forEach(input => {
@@ -1291,17 +1291,17 @@ function addItemRow(detail = null, idx = null) {
             }
         }
     }
-    
+
     // Inisialisasi Select2 untuk baris baru
     if (typeof $ !== 'undefined' && $.fn.select2) {
-        $(tr).find('.sparepart-select').select2({ 
-            theme: 'bootstrap-5', 
+        $(tr).find('.sparepart-select').select2({
+            theme: 'bootstrap-5',
             width: '100%',
             placeholder: 'Pilih Sparepart (ketik untuk mencari...)',
             allowClear: true
         });
-        $(tr).find('.merek-select').select2({ 
-            theme: 'bootstrap-5', 
+        $(tr).find('.merek-select').select2({
+            theme: 'bootstrap-5',
             width: '100%',
             placeholder: 'Pilih Merek (ketik untuk mencari...)',
             allowClear: true,
@@ -1316,7 +1316,7 @@ function addItemRow(detail = null, idx = null) {
             templateResult: function(data) {
                 if (data.loading) return data.text;
                 if (!data.id) return data.text;
-                
+
                 // Get data from option element
                 var optionElement = $(data.element);
                 if (optionElement.length && typeof $ !== 'undefined') {
@@ -1333,7 +1333,7 @@ function addItemRow(detail = null, idx = null) {
             },
             templateSelection: function(data) {
                 if (!data.id) return data.text;
-                
+
                 // Get data from option element
                 var optionElement = $(data.element);
                 if (optionElement.length) {
@@ -1344,21 +1344,21 @@ function addItemRow(detail = null, idx = null) {
                 return data.text;
             }
         });
-        $(tr).find('.satuan-select').select2({ 
-            theme: 'bootstrap-5', 
+        $(tr).find('.satuan-select').select2({
+            theme: 'bootstrap-5',
             width: '100%',
             placeholder: 'Pilih Satuan',
             allowClear: true
         });
     }
-    
+
     // Apply revision readonly styling
     if (isRevisionPO || detail.is_revision) {
         tr.querySelectorAll('input[readonly], select[disabled]').forEach(element => {
             element.classList.add('revision-readonly');
         });
     }
-    
+
     // Apply global non-inventory setting to the new row
     if (isGlobalNonInventory) {
         // Apply non-inventory mode to the new row directly
@@ -1368,7 +1368,7 @@ function addItemRow(detail = null, idx = null) {
         const manualMerekInput = tr.querySelector('.manual-merek-input');
         const nonInventoryInputFields = tr.querySelector('.non-inventory-input-fields');
         const nonInventoryMerekInput = tr.querySelector('.non-inventory-merek-input');
-        
+
         // Hide sparepart dropdown, show non-inventory manual inputs
         if (sparepartSelect) {
             sparepartSelect.style.display = 'none';
@@ -1387,20 +1387,20 @@ function addItemRow(detail = null, idx = null) {
             }
             $(sparepartSelect).val('').trigger('change');
         }
-        
+
         // Keep merek dropdown visible
         if (merekSelect) {
             merekSelect.style.display = 'block';
             merekSelect.disabled = false;
             merekSelect.required = true;
         }
-        
+
         // Hide manual inputs for OTHERS, show non-inventory inputs
         if (manualInputFields) manualInputFields.style.display = 'none';
         if (manualMerekInput) manualMerekInput.style.display = 'none';
         if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
         if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
-        
+
         // Enable non-inventory inputs
         if (nonInventoryInputFields) {
             nonInventoryInputFields.querySelectorAll('input').forEach(input => {
@@ -1430,7 +1430,7 @@ function removeItemRow(btn) {
 
 document.addEventListener('DOMContentLoaded', function() {
     renderItems();
-    
+
     // Initialize conditional display based on current jenis barang selection
     const jenisBarangSelect = document.getElementById('jenis_barang_id');
     if (jenisBarangSelect && jenisBarangSelect.value) {
@@ -1441,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', function() {
         itemRows.forEach(row => {
             const manualInputFields = row.querySelector('.manual-input-fields');
             const manualMerekInput = row.querySelector('.manual-merek-input');
-            
+
             if (manualInputFields) manualInputFields.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
         });
@@ -1453,21 +1453,21 @@ function addItem() {
     const template = document.getElementById('itemTemplate');
     const tbody = document.getElementById('itemsBody');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace {index} placeholder
     const inputs = clone.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.name = input.name.replace('{index}', itemIndex);
     });
-    
+
     tbody.appendChild(clone);
     itemIndex++;
     updateItemNumbers();
     attachEventListeners();
-    
+
     // Check if non-inventory mode is active
     const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
-    
+
     if (isGlobalNonInventory) {
         // Apply non-inventory mode to the new row
         const lastRow = tbody.lastElementChild;
@@ -1478,27 +1478,27 @@ function addItem() {
             const manualMerekInput = lastRow.querySelector('.manual-merek-input');
             var nonInventoryInputFields = lastRow.querySelector('.non-inventory-input-fields');
             var nonInventoryMerekInput = lastRow.querySelector('.non-inventory-merek-input');
-            
+
             // Hide sparepart dropdown, show non-inventory manual inputs
             if (sparepartSelect) {
                 sparepartSelect.style.display = 'none';
                 sparepartSelect.disabled = true;
                 sparepartSelect.required = false;
             }
-            
+
             // Keep merek dropdown visible
             if (merekSelect) {
                 merekSelect.style.display = 'block';
                 merekSelect.disabled = false;
                 merekSelect.required = true;
             }
-            
+
             // Hide manual inputs for OTHERS, show non-inventory inputs
             if (manualInputFields) manualInputFields.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
             if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
             if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
-            
+
             // Enable non-inventory inputs
             if (nonInventoryInputFields) {
                 nonInventoryInputFields.querySelectorAll('input').forEach(input => {
@@ -1524,7 +1524,7 @@ function addItem() {
                 const manualMerekInput = lastRow.querySelector('.manual-merek-input');
                 const nonInventoryInputFields = lastRow.querySelector('.non-inventory-input-fields');
                 const nonInventoryMerekInput = lastRow.querySelector('.non-inventory-merek-input');
-                
+
                 if (manualInputFields) manualInputFields.style.display = 'none';
                 if (manualMerekInput) manualMerekInput.style.display = 'none';
                 if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'none';
@@ -1553,7 +1553,7 @@ function updateItemNumbers() {
 function attachEventListeners() {
     const rows = document.querySelectorAll('.item-row');
     const lastRow = rows[rows.length - 1];
-    
+
     if (lastRow) {
         // Initialize Select2 for sparepart dropdown with AJAX
         const sparepartSelect = lastRow.querySelector('.sparepart-select');
@@ -1575,7 +1575,7 @@ function attachEventListeners() {
                     },
                     processResults: function(data, params) {
                         params.page = params.page || 1;
-                        
+
                         var results = [];
                         data.forEach(function(item, index) {
                             results.push({
@@ -1587,7 +1587,7 @@ function attachEventListeners() {
                                 current_stock: item.current_stock || 0
                             });
                         });
-                        
+
                         return {
                             results: results,
                             pagination: {
@@ -1608,7 +1608,7 @@ function attachEventListeners() {
                 templateResult: function(data) {
                     if (data.loading) return data.text;
                     if (!data.id) return data.text;
-                    
+
                     if (typeof $ !== 'undefined') {
                         return $(`
                             <div class="d-flex justify-content-between align-items-center">
@@ -1644,7 +1644,7 @@ function attachEventListeners() {
                     if (nomorPart) nomorPart.value = selectedData.nomor_part || '';
                     if (namaPart) namaPart.value = selectedData.nama_part || '';
                     if (namaMerek) namaMerek.value = selectedData.nama_merek || '-';
-                    
+
                     // Set satuan if available from sparepart
                     if (satuanSelect && selectedData.satuan_id) {
                         satuanSelect.value = selectedData.satuan_id;
@@ -1671,12 +1671,12 @@ function attachEventListeners() {
                 });
             }
         }
-        
+
         // Quantity and price change with number formatting
         const qtyOrdered = lastRow.querySelector('.qty-ordered');
         const unitPrice = lastRow.querySelector('.unit-price');
         const totalPrice = lastRow.querySelector('.total-price');
-        
+
         // Format number on input for qty ordered
         if (qtyOrdered) {
             qtyOrdered.addEventListener('input', function() {
@@ -1687,7 +1687,7 @@ function attachEventListeners() {
                 }
                 calculateItemTotal(this);
             });
-            
+
             // Format on blur
             qtyOrdered.addEventListener('blur', function() {
                 if (this.value) {
@@ -1695,7 +1695,7 @@ function attachEventListeners() {
                 }
             });
         }
-        
+
         // Format number on input for unit price
         if (unitPrice) {
             unitPrice.addEventListener('input', function() {
@@ -1706,7 +1706,7 @@ function attachEventListeners() {
                 }
                 calculateItemTotal(this);
             });
-            
+
             // Format on blur
             unitPrice.addEventListener('blur', function() {
                 if (this.value) {
@@ -1714,7 +1714,7 @@ function attachEventListeners() {
                 }
             });
         }
-        
+
         // Qty requested change with number formatting
         const qtyRequested = lastRow.querySelector('.qty-requested');
         if (qtyRequested) {
@@ -1724,14 +1724,14 @@ function attachEventListeners() {
                 if (formattedValue !== originalValue) {
                     this.value = formattedValue;
                 }
-                
+
                 const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
                 if (qtyOrdered && !qtyOrdered.value) {
                     qtyOrdered.value = this.value;
                     calculateItemTotal(qtyOrdered);
                 }
             });
-            
+
             // Format on blur
             qtyRequested.addEventListener('blur', function() {
                 if (this.value) {
@@ -1745,11 +1745,11 @@ function attachEventListeners() {
 // Format number with thousands separator
 function formatNumber(value) {
     if (!value) return '';
-    
+
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
-    
+
     // Format with thousands separator (US format: 400,000)
     const formatted = num.toLocaleString('en-US', {
         minimumFractionDigits: 0,
@@ -1766,7 +1766,7 @@ function calculateItemTotal(input) {
     const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
     const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
     const total = qty * price;
-    
+
     row.querySelector('.total-price').value = total.toLocaleString('id-ID');
     calculateTotal();
 }
@@ -1775,13 +1775,13 @@ function calculateItemTotal(input) {
 function calculateTotal() {
     let subtotal = 0;
     const rows = document.querySelectorAll('.item-row');
-    
+
     rows.forEach(row => {
         const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
         const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
         subtotal += qty * price;
     });
-    
+
     const totalAmountElement = document.getElementById('totalAmount');
     if (totalAmountElement) {
         totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
@@ -1798,12 +1798,12 @@ function calculateFinancialComponents(subtotal) {
     const discountAmount = discountAmountElement ? parseFloat(unformatNumber(discountAmountElement.value)) || 0 : 0;
     const ppnPercentage = ppnPercentageElement ? parseFloat(ppnPercentageElement.value) || 0 : 0;
     const pph23Percentage = pph23PercentageElement ? parseFloat(pph23PercentageElement.value) || 0 : 0;
-    
+
     const validatedDiscountPercentage = Math.max(0, Math.min(100, discountPercentage));
     const validatedDiscountAmount = Math.max(0, discountAmount);
     const validatedPpnPercentage = Math.max(0, Math.min(100, ppnPercentage));
     const validatedPph23Percentage = Math.max(0, Math.min(100, pph23Percentage));
-    
+
     if (discountPercentageElement && discountPercentage !== validatedDiscountPercentage) {
         discountPercentageElement.value = validatedDiscountPercentage;
     }
@@ -1816,16 +1816,16 @@ function calculateFinancialComponents(subtotal) {
     if (pph23PercentageElement && pph23Percentage !== validatedPph23Percentage) {
         pph23PercentageElement.value = validatedPph23Percentage;
     }
-    
+
     const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
     const totalDiscount = discountFromPercentage + validatedDiscountAmount;
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
-    
+
         // Formula: PPN = subtotal_after_discount × (ppn_percentage / 100)
     const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 100));
     // Calculate PPH based on percentage
     const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
-    
+
     // Calculate Biaya Tambahan total
     let totalBiayaTambahan = 0;
     const biayaTambahanInputs = document.querySelectorAll('.nominal-biaya');
@@ -1833,9 +1833,9 @@ function calculateFinancialComponents(subtotal) {
         const value = parseFloat(unformatNumber(input.value)) || 0;
         totalBiayaTambahan += value;
     });
-    
+
     const grandTotal = subtotalAfterDiscount + ppnAmount + pph23Amount + totalBiayaTambahan;
-    
+
     updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
 }
 function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
@@ -1846,7 +1846,7 @@ function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, 
         const value = parseFloat(unformatNumber(input.value)) || 0;
         totalBiayaTambahan += value;
     });
-    
+
     const displays = {
         'subtotalDisplay': subtotal,
         'discountDisplay': totalDiscount,
@@ -1892,7 +1892,7 @@ function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDisco
 function attachFinancialFieldListeners() {
     const financialFields = [
         'discount_percentage',
-        'discount_amount', 
+        'discount_amount',
         'ppn_percentage',
         'pph23_percentage'
     ];
@@ -1907,14 +1907,14 @@ function attachFinancialFieldListeners() {
 }
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM Content Loaded');
-    
+
     // Simple debug first
     console.log('=== SIMPLE DEBUG START ===');
     console.log('Testing if script runs...');
-    
+
     attachFinancialFieldListeners();
     calculateTotal();
-    
+
     // Debug Order List
     try {
         console.log('=== DEBUG ORDER LIST START ===');
@@ -1923,7 +1923,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (orderListCheckboxes) {
             console.log('Order List Checkboxes children:', orderListCheckboxes.children.length);
             console.log('Order List Checkboxes innerHTML:', orderListCheckboxes.innerHTML.substring(0, 200));
-            
+
             // Check if any Order List items are visible
             const orderListItems = orderListCheckboxes.querySelectorAll('.order-list-item');
             console.log('Order List Items found:', orderListItems.length);
@@ -1931,7 +1931,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log(`Order List Item ${index}:`, item);
                 console.log(`Order List Item ${index} display:`, window.getComputedStyle(item).display);
                 console.log(`Order List Item ${index} visibility:`, window.getComputedStyle(item).visibility);
-                
+
                 // Check checkbox specifically
                 const checkbox = item.querySelector('input[type="checkbox"]');
                 if (checkbox) {
@@ -1942,7 +1942,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     console.log(`Order List Item ${index} checkbox: NOT FOUND`);
                 }
-                
+
                 // Check label specifically
                 const label = item.querySelector('label');
                 if (label) {
@@ -1958,7 +1958,7 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch (error) {
         console.error('Error in Order List debug:', error);
     }
-    
+
     console.log('=== SIMPLE DEBUG END ===');
 });
 
@@ -1967,18 +1967,18 @@ document.addEventListener('DOMContentLoaded', function() {
 // Handle Order List selection
 function handleOrderListSelection(olId, isChecked) {
     console.log('handleOrderListSelection called:', { olId, isChecked });
-    
+
     if (isChecked) {
         selectedOrderLists.push(olId);
         addOrderListHiddenInput(olId);
-        
+
         // Load items from the newly selected Order List only
         console.log('Loading items for Order List ID:', olId);
         loadOrderListItemsForSingleOL(olId);
     } else {
         selectedOrderLists = selectedOrderLists.filter(id => id !== olId);
         removeOrderListHiddenInput(olId);
-        
+
         // Remove items from the deselected Order List
         console.log('Removing items for Order List ID:', olId);
         removeOrderListItems(olId);
@@ -2007,15 +2007,15 @@ function removeOrderListHiddenInput(olId) {
 // Load items from a single Order List
 function loadOrderListItemsForSingleOL(olId) {
     console.log('loadOrderListItemsForSingleOL called for OL ID:', olId);
-    
+
     // Show loading indicator
     const loadingDiv = document.createElement('div');
     loadingDiv.id = `loading-ol-items-${olId}`;
     loadingDiv.innerHTML = '<div class="alert alert-info">Loading items dari Order List...</div>';
     document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
-    
+
     console.log('Fetching from URL:', `/purchase-order/order-list/${olId}/items`);
-    
+
     fetch(`/purchase-order/order-list/${olId}/items`)
         .then(response => {
             console.log('API Response status:', response.status);
@@ -2028,9 +2028,9 @@ function loadOrderListItemsForSingleOL(olId) {
                 console.log('Processing item:', item);
                 // Check if this item already exists from the same Order List
                 const existingOlItem = document.querySelector(`tr.ol-item[data-ol-id="${olId}"] .sparepart-select option[value="${item.sparepart_id}"]`);
-                
+
                 console.log('Existing OL item check:', existingOlItem);
-                
+
                 // Only skip if the item already exists from the same Order List
                 if (!existingOlItem) {
                     console.log('Adding item from Order List:', item);
@@ -2040,25 +2040,25 @@ function loadOrderListItemsForSingleOL(olId) {
                     console.log('Item already exists from this Order List, skipping:', item);
                 }
             });
-            
+
             // Remove loading indicator
             const loadingElement = document.getElementById(`loading-ol-items-${olId}`);
             if (loadingElement) {
                 loadingElement.remove();
             }
-            
+
             // Show success message
             if (totalItems > 0) {
                 showAlert(totalItems + ' items berhasil ditambahkan dari Order List!', 'success');
             } else {
                 showAlert('Tidak ada items ditemukan dari Order List.', 'warning');
             }
-            
+
             calculateTotal();
         })
         .catch(error => {
             console.error('Error loading Order List items:', error);
-            
+
             // Remove loading indicator
             const loadingElement = document.getElementById(`loading-ol-items-${olId}`);
             if (loadingElement) {
@@ -2075,7 +2075,7 @@ function removeOrderListItems(olId) {
     olItems.forEach(item => {
         item.remove();
     });
-    
+
     // Also remove existing items that might be from this Order List
     // We need to identify them by checking if they have the same sparepart_id
     // This is a workaround since existing items don't have order_list_id
@@ -2092,8 +2092,8 @@ function removeOrderListItems(olId) {
                         // by checking if it has the same sparepart details
                         const nomorPart = row.querySelector('.nomor-part');
                         const namaPart = row.querySelector('.nama-part');
-                        if (nomorPart && namaPart && 
-                            nomorPart.value === item.nomor_part && 
+                        if (nomorPart && namaPart &&
+                            nomorPart.value === item.nomor_part &&
                             namaPart.value === item.nama_part) {
                             row.remove();
                         }
@@ -2117,20 +2117,20 @@ function loadOrderListItems() {
     existingOlItems.forEach(item => {
         item.remove();
     });
-    
+
     // Reset itemIndex to current count of non-OL items
     const nonOlItems = document.querySelectorAll('#itemsBody tr.item-row:not(.ol-item)');
     itemIndex = nonOlItems.length;
-    
+
     // Show loading indicator
     const loadingDiv = document.createElement('div');
     loadingDiv.id = 'loading-ol-items';
     loadingDiv.innerHTML = '<div class="alert alert-info">Loading items dari Order List...</div>';
     document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
-    
+
     let totalItems = 0;
     let processedOLs = 0;
-    
+
     // Load items from ALL selected OLs (not just the newly selected one)
     selectedOrderLists.forEach(olId => {
         fetch(`/purchase-order/order-list/${olId}/items`)
@@ -2144,9 +2144,9 @@ function loadOrderListItems() {
                         totalItems++;
                     }
                 });
-                
+
                 processedOLs++;
-                
+
                 // Check if all OLs have been processed
                 if (processedOLs === selectedOrderLists.length) {
                     // Remove loading indicator
@@ -2154,21 +2154,21 @@ function loadOrderListItems() {
                     if (loadingElement) {
                         loadingElement.remove();
                     }
-                    
+
                     // Show success message
                     if (totalItems > 0) {
                         showAlert(totalItems + ' items berhasil ditambahkan dari Order List yang dipilih!', 'success');
                     } else {
                         showAlert('Tidak ada items ditemukan dari Order List yang dipilih.', 'warning');
                     }
-                    
+
                     calculateTotal();
                 }
             })
             .catch(error => {
                 console.error('Error loading Order List items:', error);
                 processedOLs++;
-                
+
                 if (processedOLs === selectedOrderLists.length) {
                     const loadingElement = document.getElementById('loading-ol-items');
                     if (loadingElement) {
@@ -2185,27 +2185,27 @@ function searchOrderLists() {
     const searchTerm = document.getElementById('order-list-search').value.toLowerCase();
     const categoryFilter = document.getElementById('order-list-category-filter').value;
     const orderListItems = document.querySelectorAll('.order-list-item');
-    
+
     orderListItems.forEach(item => {
         const nomor = item.getAttribute('data-nomor').toLowerCase();
         const unit = item.getAttribute('data-unit').toLowerCase();
         const category = item.getAttribute('data-category');
-        
+
         let matchesSearch = true;
         let matchesCategory = true;
-        
+
         // Check search term
         if (searchTerm) {
-            matchesSearch = nomor.includes(searchTerm) || 
-                           unit.includes(searchTerm) || 
+            matchesSearch = nomor.includes(searchTerm) ||
+                           unit.includes(searchTerm) ||
                            category.includes(searchTerm);
         }
-        
+
         // Check category filter
         if (categoryFilter) {
             matchesCategory = category === categoryFilter;
         }
-        
+
         // Show/hide item
         if (matchesSearch && matchesCategory) {
             item.style.display = 'block';
@@ -2213,11 +2213,11 @@ function searchOrderLists() {
             item.style.display = 'none';
         }
     });
-    
+
     // Show message if no results
     const visibleItems = document.querySelectorAll('.order-list-item[style="display: block"], .order-list-item:not([style*="display: none"])');
     const noResultsDiv = document.getElementById('no-search-results');
-    
+
     if (visibleItems.length === 0 && (searchTerm || categoryFilter)) {
         if (!noResultsDiv) {
             const div = document.createElement('div');
@@ -2235,13 +2235,13 @@ function searchOrderLists() {
 function clearSearchAndFilters() {
     document.getElementById('order-list-search').value = '';
     document.getElementById('order-list-category-filter').value = '';
-    
+
     // Show all items
     const orderListItems = document.querySelectorAll('.order-list-item');
     orderListItems.forEach(item => {
         item.style.display = 'block';
     });
-    
+
     // Remove no results message
     const noResultsDiv = document.getElementById('no-search-results');
     if (noResultsDiv) {
@@ -2253,36 +2253,36 @@ function clearSearchAndFilters() {
 function advancedSearchOrderLists() {
     const searchTerm = document.getElementById('order-list-search').value;
     const categoryFilter = document.getElementById('order-list-category-filter').value;
-    
+
     // Show loading
     const checkboxesContainer = document.getElementById('order-list-checkboxes');
     checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="loader" class="me-1"></i> Mencari Order List...</div>';
-    
+
     // Build query parameters
     const params = new URLSearchParams();
     if (searchTerm) params.append('search', searchTerm);
     if (categoryFilter) params.append('category', categoryFilter);
-    
+
     fetch(`/purchase-order/search-order-lists?${params.toString()}`)
         .then(response => response.json())
         .then(data => {
             checkboxesContainer.innerHTML = '';
-            
+
             if (data.length === 0) {
                 checkboxesContainer.innerHTML = '<div class="text-muted text-center py-3"><i data-feather="search" class="me-1"></i> Tidak ada Order List yang sesuai dengan pencarian</div>';
                 return;
             }
-            
+
             data.forEach(ol => {
                 const div = document.createElement('div');
                 div.className = 'form-check mb-2 order-list-item';
                 div.setAttribute('data-nomor', ol.nomor_ol);
                 div.setAttribute('data-unit', ol.unit_name);
                 div.setAttribute('data-category', ol.category);
-                
+
                 div.innerHTML = `
-                    <input type="checkbox" class="form-check-input order-list-checkbox" 
-                           id="order-list-${ol.id}" value="${ol.id}" 
+                    <input type="checkbox" class="form-check-input order-list-checkbox"
+                           id="order-list-${ol.id}" value="${ol.id}"
                            onchange="handleOrderListSelection(${ol.id}, this.checked)">
                     <label class="form-check-label" for="order-list-${ol.id}">
                         <div class="d-flex justify-content-between align-items-start">
@@ -2297,10 +2297,10 @@ function advancedSearchOrderLists() {
                         </div>
                     </label>
                 `;
-                
+
                 checkboxesContainer.appendChild(div);
             });
-            
+
             // Initialize Feather icons for new dynamic content
             if (typeof window.feather !== 'undefined' && window.feather.replace) {
                 try {
@@ -2309,7 +2309,7 @@ function advancedSearchOrderLists() {
                     // Silent error handling
                 }
             }
-            
+
             // Additional initialization for specific sections
             setTimeout(() => {
                 initializeSectionIcons();
@@ -2326,20 +2326,20 @@ function addItemFromOrderList(item, olId) {
     const template = document.getElementById('itemTemplate');
     const tbody = document.getElementById('itemsBody');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace {index} placeholder
     const inputs = clone.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.name = input.name.replace('{index}', itemIndex);
     });
-    
+
     // Mark as OL item for easy identification
     const row = clone.querySelector('tr');
     row.classList.add('ol-item');
     row.setAttribute('data-ol-id', olId);
-    
+
     tbody.appendChild(clone);
-    
+
     // Set values
     const lastRow = document.querySelector('.item-row:last-child');
     lastRow.querySelector('.nomor-part').value = item.nomor_part;
@@ -2356,13 +2356,13 @@ function addItemFromOrderList(item, olId) {
     lastRow.querySelector('.qty-ordered').value = formatNumber(item.qty_ordered);
     lastRow.querySelector('.unit-price').value = formatNumber(item.unit_price);
     lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');
-    
+
     // Set keterangan field
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
     if (keteranganInput && item.keterangan) {
         keteranganInput.value = item.keterangan;
     }
-    
+
     // Initialize Select2 for merek dropdown AFTER setting values
     const merekSelect = lastRow.querySelector('.merek-select');
     if (merekSelect && typeof $ !== 'undefined' && $.fn.select2) {
@@ -2382,7 +2382,7 @@ function addItemFromOrderList(item, olId) {
             templateResult: function(data) {
                 if (data.loading) return data.text;
                 if (!data.id) return data.text;
-                
+
                 // Get data from option element
                 var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
                 if (optionElement && typeof $ !== 'undefined') {
@@ -2399,7 +2399,7 @@ function addItemFromOrderList(item, olId) {
             },
             templateSelection: function(data) {
                 if (!data.id) return data.text;
-                
+
                 // Get data from option element
                 var optionElement = merekSelect.querySelector(`option[value="${data.id}"]`);
                 if (optionElement) {
@@ -2411,7 +2411,7 @@ function addItemFromOrderList(item, olId) {
             }
         });
     }
-    
+
     // Initialize Select2 for satuan dropdown AFTER setting values
     const satuanSelect = lastRow.querySelector('.satuan-select');
     if (satuanSelect && typeof $ !== 'undefined' && $.fn.select2) {
@@ -2422,12 +2422,12 @@ function addItemFromOrderList(item, olId) {
             allowClear: true
         });
     }
-    
+
     // Add event listeners to the new row (same as create page)
     const qtyOrdered = lastRow.querySelector('.qty-ordered');
     const unitPrice = lastRow.querySelector('.unit-price');
     const qtyRequested = lastRow.querySelector('.qty-requested');
-    
+
     // Quantity and price change with number formatting
     if (qtyOrdered) {
         qtyOrdered.addEventListener('input', function() {
@@ -2438,7 +2438,7 @@ function addItemFromOrderList(item, olId) {
             }
             calculateItemTotal(this);
         });
-        
+
         // Format on blur
         qtyOrdered.addEventListener('blur', function() {
             if (this.value) {
@@ -2446,7 +2446,7 @@ function addItemFromOrderList(item, olId) {
             }
         });
     }
-    
+
     if (unitPrice) {
         unitPrice.addEventListener('input', function() {
             const originalValue = this.value;
@@ -2456,7 +2456,7 @@ function addItemFromOrderList(item, olId) {
             }
             calculateItemTotal(this);
         });
-        
+
         // Format on blur
         unitPrice.addEventListener('blur', function() {
             if (this.value) {
@@ -2464,7 +2464,7 @@ function addItemFromOrderList(item, olId) {
             }
         });
     }
-    
+
     // Qty requested change with number formatting
     if (qtyRequested) {
         qtyRequested.addEventListener('input', function() {
@@ -2473,14 +2473,14 @@ function addItemFromOrderList(item, olId) {
             if (formattedValue !== originalValue) {
                 this.value = formattedValue;
             }
-            
+
             const qtyOrdered = this.closest('tr').querySelector('.qty-ordered');
             if (qtyOrdered && !qtyOrdered.value) {
                 qtyOrdered.value = this.value;
                 calculateItemTotal(qtyOrdered);
             }
         });
-        
+
         // Format on blur
         qtyRequested.addEventListener('blur', function() {
             if (this.value) {
@@ -2488,7 +2488,7 @@ function addItemFromOrderList(item, olId) {
             }
         });
     }
-    
+
     // Initialize sparepart dropdown with static option (same as create page)
     const sparepartSelect = lastRow.querySelector('.sparepart-select');
     if (sparepartSelect) {
@@ -2498,7 +2498,7 @@ function addItemFromOrderList(item, olId) {
         opt.textContent = item.nomor_part + ' - ' + item.nama_part;
         opt.selected = true;
         sparepartSelect.appendChild(opt);
-        
+
         // Initialize Select2 with simple config (same as create page)
         if (typeof $ !== 'undefined' && $.fn.select2) {
             $(sparepartSelect).select2({
@@ -2510,10 +2510,10 @@ function addItemFromOrderList(item, olId) {
             });
         }
     }
-    
+
     itemIndex++;
     updateItemNumbers();
-    
+
     // Initialize Select2 for other dropdowns (same as create page)
     $('select.select-two').select2({
         theme: 'bootstrap-5',
@@ -2540,7 +2540,7 @@ function showAlert(message, type) {
     existingAlerts.forEach(alert => {
         alert.remove();
     });
-    
+
     // Create new alert
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert alert-${type} alert-auto alert-dismissible fade show`;
@@ -2548,11 +2548,11 @@ function showAlert(message, type) {
         ${message}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
-    
+
     // Insert at the top of the form
     const form = document.getElementById('poForm');
     form.insertBefore(alertDiv, form.firstChild);
-    
+
     // Auto remove after 5 seconds
     setTimeout(() => {
         if (alertDiv.parentNode) {
@@ -2588,7 +2588,7 @@ function reinitializeFeatherIcons() {
 // Aggressive re-initialization with multiple delays
 function aggressiveFeatherInitialization() {
     const delays = [50, 200, 500, 1000, 2000];
-    
+
     delays.forEach(delay => {
         setTimeout(() => {
             if (typeof window.feather !== 'undefined' && window.feather.replace) {
@@ -2598,7 +2598,7 @@ function aggressiveFeatherInitialization() {
                     // Silent error handling
                 }
             }
-            
+
             // Also initialize Ringkasan Keuangan icon specifically
             initializeRingkasanKeuanganIcon();
         }, delay);
@@ -2611,7 +2611,7 @@ function initializeSectionIcons() {
     const formSections = document.querySelectorAll('.form-section');
     const submitSection = document.querySelector('.text-center.mt-3');
     const allFeatherIcons = document.querySelectorAll('[data-feather]');
-    
+
     if (typeof window.feather !== 'undefined' && window.feather.replace) {
         try {
             // Initialize icons in specific sections
@@ -2626,7 +2626,7 @@ function initializeSectionIcons() {
                     }
                 });
             }
-            
+
             // Initialize icons in all form sections
             formSections.forEach(section => {
                 const icons = section.querySelectorAll('[data-feather]');
@@ -2639,7 +2639,7 @@ function initializeSectionIcons() {
                     }
                 });
             });
-            
+
             // Initialize icons in submit section
             if (submitSection) {
                 const icons = submitSection.querySelectorAll('[data-feather]');
@@ -2652,7 +2652,7 @@ function initializeSectionIcons() {
                     }
                 });
             }
-            
+
             // Initialize ALL feather icons in the document
             allFeatherIcons.forEach(icon => {
                 if (icon.getAttribute('data-feather')) {
@@ -2662,7 +2662,7 @@ function initializeSectionIcons() {
                     }
                 }
             });
-            
+
             // Section icons initialized
         } catch (error) {
             // Silent error handling
@@ -2682,7 +2682,7 @@ function initializeRingkasanKeuanganIcon() {
                     calculatorIcon.innerHTML = featherIcon.toSvg({ width: 14, height: 14 });
                 }
             }
-            
+
             // Also try targeting by section
             const ringkasanSection = document.querySelector('.form-section:has(.financial-summary-section)');
             if (ringkasanSection) {
@@ -2696,7 +2696,7 @@ function initializeRingkasanKeuanganIcon() {
                     }
                 });
             }
-            
+
             // Alternative: target by heading text
             const ringkasanHeading = Array.from(document.querySelectorAll('h5')).find(h5 => h5.textContent.includes('Ringkasan Keuangan'));
             if (ringkasanHeading) {
@@ -2723,19 +2723,19 @@ function initializeRingkasanKeuanganIcon() {
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize Feather icons for existing content
     initializeFeatherIcons();
-    
+
     // Re-initialize after a short delay to ensure all content is loaded
     reinitializeFeatherIcons();
-    
+
     // Initialize section-specific icons
     initializeSectionIcons();
-    
+
     // Initialize Ringkasan Keuangan icon specifically
     initializeRingkasanKeuanganIcon();
-    
+
     // Aggressive initialization with multiple delays
     aggressiveFeatherInitialization();
-    
+
     // Initialize Select2 for supplier
     if (typeof $ !== 'undefined' && $.fn.select2) {
         $('#supplier_id').select2({
@@ -2744,15 +2744,15 @@ document.addEventListener('DOMContentLoaded', function() {
             width: '100%'
         });
     }
-    
+
     // Initialize selected Order Lists from existing data
     selectedOrderLists = Array.from(document.querySelectorAll('.order-list-checkbox:checked')).map(cb => parseInt(cb.value));
-    
+
     // Search and Filter Event Listeners
     const searchInput = document.getElementById('order-list-search');
     const categoryFilter = document.getElementById('order-list-category-filter');
     const clearSearchBtn = document.getElementById('clear-search');
-    
+
     // Search input event (with debounce)
     let searchTimeout;
     searchInput.addEventListener('input', function() {
@@ -2761,17 +2761,17 @@ document.addEventListener('DOMContentLoaded', function() {
             searchOrderLists();
         }, 300);
     });
-    
+
     // Category filter change
     categoryFilter.addEventListener('change', function() {
         searchOrderLists();
     });
-    
+
     // Clear search button
     clearSearchBtn.addEventListener('click', function() {
         clearSearchAndFilters();
     });
-    
+
     // Attach event listeners to existing items
     const existingRows = document.querySelectorAll('.item-row');
     existingRows.forEach(row => {
@@ -2779,7 +2779,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const qtyOrdered = row.querySelector('.qty-ordered');
         const unitPrice = row.querySelector('.unit-price');
         const qtyRequested = row.querySelector('.qty-requested');
-        
+
         // Sparepart select change
         sparepartSelect.addEventListener('change', function() {
             const option = this.options[this.selectedIndex];
@@ -2789,14 +2789,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 row.querySelector('.nama-merek').value = option.dataset.merek;
             }
         });
-        
+
         // Quantity and price change
         [qtyOrdered, unitPrice].forEach(input => {
             input.addEventListener('input', function() {
                 calculateItemTotal(this);
             });
         });
-        
+
         // Qty requested change
         qtyRequested.addEventListener('input', function() {
             if (!qtyOrdered.value) {
@@ -2805,21 +2805,21 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
+
     // Additional initialization on window load to ensure all content is loaded
     window.addEventListener('load', function() {
         // Re-initialize Feather icons after all resources are loaded
         reinitializeFeatherIcons();
-        
+
         // Initialize section-specific icons again
         initializeSectionIcons();
-        
+
         // Initialize Ringkasan Keuangan icon specifically
         initializeRingkasanKeuanganIcon();
-        
+
         // Aggressive initialization with multiple delays
         aggressiveFeatherInitialization();
-        
+
         // Final check for any remaining uninitialized icons
         setTimeout(() => {
             const uninitializedIcons = document.querySelectorAll('[data-feather]:not([data-feather-initialized])');
@@ -2831,16 +2831,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }, 200);
-        
+
         // Additional aggressive initialization after window load
         setTimeout(() => {
             aggressiveFeatherInitialization();
         }, 1000);
     });
-    
+
     // Initialize biaya tambahan
     initializeBiayaTambahan();
-    
+
     // Load existing biaya tambahan data after a short delay
     setTimeout(() => {
         loadExistingBiayaTambahan();
@@ -2850,11 +2850,11 @@ document.addEventListener('DOMContentLoaded', function() {
 // Number formatting functions
 function formatNumber(value) {
     if (!value) return '';
-    
+
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
-    
+
     // Format with thousands separator (US format: 400,000)
     const formatted = num.toLocaleString('en-US', {
         minimumFractionDigits: 0,
@@ -2865,30 +2865,30 @@ function formatNumber(value) {
 
 function unformatNumber(value) {
     if (!value) return '';
-    
+
     // Convert to string
     let result = value.toString().trim();
-    
+
     // Handle US format: 400,000 -> 400000
     // Remove ALL commas (thousands separator)
     result = result.replace(/,/g, ''); // Remove all commas
-    
+
     // Ensure it's a valid number
     if (result === '' || isNaN(result)) {
         return '0';
     }
-    
+
     return result;
 }
 
 // Input formatting functions for real-time formatting
 function formatNumberInput(input) {
     var value = input.value;
-    
+
     if (value) {
         // Remove all non-numeric characters except decimal point and comma
         value = value.replace(/[^0-9.,]/g, '');
-        
+
         if (value) {
             var formatted = formatNumber(value);
             input.value = formatted;
@@ -2899,7 +2899,7 @@ function formatNumberInput(input) {
 
 function unformatNumberInput(input) {
     var value = input.value;
-    
+
     if (value) {
         var unformatted = unformatNumber(value);
         input.value = unformatted;
@@ -2913,17 +2913,17 @@ function addBiayaTambahan() {
     const template = document.getElementById('biayaTambahanTemplate');
     const tbody = document.getElementById('biayaTambahanTableBody');
     const clone = template.content.cloneNode(true);
-    
+
     // Replace {index} placeholder
     const inputs = clone.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.name = input.name.replace('{index}', biayaTambahanIndex);
     });
-    
+
     tbody.appendChild(clone);
     biayaTambahanIndex++;
     updateBiayaTambahanNumbers();
-    
+
     // Add event listener to nominal input
     const lastRow = tbody.lastElementChild;
     const nominalInput = lastRow.querySelector('.nominal-biaya');
@@ -2932,7 +2932,7 @@ function addBiayaTambahan() {
             calculateTotal();
         });
     }
-    
+
     calculateTotal();
 }
 
@@ -2953,7 +2953,7 @@ function updateBiayaNama(select) {
     const row = select.closest('tr');
     const option = select.options[select.selectedIndex];
     const namaBiayaInput = row.querySelector('.nama-biaya');
-    
+
     if (option.value && option.dataset.nama) {
         namaBiayaInput.value = option.dataset.nama;
     } else {
@@ -2980,30 +2980,30 @@ function handleJenisBarangChange() {
     if (!jenisBarangSelect) {
         return;
     }
-    
+
     const selectedOption = jenisBarangSelect.options[jenisBarangSelect.selectedIndex];
     const isOthers = selectedOption && selectedOption.text.toLowerCase().includes('others');
-    
+
     const itemRows = document.querySelectorAll('.item-row');
-    
+
     itemRows.forEach((row, index) => {
         const sparepartSelect = row.querySelector('.sparepart-select');
         const manualInputFields = row.querySelector('.manual-input-fields');
         const merekSelect = row.querySelector('.merek-select');
         const manualMerekInput = row.querySelector('.manual-merek-input');
-        
+
         if (isOthers) {
             // Show manual input fields for OTHERS
             if (sparepartSelect) sparepartSelect.style.display = 'none';
             if (manualInputFields) manualInputFields.style.display = 'block';
-            
+
             if (merekSelect) merekSelect.style.display = 'none';
             if (manualMerekInput) manualMerekInput.style.display = 'block';
         } else {
             // Show dropdown fields for non-OTHERS
             if (sparepartSelect) sparepartSelect.style.display = 'block';
             if (manualInputFields) manualInputFields.style.display = 'none';
-            
+
             if (merekSelect) merekSelect.style.display = 'block';
             if (manualMerekInput) manualMerekInput.style.display = 'none';
         }
@@ -3012,7 +3012,7 @@ function handleJenisBarangChange() {
 
 function loadExistingBiayaTambahan() {
     console.log('loadExistingBiayaTambahan called');
-    
+
     // Clear existing empty rows first
     const tbody = document.getElementById('biayaTambahanTableBody');
     if (tbody) {
@@ -3020,7 +3020,7 @@ function loadExistingBiayaTambahan() {
         tbody.innerHTML = '';
         biayaTambahanIndex = 0; // Reset index
     }
-    
+
     // Load existing biaya tambahan data from PHP
     @if($purchaseOrder->biayaTambahan->count() > 0)
         console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} biaya tambahan');
@@ -3036,7 +3036,7 @@ function loadExistingBiayaTambahan() {
     @else
         console.log('No biaya tambahan found');
     @endif
-    
+
     // Debug: Check if data was loaded correctly
     setTimeout(() => {
         const tbody = document.getElementById('biayaTambahanTableBody');
@@ -3064,29 +3064,29 @@ function addBiayaTambahanWithData(data) {
     console.log('Template found:', !!template);
     console.log('Tbody found:', !!tbody);
     const clone = template.content.cloneNode(true);
-    
+
     // Replace {index} placeholder
     const inputs = clone.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.name = input.name.replace('{index}', biayaTambahanIndex);
     });
-    
+
     tbody.appendChild(clone);
-    
+
     // Set values
     const lastRow = tbody.lastElementChild;
     const select = lastRow.querySelector('.biaya-tambahan-select');
     const nominalInput = lastRow.querySelector('.nominal-biaya');
     const namaBiayaInput = lastRow.querySelector('.nama-biaya');
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
-    
+
     console.log('Elements found:', {
         select: !!select,
         nominalInput: !!nominalInput,
         namaBiayaInput: !!namaBiayaInput,
         keteranganInput: !!keteranganInput
     });
-    
+
     if (select) {
         select.value = data.master_biaya_tambahan_id;
         console.log('Select value set to:', data.master_biaya_tambahan_id);
@@ -3103,17 +3103,17 @@ function addBiayaTambahanWithData(data) {
         keteranganInput.value = data.keterangan;
         console.log('Keterangan value set to:', data.keterangan);
     }
-    
+
     biayaTambahanIndex++;
     updateBiayaTambahanNumbers();
-    
+
     // Add event listener to nominal input
     if (nominalInput) {
         nominalInput.addEventListener('input', function() {
             calculateTotal();
         });
     }
-    
+
     calculateTotal();
 }
 
@@ -3138,7 +3138,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     // Show session alerts with SweetAlert2
     @if (session('success'))
         Swal.fire({
@@ -3149,7 +3149,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -3165,16 +3165,16 @@ document.addEventListener('DOMContentLoaded', function() {
     if (form) {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             // Get which button was clicked
             const actionType = e.submitter ? e.submitter.value : 'update';
             console.log('PO Edit action type:', actionType);
-            
+
             // Client-side validation
             const jenisBarangSelect = document.getElementById('jenis_barang_id');
-            const isOthers = jenisBarangSelect && jenisBarangSelect.options[jenisBarangSelect.selectedIndex] && 
+            const isOthers = jenisBarangSelect && jenisBarangSelect.options[jenisBarangSelect.selectedIndex] &&
                             jenisBarangSelect.options[jenisBarangSelect.selectedIndex].text === 'OTHERS';
-            
+
             // Check if there's at least 1 item
             const itemRows = document.querySelectorAll('.item-row');
             if (itemRows.length === 0) {
@@ -3187,12 +3187,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 return;
             }
-            
+
             let validationErrors = [];
-            
+
             // Check if non-inventory mode is active
             const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
-            
+
             itemRows.forEach((row, index) => {
                 const sparepartSelect = row.querySelector('.sparepart-select');
                 const merekSelect = row.querySelector('.merek-select');
@@ -3201,7 +3201,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const namaPartInput = row.querySelector('input[name*="[nama_part]"]');
                 const manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
                 const manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
-                
+
                 if (isOthers) {
                     // For OTHERS, check manual inputs
                     if (!nomorPartInput || !nomorPartInput.value.trim()) {
@@ -3234,7 +3234,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
-            
+
             // If there are validation errors, show them and stop
             if (validationErrors.length > 0) {
                 Swal.fire({
@@ -3253,14 +3253,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 return;
             }
-            
+
             var title = actionType === 'submit' ? 'Konfirmasi Submit PO' : 'Konfirmasi Simpan Perubahan';
-            var text = actionType === 'submit' ? 
-                      'Apakah Anda yakin ingin submit Purchase Order ini? PO akan langsung dikirim untuk approval.' : 
+            var text = actionType === 'submit' ?
+                      'Apakah Anda yakin ingin submit Purchase Order ini? PO akan langsung dikirim untuk approval.' :
                       'Apakah Anda yakin ingin menyimpan perubahan Purchase Order ini?';
             var confirmText = actionType === 'submit' ? 'Ya, Submit PO!' : 'Ya, Simpan!';
             var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
-            
+
             // Show confirmation dialog
             Swal.fire({
                 title: title,
@@ -3285,7 +3285,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
                             }
                         });
-                        
+
                         // Ensure all biaya tambahan inputs are valid numbers
                         const biayaInputs = form.querySelectorAll('.nominal-biaya');
                         biayaInputs.forEach((input, index) => {
@@ -3294,19 +3294,19 @@ document.addEventListener('DOMContentLoaded', function() {
                                 input.value = '0';
                             }
                         });
-                        
+
                         // Add action_type to form before submit
                         const actionTypeInput = document.createElement('input');
                         actionTypeInput.type = 'hidden';
                         actionTypeInput.name = 'action_type';
                         actionTypeInput.value = actionType;
                         this.appendChild(actionTypeInput);
-                        
+
                         console.log('PO Edit submitting with action:', actionType);
-                        
+
                         // Submit the form
                         this.submit();
-                        
+
                     } catch (error) {
                         console.error('Error during form submit:', error);
                         Swal.fire({
@@ -3321,17 +3321,17 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-    
+
     // Toggle global non-inventory setting for all items
     function toggleGlobalNonInventory() {
         var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
         var rows = document.querySelectorAll('.item-row');
         var table = document.getElementById('itemsTable');
-        
+
         // Keep Sparepart column header visible
         var sparepartHeader = table.querySelector('thead tr th:nth-child(2)'); // Sparepart column
         sparepartHeader.style.display = 'table-cell';
-        
+
         rows.forEach(function(row) {
             var sparepartSelect = row.querySelector('.sparepart-select');
             var merekSelect = row.querySelector('.merek-select');
@@ -3339,11 +3339,11 @@ document.addEventListener('DOMContentLoaded', function() {
             var manualMerekInput = row.querySelector('.manual-merek-input');
             var nonInventoryInputFields = row.querySelector('.non-inventory-input-fields');
             var nonInventoryMerekInput = row.querySelector('.non-inventory-merek-input');
-            
+
             // Keep Sparepart column cell visible
             var sparepartCell = row.querySelector('td:nth-child(2)'); // Sparepart column cell
             sparepartCell.style.display = 'table-cell';
-            
+
             if (isGlobalNonInventory) {
                 // Non-inventory mode - enable manual input for sparepart, keep dropdown for merek
                 // Hide sparepart dropdown, show non-inventory manual inputs
@@ -3354,18 +3354,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 sparepartSelect.disabled = true;
                 sparepartSelect.required = false;
                 $(sparepartSelect).val('').trigger('change');
-                
+
                 // Keep original merek dropdown visible and enabled
                 merekSelect.style.display = 'block';
                 merekSelect.disabled = false;
                 merekSelect.required = true;
-                
+
                 // Hide manual inputs for OTHERS, show non-inventory inputs
                 if (manualInputFields) manualInputFields.style.display = 'none';
                 if (manualMerekInput) manualMerekInput.style.display = 'none';
                 if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'block';
                 if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
-                
+
                 // Enable non-inventory inputs
                 if (nonInventoryInputFields) {
                     nonInventoryInputFields.querySelectorAll('input').forEach(input => {
@@ -3377,13 +3377,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     nonInventoryMerekInput.disabled = true;
                     nonInventoryMerekInput.required = false;
                 }
-                
+
                 // Preserve existing data - copy from readonly to manual fields
                 var nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
                 var namaPartInput = row.querySelector('input[name*="[nama_part]"]');
                 var manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
                 var manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
-                
+
                 if (!manualNomorPartInput.value && nomorPartInput.value) {
                     manualNomorPartInput.value = nomorPartInput.value;
                 }
@@ -3395,18 +3395,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 sparepartSelect.style.display = 'block';
                 sparepartSelect.disabled = false;
                 sparepartSelect.required = true;
-                
+
                 // Show original merek dropdown, hide non-inventory merek dropdown
                 merekSelect.style.display = 'block';
                 merekSelect.disabled = false;
                 merekSelect.required = true;
-                
+
                 // Show manual inputs for OTHERS, hide non-inventory inputs
                 if (manualInputFields) manualInputFields.style.display = 'none';
                 if (manualMerekInput) manualMerekInput.style.display = 'none';
                 if (nonInventoryInputFields) nonInventoryInputFields.style.display = 'none';
                 if (nonInventoryMerekInput) nonInventoryMerekInput.style.display = 'none';
-                
+
                 // Hide non-inventory merek dropdown and clear its value
                 var nonInventoryMerekSelect = row.querySelector('.non-inventory-merek-select');
                 if (nonInventoryMerekSelect) {
@@ -3423,7 +3423,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     nonInventoryMerekSelect.value = '';
                 }
-                
+
                 // Disable non-inventory inputs
                 if (nonInventoryInputFields) {
                     nonInventoryInputFields.querySelectorAll('input').forEach(input => {
@@ -3453,20 +3453,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     nonInventoryMerekInput.value = '';
                 }
-                
+
                 // Preserve existing data - copy from manual to readonly fields
                 var nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
                 var namaPartInput = row.querySelector('input[name*="[nama_part]"]');
                 var manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
                 var manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
-                
+
                 if (!nomorPartInput.value && manualNomorPartInput.value) {
                     nomorPartInput.value = manualNomorPartInput.value;
                 }
                 if (!namaPartInput.value && manualNamaPartInput.value) {
                     namaPartInput.value = manualNamaPartInput.value;
                 }
-                
+
                 // Re-initialize Select2 for sparepart if not already initialized
                 if (!$(sparepartSelect).hasClass('select2-hidden-accessible')) {
                     $(sparepartSelect).select2({
@@ -3486,7 +3486,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             },
                             processResults: function(data, params) {
                                 params.page = params.page || 1;
-                                
+
                                 var results = [];
                                 data.forEach(function(item, index) {
                                     results.push({
@@ -3498,7 +3498,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         current_stock: item.current_stock || 0
                                     });
                                 });
-                                
+
                                 return {
                                     results: results,
                                     pagination: {
@@ -3521,14 +3521,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     // Add event listener for global non-inventory checkbox
     var globalNonInventoryCheckbox = document.getElementById('global-non-inventory');
     if (globalNonInventoryCheckbox) {
         globalNonInventoryCheckbox.addEventListener('change', function() {
             toggleGlobalNonInventory();
         });
-        
+
         // Auto-trigger toggle if checkbox is checked on page load
         if (globalNonInventoryCheckbox.checked) {
             setTimeout(function() {
@@ -3538,4 +3538,32 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-@endpush 
+
+<!-- TinyMCE Script -->
+<script src="https://cdn.tiny.cloud/1/zoo0mb0tzvr9siud3p0gbx7ze5qwj7r71s4g4n2apbeirxgz/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+// Initialize TinyMCE for keterangan field
+document.addEventListener('DOMContentLoaded', function() {
+    tinymce.init({
+        selector: '#keterangan',
+        height: 200,
+        menubar: false,
+        plugins: [
+            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+            'insertdatetime', 'media', 'table', 'help', 'wordcount'
+        ],
+        toolbar: 'undo redo | blocks | ' +
+            'bold italic backcolor | alignleft aligncenter ' +
+            'alignright alignjustify | bullist numlist outdent indent | ' +
+            'removeformat | help',
+        // content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif; font-size: 8px; }',
+        setup: function (editor) {
+            editor.on('change', function () {
+                editor.save();
+            });
+        }
+    });
+});
+</script>
+@endpush
