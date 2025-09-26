@@ -21,10 +21,6 @@
 
 /*!40000 DROP DATABASE IF EXISTS `db_wms`*/;
 
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `db_wms` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `db_wms`;
-
 --
 -- Table structure for table `activity_log`
 --
