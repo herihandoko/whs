@@ -344,13 +344,13 @@
         <!-- Order Details -->
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 5px;">
             <tr>
-                <td width="20%" style="padding: 5px 0; font-size: 9px;"><strong>DATE:</strong></td>
+                <td width="20%" style="padding: 5px 0; font-size: 9px;"><strong>DATE</strong></td>
                 <td width="2%" style="padding: 5px 0; font-size: 9px;">:</td>
                 <td width="28%" style="padding: 5px 0; font-size: 9px;">{{ formatDate($purchaseOrder->tanggal_po) }}</td>
                 <td width="50%" style="padding: 5px 0; font-size: 9px; text-align: right;" colspan="3"><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></td>
             </tr>
             <tr>
-                <td style="padding: 5px 0; font-size: 9px;"><strong>TO:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>TO</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
                 <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->supplier_name }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -366,7 +366,7 @@
                 </td>
             </tr>
             <tr>
-                <td style="padding: 5px 0; font-size: 9px;"><strong>ATTN:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>ATTN</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
                 <td style="padding: 5px 0; font-size: 9px;">{{ $purchaseOrder->attendance ?? '-' }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -374,7 +374,7 @@
                 <td style="padding: 5px 0; font-size: 9px;"></td>
             </tr>
             <tr>
-                <td style="padding: 5px 0; font-size: 9px;"><strong>PAGES:</strong></td>
+                <td style="padding: 5px 0; font-size: 9px;"><strong>PAGES</strong></td>
                 <td style="padding: 5px 0; font-size: 9px;">:</td>
                 <td style="padding: 5px 0; font-size: 9px;">{{ $estimatedPages }}</td>
                 <td style="padding: 5px 0; font-size: 9px;"></td>
@@ -389,7 +389,7 @@
                 <tr style="background-color: #90EE90;">
                     <th width="5%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">NO</th>
                     <th width="8%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">QTY</th>
-                    <th width="8%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">SAT</th>
+                    <th width="8%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">UOM</th>
                     <th width="44%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">PRODUCT / SPECIFICATION</th>
                     <th width="18%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">UNIT PRICE</th>
                     <th width="17%" style="padding: 5px; text-align: center; font-size: 9px; font-weight: bold; border: 1px solid #000000;">TOTAL</th>

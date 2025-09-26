@@ -11,14 +11,15 @@ use Spatie\Permission\Traits\HasRoles;
 use Carbon\Carbon;
 use App\Models\MasterDataLokasi;
 use App\Models\OrderListRevisionHistory;
+use App\Traits\HasSync;
 use Illuminate\Support\Facades\DB;
 
 class OrderList extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'order_list';
-    
+
     protected $fillable = [
         'nomor_ol',
         'unit_code',
@@ -39,7 +40,12 @@ class OrderList extends Model
         'lokasi_id',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -228,7 +234,7 @@ class OrderList extends Model
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -237,13 +243,13 @@ class OrderList extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last OL for current year and location
         $lastOL = self::whereYear('created_at', date('Y'))
                       ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
-        
+
         $sequence = 1;
         if ($lastOL) {
             // Extract sequence number from existing OL number
@@ -252,7 +258,7 @@ class OrderList extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/OL-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
@@ -283,7 +289,7 @@ class OrderList extends Model
     {
         $hasPO = $this->purchaseOrders()->exists() || $this->poItems()->exists();
         $hasDO = $this->deliveryOrders()->exists();
-        
+
         return [
             'has_po' => $hasPO,
             'has_do' => $hasDO,
@@ -297,15 +303,15 @@ class OrderList extends Model
     public function getRelatedPONumbers()
     {
         $poNumbers = [];
-        
+
         // Get PO numbers from purchaseOrders relationship
         $purchaseOrders = $this->purchaseOrders()->pluck('nomor_po')->toArray();
         $poNumbers = array_merge($poNumbers, $purchaseOrders);
-        
+
         // Get PO numbers from poItems relationship
         $poItems = $this->poItems()->pluck('nomor_po')->unique()->toArray();
         $poNumbers = array_merge($poNumbers, $poItems);
-        
+
         return array_unique(array_filter($poNumbers));
     }
 
@@ -476,14 +482,14 @@ class OrderList extends Model
                 'title' => 'Order List sudah expired berdasarkan masa aktif'
             ];
         }
-        
+
         // Check if this OL has been processed via DO workflow
         $hasDO = $this->deliveryOrders()->exists();
         $hasGR = false;
         if ($hasDO) {
             $do = $this->deliveryOrders()->first();
             $hasGR = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->exists();
-            
+
             // Debug logging
             \Illuminate\Support\Facades\Log::info('OrderList getProcessingStatus - DO workflow check', [
                 'ol_id' => $this->id,
@@ -495,30 +501,30 @@ class OrderList extends Model
                 'gr_count' => $do ? \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->count() : 0
             ]);
         }
-        
+
         // For DO workflow, use status-based logic
         if ($hasDO) {
             if ($hasGR) {
                 // Check if GR is completed (same location as OL receiving location)
                 $do = $this->deliveryOrders()->first();
                 $gr = \App\Models\GoodsReceipt::where('delivery_order_id', $do->id)->first();
-                
+
                 if ($gr && $gr->receiving_lokasi_id == $this->lokasi_id) {
                     // Check if all quantities are received
                     $allItemsReceived = true;
                     $totalRequested = 0;
                     $totalReceived = 0;
-                    
+
                     foreach ($this->details as $detail) {
                         $totalRequested += $detail->jumlah_permintaan;
                         $receivedQty = $gr->details->where('sparepart_id', $detail->sparepart_id)->sum('qty_received');
                         $totalReceived += $receivedQty;
-                        
+
                         if ($receivedQty < $detail->jumlah_permintaan) {
                             $allItemsReceived = false;
                         }
                     }
-                    
+
                     if ($allItemsReceived && $totalReceived >= $totalRequested) {
                         // All items fully received - Order List is completed
                         return [
@@ -556,7 +562,7 @@ class OrderList extends Model
             $partiallyProcessed = 0;
             $hasProcessedPO = false;
             $hasDraftPO = false;
-            
+
             // Check PO status for this OL
             $relatedPOs = $this->purchaseOrders;
             $hasSubmittedPO = false;
@@ -569,21 +575,21 @@ class OrderList extends Model
                     $hasSubmittedPO = true;
                 }
             }
-            
+
             // Count processed quantities
             foreach($this->details as $detail) {
                 $qtyPo = $detail->qty_po ?? 0;
                 $qtyRequested = $detail->jumlah_permintaan;
-                
+
                 if($qtyPo >= $qtyRequested) {
                     $fullyProcessed++;
                 } elseif($qtyPo > 0) {
                     $partiallyProcessed++;
                 }
             }
-            
+
             $notProcessed = $totalItems - $fullyProcessed - $partiallyProcessed;
-            
+
             // If there are POs but all are still Draft or Submitted, show as "Not Processed"
             if (($hasDraftPO || $hasSubmittedPO) && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
                 $statusText = $hasSubmittedPO ? 'Submitted' : 'Draft';
@@ -593,7 +599,7 @@ class OrderList extends Model
                     'title' => "PO masih dalam status {$statusText}, belum diproses"
                 ];
             }
-            
+
             // If there are Submitted POs but no Processed POs, show as "Not Processed"
             if ($hasSubmittedPO && !$hasProcessedPO && ($fullyProcessed > 0 || $partiallyProcessed > 0)) {
                 return [
@@ -602,7 +608,7 @@ class OrderList extends Model
                     'title' => 'PO masih dalam status Submitted, belum diproses'
                 ];
             }
-            
+
             // If there are Processed POs, use quantity-based logic
             if ($hasProcessedPO) {
                 if($fullyProcessed == $totalItems) {
@@ -619,7 +625,7 @@ class OrderList extends Model
                     ];
                 }
             }
-            
+
             // Default: Not Processed
             return [
                 'status' => 'Not Processed',
@@ -657,7 +663,7 @@ class OrderList extends Model
     {
         $hasInventory = $this->details()->where('is_non_inventory', false)->exists();
         $hasNonInventory = $this->details()->where('is_non_inventory', true)->exists();
-        
+
         if ($hasInventory && $hasNonInventory) {
             return [
                 'type' => 'Mixed',
@@ -717,12 +723,12 @@ class OrderList extends Model
     public function createRevision($revisionReason = null, $updatedDetails = [])
     {
         DB::beginTransaction();
-        
+
         try {
             // Increment revision number
             $this->revision_number = $this->revision_number + 1;
             $this->save();
-            
+
             // Save revision history for each detail
             if (!empty($updatedDetails)) {
                 // Save revision history for each detail that was changed
@@ -742,7 +748,7 @@ class OrderList extends Model
                             'revised_by' => auth()->id(),
                             'revised_at' => now(),
                         ]);
-                        
+
                         // Update the detail
                         $detail->update([
                             'jumlah_permintaan' => $changes['jumlah_permintaan'] ?? $detail->jumlah_permintaan,
@@ -768,17 +774,17 @@ class OrderList extends Model
                     ]);
                 }
             }
-            
+
             // Update revision info
             $this->update([
                 'revision_reason' => $revisionReason,
                 'revised_by' => auth()->id(),
                 'revised_at' => now(),
             ]);
-            
+
             DB::commit();
             return true;
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             throw $e;
@@ -803,4 +809,4 @@ class OrderList extends Model
                            ->get();
         }
     }
-} 
+}

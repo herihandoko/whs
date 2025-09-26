@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class PermohonanBarangDetail extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'permohonan_barang_detail';
-    
+
     protected $fillable = [
         'permohonan_id',
         'no_item',
@@ -27,7 +28,12 @@ class PermohonanBarangDetail extends Model
         'keterangan',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -96,7 +102,7 @@ class PermohonanBarangDetail extends Model
                 if ($sparepart) {
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
-                    
+
                     // Set default brand name
                     $detail->nama_merek = '-';
                 }
@@ -109,7 +115,7 @@ class PermohonanBarangDetail extends Model
                 if ($sparepart) {
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
-                    
+
                     // Set default brand name
                     $detail->nama_merek = '-';
                 }

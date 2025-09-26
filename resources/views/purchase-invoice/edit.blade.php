@@ -12,7 +12,7 @@
         padding: 1rem;
         margin-bottom: 1rem;
     }
-    
+
     .form-section-header {
         display: flex;
         align-items: center;
@@ -20,14 +20,14 @@
         padding-bottom: 0.5rem;
         border-bottom: 1px solid #e9ecef;
     }
-    
+
     .form-section-header h5 {
         margin: 0;
         color: #495057;
         font-weight: 600;
         font-size: 1rem;
     }
-    
+
     .form-section-header .icon {
         background: #6c757d;
         color: white;
@@ -40,11 +40,11 @@
         margin-right: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     .form-group-enhanced {
         margin-bottom: 0.75rem;
     }
-    
+
     .form-label-enhanced {
         font-weight: 500;
         color: #495057;
@@ -53,24 +53,24 @@
         align-items: center;
         font-size: 0.875rem;
     }
-    
+
     .form-label-enhanced .required {
         color: #dc3545;
         margin-left: 0.25rem;
     }
-    
+
     .form-control-enhanced {
         border: 1px solid #ced4da;
         border-radius: 0.25rem;
         transition: border-color 0.15s ease-in-out;
         font-size: 0.875rem;
     }
-    
+
     .form-control-enhanced:focus {
         border-color: #80bdff;
         box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
     }
-    
+
     .info-badge {
         background: #e9ecef;
         color: #6c757d;
@@ -79,13 +79,13 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
-    
+
     #invoiceDetailsTable {
         font-size: 0.75rem;
         background: white;
         border: 1px solid #dee2e6;
     }
-    
+
     #invoiceDetailsTable th {
         background: #f8f9fa;
         border-bottom: 1px solid #dee2e6;
@@ -94,64 +94,64 @@
         padding: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     #invoiceDetailsTable td {
         vertical-align: middle;
         padding: 0.5rem;
         font-size: 0.75rem;
     }
-    
+
     .financial-summary-section {
         background: white;
         border: 1px solid #dee2e6;
         border-radius: 0.25rem;
         padding: 1rem;
     }
-    
+
     .financial-summary-table td {
         padding: 0.25rem 0;
         border-bottom: 1px solid #f8f9fa;
         font-size: 0.875rem;
     }
-    
+
     .financial-summary-table tr:last-child td {
         border-bottom: none;
         font-size: 1rem;
     }
-    
+
     .btn-enhanced {
         border-radius: 0.25rem;
         font-weight: 500;
         padding: 0.375rem 0.75rem;
         font-size: 0.875rem;
     }
-    
+
     .table-responsive {
         margin-bottom: 0;
         border-radius: 0.25rem;
         overflow: hidden;
     }
-    
+
     /* Compact form styling */
     .card-body {
         padding: 1rem;
     }
-    
+
     .row {
         margin-left: -0.5rem;
         margin-right: -0.5rem;
     }
-    
+
     .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
         padding-left: 0.5rem;
         padding-right: 0.5rem;
     }
-    
+
     /* Smaller textarea */
     textarea.form-control {
         font-size: 0.875rem;
     }
-    
+
     /* Compact table */
     .table-sm td, .table-sm th {
         padding: 0.25rem 0.5rem;
@@ -180,7 +180,7 @@
                 <form method="POST" action="{{ route('purchase-invoice.update', $purchaseInvoice->id) }}" id="purchaseInvoiceForm">
                     @csrf
                     @method('PUT')
-                    
+
                     <!-- Basic Information Section -->
                     <div class="form-section">
                         <div class="form-section-header">
@@ -189,7 +189,7 @@
                             </div>
                             <h5>Informasi Dasar Invoice</h5>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -210,7 +210,31 @@
                                 </div>
                             </div>
                         </div>
-                        
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="revisi_no" class="form-label-enhanced">
+                                        <i data-feather="refresh-cw" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        No Revisi
+                                    </label>
+                                    <input type="text" class="form-control form-control-enhanced" value="{{ $purchaseInvoice->revision_display }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-enhanced">
+                                    <label for="revision_reason" class="form-label-enhanced">
+                                        <i data-feather="message-square" class="me-1" style="width: 14px; height: 14px;"></i>
+                                        Alasan Revisi
+                                    </label>
+                                    <input type="text" name="revision_reason" id="revision_reason" class="form-control form-control-enhanced @error('revision_reason') is-invalid @enderror" value="{{ old('revision_reason', 'PI updated via edit form') }}" placeholder="Masukkan alasan revisi">
+                                    @error('revision_reason')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -234,7 +258,7 @@
                             </div>
 
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -262,7 +286,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group-enhanced">
@@ -277,7 +301,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -304,7 +328,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
@@ -331,7 +355,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
 
                     </div>
 
@@ -355,7 +379,7 @@
                                 </div>
                             </div>
                             @endif
-                            
+
                             @if($purchaseInvoice->deliveryOrder)
                             <div class="col-md-4">
                                 <div class="form-group-enhanced">
@@ -367,7 +391,7 @@
                                 </div>
                             </div>
                             @endif
-                            
+
                             @if($purchaseInvoice->goodsReceipt)
                             <div class="col-md-4">
                                 <div class="form-group-enhanced">
@@ -398,27 +422,42 @@
                                         <th width="15%">Nomor Part</th>
                                         <th width="20%">Nama Part</th>
                                         <th width="10%">Merek</th>
+                                        <th width="10%">Qty Ordered</th>
                                         <th width="10%">Qty Invoiced</th>
-                                        <th width="10%">Qty Received</th>
                                         <th width="15%">Unit Price</th>
                                         <th width="15%">Total Price</th>
+                                        <th width="5%">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="invoiceDetailsBody">
                                     @forelse($purchaseInvoice->details as $index => $detail)
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $detail->nomor_part ?? '-' }}</td>
                                         <td>{{ $detail->nama_part ?? '-' }}</td>
                                         <td>{{ $detail->nama_merek ?? '-' }}</td>
-                                        <td>{{ $detail->qty_invoiced }}</td>
-                                        <td>{{ $detail->qty_received }}</td>
+                                        <td>{{ $detail->purchaseOrderDetail->qty_ordered ?? '-' }}</td>
+                                        <td>
+                                            <input type="number" name="invoice_items[{{ $index }}][qty_invoiced]"
+                                                   class="form-control form-control-sm"
+                                                   value="{{ $detail->qty_invoiced }}"
+                                                   min="0"
+                                                   step="0.01"
+                                                   onchange="updateTotals()">
+                                            <input type="hidden" name="invoice_items[{{ $index }}][purchase_order_detail_id]"
+                                                   value="{{ $detail->purchase_order_detail_id }}">
+                                        </td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
                                         <td class="text-end">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="removeInvoiceItem(this)" title="Remove item from invoice">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
                                     </tr>
                                     @empty
                                     <tr>
-                                        <td colspan="8" class="text-center">No details found</td>
+                                        <td colspan="9" class="text-center">No details found</td>
                                     </tr>
                                     @endforelse
                                 </tbody>
@@ -440,15 +479,23 @@
                                     <table class="table table-borderless financial-summary-table">
                                         <tr>
                                             <td><strong>Subtotal:</strong></td>
-                                            <td class="text-end">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="subtotal_display">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Discount :</strong></td>
+                                            <td><strong>Discount:</strong></td>
                                             <td class="text-end" id="discount_amount_display">Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>Tax :</strong></td>
-                                            <td class="text-end" id="tax_amount_display">Rp {{ number_format($purchaseInvoice->tax_amount, 0, ',', '.') }}</td>
+                                            <td><strong>PPN:</strong></td>
+                                            <td class="text-end" id="ppn_amount_display">Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>PPH23:</strong></td>
+                                            <td class="text-end" id="pph23_amount_display">Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Biaya Tambahan:</strong></td>
+                                            <td class="text-end" id="biaya_tambahan_display">Rp {{ number_format($purchaseInvoice->biaya_tambahan_total, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
@@ -474,9 +521,6 @@
                             <i data-feather="arrow-left"></i> Kembali
                         </a>
                         <div>
-                            <button type="submit" class="btn btn-secondary btn-enhanced me-2" name="action_type" value="update">
-                                <i data-feather="save"></i> Simpan PI
-                            </button>
                             <button type="submit" class="btn btn-primary btn-enhanced" name="action_type" value="submit">
                                 <i data-feather="send"></i> Submit PI
                             </button>
@@ -530,16 +574,44 @@ $(document).ready(function() {
         placeholder: 'Pilih',
         allowClear: true
     });
-    
+
+    // Handle button clicks to store action_type
+    let currentActionType = 'submit';
+
+    $('#purchaseInvoiceForm button[type="submit"]').on('click', function(e) {
+        e.preventDefault(); // Prevent default form submission
+
+        currentActionType = $(this).val();
+        console.log('PI Edit Button clicked - Action type:', currentActionType);
+
+        // Show SweetAlert confirmation
+        Swal.fire({
+            title: 'Konfirmasi Submit PI',
+            text: 'Apakah Anda yakin ingin submit Purchase Invoice ini?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Submit PI!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // User confirmed, proceed with form submission
+                $('#purchaseInvoiceForm').trigger('submit');
+            }
+        });
+    });
+
     // Form submit handler with SweetAlert error handling
     $('#purchaseInvoiceForm').on('submit', function(e) {
         e.preventDefault();
-        
+
         // Show loading state
         const submitBtn = $(this).find('button[type="submit"]');
         const originalText = submitBtn.html();
-        submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Updating...').prop('disabled', true);
-        
+        submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Submitting...').prop('disabled', true);
+
         // Submit form via AJAX
         $.ajax({
             url: $(this).attr('action'),
@@ -569,7 +641,7 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 let errorMessage = 'Terjadi kesalahan saat memperbarui.';
-                
+
                 if (xhr.responseJSON) {
                     if (xhr.responseJSON.message) {
                         errorMessage = xhr.responseJSON.message;
@@ -588,7 +660,7 @@ $(document).ready(function() {
                         errorMessage = xhr.responseText || errorMessage;
                     }
                 }
-                
+
                 Swal.fire({
                     icon: 'error',
                     title: 'Error!',
@@ -609,28 +681,87 @@ $('#discount_percentage, #ppn_percentage, #pph23_percentage, #biaya_tambahan_tot
     let value = parseFloat($(this).val());
     if (value < 0) $(this).val(0);
     if ($(this).attr('id') !== 'biaya_tambahan_total' && value > 100) $(this).val(100);
-    
+
     // Auto calculate totals
     calculateTotals();
 });
 
+// Update totals when qty_invoiced changes
+function updateTotals() {
+    calculateTotals();
+}
+
+// Remove invoice item function
+function removeInvoiceItem(button) {
+    if (confirm('Are you sure you want to remove this item from the invoice?')) {
+        const row = $(button).closest('tr');
+        row.remove();
+
+        // Renumber the remaining rows and clean up form data
+        $('#invoiceDetailsBody tr').each(function(index) {
+            $(this).find('td:first').text(index + 1);
+
+            // Update all input names to be sequential (0, 1, 2, ...)
+            $(this).find('input[name*="invoice_items"]').each(function() {
+                const name = $(this).attr('name');
+                if (name) {
+                    // Replace any number in brackets with the current index
+                    const newName = name.replace(/\[\d+\]/, `[${index}]`);
+                    $(this).attr('name', newName);
+                }
+            });
+        });
+
+        // Clean up any orphaned form inputs that might still exist
+        $('input[name*="invoice_items"]').each(function() {
+            const name = $(this).attr('name');
+            if (name && name.includes('invoice_items[')) {
+                const match = name.match(/invoice_items\[(\d+)\]/);
+                if (match) {
+                    const index = parseInt(match[1]);
+                    // If this input is not in a visible row, remove it
+                    if (!$(`tr:has(input[name="${name}"])`).length) {
+                        $(this).remove();
+                    }
+                }
+            }
+        });
+
+        // Update totals after removal
+        updateTotals();
+
+        // Check if no items left
+        if ($('#invoiceDetailsBody tr').length === 0) {
+            $('#invoiceDetailsBody').html('<tr><td colspan="9" class="text-center">No items available for invoicing</td></tr>');
+        }
+    }
+}
+
 // Calculate totals function
 function calculateTotals() {
-    const subtotal = {{ $purchaseInvoice->subtotal ?? 0 }};
+    // Calculate new subtotal based on qty_invoiced changes
+    let newSubtotal = 0;
+    $('#invoiceDetailsBody tr').each(function() {
+        const qtyInvoiced = parseFloat($(this).find('input[name*="qty_invoiced"]').val()) || 0;
+        const unitPriceText = $(this).find('td:eq(6)').text().replace(/[^\d]/g, '');
+        const unitPrice = parseFloat(unitPriceText) || 0;
+        newSubtotal += qtyInvoiced * unitPrice;
+    });
+
     const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
     const ppnPercentage = parseFloat($('#ppn_percentage').val()) || 0;
     const pph23Percentage = parseFloat($('#pph23_percentage').val()) || 0;
     const biayaTambahan = parseFloat($('#biaya_tambahan_total').val()) || 0;
-    
-    const discountAmount = (subtotal * discountPercentage) / 100;
-    const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
+
+    const discountAmount = (newSubtotal * discountPercentage) / 100;
+    const subtotalAfterDiscount = Math.max(0, newSubtotal - discountAmount);
     const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
     const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
-    const totalAmount = subtotalAfterDiscount + ppnAmount + pph23Amount + biayaTambahan;
-    
+    const totalAmount = subtotalAfterDiscount + ppnAmount - pph23Amount + biayaTambahan;
+
     // Update display
+    $('#subtotal_display').text('Rp ' + newSubtotal.toLocaleString('id-ID'));
     $('#discount_amount_display').text('Rp ' + discountAmount.toLocaleString('id-ID'));
-    $('#subtotal_after_discount_display').text('Rp ' + subtotalAfterDiscount.toLocaleString('id-ID'));
     $('#ppn_amount_display').text('Rp ' + ppnAmount.toLocaleString('id-ID'));
     $('#pph23_amount_display').text('Rp ' + pph23Amount.toLocaleString('id-ID'));
     $('#biaya_tambahan_display').text('Rp ' + biayaTambahan.toLocaleString('id-ID'));
@@ -638,4 +769,4 @@ function calculateTotals() {
     $('#remaining_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
 }
 </script>
-@endpush 
+@endpush

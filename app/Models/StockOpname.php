@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 use Carbon\Carbon;
 
 class StockOpname extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'stock_opnames';
-    
+
     protected $fillable = [
         'nomor_opname',
         'title',
@@ -28,7 +29,12 @@ class StockOpname extends Model
         'created_by',
         'approved_by',
         'approved_at',
-        'notes'
+        'notes',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -133,12 +139,12 @@ class StockOpname extends Model
         if ($lokasiId) {
             return $query->where('lokasi_id', $lokasiId);
         }
-        
+
         $user = auth()->user();
         if ($user && $user->id_lokasi) {
             return $query->where('lokasi_id', $user->id_lokasi);
         }
-        
+
         return $query;
     }
 
@@ -160,7 +166,7 @@ class StockOpname extends Model
 
     public function canBeCompleted()
     {
-        return $this->status === self::STATUS_IN_PROGRESS && 
+        return $this->status === self::STATUS_IN_PROGRESS &&
                $this->details()->where('status', '!=', 'verified')->count() === 0;
     }
 
@@ -178,7 +184,7 @@ class StockOpname extends Model
     {
         $totalItems = $this->details()->count();
         if ($totalItems === 0) return 0;
-        
+
         $countedItems = $this->details()->where('status', '!=', 'pending')->count();
         return round(($countedItems / $totalItems) * 100, 2);
     }

@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 use App\Models\MasterDataLokasi;
 
 class PermohonanBarang extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'permohonan_barang';
-    
+
     protected $fillable = [
         'nomor_permohonan',
         'tanggal_periode',
@@ -40,7 +41,12 @@ class PermohonanBarang extends Model
         'lokasi_id',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -206,7 +212,7 @@ class PermohonanBarang extends Model
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -215,13 +221,13 @@ class PermohonanBarang extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last WO for current year and location
         $lastWO = self::whereYear('created_at', date('Y'))
                       ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
-        
+
         $sequence = 1;
         if ($lastWO) {
             // Extract sequence number from existing WO number
@@ -230,7 +236,7 @@ class PermohonanBarang extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/WO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 

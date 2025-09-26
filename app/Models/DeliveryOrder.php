@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 use Carbon\Carbon;
 
 class DeliveryOrder extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'delivery_orders';
-    
+
     protected $fillable = [
         'nomor_do',
         'order_list_id',
@@ -42,6 +43,11 @@ class DeliveryOrder extends Model
         'created_by',
         'updated_by',
         'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created',
         'approved_by',
         'approved_at',
         'acknowledged_by',
@@ -268,7 +274,7 @@ class DeliveryOrder extends Model
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -277,13 +283,13 @@ class DeliveryOrder extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last DO for current year and location (RESET PER TAHUN)
         $lastDO = self::whereYear('created_at', date('Y'))
                       ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
-        
+
         $sequence = 1;
         if ($lastDO) {
             // Extract sequence number from existing DO number
@@ -292,7 +298,7 @@ class DeliveryOrder extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/DO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
@@ -362,7 +368,7 @@ class DeliveryOrder extends Model
     public function hasRelatedGoodsReceipt()
     {
         $hasGR = $this->goodsReceipts()->exists();
-        
+
         return [
             'has_gr' => $hasGR,
             'gr_numbers' => $hasGR ? $this->getRelatedGRNumbers() : []
@@ -446,4 +452,4 @@ class DeliveryOrder extends Model
     {
         return $query->where('lokasi_id', auth()->user()->id_lokasi);
     }
-} 
+}

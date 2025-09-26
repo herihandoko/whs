@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class Inventory extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'inventory';
-    
+
     protected $fillable = [
         'sparepart_id',
         'lokasi_id',
@@ -24,7 +25,12 @@ class Inventory extends Model
         'keterangan',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -82,12 +88,12 @@ class Inventory extends Model
         if ($lokasiId) {
             return $query->where('lokasi_id', $lokasiId);
         }
-        
+
         $user = auth()->user();
         if ($user && $user->id_lokasi) {
             return $query->where('lokasi_id', $user->id_lokasi);
         }
-        
+
         return $query;
     }
 
@@ -140,7 +146,7 @@ class Inventory extends Model
             'low_stock' => 'Low Stock',
             'in_stock' => 'In Stock'
         ];
-        
+
         return $labels[$this->stock_status] ?? 'Unknown';
     }
 
@@ -151,7 +157,7 @@ class Inventory extends Model
             'low_stock' => 'badge-light-warning',
             'in_stock' => 'badge-light-success'
         ];
-        
+
         return $classes[$this->stock_status] ?? 'badge-light-secondary';
     }
 
@@ -161,13 +167,13 @@ class Inventory extends Model
         $this->quantity += $quantity;
         $this->updated_by = auth()->id();
         $this->save();
-        
+
         $logMessage = $keterangan ? "Added {$quantity} stock to inventory: {$keterangan}" : "Added {$quantity} stock to inventory";
-        
+
         activity()
             ->performedOn($this)
             ->log($logMessage);
-        
+
         return $this;
     }
 
@@ -176,17 +182,17 @@ class Inventory extends Model
         if ($this->quantity < $quantity) {
             throw new \Exception("Insufficient stock. Available: {$this->quantity}, Requested: {$quantity}");
         }
-        
+
         $this->quantity -= $quantity;
         $this->updated_by = auth()->id();
         $this->save();
-        
+
         $logMessage = $keterangan ? "Reduced {$quantity} stock from inventory: {$keterangan}" : "Reduced {$quantity} stock from inventory";
-        
+
         activity()
             ->performedOn($this)
             ->log($logMessage);
-        
+
         return $this;
     }
 
@@ -196,14 +202,14 @@ class Inventory extends Model
         $this->quantity = $quantity;
         $this->updated_by = auth()->id();
         $this->save();
-        
+
         $difference = $quantity - $oldQuantity;
         $action = $difference > 0 ? "Added {$difference}" : "Reduced " . abs($difference);
-        
+
         activity()
             ->performedOn($this)
             ->log("{$action} stock to inventory");
-        
+
         return $this;
     }
 }
