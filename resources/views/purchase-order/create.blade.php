@@ -3022,7 +3022,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Show validation errors with SweetAlert2
     @if ($errors->any())
         Swal.fire({
-            title: 'Error Validasi!',
+            title: 'Perhatian!',
             html: `
                 <div class="text-left">
                     <p>Mohon perbaiki error berikut:</p>
@@ -3080,7 +3080,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const itemRows = document.querySelectorAll('.item-row');
             if (itemRows.length === 0) {
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     text: 'Minimal harus ada 1 item',
                     icon: 'error',
                     confirmButtonColor: '#d33',
@@ -3139,7 +3139,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // If there are validation errors, show them and stop
             if (validationErrors.length > 0) {
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     html: `
                         <div class="text-left">
                             <p>Mohon perbaiki error berikut:</p>

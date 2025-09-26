@@ -50,7 +50,7 @@
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             Swal.fire({
-                                title: 'Error Validasi!',
+                                title: 'Perhatian!',
                                 html: `
                                     <div class="text-left">
                                         <p>Mohon perbaiki error berikut:</p>
@@ -85,7 +85,7 @@
 
                 <form action="{{ route('work-order.store') }}" method="POST" id="work-order-form">
                     @csrf
-                    
+
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -110,13 +110,13 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="unit_code" class="form-label">Unit <span class="text-danger">*</span></label>
-                                <select class="form-select @error('unit_code') is-invalid @enderror" 
+                                <select class="form-select @error('unit_code') is-invalid @enderror"
                                         id="unit_code" name="unit_code" required
                                         data-placeholder="Pilih Unit (ketik untuk mencari...)"
                                         data-allow-clear="true" autofocus>
                                     <option value="">Pilih Unit</option>
                                     @foreach($units as $unit)
-                                        <option value="{{ $unit->kode_unit }}" 
+                                        <option value="{{ $unit->kode_unit }}"
                                                 data-unit-name="{{ $unit->nama_unit }}"
                                                 data-serial-number="{{ $unit->serial_number }}"
                                                 {{ old('unit_code') == $unit->kode_unit ? 'selected' : '' }}>
@@ -144,7 +144,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
-                                <select class="form-select @error('priority') is-invalid @enderror select-two" 
+                                <select class="form-select @error('priority') is-invalid @enderror select-two"
                                         id="priority" name="priority" required>
                                     <option value="">Pilih Priority</option>
                                     @foreach(['normal' => 'Normal','urgent' => 'Urgent'] as $key => $value)
@@ -164,8 +164,8 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="keperluan" class="form-label">Keperluan</label>
-                                <textarea class="form-control @error('keperluan') is-invalid @enderror" 
-                                          id="keperluan" name="keperluan" rows="3" 
+                                <textarea class="form-control @error('keperluan') is-invalid @enderror"
+                                          id="keperluan" name="keperluan" rows="3"
                                           placeholder="Jelaskan keperluan permintaan barang...">{{ old('keperluan') }}</textarea>
                                 @error('keperluan')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -310,11 +310,11 @@ var formatConfig = {
 // Function to format number with thousands separator
 function formatNumber(value) {
     if (!value) return '';
-    
+
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
-    
+
     // Format with thousands separator
     return num.toLocaleString('id-ID', {
         minimumFractionDigits: 0,
@@ -333,11 +333,11 @@ function updateUnitInfo(selectElement) {
     var selectedOption = selectElement.options[selectElement.selectedIndex];
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
+
     if (selectedOption && selectedOption.value) {
         var unitName = selectedOption.getAttribute('data-unit-name');
         var serialNumber = selectedOption.getAttribute('data-serial-number');
-        
+
         if (unitNameField) {
             unitNameField.value = unitName || '';
         }
@@ -363,7 +363,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var unitSelect = document.getElementById('unit_code');
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
+
     // Initialize Select2 for unit dropdown
     if (unitSelect) {
         $(unitSelect).select2({
@@ -382,7 +382,7 @@ document.addEventListener('DOMContentLoaded', function() {
             templateResult: function(data) {
                 if (data.loading) return data.text;
                 if (!data.id) return data.text;
-                
+
                 return $(`
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -397,28 +397,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 return data.text;
             }
         });
-        
+
         // Handle unit selection change
         $(unitSelect).on('select2:select', function(e) {
             var selectedOption = e.params.data;
             var optionElement = unitSelect.querySelector(`option[value="${selectedOption.id}"]`);
-            
+
             if (optionElement) {
                 var unitName = optionElement.getAttribute('data-unit-name');
                 var serialNumber = optionElement.getAttribute('data-serial-number');
-                
+
                 if (unitNameField) unitNameField.value = unitName || '';
                 if (serialNumberField) serialNumberField.value = serialNumber || '';
             }
         });
-        
+
         // Handle unit selection clear
         $(unitSelect).on('select2:clear', function(e) {
             if (unitNameField) unitNameField.value = '';
             if (serialNumberField) serialNumberField.value = '';
         });
     }
-    
+
     // Check if elements exist for items table
     if (!addButton || !tableBody) {
         return;
@@ -463,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
-            
+
             // Unformat on focus
             qtyInput.addEventListener('focus', function() {
                 var value = this.value;
@@ -494,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     processResults: function(data, params) {
                         params.page = params.page || 1;
-                        
+
                         var results = [];
                         data.forEach(function(item, index) {
                             results.push({
@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 current_stock: item.current_stock || 0
                             });
                         });
-                        
+
                         return {
                             results: results,
                             pagination: {
@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 templateResult: function(data) {
                     if (data.loading) return data.text;
                     if (!data.id) return data.text;
-                    
+
                     return $(`
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
@@ -547,7 +547,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add event handlers directly to this Select2 instance
             $(newSparepartSelect).on('select2:select', function(e) {
                 var selectedData = e.params.data;
-                
+
                 var row = this.closest('tr');
 
                 if (row && selectedData) {
@@ -670,9 +670,9 @@ document.addEventListener('DOMContentLoaded', function() {
         form.addEventListener('submit', function(e) {
             console.log('Form submit event triggered');
             e.preventDefault();
-            
+
             var itemCount = tableBody.querySelectorAll('tr').length;
-            
+
             if (itemCount === 0) {
                 Swal.fire({
                     title: 'Error!',
@@ -683,20 +683,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 return false;
             }
-            
+
             // Get which button was clicked
             var actionType = e.submitter ? e.submitter.value : 'draft';
             console.log('Action type:', actionType);
             console.log('Submitter element:', e.submitter);
             console.log('All form data before submit:', new FormData(form));
-            
+
             var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Draft';
-            var text = actionType === 'submit' ? 
-                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' : 
+            var text = actionType === 'submit' ?
+                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' :
                       'Apakah Anda yakin ingin menyimpan Work Order ini sebagai draft?';
             var confirmText = actionType === 'submit' ? 'Ya, Submit!' : 'Ya, Simpan Draft!';
             var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
-            
+
             console.log('Showing SweetAlert2 with action:', actionType);
             Swal.fire({
                 title: title,
@@ -717,17 +717,17 @@ document.addEventListener('DOMContentLoaded', function() {
                             input.value = unformatNumber(input.value);
                         }
                     });
-                    
+
                     // Add action_type to form before submit
                     var actionTypeInput = document.createElement('input');
                     actionTypeInput.type = 'hidden';
                     actionTypeInput.name = 'action_type';
                     actionTypeInput.value = actionType;
                     form.appendChild(actionTypeInput);
-                    
+
                     console.log('Final form data before submit:', new FormData(form));
                     console.log('Action type being sent:', actionType);
-                    
+
                     // Submit the form
                     form.submit();
                 }
