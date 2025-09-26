@@ -391,10 +391,24 @@
             <!-- Order Details -->
             <div class="order-details">
                 <div class="detail-section">
-                    <p><strong>DATE<span style="padding-left:15px"></span>:</strong> {{ formatDate($purchaseOrder->tanggal_po) }}</p>
-                    <p><strong>TO<span style="padding-left:31px"></span>:</strong> {{ $purchaseOrder->supplier_name }}</p>
-                    <p><strong>ATTN<span style="padding-left:15px"></span>:</strong> {{ $purchaseOrder->attendance ?? '-' }}</p>
-                    <p><strong>PAGES<span style="padding-left:5px"></span>:</strong> <span id="page-info">1/1</span></p>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 15%; font-weight: bold; font-size: 10px;">DATE</td>
+                            <td style="width: 35%; font-size: 10px;">:&nbsp;{{ formatDate($purchaseOrder->tanggal_po) }}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; font-size: 10px;">TO</td>
+                            <td style="font-size: 10px;">:&nbsp;{{ $purchaseOrder->supplier_name }}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; font-size: 10px;">ATTN</td>
+                            <td style="font-size: 10px;">:&nbsp;{{ $purchaseOrder->attendance ?? '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; font-size: 10px;">PAGES</td>
+                            <td style="font-size: 10px;">:&nbsp;<span id="page-info">1/1</span></td>
+                        </tr>
+                    </table>
                 </div>
                 <div class="detail-section" style="text-align: right;">
                     <p><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></p>
@@ -410,7 +424,7 @@
                     <tr>
                         <th style="width: 5%; text-align: center;" class="align-center">NO</th>
                         <th style="width: 8%; text-align: center;" class="align-center">QTY</th>
-                        <th style="width: 8%; text-align: center;" class="align-center">SAT</th>
+                        <th style="width: 8%; text-align: center;" class="align-center">UOM</th>
                         <th style="width: 44%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
                         <th style="width: 18%; text-align: center;" class="align-center">UNIT PRICE</th>
                         <th style="width: 17%; text-align: center;" class="align-center">TOTAL</th>

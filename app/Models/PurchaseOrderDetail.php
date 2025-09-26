@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class PurchaseOrderDetail extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'purchase_order_details';
-    
+
     protected $fillable = [
         'purchase_order_id',
         'sparepart_id',
@@ -35,7 +36,12 @@ class PurchaseOrderDetail extends Model
         'manual_nama_merek',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -71,10 +77,10 @@ class PurchaseOrderDetail extends Model
         if (!$this->nama_satuan) {
             return '-';
         }
-        
+
         // Use cache to avoid repeated database queries
         $cacheKey = 'satuan_kode_' . md5($this->nama_satuan);
-        
+
         return cache()->remember($cacheKey, 3600, function () {
             $satuan = \App\Models\MasterSatuan::where('nama_satuan', $this->nama_satuan)->first();
             return $satuan ? $satuan->kode_satuan : $this->nama_satuan;
@@ -227,7 +233,7 @@ class PurchaseOrderDetail extends Model
                 $query->whereNotIn('status', ['draft', 'cancelled', 'submitted', 'acknowledged', 'approved', 'in_transit']);
             })
             ->sum('qty_ordered');
-        
+
         return max(0, $this->qty_ordered - $orderedQty);
     }
 
@@ -267,4 +273,4 @@ class PurchaseOrderDetail extends Model
             }
         });
     }
-} 
+}

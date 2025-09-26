@@ -15,7 +15,7 @@ class PurchaseInvoice extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'purchase_invoices';
-    
+
     protected $fillable = [
         'nomor_invoice',
         'nomor_invoice_supplier',
@@ -31,6 +31,11 @@ class PurchaseInvoice extends Model
         'tanggal_jatuh_tempo',
         'tanggal_pembayaran',
         'status',
+        'revisi_no',
+        'original_pi_id',
+        'revised_by',
+        'revised_at',
+        'revision_reason',
         'priority',
         'keterangan',
         'remarks',
@@ -113,7 +118,7 @@ class PurchaseInvoice extends Model
     {
         return LogOptions::defaults()
             ->logOnly([
-                'nomor_invoice', 'status', 'priority', 'total_amount', 
+                'nomor_invoice', 'status', 'priority', 'total_amount',
                 'paid_amount', 'remaining_amount', 'tanggal_pembayaran'
             ])
             ->logOnlyDirty()
@@ -263,12 +268,48 @@ class PurchaseInvoice extends Model
         return $this->belongsTo(User::class, 'paid_by');
     }
 
+    public function reviser()
+    {
+        return $this->belongsTo(User::class, 'revised_by');
+    }
+
+    public function originalPI()
+    {
+        return $this->belongsTo(PurchaseInvoice::class, 'original_pi_id');
+    }
+
+    public function revisions()
+    {
+        return $this->hasMany(PurchaseInvoice::class, 'original_pi_id');
+    }
+
+    // Increment revision number
+    public function incrementRevision($revisionReason = null)
+    {
+        $this->revisi_no = $this->revisi_no + 1;
+        $this->revised_by = auth()->id();
+        $this->revised_at = now();
+        $this->revision_reason = $revisionReason;
+        $this->save();
+
+        return $this;
+    }
+
+    // Get revision display text
+    public function getRevisionDisplayAttribute()
+    {
+        if ($this->revisi_no > 0) {
+            return "Revisi {$this->revisi_no}";
+        }
+        return "Original";
+    }
+
     // Generate Invoice Number
     public static function generateInvoiceNumber()
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -277,13 +318,13 @@ class PurchaseInvoice extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last Invoice for current year and location (RESET PER TAHUN)
         $lastInvoice = self::whereYear('created_at', date('Y'))
                            ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                            ->orderBy('id', 'desc')
                            ->first();
-        
+
         $sequence = 1;
         if ($lastInvoice && $lastInvoice->nomor_invoice) {
             // Extract sequence number from existing Invoice number
@@ -292,7 +333,7 @@ class PurchaseInvoice extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/INV-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
@@ -338,16 +379,16 @@ class PurchaseInvoice extends Model
         $subtotal = $this->details()->sum('total_price');
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
         $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
-        
+
         // Calculate PPN (VAT)
         $ppnAmount = ($subtotalAfterDiscount * $this->ppn_percentage) / 100;
-        
+
         // Calculate PPH23 (Income Tax)
         $pph23Amount = ($subtotalAfterDiscount * $this->pph23_percentage) / 100;
-        
+
         // Calculate total amount including all components
         $totalAmount = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $this->biaya_tambahan_total;
-        
+
         $this->update([
             'subtotal' => $subtotal,
             'discount_amount' => $discountAmount,
@@ -357,15 +398,15 @@ class PurchaseInvoice extends Model
             'total_amount' => $totalAmount,
             'remaining_amount' => $totalAmount - $this->paid_amount
         ]);
-        
+
         return $totalAmount;
     }
 
     // Check if invoice is overdue
     public function isOverdue()
     {
-        return $this->tanggal_jatuh_tempo && 
-               $this->tanggal_jatuh_tempo->isPast() && 
+        return $this->tanggal_jatuh_tempo &&
+               $this->tanggal_jatuh_tempo->isPast() &&
                $this->status !== self::STATUS_PAID;
     }
 

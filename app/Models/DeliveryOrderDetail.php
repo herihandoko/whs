@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class DeliveryOrderDetail extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'delivery_order_details';
-    
+
     protected $fillable = [
         'delivery_order_id',
         'order_list_detail_id',
@@ -31,7 +32,12 @@ class DeliveryOrderDetail extends Model
         'keterangan',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -134,4 +140,4 @@ class DeliveryOrderDetail extends Model
     {
         return max(0, $this->qty_delivered - $this->qty_received);
     }
-} 
+}

@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class StockOpnameDetail extends Model
 {
-    use HasFactory, LogsActivity;
+    use HasFactory, LogsActivity, HasSync;
 
     protected $table = 'stock_opname_details';
-    
+
     protected $fillable = [
         'stock_opname_id',
         'sparepart_id',
@@ -27,7 +28,12 @@ class StockOpnameDetail extends Model
         'counted_by',
         'counted_at',
         'verified_by',
-        'verified_at'
+        'verified_at',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
