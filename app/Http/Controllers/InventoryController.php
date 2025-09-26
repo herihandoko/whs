@@ -19,7 +19,7 @@ class InventoryController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin|manager|supervisor|site');
+        $this->middleware('role:super-admin|admin|manager|supervisor|site|ho|staff-request');
         $this->locationService = new LocationAccessService();
     }
 
@@ -197,7 +197,7 @@ class InventoryController extends Controller
 
         // Load sparepart with last unit price from PO if not set in master_sparepart
         $inventory->load(['sparepart']);
-        
+
         // If unit_price is not set in master_sparepart, get last unit price from PO
         if (!$inventory->sparepart->unit_price && ($user->hasRole('ho') || $user->hasRole('super-admin'))) {
             $lastUnitPrice = \App\Models\PurchaseOrderDetail::select('unit_price')
@@ -209,7 +209,7 @@ class InventoryController extends Controller
                 ->where('purchase_orders.status', '!=', 'rejected')
                 ->orderBy('purchase_orders.created_at', 'desc')
                 ->value('unit_price');
-            
+
             // Add last_unit_price_from_po as a dynamic attribute
             $inventory->sparepart->last_unit_price_from_po = $lastUnitPrice;
         }
@@ -499,8 +499,8 @@ class InventoryController extends Controller
 
                 // Add Unit Price data for HO users
                 if ($user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
-                    $unitPrice = isset($inventory->last_unit_price) && $inventory->last_unit_price > 0 
-                        ? 'Rp ' . number_format($inventory->last_unit_price, 0) 
+                    $unitPrice = isset($inventory->last_unit_price) && $inventory->last_unit_price > 0
+                        ? 'Rp ' . number_format($inventory->last_unit_price, 0)
                         : '-';
                     $row[] = $unitPrice;
                 }
@@ -538,7 +538,7 @@ class InventoryController extends Controller
         try {
             $sparepart = $inventory->sparepart;
             $oldPrice = $sparepart->unit_price;
-            
+
             $sparepart->update([
                 'unit_price' => $request->unit_price,
                 'updated_by' => $user->id,

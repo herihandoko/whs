@@ -14,7 +14,7 @@
                             <i class="fa fa-edit"></i> Edit
                         </a>
                         @endcan
-                        
+
                         @if($stockOpname->canBeStarted())
                         <form action="{{ route('stock-opname.start', $stockOpname->id) }}" method="POST" style="display: inline;">
                             @csrf
@@ -24,7 +24,7 @@
                         </form>
                         @endif
                     @endif
-                    
+
                     @if($stockOpname->status === 'in_progress')
                         @if($stockOpname->canBeCompleted())
                         <form action="{{ route('stock-opname.complete', $stockOpname->id) }}" method="POST" style="display: inline;">
@@ -35,7 +35,7 @@
                         </form>
                         @endif
                     @endif
-                    
+
                     @if(in_array($stockOpname->status, ['draft', 'in_progress']))
                         <form action="{{ route('stock-opname.cancel', $stockOpname->id) }}" method="POST" style="display: inline;">
                             @csrf
@@ -44,7 +44,7 @@
                             </button>
                         </form>
                     @endif
-                    
+
                     @if($stockOpname->status === 'completed' && !$stockOpname->approved_by)
                         @can('approve_stock_opname')
                         <form action="{{ route('stock-opname.approve', $stockOpname->id) }}" method="POST" style="display: inline;">
@@ -55,7 +55,7 @@
                         </form>
                         @endcan
                     @endif
-                    
+
                     <a href="{{ route('stock-opname.print-browser', $stockOpname->id) }}" target="_blank" class="btn btn-info">
                         <i class="fa fa-print"></i> Print
                     </a>
@@ -148,9 +148,9 @@
                                 <div class="mb-3">
                                     <h6>Progress Stock Opname</h6>
                                     <div class="progress" style="height: 25px;">
-                                        <div class="progress-bar bg-success" role="progressbar" 
+                                        <div class="progress-bar bg-success" role="progressbar"
                                              style="width: {{ $stockOpname->getProgressPercentage() }}%"
-                                             aria-valuenow="{{ $stockOpname->getProgressPercentage() }}" 
+                                             aria-valuenow="{{ $stockOpname->getProgressPercentage() }}"
                                              aria-valuemin="0" aria-valuemax="100">
                                             {{ $stockOpname->getProgressPercentage() }}%
                                         </div>
@@ -205,7 +205,7 @@
                                         <p class="text-muted">{{ $stockOpname->description }}</p>
                                     </div>
                                     @endif
-                                    
+
                                     @if($stockOpname->notes)
                                     <div>
                                         <h6>Notes:</h6>
@@ -265,9 +265,9 @@
                                                 <td class="text-right">{{ number_format($detail->system_quantity, 0) }}</td>
                                                 <td class="text-right">
                                                     @if($stockOpname->status === 'in_progress' && $detail->status === 'pending')
-                                                        <input type="number" class="form-control form-control-sm physical-qty-input" 
-                                                               data-detail-id="{{ $detail->id }}" 
-                                                               value="{{ $detail->physical_quantity }}" 
+                                                        <input type="number" class="form-control form-control-sm physical-qty-input"
+                                                               data-detail-id="{{ $detail->id }}"
+                                                               value="{{ $detail->physical_quantity }}"
                                                                min="0" step="0.01" style="width: 80px;">
                                                     @else
                                                         {{ number_format($detail->physical_quantity, 0) }}
@@ -289,32 +289,32 @@
                                                     <div class="btn-group btn-group-sm" role="group">
                                                         @if($stockOpname->status === 'in_progress')
                                                             @if($detail->status === 'pending')
-                                                                <button type="button" class="btn btn-success btn-sm" 
-                                                                        onclick="markAsCounted({{ $detail->id }})" 
+                                                                <button type="button" class="btn btn-success btn-sm"
+                                                                        onclick="markAsCounted({{ $detail->id }})"
                                                                         title="Mark as Counted">
                                                                     <i class="fa fa-check"></i>
                                                                 </button>
                                                             @endif
-                                                            
+
                                                             @if($detail->status === 'counted' && $detail->variance != 0)
-                                                                <button type="button" class="btn btn-warning btn-sm" 
-                                                                        onclick="applyAdjustment({{ $detail->id }})" 
+                                                                <button type="button" class="btn btn-warning btn-sm"
+                                                                        onclick="applyAdjustment({{ $detail->id }})"
                                                                         title="Apply Adjustment">
                                                                     <i class="fa fa-edit"></i>
                                                                 </button>
                                                             @endif
-                                                            
+
                                                             @if($detail->status === 'adjusted')
-                                                                <button type="button" class="btn btn-info btn-sm" 
-                                                                        onclick="verifyDetail({{ $detail->id }})" 
+                                                                <button type="button" class="btn btn-info btn-sm"
+                                                                        onclick="verifyDetail({{ $detail->id }})"
                                                                         title="Verify">
                                                                     <i class="fa fa-eye"></i>
                                                                 </button>
                                                             @endif
                                                         @endif
-                                                        
-                                                        <button type="button" class="btn btn-warning btn-sm" 
-                                                                onclick="showDetailNotes({{ $detail->id }})" 
+
+                                                        <button type="button" class="btn btn-warning btn-sm"
+                                                                onclick="showDetailNotes({{ $detail->id }})"
                                                                 title="Notes">
                                                             <i class="fa fa-file-text"></i>
                                                         </button>
@@ -356,7 +356,7 @@
                     <input type="hidden" id="detailId" name="detail_id">
                     <div class="form-group">
                         <label for="adjustedQuantity">Adjusted Quantity</label>
-                        <input type="number" class="form-control" id="adjustedQuantity" name="adjusted_quantity" 
+                        <input type="number" class="form-control" id="adjustedQuantity" name="adjusted_quantity"
                                min="0" step="0.01" required>
                     </div>
                     <div class="form-group">
@@ -392,6 +392,77 @@
         </div>
     </div>
 </div>
+
+<!-- Modal for Add New Item -->
+<div class="modal fade" id="addItemModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tambah Item Baru</h5>
+                <button type="button" class="close" onclick="closeModal('addItemModal')">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form id="addItemForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="sparepartId">Pilih Sparepart <span class="text-danger">*</span></label>
+                                <select class="form-control" id="sparepartId" name="sparepart_id" required>
+                                    <option value="">-- Pilih Sparepart --</option>
+                                    @foreach($availableSpareparts as $sparepart)
+                                        <option value="{{ $sparepart->id }}"
+                                                data-part-number="{{ $sparepart->nomor_part }}"
+                                                data-part-name="{{ $sparepart->nama_part }}"
+                                                data-unit="{{ $sparepart->unit }}"
+                                                data-system-qty="{{ $sparepart->current_stock }}">
+                                            {{ $sparepart->nomor_part }} - {{ $sparepart->nama_part }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="systemQuantity">System Quantity</label>
+                                <input type="number" class="form-control" id="systemQuantity" name="system_quantity" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="physicalQuantity">Physical Quantity <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="physicalQuantity" name="physical_quantity"
+                                       min="0" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="unit">Unit</label>
+                                <input type="text" class="form-control" id="unit" name="unit" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemNotes">Notes</label>
+                        <textarea class="form-control" id="itemNotes" name="notes" rows="3"
+                                  placeholder="Tambahkan catatan untuk item ini (opsional)"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addItemModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> Tambah Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -407,7 +478,7 @@ $(document).ready(function() {
             showConfirmButton: false
         });
     @endif
-    
+
     @if(session('error'))
         Swal.fire({
             icon: 'error',
@@ -415,33 +486,50 @@ $(document).ready(function() {
             text: '{{ session('error') }}'
         });
     @endif
-    
+
     // Modal event handlers
     $('#adjustmentModal').on('hidden.bs.modal', function () {
         $('#adjustmentForm')[0].reset();
     });
-    
+
     $('#notesModal').on('hidden.bs.modal', function () {
         $('#notesContent').html('');
     });
-    
+
+    $('#addItemModal').on('hidden.bs.modal', function () {
+        $('#addItemForm')[0].reset();
+        $('#systemQuantity').val('');
+        $('#unit').val('');
+    });
+
+    // Handle sparepart selection change
+    $('#sparepartId').on('change', function() {
+        const selectedOption = $(this).find('option:selected');
+        const systemQty = selectedOption.data('system-qty');
+        const unit = selectedOption.data('unit');
+
+        $('#systemQuantity').val(systemQty || 0);
+        $('#unit').val(unit || '');
+        $('#physicalQuantity').val(systemQty || 0);
+    });
+
     // Close modal when clicking outside or pressing ESC
     $(document).on('click', '.modal-backdrop', function() {
         $('.modal').modal('hide');
     });
-    
+
     // Close modal with ESC key
     $(document).keyup(function(e) {
         if (e.key === "Escape") {
             $('.modal').modal('hide');
         }
     });
-    
+
     // Auto-save physical quantity changes
     $('.physical-qty-input').on('change', function() {
         const detailId = $(this).data('detail-id');
         const physicalQty = $(this).val();
-        
+
         $.ajax({
             url: '{{ route("stock-opname.update-physical-quantity", ":detail") }}'.replace(':detail', detailId),
             method: 'POST',
@@ -536,7 +624,7 @@ function showDetailNotes(detailId) {
     // This would typically fetch notes from the server
     $('#notesContent').html('<p>Loading notes...</p>');
     $('#notesModal').modal('show');
-    
+
     // For now, just show a placeholder
     setTimeout(function() {
         $('#notesContent').html('<p class="text-muted">No notes available for this item.</p>');
@@ -545,11 +633,11 @@ function showDetailNotes(detailId) {
 
 $('#adjustmentForm').on('submit', function(e) {
     e.preventDefault();
-    
+
     const detailId = $('#detailId').val();
     const adjustedQuantity = $('#adjustedQuantity').val();
     const notes = $('#adjustmentNotes').val();
-    
+
     $.ajax({
         url: '{{ route("stock-opname.apply-adjustment", ":detail") }}'.replace(':detail', detailId),
         method: 'POST',
@@ -572,9 +660,60 @@ $('#adjustmentForm').on('submit', function(e) {
     });
 });
 
+$('#addItemForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const formData = {
+        _token: '{{ csrf_token() }}',
+        sparepart_id: $('#sparepartId').val(),
+        system_quantity: $('#systemQuantity').val(),
+        physical_quantity: $('#physicalQuantity').val(),
+        unit: $('#unit').val(),
+        notes: $('#itemNotes').val()
+    };
+
+    // Show loading
+    Swal.fire({
+        title: 'Menambahkan Item...',
+        text: 'Mohon tunggu sebentar',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: '{{ route("stock-opname.add-item", $stockOpname->id) }}',
+        method: 'POST',
+        data: formData,
+        success: function(response) {
+            if (response.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Item berhasil ditambahkan',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    $('#addItemModal').modal('hide');
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Error', response.message, 'error');
+            }
+        },
+        error: function(xhr) {
+            let errorMessage = 'Terjadi kesalahan saat menambahkan item';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                errorMessage = xhr.responseJSON.message;
+            }
+            Swal.fire('Error', errorMessage, 'error');
+        }
+    });
+});
+
 function addNewItem() {
-    // This would typically open a modal to add new items
-    Swal.fire('Info', 'Fitur tambah item akan segera tersedia', 'info');
+    $('#addItemModal').modal('show');
 }
 
 // Modal close functions
@@ -599,6 +738,12 @@ function closeModal(modalId) {
     // Clear content if it's notes modal
     if (modalId === 'notesModal') {
         $('#notesContent').html('');
+    }
+    // Reset form if it's add item modal
+    if (modalId === 'addItemModal') {
+        $('#addItemForm')[0].reset();
+        $('#systemQuantity').val('');
+        $('#unit').val('');
     }
 }
 
