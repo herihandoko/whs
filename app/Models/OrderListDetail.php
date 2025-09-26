@@ -8,13 +8,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class OrderListDetail extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'order_list_detail';
-    
+
     protected $fillable = [
         'order_list_id',
         'sparepart_id',
@@ -31,7 +32,12 @@ class OrderListDetail extends Model
         'manual_nama_merek',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created'
     ];
 
     protected $casts = [
@@ -106,7 +112,7 @@ class OrderListDetail extends Model
                 if ($sparepart) {
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
-                    
+
                     // Set default brand name to '-'
                     $detail->nama_merek = '-';
                 }
@@ -119,7 +125,7 @@ class OrderListDetail extends Model
                 if ($sparepart) {
                     $detail->nomor_part = $sparepart->nomor_part;
                     $detail->nama_part = $sparepart->nama_part;
-                    
+
                     // Set default brand name to '-'
                     $detail->nama_merek = '-';
                 }
@@ -182,20 +188,20 @@ class OrderListDetail extends Model
         $hasProcessedPO = false;
         $hasSubmittedPO = false;
         $activeQtyPo = 0;
-        
+
         // Get all PO items related to this detail from order_list_po table
         $poItems = DB::table('order_list_po')
             ->where('order_list_detail_id', $this->id)
             ->get();
-        
+
         foreach ($poItems as $poItem) {
             // Get the PO to check its status
             $po = \App\Models\PurchaseOrder::where('nomor_po', $poItem->nomor_po)->first();
-            
+
             if ($po && !in_array($po->status, ['cancelled', 'rejected'])) {
                 $hasActivePO = true;
                 $activeQtyPo += $poItem->qty_po ?? 0;
-                
+
                 // Check specific PO status
                 if ($po->status === \App\Models\PurchaseOrder::STATUS_PROCESSED) {
                     $hasProcessedPO = true;
@@ -213,11 +219,11 @@ class OrderListDetail extends Model
                 'title' => 'PO masih dalam status Submitted, item belum diproses'
             ];
         }
-        
+
         // If there are active POs and at least one is Processed, use the active quantity
         if ($hasActivePO && $activeQtyPo > 0 && $hasProcessedPO) {
             $activeRemainingQty = $qtyRequested - $activeQtyPo;
-            
+
             if ($activeQtyPo >= $qtyRequested && $activeRemainingQty <= 0) {
                 // Fully processed - all requested quantity has been ordered via active PO
                 return [
@@ -242,4 +248,4 @@ class OrderListDetail extends Model
             'title' => 'Item belum diproses via PO atau PO sudah di-cancel/reject'
         ];
     }
-} 
+}

@@ -7,15 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseOrder extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'purchase_orders';
-    
+
     protected $fillable = [
         'nomor_po',
         'supplier_id',
@@ -50,6 +51,11 @@ class PurchaseOrder extends Model
         'created_by',
         'updated_by',
         'deleted_by',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_status',
+        'sync_hash',
+        'is_offline_created',
         'revisi_no',
         'revisi_form',
         'original_po_id',
@@ -324,12 +330,12 @@ class PurchaseOrder extends Model
     public function createRevision($revisionReason = null, $updatedDetails = [])
     {
         DB::beginTransaction();
-        
+
         try {
             // Increment revision number
             $this->revisi_no = $this->revisi_no + 1;
             $this->save();
-            
+
             // Save revision history for each detail that was changed
             if (!empty($updatedDetails)) {
                 foreach ($updatedDetails as $detailId => $changes) {
@@ -353,7 +359,7 @@ class PurchaseOrder extends Model
                             'revised_by' => auth()->id(),
                             'revised_at' => now(),
                         ]);
-                        
+
                         // Update the detail
                         $detail->update([
                             'qty_ordered' => $changes['qty_ordered'] ?? $detail->qty_ordered,
@@ -385,13 +391,13 @@ class PurchaseOrder extends Model
                     ]);
                 }
             }
-            
+
             // Recalculate PO totals
             $this->recalculateTotals();
-            
+
             DB::commit();
             return $this;
-            
+
         } catch (\Exception $e) {
             DB::rollback();
             throw $e;
@@ -405,7 +411,7 @@ class PurchaseOrder extends Model
         $subtotalAfterDiscount = $subtotal - $discountAmount;
         $ppnAmount = ($subtotalAfterDiscount * $this->ppn_percentage) / 100;
         $grandTotal = $subtotalAfterDiscount + $ppnAmount;
-        
+
         $this->update([
             'calculated_subtotal' => $subtotal,
             'calculated_discount_total' => $discountAmount,
@@ -441,7 +447,7 @@ class PurchaseOrder extends Model
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -450,13 +456,13 @@ class PurchaseOrder extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last PO for current year and location (RESET PER TAHUN)
         $lastPO = self::whereYear('created_at', date('Y'))
                       ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
-        
+
         $sequence = 1;
         if ($lastPO) {
             // Extract sequence number from existing PO number
@@ -465,7 +471,7 @@ class PurchaseOrder extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/PO-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
@@ -584,7 +590,7 @@ class PurchaseOrder extends Model
     // Additional helper methods
     public function isOverdue()
     {
-        return $this->tanggal_dibutuhkan < now()->toDateString() && 
+        return $this->tanggal_dibutuhkan < now()->toDateString() &&
                !in_array($this->status, [self::STATUS_CLOSED, self::STATUS_CANCELLED]);
     }
 
@@ -611,7 +617,7 @@ class PurchaseOrder extends Model
 
     public function canCreateDeliveryOrder()
     {
-        return $this->status === self::STATUS_APPROVED && 
+        return $this->status === self::STATUS_APPROVED &&
                $this->deliveryOrders()->where('status', '!=', 'cancelled')->count() === 0;
     }
 
@@ -672,7 +678,7 @@ class PurchaseOrder extends Model
         $orderedQty = $this->details->sum('qty_ordered');
         $deliveredQty = $this->getTotalDeliveredQuantity();
         $receivedQtyAtSites = $this->getTotalReceivedQuantityAtSites();
-        
+
         // Calculate remaining quantity considering:
         // 1. Delivered via DO (to sites)
         // 2. Received at sites (final destination)
@@ -685,7 +691,7 @@ class PurchaseOrder extends Model
     {
         $orderedQty = $this->details->sum('qty_ordered');
         if ($orderedQty == 0) return 0;
-        
+
         $deliveredQty = $this->getTotalDeliveredQuantity();
         return min(100, round(($deliveredQty / $orderedQty) * 100, 2));
     }
@@ -693,7 +699,7 @@ class PurchaseOrder extends Model
     // Notification methods
     public function shouldNotifyApprover()
     {
-        return $this->status === self::STATUS_SUBMITTED && 
+        return $this->status === self::STATUS_SUBMITTED &&
                $this->priority === self::PRIORITY_URGENT;
     }
 
@@ -714,7 +720,7 @@ class PurchaseOrder extends Model
         $totalInvoiced = $this->purchaseInvoices()
             ->where('status', '!=', 'cancelled')
             ->sum('total_amount');
-        
+
         return max(0, $this->calculated_grand_total - $totalInvoiced);
     }
 
@@ -755,7 +761,7 @@ class PurchaseOrder extends Model
     public function hasRelatedGoodsReceipt()
     {
         $hasGR = $this->goodsReceipts()->exists();
-        
+
         return [
             'has_gr' => $hasGR,
             'gr_numbers' => $hasGR ? $this->getRelatedGRNumbers() : []
@@ -797,22 +803,22 @@ class PurchaseOrder extends Model
         if (!in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED])) {
             return false;
         }
-        
+
         // Check if PO has received Goods Receipt
         if (!$this->hasReceivedGoodsReceipt()) {
             return false;
         }
-        
+
         // Check if there are remaining quantities to deliver
         if ($this->getRemainingQuantity() <= 0) {
             return false;
         }
-        
+
         // Check if there are no active (in-progress) DOs
         if ($this->hasActiveDeliveryOrders()) {
             return false;
         }
-        
+
         return true;
     }
 
@@ -865,4 +871,4 @@ class PurchaseOrder extends Model
             return $detail->invoiced_quantity;
         });
     }
-} 
+}

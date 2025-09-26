@@ -8,28 +8,28 @@
     .table-sm {
         font-size: 0.8rem;
     }
-    
+
     .table-sm th,
     .table-sm td {
         padding: 0.4rem 0.5rem;
         vertical-align: middle;
     }
-    
+
     .table-sm .badge {
         font-size: 0.7rem;
     }
-    
+
     /* Ensure proper alignment for rowspan cells */
     .align-middle {
         vertical-align: middle !important;
     }
-    
+
     /* Compact form styling */
     .form-control-sm {
         font-size: 0.8rem;
         padding: 0.25rem 0.5rem;
     }
-    
+
     .form-label-sm {
         font-size: 0.8rem;
         margin-bottom: 0.2rem;
@@ -173,7 +173,7 @@
                                 </td>
                             </tr>
                             @endif
-                            
+
                             @if($orderList->cancelled_reason)
                             <tr>
                                 <td><strong>Cancelled Reason</strong></td>
@@ -259,59 +259,79 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach($orderList->details as $index => $detail)
-                                                @php
+                                            @php
+                                                // Group items by nomor_part, satuan, nomor_po, supplier_name, and tanggal_po
+                                                $groupedItems = [];
+                                                $rowIndex = 1;
+
+                                                foreach($orderList->details as $detail) {
                                                     $detailPoItems = $poItems->where('order_list_detail_id', $detail->id)->values();
-                                                    $hasPoItems = $detailPoItems->count() > 0;
-                                                @endphp
-                                                
-                                                @if($hasPoItems)
-                                                    @foreach($detailPoItems as $localIndex => $poItem)
-                                                        <tr>
-                                                            @if($localIndex === 0)
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $index + 1 }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nomor_part }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->nama_part }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->jumlah_permintaan }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->qty_po }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->remaining_qty }}</td>
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">
-                                                                    @php
-                                                                        $processingStatus = $detail->getProcessingStatus();
-                                                                    @endphp
-                                                                    <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
-                                                                </td>
-                                                            @endif
-                                                            <td>{{ $poItem->nomor_po }}</td>
-                                                            <td>{{ $poItem->supplier_name }}</td>
-                                                            <td>{{ $poItem->tanggal_po ? $poItem->tanggal_po->format('d/m/Y') : '-' }}</td>
-                                                            @if($localIndex === 0)
-                                                                <td rowspan="{{ $detailPoItems->count() }}" class="align-middle">{{ $detail->keterangan ?: '-' }}</td>
-                                                            @endif
-                                                        </tr>
-                                                    @endforeach
-                                                @else
-                                                    <tr>
-                                                        <td>{{ $index + 1 }}</td>
-                                                        <td>{{ $detail->nomor_part }}</td>
-                                                        <td>{{ $detail->nama_part }}</td>
-                                                        <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : '-' }}</td>
-                                                        <td>{{ $detail->jumlah_permintaan }}</td>
-                                                        <td>{{ $detail->qty_po }}</td>
-                                                        <td>{{ $detail->remaining_qty }}</td>
-                                                        <td>
-                                                            @php
-                                                                $processingStatus = $detail->getProcessingStatus();
-                                                            @endphp
-                                                            <span class="badge rounded-pill {{ $processingStatus['badge_class'] }} me-1" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
-                                                        </td>
-                                                        <td>-</td>
-                                                        <td>-</td>
-                                                        <td>-</td>
-                                                        <td>{{ $detail->keterangan ?: '-' }}</td>
-                                                    </tr>
-                                                @endif
+
+                                                    if($detailPoItems->count() > 0) {
+                                                        // Group PO items by nomor_po, supplier_name, and tanggal_po
+                                                        $poGroups = $detailPoItems->groupBy(function($poItem) {
+                                                            return $poItem->nomor_po . '|' . $poItem->supplier_name . '|' . ($poItem->tanggal_po ? $poItem->tanggal_po->format('Y-m-d') : 'null');
+                                                        });
+
+                                                        foreach($poGroups as $groupKey => $groupItems) {
+                                                            $firstItem = $groupItems->first();
+                                                            $totalQtyPo = $groupItems->sum('qty_po');
+
+                                                            $groupedItems[] = [
+                                                                'row_index' => $rowIndex++,
+                                                                'nomor_part' => $detail->nomor_part,
+                                                                'nama_part' => $detail->nama_part,
+                                                                'satuan' => $detail->satuan ? $detail->satuan->nama_satuan : '-',
+                                                                'jumlah_permintaan' => $detail->jumlah_permintaan,
+                                                                'qty_po' => $totalQtyPo,
+                                                                'remaining_qty' => $detail->remaining_qty,
+                                                                'processing_status' => $detail->getProcessingStatus(),
+                                                                'keterangan' => $detail->keterangan ?: '-',
+                                                                'nomor_po' => $firstItem->nomor_po,
+                                                                'supplier_name' => $firstItem->supplier_name,
+                                                                'tanggal_po' => $firstItem->tanggal_po ? $firstItem->tanggal_po->format('d/m/Y') : '-',
+                                                                'is_grouped' => true,
+                                                                'group_count' => $groupItems->count()
+                                                            ];
+                                                        }
+                                                    } else {
+                                                        $groupedItems[] = [
+                                                            'row_index' => $rowIndex++,
+                                                            'nomor_part' => $detail->nomor_part,
+                                                            'nama_part' => $detail->nama_part,
+                                                            'satuan' => $detail->satuan ? $detail->satuan->nama_satuan : '-',
+                                                            'jumlah_permintaan' => $detail->jumlah_permintaan,
+                                                            'qty_po' => $detail->qty_po,
+                                                            'remaining_qty' => $detail->remaining_qty,
+                                                            'processing_status' => $detail->getProcessingStatus(),
+                                                            'keterangan' => $detail->keterangan ?: '-',
+                                                            'nomor_po' => '-',
+                                                            'supplier_name' => '-',
+                                                            'tanggal_po' => '-',
+                                                            'is_grouped' => false,
+                                                            'group_count' => 1
+                                                        ];
+                                                    }
+                                                }
+                                            @endphp
+
+                                            @foreach($groupedItems as $item)
+                                                <tr>
+                                                    <td>{{ $item['row_index'] }}</td>
+                                                    <td>{{ $item['nomor_part'] }}</td>
+                                                    <td>{{ $item['nama_part'] }}</td>
+                                                    <td>{{ $item['satuan'] }}</td>
+                                                    <td>{{ $item['jumlah_permintaan'] }}</td>
+                                                    <td>{{ $item['qty_po'] }}</td>
+                                                    <td>{{ $item['remaining_qty'] }}</td>
+                                                    <td>
+                                                        <span class="badge rounded-pill {{ $item['processing_status']['badge_class'] }} me-1" title="{{ $item['processing_status']['title'] }}">{{ $item['processing_status']['status'] }}</span>
+                                                    </td>
+                                                    <td>{{ $item['nomor_po'] }}</td>
+                                                    <td>{{ $item['supplier_name'] }}</td>
+                                                    <td>{{ $item['tanggal_po'] }}</td>
+                                                    <td>{{ $item['keterangan'] }}</td>
+                                                </tr>
                                             @endforeach
                                         </tbody>
                                     </table>
@@ -410,7 +430,7 @@
                                 @endif
                                 @endcan
                             @endif
-                            
+
                             @if($orderList->status == 'draft')
                                 @can('cancel_order_list')
                                 @php
@@ -427,7 +447,7 @@
                                 @endif
                                 @endcan
                             @endif
-                            
+
                             @if($orderList->status == 'submitted')
                                 @can('edit_order_list')
                                 @php
@@ -444,7 +464,7 @@
                                 @endif
                                 @endcan
                             @endif
-                            
+
                             @if($orderList->status == 'revision')
                                 @can('edit_order_list')
                                 @php
@@ -461,7 +481,7 @@
                                 @endif
                                 @endcan
                             @endif
-                            
+
                             @if(in_array($orderList->status, ['revision', 'processed_to_po', 'outstanding_po']))
                                 @can('close_order_list')
                                 <button type="button" class="btn btn-success me-2" onclick="confirmCloseOrderList({{ $orderList->id }})">
@@ -598,4 +618,4 @@ function confirmCloseOrderList(orderListId) {
     });
 }
 </script>
-@endpush 
+@endpush

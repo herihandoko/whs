@@ -1,12 +1,12 @@
 WMS Safe Database Backup Information (UTF-8 Compatible)
 ======================================================
-Backup Date: Sat Sep 20 00:45:11 WIB 2025
+Backup Date: Fri Sep 26 09:37:54 WIB 2025
 Database: db_wms
-Host: localhost:3306
+Host: 127.0.0.1:3306
 Username: root
-Database Size: 4.58 MB
-Table Count: 60
-Backup File: ./database_backups/backup_safe_db_wms_20250920_004511.sql
+Database Size: 4.61 MB
+Table Count: 64
+Backup File: ./database_backups/backup_safe_db_wms_20250926_093754.sql
 
 Backup Options Used (UTF-8 Safe):
 - Single transaction (consistent backup)
@@ -21,7 +21,7 @@ Backup Options Used (UTF-8 Safe):
 - Default collation utf8mb4_unicode_ci
 
 Restore Command (Safe):
-mysql -hlocalhost -P3306 -uroot -pNd45mulh0! --default-character-set=utf8mb4 < ./database_backups/backup_safe_db_wms_20250920_004511.sql
+mysql -h127.0.0.1 -P3306 -uroot -pNd45mulh0! --default-character-set=utf8mb4 < ./database_backups/backup_safe_db_wms_20250926_093754.sql
 
 Alternative Restore (if charset issues):
-mysql -hlocalhost -P3306 -uroot -pNd45mulh0! --default-character-set=utf8mb4 -e "SET NAMES utf8mb4; SOURCE ./database_backups/backup_safe_db_wms_20250920_004511.sql;"
+mysql -h127.0.0.1 -P3306 -uroot -pNd45mulh0! --default-character-set=utf8mb4 -e "SET NAMES utf8mb4; SOURCE ./database_backups/backup_safe_db_wms_20250926_093754.sql;"

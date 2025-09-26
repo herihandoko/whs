@@ -46,7 +46,7 @@
                                 </a>
                                 @endif
                                 @endcan
-                                
+
                                 @can('purchase-invoice-list')
                                 <a href="{{ route('purchase-invoice.print-browser', $purchaseInvoice->id) }}" class="btn btn-info" target="_blank">
                                     <i class="fas fa-print"></i> Print
@@ -108,8 +108,8 @@
                                             <td><strong>Route:</strong></td>
                                             <td>
                                                 <span class="badge bg-info">
-                                                    {{ $purchaseInvoice->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
-                                                    <i class="fas fa-arrow-right"></i> 
+                                                    {{ $purchaseInvoice->sendingLokasi->lokasi_nama ?? 'Unknown' }}
+                                                    <i class="fas fa-arrow-right"></i>
                                                     {{ $purchaseInvoice->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                                 </span>
                                             </td>
@@ -139,7 +139,7 @@
                                         <tr>
                                             <td><strong>Discount:</strong></td>
                                             <td>
-                                                {{ $purchaseInvoice->discount_percentage }}% 
+                                                {{ $purchaseInvoice->discount_percentage }}%
                                                 (Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }})
                                             </td>
                                         </tr>
@@ -209,7 +209,7 @@
                                     </table>
                                 </div>
                             </div>
-                            
+
 
                         </div>
                     </div>
@@ -235,7 +235,7 @@
                                     </td>
                                 </tr>
                                 @endif
-                                
+
                                 @if($purchaseInvoice->deliveryOrder)
                                 <tr>
                                     <td><strong>Delivery Order:</strong></td>
@@ -246,7 +246,7 @@
                                     </td>
                                 </tr>
                                 @endif
-                                
+
                                 @if($purchaseInvoice->goodsReceipt)
                                 <tr>
                                     <td><strong>Goods Receipt:</strong></td>
@@ -403,31 +403,31 @@
                                 </button>
                                 @endif
                                 @endcan
-                                
-                                @can('purchase-invoice-acknowledge')
+
+                                {{-- @can('purchase-invoice-acknowledge')
                                 @if($purchaseInvoice->canBeAcknowledged())
                                 <button type="button" class="btn btn-info" onclick="confirmAcknowledge({{ $purchaseInvoice->id }})">
                                     <i class="fas fa-check-circle"></i> Acknowledge
                                 </button>
                                 @endif
                                 @endcan
-                                
+
                                 @can('purchase-invoice-approve')
                                 @if($purchaseInvoice->canBeApproved())
                                 <button type="button" class="btn btn-success" onclick="confirmApprove({{ $purchaseInvoice->id }})">
                                     <i class="fas fa-thumbs-up"></i> Approve
                                 </button>
                                 @endif
-                                @endcan
-                                
-                                @can('purchase-invoice-pay')
+                                @endcan --}}
+
+                                {{-- @can('purchase-invoice-pay')
                                 @if($purchaseInvoice->canBePaid())
                                 <button type="button" class="btn btn-success" onclick="showPaymentModal({{ $purchaseInvoice->id }}, {{ $purchaseInvoice->remaining_amount }})">
                                     <i class="fas fa-money-bill"></i> Pay
                                 </button>
                                 @endif
-                                @endcan
-                                
+                                @endcan --}}
+
                                 @can('purchase-invoice-delete')
                                 @if(in_array($purchaseInvoice->status, ['draft', 'rejected']))
                                 <button type="button" class="btn btn-danger" onclick="confirmDelete({{ $purchaseInvoice->id }})">
@@ -435,7 +435,7 @@
                                 </button>
                                 @endif
                                 @endcan
-                                
+
                                 <a href="{{ route('purchase-invoice.index') }}" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left"></i> Back to List
                                 </a>
@@ -536,12 +536,12 @@ function confirmSubmit(invoiceId) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = `/purchase-invoice/${invoiceId}/submit`;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             form.appendChild(csrfToken);
             document.body.appendChild(form);
             form.submit();
@@ -565,12 +565,12 @@ function confirmAcknowledge(invoiceId) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = `/purchase-invoice/${invoiceId}/acknowledge`;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             form.appendChild(csrfToken);
             document.body.appendChild(form);
             form.submit();
@@ -594,12 +594,12 @@ function confirmApprove(invoiceId) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = `/purchase-invoice/${invoiceId}/approve`;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             form.appendChild(csrfToken);
             document.body.appendChild(form);
             form.submit();
@@ -623,17 +623,17 @@ function confirmDelete(invoiceId) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = `/purchase-invoice/${invoiceId}`;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             const methodField = document.createElement('input');
             methodField.type = 'hidden';
             methodField.name = '_method';
             methodField.value = 'DELETE';
-            
+
             form.appendChild(csrfToken);
             form.appendChild(methodField);
             document.body.appendChild(form);
@@ -642,4 +642,4 @@ function confirmDelete(invoiceId) {
     });
 }
 </script>
-@endpush 
+@endpush
