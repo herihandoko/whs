@@ -26,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
 class ReportController extends Controller
 {
     use HasRoles;
-    
+
     protected $locationService;
 
     public function __construct(LocationAccessService $locationService)
@@ -89,16 +89,16 @@ class ReportController extends Controller
         foreach ($inventoryItems as $item) {
             // Stock awal (sebelum periode)
             $item->stock_awal = $this->getStockAwal($item->sparepart_id, $item->lokasi_id, $startDate);
-            
+
             // Stock masuk (dalam periode)
             $item->stock_masuk = $this->getStockMasuk($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
-            
+
             // Stock keluar (dalam periode)
             $item->stock_keluar = $this->getStockKeluar($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
-            
+
             // Adjustment (dalam periode)
             $item->adjustment = $this->getAdjustment($item->sparepart_id, $item->lokasi_id, $startDate, $endDate);
-            
+
             // Stock akhir (setelah periode)
             $item->stock_akhir_calculated = $item->stock_awal + $item->stock_masuk - $item->stock_keluar + $item->adjustment;
         }
@@ -193,8 +193,12 @@ class ReportController extends Controller
             ->leftJoin('master_unit as mu', 'so.unit_id', '=', 'mu.id')
             ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
             ->whereBetween('so.tanggal', [$startDate, $endDate])
-            ->where('so.status', 'approved')
-            ->where('so.lokasi_id', $targetLocation);
+            ->where('so.status', 'approved');
+
+        // Apply location filter only if targetLocation is set
+        if ($targetLocation) {
+            $stockOutQuery->where('so.lokasi_id', $targetLocation);
+        }
 
         // Apply additional filters to StockOut
         if ($unitId) {
@@ -226,13 +230,12 @@ class ReportController extends Controller
         ])
         ->groupBy('mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 'mju.nama');
 
-        // Combine both queries using UNION
-        $query = $orderListQuery->union($stockOutQuery);
-        $unitExpenditures = $query->get();
+        // Only use StockOut query for unit expenditures (no Order List)
+        $unitExpenditures = $stockOutQuery->get();
 
         // Get units for filter
         $units = MasterUnit::orderBy('nama_unit')->get();
-        
+
         // Get jenis units for filter
         $jenisUnits = \App\Models\MasterJenisUnit::orderBy('nama')->get();
 
@@ -294,8 +297,16 @@ class ReportController extends Controller
         $nomorPo = $request->get('nomor_po');
 
         // Get user location for filtering
-        $userLocation = Auth::user()->id_lokasi;
-        $targetLocation = $lokasiId ?: $userLocation;
+        $user = Auth::user();
+        $userLocation = $user->id_lokasi;
+
+        // If user is not HO or super-admin, filter by their location
+        if (!$user->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
+            $targetLocation = $lokasiId ?: $userLocation;
+        } else {
+            // HO or super-admin can see all locations, but can filter by specific location
+            $targetLocation = $lokasiId;
+        }
 
         // Build Order List query with all filters applied
         $orderListQuery = DB::table('order_list as ol')
@@ -310,8 +321,12 @@ class ReportController extends Controller
                 $join->on('po.id', '=', 'pod.purchase_order_id')
                      ->on('old.sparepart_id', '=', 'pod.sparepart_id');
             })
-            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
-            ->where('ol.lokasi_id', $targetLocation);
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate]);
+
+        // Apply location filter only if targetLocation is set
+        if ($targetLocation) {
+            $orderListQuery->where('ol.lokasi_id', $targetLocation);
+        }
 
         // Apply additional filters to Order List
         if ($unitId) {
@@ -354,23 +369,23 @@ class ReportController extends Controller
         ])
         ->groupBy('ol.id', 'ol.nomor_ol', 'ol.tanggal_ol', 'ol.status', 'ol.category', 'ol.unit_code', 'ol.unit_name', 'ol.serial_number', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'old.jumlah_permintaan');
 
-        // Build StockOut query with all filters applied
+        // Build StockOut query - simplified, direct from GI
         $stockOutQuery = DB::table('stock_outs as so')
             ->join('stock_out_items as soi', 'so.id', '=', 'soi.stock_out_id')
             ->join('master_sparepart as s', 'soi.sparepart_id', '=', 's.id')
             ->join('master_data_lokasi as l', 'so.lokasi_id', '=', 'l.id')
             ->leftJoin('master_unit as mu', 'so.unit_id', '=', 'mu.id')
-            ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
             ->whereBetween('so.tanggal', [$startDate, $endDate])
-            ->where('so.status', 'approved')
-            ->where('so.lokasi_id', $targetLocation);
+            ->where('so.status', 'approved');
+
+        // Apply location filter only if targetLocation is set
+        if ($targetLocation) {
+            $stockOutQuery->where('so.lokasi_id', $targetLocation);
+        }
 
         // Apply additional filters to StockOut
         if ($unitId) {
             $stockOutQuery->where('mu.id', $unitId);
-        }
-        if ($jenisUnitId) {
-            $stockOutQuery->where('mju.id', $jenisUnitId);
         }
         if ($kodeUnit) {
             $stockOutQuery->where('mu.kode_unit', $kodeUnit);
@@ -378,7 +393,6 @@ class ReportController extends Controller
         if ($namaUnit) {
             $stockOutQuery->where('mu.nama_unit', 'like', "%{$namaUnit}%");
         }
-        // StockOut doesn't have serial_number or PO, so we skip these filters
 
         $stockOutQuery->select([
             'so.id',
@@ -399,11 +413,10 @@ class ReportController extends Controller
             DB::raw('CAST(so.nomor_barang_keluar AS CHAR) as nomor_pos'),
             DB::raw("'stock_out' as source_type")
         ])
-        ->groupBy('so.id', 'so.nomor_barang_keluar', 'so.tanggal', 'so.status', 'mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'soi.qty');
+        ->groupBy('so.id', 'so.nomor_barang_keluar', 'so.tanggal', 'so.status', 'mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'soi.qty', 'soi.id');
 
-        // Combine both queries using UNION
-        $query = $orderListQuery->union($stockOutQuery);
-        $expenditureDetails = $query->paginate(50);
+        // Only use StockOut query for expenditure details (no Order List)
+        $expenditureDetails = $stockOutQuery->paginate(50);
 
         // Get units for filter
         $units = MasterUnit::orderBy('nama_unit')->get();
@@ -572,7 +585,7 @@ class ReportController extends Controller
         }
 
         $unitExpenditures = $query->get();
-        
+
         // Get jenis units for print
         $jenisUnits = \App\Models\MasterJenisUnit::orderBy('nama')->get();
 
@@ -630,19 +643,19 @@ class ReportController extends Controller
         if ($request->get('part_number')) {
             $query->where('pod.nomor_part', 'like', "%{$request->get('part_number')}%");
         }
-        
+
         if ($request->get('nama_part')) {
             $query->where('pod.nama_part', 'like', "%{$request->get('nama_part')}%");
         }
-        
+
         if ($request->get('nomor_po')) {
             $query->where('po.nomor_po', 'like', "%{$request->get('nomor_po')}%");
         }
-        
+
         if ($request->get('supplier_search')) {
             $query->where('s.nama_supplier', 'like', "%{$request->get('supplier_search')}%");
         }
-        
+
         // Keep backward compatibility with old search parameter
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -729,7 +742,7 @@ class ReportController extends Controller
         }
 
         $results = [];
-        
+
         switch ($type) {
             case 'part_number':
                 $results = $baseQuery->where('pod.nomor_part', 'like', "%{$query}%")
@@ -740,7 +753,7 @@ class ReportController extends Controller
                     ->values()
                     ->toArray();
                 break;
-                
+
             case 'nama_part':
                 $results = $baseQuery->where('pod.nama_part', 'like', "%{$query}%")
                     ->distinct()
@@ -750,7 +763,7 @@ class ReportController extends Controller
                     ->values()
                     ->toArray();
                 break;
-                
+
             case 'nomor_po':
                 $results = $baseQuery->where('po.nomor_po', 'like', "%{$query}%")
                     ->distinct()
@@ -760,7 +773,7 @@ class ReportController extends Controller
                     ->values()
                     ->toArray();
                 break;
-                
+
             case 'supplier':
                 $results = $baseQuery->where('s.nama_supplier', 'like', "%{$query}%")
                     ->distinct()
@@ -859,19 +872,19 @@ class ReportController extends Controller
         if ($request->get('part_number')) {
             $query->where('pod.nomor_part', 'like', "%{$request->get('part_number')}%");
         }
-        
+
         if ($request->get('nama_part')) {
             $query->where('pod.nama_part', 'like', "%{$request->get('nama_part')}%");
         }
-        
+
         if ($request->get('nomor_po')) {
             $query->where('po.nomor_po', 'like', "%{$request->get('nomor_po')}%");
         }
-        
+
         if ($request->get('supplier_search')) {
             $query->where('s.nama_supplier', 'like', "%{$request->get('supplier_search')}%");
         }
-        
+
         // Keep backward compatibility with old search parameter
         if ($search) {
             $query->where(function($q) use ($search) {
@@ -920,8 +933,12 @@ class ReportController extends Controller
                 $join->on('po.id', '=', 'pod.purchase_order_id')
                      ->on('old.sparepart_id', '=', 'pod.sparepart_id');
             })
-            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate])
-            ->where('ol.lokasi_id', $targetLocation);
+            ->whereBetween('ol.tanggal_ol', [$startDate, $endDate]);
+
+        // Apply location filter only if targetLocation is set
+        if ($targetLocation) {
+            $orderListQuery->where('ol.lokasi_id', $targetLocation);
+        }
 
         // Apply additional filters to Order List
         if ($unitId) {
@@ -972,8 +989,12 @@ class ReportController extends Controller
             ->leftJoin('master_unit as mu', 'so.unit_id', '=', 'mu.id')
             ->leftJoin('master_jenis_unit as mju', 'mu.id_jenis_unit', '=', 'mju.id')
             ->whereBetween('so.tanggal', [$startDate, $endDate])
-            ->where('so.status', 'approved')
-            ->where('so.lokasi_id', $targetLocation);
+            ->where('so.status', 'approved');
+
+        // Apply location filter only if targetLocation is set
+        if ($targetLocation) {
+            $stockOutQuery->where('so.lokasi_id', $targetLocation);
+        }
 
         // Apply additional filters to StockOut
         if ($unitId) {
@@ -1009,11 +1030,10 @@ class ReportController extends Controller
             DB::raw('CAST(so.nomor_barang_keluar AS CHAR) as nomor_pos'),
             DB::raw("'stock_out' as source_type")
         ])
-        ->groupBy('so.id', 'so.nomor_barang_keluar', 'so.tanggal', 'so.status', 'mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'soi.qty');
+        ->groupBy('so.id', 'so.nomor_barang_keluar', 'so.tanggal', 'so.status', 'mu.kode_unit', 'mu.nama_unit', 'l.lokasi_nama', 's.nomor_part', 's.nama_part', 'soi.qty', 'soi.id');
 
-        // Combine both queries using UNION
-        $query = $orderListQuery->union($stockOutQuery);
-        $expenditureDetails = $query->orderBy('tanggal', 'desc')->get();
+        // Only use StockOut query for expenditure details (no Order List)
+        $expenditureDetails = $stockOutQuery->orderBy('tanggal', 'desc')->get();
 
         // Get jenis unit name for display
         $jenisUnitName = 'Semua Jenis Unit';
