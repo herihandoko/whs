@@ -6,6 +6,7 @@ use App\Models\StockOpname;
 use App\Models\StockOpnameDetail;
 use App\Models\Inventory;
 use App\Models\MasterDataLokasi;
+use App\Models\Sparepart;
 use App\Services\LocationAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +22,7 @@ class StockOpnameController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin|manager|supervisor|site');
+        $this->middleware('role:super-admin|admin|manager|supervisor|site|ho|staff-request');
         $this->locationService = new LocationAccessService();
     }
 
@@ -95,7 +96,7 @@ class StockOpnameController extends Controller
         } else {
             $lokasi = MasterDataLokasi::where('id', $user->id_lokasi)->get();
         }
-        
+
         // Get jenis barang for dropdown
         $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->get();
 
@@ -153,7 +154,7 @@ class StockOpnameController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error creating stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membuat Stock Opname: ' . $e->getMessage())
                 ->withInput();
@@ -172,7 +173,25 @@ class StockOpnameController extends Controller
 
         $stockOpname->load(['lokasi', 'creator', 'approver', 'details.sparepart', 'details.counter', 'details.verifier']);
 
-        return view('stock-opname.show', compact('stockOpname'));
+        // Get available spareparts for adding new items
+        $availableSpareparts = Sparepart::with(['jenisBarang', 'satuan'])
+            ->whereHas('inventory', function($query) use ($stockOpname) {
+                $query->where('lokasi_id', $stockOpname->lokasi_id);
+            })
+            ->whereNotIn('id', function($query) use ($stockOpname) {
+                $query->select('sparepart_id')
+                    ->from('stock_opname_details')
+                    ->where('stock_opname_id', $stockOpname->id);
+            });
+
+        // Filter by jenis barang if specified
+        if ($stockOpname->jenis_barang_id) {
+            $availableSpareparts->where('jenis_barang_id', $stockOpname->jenis_barang_id);
+        }
+
+        $availableSpareparts = $availableSpareparts->orderBy('nomor_part')->get();
+
+        return view('stock-opname.show', compact('stockOpname', 'availableSpareparts'));
     }
 
     /**
@@ -193,7 +212,7 @@ class StockOpnameController extends Controller
 
         // Get accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();
-        
+
         // Get jenis barang for dropdown
         $jenisBarang = \App\Models\MasterJenisBarang::orderBy('nama_jenis')->get();
 
@@ -248,7 +267,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error updating stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat mengupdate Stock Opname: ' . $e->getMessage())
                 ->withInput();
@@ -278,7 +297,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error deleting stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menghapus Stock Opname: ' . $e->getMessage());
         }
@@ -310,14 +329,14 @@ class StockOpnameController extends Controller
             // Get inventory items for this location, filtered by jenis barang if specified
             $inventoryQuery = Inventory::where('lokasi_id', $stockOpname->lokasi_id)
                 ->with(['sparepart.satuan', 'sparepart.jenisBarang']);
-            
+
             // Filter by jenis barang if specified
             if ($stockOpname->jenis_barang_id) {
                 $inventoryQuery->whereHas('sparepart', function($query) use ($stockOpname) {
                     $query->where('jenis_barang_id', $stockOpname->jenis_barang_id);
                 });
             }
-            
+
             $inventoryItems = $inventoryQuery->get();
 
             // Create stock opname details
@@ -345,7 +364,7 @@ class StockOpnameController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error starting stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat memulai Stock Opname: ' . $e->getMessage());
         }
@@ -377,7 +396,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error completing stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menyelesaikan Stock Opname: ' . $e->getMessage());
         }
@@ -408,7 +427,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error cancelling stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membatalkan Stock Opname: ' . $e->getMessage());
         }
@@ -440,7 +459,7 @@ class StockOpnameController extends Controller
 
             // Apply adjustments to inventory
             $details = $stockOpname->details()->where('status', StockOpnameDetail::STATUS_VERIFIED)->get();
-            
+
             foreach ($details as $detail) {
                 if ($detail->variance != 0) {
                     // Update inventory quantity
@@ -461,7 +480,7 @@ class StockOpnameController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error approving stock opname: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat approve Stock Opname: ' . $e->getMessage());
         }
@@ -509,7 +528,7 @@ class StockOpnameController extends Controller
                 // Regular physical quantity update
                 $physicalQty = $request->physical_quantity ?? 0;
                 $variance = $physicalQty - $detail->system_quantity;
-                
+
                 $updateData = [
                     'physical_quantity' => $physicalQty,
                     'variance' => $variance,
@@ -526,7 +545,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error updating physical quantity: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat mengupdate physical quantity: ' . $e->getMessage()
@@ -563,7 +582,7 @@ class StockOpnameController extends Controller
         try {
             $adjustedQty = $request->adjusted_quantity;
             $variance = $adjustedQty - $detail->system_quantity;
-            
+
             $detail->update([
                 'adjusted_quantity' => $adjustedQty,
                 'variance' => $variance,
@@ -578,7 +597,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error applying adjustment: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat apply adjustment: ' . $e->getMessage()
@@ -613,7 +632,7 @@ class StockOpnameController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error verifying detail: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Terjadi kesalahan saat verifikasi: ' . $e->getMessage()
@@ -634,7 +653,7 @@ class StockOpnameController extends Controller
         $stockOpname->load(['lokasi', 'creator', 'approver', 'details.sparepart', 'details.counter', 'details.verifier']);
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('stock-opname.print', compact('stockOpname'));
-        
+
         return $pdf->stream('stock-opname-' . str_replace(['/', '\\'], '-', $stockOpname->nomor_opname) . '.pdf');
     }
 
@@ -654,27 +673,119 @@ class StockOpnameController extends Controller
     }
 
     /**
+     * Add new item to stock opname.
+     */
+    public function addItem(Request $request, StockOpname $stockOpname)
+    {
+        // Check if user has access to this stock opname's location
+        if (!$this->locationService->hasAccessToLocation($stockOpname->lokasi_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke lokasi ini.'
+            ], 403);
+        }
+
+        // Check if stock opname is in progress
+        if ($stockOpname->status !== StockOpname::STATUS_IN_PROGRESS) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Item hanya dapat ditambahkan saat Stock Opname sedang berjalan.'
+            ], 400);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'sparepart_id' => 'required|exists:master_sparepart,id',
+            'system_quantity' => 'required|numeric|min:0',
+            'physical_quantity' => 'required|numeric|min:0',
+            'unit' => 'required|string|max:50',
+            'notes' => 'nullable|string'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid.',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Check if item already exists in this stock opname
+            $existingDetail = StockOpnameDetail::where('stock_opname_id', $stockOpname->id)
+                ->where('sparepart_id', $request->sparepart_id)
+                ->first();
+
+            if ($existingDetail) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Item ini sudah ada dalam Stock Opname.'
+                ], 400);
+            }
+
+            // Create new stock opname detail
+            $detail = StockOpnameDetail::create([
+                'stock_opname_id' => $stockOpname->id,
+                'sparepart_id' => $request->sparepart_id,
+                'system_quantity' => $request->system_quantity,
+                'physical_quantity' => $request->physical_quantity,
+                'unit' => $request->unit,
+                'notes' => $request->notes,
+                'status' => StockOpnameDetail::STATUS_PENDING,
+                'counted_by' => Auth::id(),
+                'counted_at' => now()
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Item berhasil ditambahkan!',
+                'data' => $detail
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error adding item to stock opname: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menambahkan item: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Generate opname number.
      */
     private function generateOpnameNumber()
     {
         $year = date('Y');
         $month = date('m');
-        
-        // Get the last opname number for this year and month
-        $lastOpname = StockOpname::whereYear('created_at', $year)
-            ->whereMonth('created_at', $month)
-            ->orderBy('id', 'desc')
-            ->first();
-        
-        if ($lastOpname) {
-            // Extract the sequence number and increment
-            $lastNumber = (int) substr($lastOpname->nomor_opname, -4);
-            $sequence = $lastNumber + 1;
-        } else {
-            $sequence = 1;
-        }
-        
-        return sprintf('%04d/OPNAME/%s/%s', $sequence, $month, $year);
+
+        do {
+            // Get the last opname number for this year and month
+            $lastOpname = StockOpname::whereYear('created_at', $year)
+                ->whereMonth('created_at', $month)
+                ->orderBy('id', 'desc')
+                ->first();
+
+            if ($lastOpname) {
+                // Extract the sequence number from the beginning (first 4 digits)
+                $lastNumber = (int) substr($lastOpname->nomor_opname, 0, 4);
+                $sequence = $lastNumber + 1;
+            } else {
+                $sequence = 1;
+            }
+
+            $nomorOpname = sprintf('%04d/OPNAME/%s/%s', $sequence, $month, $year);
+
+            // Check if this number already exists
+            $exists = StockOpname::where('nomor_opname', $nomorOpname)->exists();
+
+        } while ($exists);
+
+        return $nomorOpname;
     }
 }

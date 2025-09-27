@@ -47,7 +47,7 @@
         border-color: #7367f0 !important;
         box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25) !important;
     }
-    
+
     /* Custom styling for PO info card */
     .po-info-card {
         background: #f8f9fa;
@@ -63,7 +63,7 @@
     .po-info-card strong {
         color: #495057;
     }
-    
+
     /* Loading indicator */
     .select2-loading {
         position: relative;
@@ -84,25 +84,25 @@
     @keyframes spin {
         to { transform: rotate(360deg); }
     }
-    
+
     /* Priority dropdown styling */
     #priority option.priority-normal {
         background-color: #e3f2fd;
         color: #1976d2;
         font-weight: 500;
     }
-    
+
     #priority option.priority-urgent {
         background-color: #ffebee;
         color: #d32f2f;
         font-weight: 500;
     }
-    
+
     #priority:focus {
         border-color: #7367f0;
         box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25);
     }
-    
+
     /* Priority badge styling */
     .priority-badge {
         padding: 4px 8px;
@@ -110,17 +110,17 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
-    
+
     .priority-badge.normal {
         background-color: #e3f2fd;
         color: #1976d2;
     }
-    
+
     .priority-badge.urgent {
         background-color: #ffebee;
         color: #d32f2f;
     }
-    
+
     /* Auto-priority message styling */
     .auto-priority-message {
         font-size: 0.875rem;
@@ -128,19 +128,19 @@
         border-radius: 0.375rem;
         margin-top: 0.5rem;
     }
-    
+
     .alert-sm {
         padding: 0.5rem 0.75rem;
         font-size: 0.875rem;
     }
-    
+
     /* Priority select styling when auto-selected */
     #priority.auto-selected-urgent {
         background-color: #fff3cd !important;
         border-color: #ffc107 !important;
         color: #856404 !important;
     }
-    
+
     #priority.auto-selected-normal {
         background-color: #d1ecf1 !important;
         border-color: #bee5eb !important;
@@ -183,7 +183,7 @@
 
                 <form action="{{ route('goods-receipt.store') }}" method="POST" id="gr-form">
                     @csrf
-                    
+
                     <!-- Workflow Selection -->
                     <div class="row mb-3">
                         <div class="col-12">
@@ -233,7 +233,7 @@
                                     <select class="form-control select2-purchase-order" id="purchase_order_id" name="purchase_order_id" required>
                                         <option value="">Cari Purchase Order...</option>
                                         @foreach($purchaseOrders as $po)
-                                            <option value="{{ $po->id }}" 
+                                            <option value="{{ $po->id }}"
                                                     data-supplier="{{ $po->supplier_name }}"
                                                     data-supplier-id="{{ $po->supplier_id }}"
                                                     data-po-number="{{ $po->nomor_po }}"
@@ -266,7 +266,7 @@
                                     <select class="form-control select2-delivery-order" id="delivery_order_id" name="delivery_order_id">
                                         <option value="">Pilih Delivery Order...</option>
                                         @foreach($deliveryOrders ?? [] as $do)
-                                            <option value="{{ $do->id }}" 
+                                            <option value="{{ $do->id }}"
                                                     data-do-number="{{ $do->nomor_do }}"
                                                     data-sending-lokasi="{{ $do->sendingLokasi->lokasi_nama ?? 'Unknown' }}"
                                                     data-receiving-lokasi="{{ $do->receivingLokasi->lokasi_nama ?? 'Unknown' }}">
@@ -310,9 +310,9 @@
                             <div class="alert alert-info po-info-card">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <strong><i class="fas fa-file-invoice"></i> Nomor PO:</strong> 
+                                        <strong><i class="fas fa-file-invoice"></i> Nomor PO:</strong>
                                         <span id="selected-po-number"></span><br>
-                                        <strong><i class="fas fa-building"></i> Supplier:</strong> 
+                                        <strong><i class="fas fa-building"></i> Supplier:</strong>
                                         <span id="selected-supplier-name"></span>
                                     </div>
                                     <div class="col-md-6">
@@ -345,7 +345,7 @@
                             <div class="card">
                                 <div class="card-header">
                                     <h5 class="card-title">
-                                        <i class="fas fa-list"></i> Detail Items dari PO 
+                                        <i class="fas fa-list"></i> Detail Items dari PO
                                         <span class="badge bg-primary" id="po-items-count" style="display: none;">0 items</span>
                                     </h5>
                                 </div>
@@ -364,7 +364,7 @@
                             <div class="card">
                                 <div class="card-header">
                                     <h5 class="card-title">
-                                        <i class="fas fa-list"></i> Detail Items dari DO 
+                                        <i class="fas fa-list"></i> Detail Items dari DO
                                         <span class="badge bg-primary" id="do-items-count" style="display: none;">0 items</span>
                                     </h5>
                                 </div>
@@ -421,13 +421,13 @@
 $(document).ready(function() {
     // Check form configuration
     var $form = $('#gr-form');
-    
+
     // Global error handler
     window.addEventListener('error', function(e) {
         console.error('JavaScript error:', e.error);
         alert('Terjadi error JavaScript: ' + e.error.message);
     });
-    
+
     // Initialize Select2 for Purchase Order
     try {
         $('.select2-purchase-order').select2({
@@ -448,10 +448,10 @@ $(document).ready(function() {
                 },
                 processResults: function (data, params) {
                     params.page = params.page || 1;
-                    
+
                     // Update counter
                     $('#po-counter').text(`Ditemukan ${data.results.length} PO yang sesuai`);
-                    
+
                     return {
                         results: data.results,
                         pagination: {
@@ -501,20 +501,20 @@ $(document).ready(function() {
     @if(auth()->user()->roles->where('name', 'ho')->count())
         $('#gr_source_po').prop('checked', true).trigger('change');
     @endif
-    
+
     // Handle workflow switching
     $('input[name="gr_source"]').change(function() {
         var source = $(this).val();
-    
+
         // Hide all source sections
         $('.gr-source-section').hide();
-        
+
         // Show selected source section
         if (source === 'po') {
             $('#po-source-section').show();
             $('#purchase_order_id').prop('required', true);
             $('#delivery_order_id').prop('required', false);
-            
+
             // Show PO details section, hide DO details section
             $('#po-details-section').show();
             $('#do-details-section').hide();
@@ -522,19 +522,19 @@ $(document).ready(function() {
             $('#do-source-section').show();
             $('#delivery_order_id').prop('required', true);
             $('#purchase_order_id').prop('required', false);
-            
+
             // Show DO details section, hide PO details section
             $('#do-details-section').show();
             $('#po-details-section').hide();
         }
-        
+
         // Clear previous selections
         $('#purchase_order_id').val('').trigger('change');
         $('#delivery_order_id').val('').trigger('change');
         $('#po-details-container').empty();
         $('#do-details-container').empty();
         $('#gr-items-form-container').empty(); // Clear GR items form
-        
+
         // Reset detail containers
         $('#po-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Purchase Order untuk melihat detail items</div>');
         $('#do-details-container').html('<div class="text-center text-muted"><i class="fas fa-info-circle"></i> Pilih Delivery Order untuk melihat detail items</div>');
@@ -598,7 +598,7 @@ $(document).ready(function() {
     // Load DO details when DO is selected
     $('.select2-delivery-order').on('change', function() {
         var doId = $(this).val();
-        
+
         if (doId) {
             // Load DO details
             loadDODetails(doId);
@@ -612,28 +612,28 @@ $(document).ready(function() {
 
     // Form validation with SweetAlert2
     $('#gr-form').submit(function(e) {
-        
+
         // Get the clicked button
         var actionType = e.submitter ? e.submitter.value : 'save';
-        
+
         // Debug all form fields
         $('#gr-form').find('input, select, textarea').each(function() {
             var $field = $(this);
         });
-        
+
         // Get selected workflow
         var grSource = $('input[name="gr_source"]:checked').val();
-        
+
         // Check source-specific validation
         if (grSource === 'po') {
             // Check if PO is selected
             var poId = $('#purchase_order_id').val();
             if (!poId) {
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     text: 'Pilih Purchase Order terlebih dahulu!',
-                    icon: 'error',
-                    confirmButtonColor: '#d33',
+                    icon: 'warning',
+                    confirmButtonColor: '#f39c12',
                     confirmButtonText: 'OK'
                 });
                 $('#purchase_order_id').focus();
@@ -645,10 +645,10 @@ $(document).ready(function() {
             var doId = $('#delivery_order_id').val();
             if (!doId) {
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     text: 'Pilih Delivery Order terlebih dahulu!',
-                    icon: 'error',
-                    confirmButtonColor: '#d33',
+                    icon: 'warning',
+                    confirmButtonColor: '#f39c12',
                     confirmButtonText: 'OK'
                 });
                 $('#delivery_order_id').focus();
@@ -656,37 +656,37 @@ $(document).ready(function() {
                 return false;
             }
         }
-        
+
         // Check if priority is selected
         var priority = $('#priority').val();
         if (!priority) {
             Swal.fire({
-                title: 'Error Validasi!',
+                title: 'Perhatian!',
                 text: 'Pilih Priority terlebih dahulu!',
-                icon: 'error',
-                confirmButtonColor: '#d33',
+                icon: 'warning',
+                confirmButtonColor: '#f39c12',
                 confirmButtonText: 'OK'
             });
             $('#priority').focus();
             e.preventDefault();
             return false;
         }
-        
+
         // Check dates
-        var tanggalGR = $('#tanggal_gr').val();        
+        var tanggalGR = $('#tanggal_gr').val();
         if (!tanggalGR) {
             Swal.fire({
-                title: 'Error Validasi!',
+                title: 'Perhatian!',
                 text: 'Tanggal GR harus diisi!',
-                icon: 'error',
-                confirmButtonColor: '#d33',
+                icon: 'warning',
+                confirmButtonColor: '#f39c12',
                 confirmButtonText: 'OK'
             });
             $('#tanggal_gr').focus();
             e.preventDefault();
             return false;
         }
-        
+
         // Show confirmation based on action type
         if (actionType === 'submit') {
             e.preventDefault();
@@ -712,7 +712,7 @@ $(document).ready(function() {
             // Show loading state for save
             $('button[name="action_type"][value="save"]').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
         }
-        
+
         return true;
     });
 
@@ -720,22 +720,22 @@ $(document).ready(function() {
     $('button[type="submit"]').click(function(e) {
 
         var $form = $('#gr-form');
-        
+
         if (!$form.length) {
             console.error('Form not found!');
             return;
         }
-    
+
         $form.submit();
     });
 
     // Display SweetAlert2 for backend errors and success messages
     @if($errors->any())
         Swal.fire({
-            title: 'Error Validasi!',
+            title: 'Perhatian!',
             html: `
                 <div class="text-left">
-                    <p>Mohon perbaiki error berikut:</p>
+                    <p>Mohon perbaiki data berikut:</p>
                     <ul class="text-left">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -743,8 +743,8 @@ $(document).ready(function() {
                     </ul>
                 </div>
             `,
-            icon: 'error',
-            confirmButtonColor: '#d33',
+            icon: 'warning',
+            confirmButtonColor: '#f39c12',
             confirmButtonText: 'OK'
         });
     @endif
@@ -763,8 +763,8 @@ $(document).ready(function() {
         Swal.fire({
             title: 'Error!',
             text: '{{ session('error') }}',
-            icon: 'error',
-            confirmButtonColor: '#d33',
+            icon: 'warning',
+            confirmButtonColor: '#f39c12',
             confirmButtonText: 'OK'
         });
     @endif
@@ -773,22 +773,22 @@ $(document).ready(function() {
     $('#priority').change(function() {
         var selectedPriority = $(this).val();
         var $priorityContainer = $(this).closest('.form-group');
-        
+
         // Remove existing badge
         $priorityContainer.find('.priority-display').remove();
-        
+
         if (selectedPriority) {
             var badgeClass = selectedPriority === 'urgent' ? 'urgent' : 'normal';
             var badgeText = selectedPriority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
-            
+
             var $badge = $('<div class="priority-display mt-2">' +
                 '<span class="priority-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>');
-            
+
             $priorityContainer.append($badge);
         }
     });
-    
+
 
 });
 
@@ -796,13 +796,13 @@ $(document).ready(function() {
 function formatPOOption(po) {
     try {
         if (!po.id) return po.text;
-        
+
         // Handle both static options and AJAX results
         var poNumber = po.nomor_po || $(po.element).data('po-number');
         var supplierName = po.supplier_name || $(po.element).data('supplier');
         var totalAmount = po.total_amount || 0;
         var tanggalPO = po.tanggal_po || '';
-        
+
         var $result = $('<div class="d-flex justify-content-between align-items-center">' +
             '<div class="flex-grow-1">' +
                 '<strong>' + poNumber + '</strong><br>' +
@@ -814,7 +814,7 @@ function formatPOOption(po) {
                 '<small class="text-muted">' + formatNumber(totalAmount) + '</small>' +
             '</div>' +
         '</div>');
-        
+
         return $result;
     } catch (error) {
         console.error('Error formatting PO option:', error);
@@ -826,11 +826,11 @@ function formatPOOption(po) {
 function formatPOSelection(po) {
     try {
         if (!po.id) return po.text;
-        
+
         // Handle both static options and AJAX results
         var poNumber = po.nomor_po || $(po.element).data('po-number');
         var supplierName = po.supplier_name || $(po.element).data('supplier');
-        
+
         return poNumber + ' - ' + supplierName;
     } catch (error) {
         console.error('Error formatting PO selection:', error);
@@ -882,7 +882,7 @@ function createGRItemsForm(data, source) {
     let items = [];
     let sourceType = '';
     let sourceId = '';
-    
+
     if (source === 'po') {
         items = data.details || [];
         sourceType = 'purchase_order';
@@ -892,16 +892,16 @@ function createGRItemsForm(data, source) {
         sourceType = 'delivery_order';
         sourceId = data.delivery_order.id;
     }
-    
+
     if (items.length === 0) {
         $('#gr-items-form-container').html('<div class="alert alert-warning">Tidak ada items yang dapat diproses</div>');
         $('#gr-items-form-section').hide();
         return;
     }
-    
+
     // Check if user has site role to hide price columns
     const isSiteRole = {{ auth()->user()->roles->where('name', 'site')->count() > 0 ? 'true' : 'false' }};
-    
+
     let html = `
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
@@ -920,7 +920,7 @@ function createGRItemsForm(data, source) {
                 </thead>
                 <tbody>
     `;
-    
+
     items.forEach(function(item, index) {
         // Calculate default qty_received (remaining qty for PO, or qty_ordered for DO)
         let defaultQtyReceived = 0;
@@ -929,13 +929,13 @@ function createGRItemsForm(data, source) {
         } else if (source === 'do') {
             defaultQtyReceived = item.qty_ordered || 0;
         }
-        
+
         // Ensure satuan_id is valid (use available satuan IDs: 11, 12, 13, 14, 15)
         let satuanId = item.satuan_id || 11;
         if (![11, 12, 13, 14, 15].includes(satuanId)) {
             satuanId = 11; // Default to 11 if invalid
         }
-        
+
         html += `
             <tr>
                 <td class="text-center">${index + 1}</td>
@@ -960,11 +960,11 @@ function createGRItemsForm(data, source) {
                     <input type="hidden" name="details[${index}][satuan_id]" value="${satuanId}">
                     <input type="hidden" name="details[${index}][qty_ordered]" value="${item.qty_ordered}">
                     <input type="hidden" name="details[${index}][unit_price]" value="${item.unit_price}">
-                    <input type="number" 
-                           class="form-control form-control-sm text-center qty-received-input" 
-                           name="details[${index}][qty_received]" 
+                    <input type="number"
+                           class="form-control form-control-sm text-center qty-received-input"
+                           name="details[${index}][qty_received]"
                            value="${defaultQtyReceived}"
-                           min="0" 
+                           min="0"
                            max="${source === 'po' ? (item.qty_remaining || 0) : (item.qty_ordered || 999999)}"
                            step="1"
                            data-item-index="${index}"
@@ -975,7 +975,7 @@ function createGRItemsForm(data, source) {
             </tr>
         `;
     });
-    
+
     html += `
                 </tbody>
                 <tfoot class="table-light">
@@ -987,18 +987,18 @@ function createGRItemsForm(data, source) {
             </table>
         </div>
     `;
-    
+
     $('#gr-items-form-container').html(html);
     $('#gr-items-count').text(items.length + ' items');
     $('#gr-items-form-section').show();
-    
+
     // Add event listeners for qty_received inputs
     $('.qty-received-input').on('input', function() {
         updateItemTotalPrice($(this));
         updateGRTotalAmount();
         validateQuantityInput($(this));
     });
-    
+
     // Add form validation before submit
     $('#gr-form').on('submit', function(e) {
         if (!validateForm()) {
@@ -1013,7 +1013,7 @@ function updateItemTotalPrice($input) {
     const qtyReceived = parseInt($input.val()) || 0;
     const unitPrice = parseFloat($input.data('unit-price')) || 0;
     const totalPrice = qtyReceived * unitPrice;
-    
+
     $(`.item-total-price[data-item-index="${itemIndex}"]`).text(formatNumber(totalPrice));
 }
 
@@ -1036,10 +1036,10 @@ function validateQuantityInput($input) {
     const qtyReceived = parseInt($input.val()) || 0;
     const maxQty = parseInt($input.attr('max')) || 0;
     const itemIndex = $input.data('item-index');
-    
+
     // Remove previous validation classes
     $input.removeClass('is-invalid is-valid');
-    
+
     if (qtyReceived > maxQty) {
         $input.addClass('is-invalid');
         // Show error message
@@ -1047,10 +1047,10 @@ function validateQuantityInput($input) {
         if (maxQty === 0) {
             errorMsg = 'No remaining quantity available for this item';
         }
-        
+
         // Remove existing error message
         $(`.quantity-error-${itemIndex}`).remove();
-        
+
         // Add error message below input
         $input.after(`<div class="invalid-feedback quantity-error-${itemIndex}">${errorMsg}</div>`);
     } else if (qtyReceived > 0) {
@@ -1063,26 +1063,26 @@ function validateQuantityInput($input) {
 function validateForm() {
     let isValid = true;
     let errorMessage = '';
-    
+
     // Check all quantity inputs
     $('.qty-received-input').each(function() {
         const $input = $(this);
         const qtyReceived = parseInt($input.val()) || 0;
         const maxQty = parseInt($input.attr('max')) || 0;
-        
+
         if (qtyReceived > maxQty) {
             isValid = false;
             errorMessage = `Quantity validation failed. Please check all items.`;
             return false; // Exit the each loop early
         }
     });
-    
+
     if (!isValid) {
         alert(errorMessage);
         // Scroll to first invalid input
         $('.is-invalid').first().focus();
     }
-    
+
     return isValid;
 }
 
@@ -1090,17 +1090,17 @@ function showPODetails(data) {
     // Auto-set priority based on PO priority
     if (data.purchase_order && data.purchase_order.priority) {
         var poPriority = data.purchase_order.priority;
-        
+
         // Set priority dropdown
         $('#priority').val(poPriority).trigger('change');
-        
+
         // Show auto-selection message
         showAutoPriorityMessage('PO', poPriority);
     }
-    
+
     // Update items count badge
     $('#po-items-count').text(data.details.length + ' items').show();
-    
+
     let html = `
         <div class="row mb-2">
             <div class="col-md-6">
@@ -1130,12 +1130,12 @@ function showPODetails(data) {
                 </thead>
                 <tbody>
     `;
-    
+
     data.details.forEach(function(detail, index) {
         // Highlight remaining qty if there's remaining
         const remainingClass = detail.qty_remaining > 0 ? 'table-warning' : '';
         const remainingText = detail.qty_remaining > 0 ? `<strong class="text-primary">${detail.qty_remaining}</strong>` : '0';
-        
+
         html += `
             <tr class="${remainingClass}">
                 <td>${index + 1}</td>
@@ -1150,13 +1150,13 @@ function showPODetails(data) {
             </tr>
         `;
     });
-    
+
     html += `
                 </tbody>
             </table>
         </div>
     `;
-    
+
     $('#po-details-container').html(html);
 }
 
@@ -1164,24 +1164,24 @@ function showDODetails(data) {
     // Extract DO info from nested structure
     const doInfo = data.delivery_order || {};
     const details = data.details || [];
-    
+
     // Check if user has site role to hide price columns
     const isSiteRole = {{ auth()->user()->roles->where('name', 'site')->count() > 0 ? 'true' : 'false' }};
-    
+
     // Auto-set priority based on DO priority
     if (doInfo.priority) {
         var doPriority = doInfo.priority;
-        
+
         // Set priority dropdown
         $('#priority').val(doPriority).trigger('change');
-        
+
         // Show auto-selection message
         showAutoPriorityMessage('DO', doPriority);
     }
-    
+
     // Update items count badge
     $('#do-items-count').text(details.length + ' items').show();
-    
+
     let html = `
         <div class="row mb-2">
             <div class="col-md-6">
@@ -1211,7 +1211,7 @@ function showDODetails(data) {
                 </thead>
                 <tbody>
     `;
-    
+
     details.forEach(function(detail, index) {
         html += `
             <tr>
@@ -1227,35 +1227,35 @@ function showDODetails(data) {
             </tr>
         `;
     });
-    
+
     html += `
                 </tbody>
             </table>
         </div>
     `;
-    
+
     $('#do-details-container').html(html);
 }
 
 function showAutoPriorityMessage(source, priority) {
     // Remove existing auto-priority message
     $('.auto-priority-message').remove();
-    
+
     // Create message
     var sourceText = source === 'PO' ? 'Purchase Order' : 'Delivery Order';
     var priorityText = priority === 'urgent' ? '🚨 Urgent' : '📋 Normal';
     var priorityClass = priority === 'urgent' ? 'warning' : 'info';
-    
+
     var message = `
         <div class="alert alert-${priorityClass} auto-priority-message alert-sm">
             <i class="fas fa-magic me-1"></i>
             <strong>Auto-selection:</strong> Priority diatur otomatis berdasarkan ${sourceText} (${priorityText})
         </div>
     `;
-    
+
     // Add message after priority field
     $('#priority').closest('.form-group').append(message);
-    
+
     // Add visual styling to priority select
     $('#priority').removeClass('auto-selected-urgent auto-selected-normal');
     if (priority === 'urgent') {
@@ -1274,4 +1274,4 @@ function formatNumber(num) {
     }
 }
 </script>
-@endpush 
+@endpush

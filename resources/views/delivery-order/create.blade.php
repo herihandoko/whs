@@ -938,7 +938,7 @@ $(document).ready(function() {
             if (missingFields.length > 0) {
                 console.error('Missing required fields:', missingFields);
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     html: `
                         <div class="text-left">
                             <p>Mohon lengkapi field berikut:</p>
@@ -962,7 +962,7 @@ $(document).ready(function() {
                     'Lokasi tujuan tidak boleh sama dengan lokasi pengirim';
                     
                 Swal.fire({
-                    title: 'Error Validasi!',
+                    title: 'Perhatian!',
                     text: errorMessage,
                     icon: 'error',
                     confirmButtonColor: '#d33',

@@ -168,11 +168,11 @@
 <script>
 $(document).ready(function() {
     //$('#role').select2();
-    
+
     // Show validation errors with SweetAlert2
     @if ($errors->any())
         Swal.fire({
-            title: 'Error Validasi!',
+            title: 'Perhatian!',
             html: `
                 <div class="text-left">
                     <p>Mohon perbaiki error berikut:</p>
@@ -188,7 +188,7 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     // Show session alerts with SweetAlert2
     @if (session('success'))
         Swal.fire({
@@ -199,7 +199,7 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -209,12 +209,12 @@ $(document).ready(function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     // Signature preview
     $('#signature').change(function() {
         const file = this.files[0];
         const preview = $('#signature-preview');
-        
+
         if (file) {
             // Check file size (2MB = 2 * 1024 * 1024 bytes)
             if (file.size > 2 * 1024 * 1024) {
@@ -229,7 +229,7 @@ $(document).ready(function() {
                 preview.html('<small class="text-muted">Preview signature akan muncul di sini</small>');
                 return;
             }
-            
+
             // Check file type
             if (!file.type.match('image.*')) {
                 Swal.fire({
@@ -243,7 +243,7 @@ $(document).ready(function() {
                 preview.html('<small class="text-muted">Preview signature akan muncul di sini</small>');
                 return;
             }
-            
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 preview.html('<img src="' + e.target.result + '" class="img-fluid" style="max-height: 80px;" alt="Signature Preview">');

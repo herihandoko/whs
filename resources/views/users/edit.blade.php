@@ -248,7 +248,7 @@ $(document).ready(function() {
     // Show validation errors with SweetAlert2
     @if ($errors->any())
         Swal.fire({
-            title: 'Error Validasi!',
+            title: 'Perhatian!',
             html: `
                 <div class="text-left">
                     <p>Mohon perbaiki error berikut:</p>
