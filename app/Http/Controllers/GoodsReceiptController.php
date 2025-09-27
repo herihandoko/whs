@@ -100,7 +100,7 @@ class GoodsReceiptController extends Controller
                     $totalReceived = $po->goodsReceipts->sum(function($gr) use ($detail) {
                         return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
                     });
-                    
+
                     if ($totalReceived < $detail->qty_ordered) {
                         return true; // PO has remaining qty
                     }
@@ -156,7 +156,7 @@ class GoodsReceiptController extends Controller
         // Custom validation for PO quantity
         if ($request->gr_source === 'po') {
             $purchaseOrder = PurchaseOrder::with(['details', 'goodsReceipts.details'])->findOrFail($request->purchase_order_id);
-            
+
             foreach ($request->details as $index => $detailData) {
                 if ($detailData['qty_received'] > 0) {
                     $poDetail = $purchaseOrder->details->where('id', $detailData['item_id'])->first();
@@ -165,19 +165,19 @@ class GoodsReceiptController extends Controller
                         $totalReceived = $purchaseOrder->goodsReceipts->sum(function($gr) use ($poDetail) {
                             return $gr->details->where('purchase_order_detail_id', $poDetail->id)->sum('qty_received');
                         });
-                        
+
                         $remainingQty = $poDetail->qty_ordered - $totalReceived;
-                        
+
                         if ($detailData['qty_received'] > $remainingQty) {
                             return redirect()->back()
-                                ->withErrors(['details.' . $index . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed remaining quantity ({$remainingQty}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                ->withErrors(['details.' . $index . '.qty_received' => "Jumlah yang diterima ({$detailData['qty_received']}) melebihi sisa quantity yang tersedia ({$remainingQty}) untuk item {$poDetail->nama_part}. Silakan periksa kembali jumlah yang akan diterima."])
                                 ->withInput();
                         }
-                        
+
                         // Additional validation: check if this would exceed PO total
                         if ($detailData['qty_received'] > $poDetail->qty_ordered) {
                             return redirect()->back()
-                                ->withErrors(['details.' . $index . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed PO ordered quantity ({$poDetail->qty_ordered}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                ->withErrors(['details.' . $index . '.qty_received' => "Jumlah yang diterima ({$detailData['qty_received']}) melebihi jumlah yang dipesan ({$poDetail->qty_ordered}) untuk item {$poDetail->nama_part}. Silakan periksa kembali jumlah yang akan diterima."])
                                 ->withInput();
                         }
                     }
@@ -190,7 +190,7 @@ class GoodsReceiptController extends Controller
             if ($request->gr_source === 'po') {
                 // PO workflow
                 $purchaseOrder = PurchaseOrder::with(['supplier', 'details.sparepart.satuan'])->findOrFail($request->purchase_order_id);
-                
+
                 // Create GR from PO
                 $goodsReceipt = GoodsReceipt::create([
                     'nomor_gr' => GoodsReceipt::generateGRNumber(),
@@ -259,7 +259,7 @@ class GoodsReceiptController extends Controller
             } else if ($request->gr_source === 'do') {
                 // DO workflow
                 $deliveryOrder = DeliveryOrder::with(['details.sparepart.satuan', 'orderList'])->findOrFail($request->delivery_order_id);
-                
+
                 // Create GR from DO
                 $goodsReceipt = GoodsReceipt::create([
                     'nomor_gr' => GoodsReceipt::generateGRNumber(),
@@ -335,7 +335,7 @@ class GoodsReceiptController extends Controller
                     if ($detail->qty_received > 0) {
                         $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
                         $sendingLokasiId = $goodsReceipt->sending_lokasi_id;
-                        
+
                         // Add stock to receiving location
                         $receivingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                             ->where('lokasi_id', $receivingLokasiId)
@@ -355,22 +355,22 @@ class GoodsReceiptController extends Controller
                                 'created_by' => Auth::id(),
                             ]);
                         }
-                        
+
                         // Reduce stock from sending location (for cross-location transfers)
                         // Only reduce stock if this is NOT a direct delivery (PO delivery_location_id != PO lokasi_id)
                         if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
                             $purchaseOrder = $goodsReceipt->purchaseOrder;
-                            
+
                             // Check if this is direct delivery (supplier sends directly to delivery location)
-                            $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id && 
+                            $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id &&
                                                $purchaseOrder->delivery_location_id !== $purchaseOrder->lokasi_id;
-                            
+
                             if (!$isDirectDelivery) {
                                 // Only reduce stock if it's NOT direct delivery
                                 $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                                     ->where('lokasi_id', $sendingLokasiId)
                                     ->first();
-                                    
+
                                 if ($sendingInventory) {
                                     $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
                                 } else {
@@ -395,11 +395,11 @@ class GoodsReceiptController extends Controller
                 //             'status' => PurchaseOrder::STATUS_CLOSED,
                 //             'updated_by' => Auth::id(),
                 //         ]);
-                //         
+                //
                 //         activity()
                 //             ->performedOn($purchaseOrder)
                 //             ->log('Purchase Order closed after GR submitted at Pusat');
-                //             
+                //
                 //     } else {
                 //         // Scenario 2: Supplier → Cabang
                 //         // Set PO to pending confirmation
@@ -407,7 +407,7 @@ class GoodsReceiptController extends Controller
                 //             'status' => 'pending_confirmation',
                 //             'updated_by' => Auth::id(),
                 //         ]);
-                //         
+                //
                 //         activity()
                 //             ->performedOn($purchaseOrder)
                 //             ->log('Purchase Order pending confirmation from Cabang');
@@ -426,7 +426,7 @@ class GoodsReceiptController extends Controller
             $message = 'Goods Receipt berhasil dibuat.';
             if ($request->action_type === 'submit') {
                 $message = 'Goods Receipt berhasil dibuat dan disubmit.';
-                
+
                 // COMMENTED: PO status message removed - moved to Purchase Invoice
                 // // Add message based on PO status
                 // if (isset($purchaseOrder)) {
@@ -444,7 +444,7 @@ class GoodsReceiptController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error creating Goods Receipt: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membuat Goods Receipt: ' . $e->getMessage())
                 ->withInput();
@@ -526,7 +526,7 @@ class GoodsReceiptController extends Controller
         // Custom validation for PO quantity (for update)
         if ($goodsReceipt->purchase_order_id) {
             $purchaseOrder = PurchaseOrder::with(['details', 'goodsReceipts.details'])->findOrFail($goodsReceipt->purchase_order_id);
-            
+
             foreach ($request->details as $detailId => $detailData) {
                 if ($detailData['qty_received'] > 0) {
                     $grDetail = GoodsReceiptDetail::find($detailId);
@@ -539,19 +539,19 @@ class GoodsReceiptController extends Controller
                                 ->sum(function($gr) use ($poDetail) {
                                     return $gr->details->where('purchase_order_detail_id', $poDetail->id)->sum('qty_received');
                                 });
-                            
+
                             $remainingQty = $poDetail->qty_ordered - $totalReceivedFromOtherGRs;
-                            
+
                             if ($detailData['qty_received'] > $remainingQty) {
                                 return redirect()->back()
-                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed remaining quantity ({$remainingQty}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Jumlah yang diterima ({$detailData['qty_received']}) melebihi sisa quantity yang tersedia ({$remainingQty}) untuk item {$poDetail->nama_part}. Silakan periksa kembali jumlah yang akan diterima."])
                                     ->withInput();
                             }
-                            
+
                             // Additional validation: check if this would exceed PO total
                             if ($detailData['qty_received'] > $poDetail->qty_ordered) {
                                 return redirect()->back()
-                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Quantity received ({$detailData['qty_received']}) cannot exceed PO ordered quantity ({$poDetail->qty_ordered}) for item {$poDetail->nama_part}. PO: {$purchaseOrder->nomor_po}"])
+                                    ->withErrors(['details.' . $detailId . '.qty_received' => "Jumlah yang diterima ({$detailData['qty_received']}) melebihi jumlah yang dipesan ({$poDetail->qty_ordered}) untuk item {$poDetail->nama_part}. Silakan periksa kembali jumlah yang akan diterima."])
                                     ->withInput();
                             }
                         }
@@ -621,17 +621,17 @@ class GoodsReceiptController extends Controller
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt updated');
 
-            $successMessage = $request->action_type === 'submit' 
+            $successMessage = $request->action_type === 'submit'
                 ? 'Goods Receipt berhasil diupdate dan disubmit.'
                 : 'Goods Receipt berhasil diupdate.';
-                
+
             return redirect()->route('goods-receipt.show', $goodsReceipt)
                 ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error updating Goods Receipt: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat mengupdate Goods Receipt: ' . $e->getMessage())
                 ->withInput();
@@ -665,7 +665,7 @@ class GoodsReceiptController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error deleting Goods Receipt: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat menghapus Goods Receipt.');
         }
@@ -696,7 +696,7 @@ class GoodsReceiptController extends Controller
                 if ($detail->qty_received > 0) {
                     $receivingLokasiId = $goodsReceipt->receiving_lokasi_id ?? Auth::user()->id_lokasi;
                     $sendingLokasiId = $goodsReceipt->sending_lokasi_id;
-                    
+
                     // Add stock to receiving location
                     $receivingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                         ->where('lokasi_id', $receivingLokasiId)
@@ -716,22 +716,22 @@ class GoodsReceiptController extends Controller
                             'created_by' => Auth::id(),
                         ]);
                     }
-                    
+
                     // Reduce stock from sending location (for cross-location transfers)
                     // Only reduce stock if this is NOT a direct delivery (PO delivery_location_id != PO lokasi_id)
                     if ($sendingLokasiId && $sendingLokasiId !== $receivingLokasiId) {
                         $purchaseOrder = $goodsReceipt->purchaseOrder;
-                        
+
                         // Check if this is direct delivery (supplier sends directly to delivery location)
-                        $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id && 
+                        $isDirectDelivery = $purchaseOrder && $purchaseOrder->delivery_location_id &&
                                            $purchaseOrder->delivery_location_id !== $purchaseOrder->lokasi_id;
-                        
+
                         if (!$isDirectDelivery) {
                             // Only reduce stock if it's NOT direct delivery
                             $sendingInventory = Inventory::where('sparepart_id', $detail->sparepart_id)
                                 ->where('lokasi_id', $sendingLokasiId)
                                 ->first();
-                                
+
                             if ($sendingInventory) {
                                 $sendingInventory->reduceStock($detail->qty_received, "Barang keluar untuk GR: {$goodsReceipt->nomor_gr}");
                             } else {
@@ -759,11 +759,11 @@ class GoodsReceiptController extends Controller
             //             'status' => PurchaseOrder::STATUS_CLOSED,
             //             'updated_by' => Auth::id(),
             //         ]);
-            //         
+            //
             //         activity()
             //             ->performedOn($purchaseOrder)
             //             ->log('Purchase Order closed after GR submitted at Pusat');
-            //             
+            //
             //     } else {
             //         // Scenario 2: Supplier → Cabang
             //         // Set PO to pending confirmation
@@ -771,7 +771,7 @@ class GoodsReceiptController extends Controller
             //             'status' => 'pending_confirmation',
             //             'updated_by' => Auth::id(),
             //         ]);
-            //         
+            //
             //         activity()
             //             ->performedOn($purchaseOrder)
             //             ->log('Purchase Order pending confirmation from Cabang');
@@ -785,7 +785,7 @@ class GoodsReceiptController extends Controller
                 ->log('Goods Receipt submitted and inventory updated');
 
             $message = 'Goods Receipt berhasil disubmit dan inventory telah diupdate.';
-            
+
             // COMMENTED: PO status message removed - moved to Purchase Invoice
             // // Add message based on PO status
             // if ($purchaseOrder) {
@@ -802,7 +802,7 @@ class GoodsReceiptController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error submitting Goods Receipt: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat submit Goods Receipt.');
         }
@@ -823,12 +823,12 @@ class GoodsReceiptController extends Controller
                 // Get valid satuan_id
                 $satuanId = 11; // Default fallback
                 $satuanNama = 'PCS'; // Default fallback
-                
+
                 if ($detail->sparepart && $detail->sparepart->satuan) {
                     $satuanId = $detail->sparepart->satuan->id;
                     $satuanNama = $detail->sparepart->satuan->nama_satuan;
                 }
-                
+
                 return [
                     'id' => $detail->id,
                     'sparepart_id' => $detail->sparepart_id,
@@ -883,18 +883,18 @@ class GoodsReceiptController extends Controller
                 $totalReceived = $purchaseOrder->goodsReceipts->sum(function($gr) use ($detail) {
                     return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
                 });
-                
+
                 $remainingQty = $detail->qty_ordered - $totalReceived;
-                
+
                 // Get valid satuan_id
                 $satuanId = 11; // Default fallback
                 $satuanNama = 'PCS'; // Default fallback
-                
+
                 if ($detail->sparepart && $detail->sparepart->satuan) {
                     $satuanId = $detail->sparepart->satuan->id;
                     $satuanNama = $detail->sparepart->satuan->nama_satuan;
                 }
-                
+
                 return [
                     'id' => $detail->id,
                     'sparepart_id' => $detail->sparepart_id,
@@ -945,7 +945,7 @@ class GoodsReceiptController extends Controller
     {
         try {
             $keyword = $request->get('q', '');
-            
+
             if (empty($keyword)) {
                 return response()->json(['results' => []]);
             }
@@ -977,7 +977,7 @@ class GoodsReceiptController extends Controller
                         $totalReceived = $po->goodsReceipts->sum(function($gr) use ($detail) {
                             return $gr->details->where('purchase_order_detail_id', $detail->id)->sum('qty_received');
                         });
-                        
+
                         if ($totalReceived < $detail->qty_ordered) {
                             return true; // PO has remaining qty
                         }
@@ -1083,12 +1083,12 @@ class GoodsReceiptController extends Controller
                 $originalDetail = $goodsReceipt->details()->find($detailId);
                 if ($originalDetail) {
                     $changes = [];
-                    
+
                     // Check if qty_received changed
                     if (isset($detailData['qty_received']) && $detailData['qty_received'] != $originalDetail->qty_received) {
                         $changes['qty_received'] = (int) $detailData['qty_received'];
                     }
-                    
+
                     if (!empty($changes)) {
                         $updatedDetails[$detailId] = $changes;
                     }
@@ -1114,13 +1114,13 @@ class GoodsReceiptController extends Controller
             activity()
                 ->performedOn($goodsReceipt)
                 ->log('Goods Receipt revised');
-            
+
             return redirect()->route('goods-receipt.show', $goodsReceipt->id)
                 ->with('success', 'Revisi Goods Receipt berhasil dibuat.');
-                
+
         } catch (\Exception $e) {
             Log::error('Error creating GR revision: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membuat revisi Goods Receipt.');
         }
@@ -1137,14 +1137,14 @@ class GoodsReceiptController extends Controller
                 $deliveryOrder = $goodsReceipt->deliveryOrder;
                 if ($deliveryOrder && $deliveryOrder->order_list_id) {
                     $orderList = $deliveryOrder->orderList;
-                    
+
                     // Check if all items are fully received at the same location as OL
                     if ($this->isOrderListFullyReceived($orderList, $goodsReceipt)) {
                         $orderList->update([
                             'status' => \App\Models\OrderList::STATUS_COMPLETED,
                             'updated_by' => \Illuminate\Support\Facades\Auth::id(),
                         ]);
-                        
+
                         \Illuminate\Support\Facades\Log::info('Order List status updated to completed', [
                             'order_list_id' => $orderList->id,
                             'order_list_nomor' => $orderList->nomor_ol,
@@ -1173,17 +1173,17 @@ class GoodsReceiptController extends Controller
         $allItemsReceived = true;
         $totalRequested = 0;
         $totalReceived = 0;
-        
+
         foreach ($orderList->details as $detail) {
             $totalRequested += $detail->jumlah_permintaan;
             $receivedQty = $goodsReceipt->details->where('sparepart_id', $detail->sparepart_id)->sum('qty_received');
             $totalReceived += $receivedQty;
-            
+
             if ($receivedQty < $detail->jumlah_permintaan) {
                 $allItemsReceived = false;
             }
         }
-        
+
         return $allItemsReceived && $totalReceived >= $totalRequested;
     }
 }

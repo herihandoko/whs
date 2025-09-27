@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             RoleForSampleUsersSeeder::class,
             InquiryPermissionSeeder::class,
             ConfigPermissionSeeder::class,
+            StockManagementPermissionSeeder::class,
         ]);
 
         // Create default super admin user

@@ -1623,7 +1623,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
 
     if (!isValid) {
         Swal.fire({
-            title: 'Error Validasi!',
+            title: 'Perhatian!',
             html: `
                 <div class="text-left">
                     <p>Mohon lengkapi field berikut:</p>

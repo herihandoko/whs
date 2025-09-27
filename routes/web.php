@@ -231,9 +231,11 @@ Route::post('stock-opname/{stockOpname}/approve', [App\Http\Controllers\StockOpn
 Route::post('stock-opname-detail/{detail}/update-physical-quantity', [App\Http\Controllers\StockOpnameController::class, 'updatePhysicalQuantity'])->name('stock-opname.update-physical-quantity');
 Route::post('stock-opname-detail/{detail}/apply-adjustment', [App\Http\Controllers\StockOpnameController::class, 'applyAdjustment'])->name('stock-opname.apply-adjustment');
 Route::post('stock-opname-detail/{detail}/verify', [App\Http\Controllers\StockOpnameController::class, 'verifyDetail'])->name('stock-opname.verify-detail');
+Route::post('stock-opname/{stockOpname}/add-item', [App\Http\Controllers\StockOpnameController::class, 'addItem'])->name('stock-opname.add-item');
 Route::get('stock-opname/{stockOpname}/print', [App\Http\Controllers\StockOpnameController::class, 'print'])->name('stock-opname.print');
 Route::get('stock-opname/{stockOpname}/print-browser', [App\Http\Controllers\StockOpnameController::class, 'printBrowser'])->name('stock-opname.print-browser');
 Route::resource('stock-opname', App\Http\Controllers\StockOpnameController::class);
+Route::resource('stock-management', App\Http\Controllers\StockManagementController::class);
 
     // Documentation Routes
     Route::get('documentation', [DocumentationController::class, 'index'])->name('documentation.index');

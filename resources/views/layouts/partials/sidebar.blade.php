@@ -4,8 +4,8 @@
         <ul class="nav navbar-nav flex-row">
             <li class="nav-item me-auto">
                 <a class="navbar-brand" href="{{ route('home') }}">
-                    <img src="{{ config_app_url('app_logo', asset('app-assets/images/logo/logo-runa.svg')) }}" 
-                         alt="{{ config_app('app_name', 'WMS') }}" 
+                    <img src="{{ config_app_url('app_logo', asset('app-assets/images/logo/logo-runa.svg')) }}"
+                         alt="{{ config_app('app_name', 'WMS') }}"
                          height="40">
                 </a>
             </li>
@@ -175,9 +175,9 @@
                         </a>
                     </li>
                     @endcan
-                    @can('view_inventory')
-                    <li class="nav-item {{ request()->is('inventory*') ? 'active' : '' }}">
-                        <a class="d-flex align-items-center" href="{{ route('inventory.index') }}">
+                    @can('view_stock_management')
+                    <li class="nav-item {{ request()->is('stock-management*') ? 'active' : '' }}">
+                        <a class="d-flex align-items-center" href="{{ route('stock-management.index') }}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-circle"><circle cx="12" cy="12" r="10"></circle></svg>
                             <span class="menu-title text-truncate">Stock Management</span>
                         </a>
