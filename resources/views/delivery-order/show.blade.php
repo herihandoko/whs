@@ -124,7 +124,7 @@
                                             </tr>
                                             <tr>
                                                 <td><strong>Sumber DO</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     @if($deliveryOrder->order_list_id)
                                                         <span class="badge bg-info">Order List</span>
                                                         @if($deliveryOrder->orderList)
@@ -148,7 +148,7 @@
                                             </tr>
                                             <tr>
                                                 <td><strong>Nomor PO</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     @if($deliveryOrder->purchaseOrder)
                                                         <a href="{{ route('purchase-order.show', $deliveryOrder->purchaseOrder) }}" class="text-info">
                                                             {{ $deliveryOrder->purchaseOrder->nomor_po }}
@@ -160,7 +160,7 @@
                                             </tr>
                                             <tr>
                                                 <td><strong>Nomor OL</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     @if($deliveryOrder->orderList)
                                                         <a href="{{ route('order-list.show', $deliveryOrder->orderList) }}" class="text-info">
                                                             {{ $deliveryOrder->orderList->nomor_ol }}
@@ -176,7 +176,7 @@
                                             </tr>
                                             <tr>
                                                 <td><strong>Status</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     <span class="badge rounded-pill {{ $deliveryOrder->status_badge_class }}">
                                                         {{ $deliveryOrder->status_label }}
                                                     </span>
@@ -184,7 +184,7 @@
                                             </tr>
                                             <tr>
                                                 <td><strong>Priority</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     <span class="badge rounded-pill {{ $deliveryOrder->priority_badge_class }}">
                                                         {{ $deliveryOrder->priority_label }}
                                                     </span>
@@ -203,21 +203,21 @@
                                                 <td><strong>Aktual Tiba</strong></td>
                                                 <td>: {{ $deliveryOrder->tanggal_aktual_tiba ? $deliveryOrder->tanggal_aktual_tiba->format('d/m/Y') : '-' }}</td>
                                             </tr>
-                                            <tr>
+                                            {{-- <tr>
                                                 <td><strong>Total Amount</strong></td>
                                                 <td>: {{ number_format($deliveryOrder->total_amount, 0, ',', '.') }}</td>
-                                            </tr>
-                                            <tr>
+                                            </tr> --}}
+                                            {{-- <tr>
                                                 <td><strong>Currency</strong></td>
                                                 <td>: {{ $deliveryOrder->currency }}</td>
-                                            </tr>
+                                            </tr> --}}
                                             @if($deliveryOrder->sending_lokasi_id && $deliveryOrder->receiving_lokasi_id)
                                             <tr>
                                                 <td><strong>Cross-Location</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     <span class="badge bg-info">
-                                                        {{ $deliveryOrder->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
-                                                        <i class="fas fa-arrow-right"></i> 
+                                                        {{ $deliveryOrder->sendingLokasi->lokasi_nama ?? 'Unknown' }}
+                                                        <i class="fas fa-arrow-right"></i>
                                                         {{ $deliveryOrder->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                                     </span>
                                                 </td>
@@ -226,7 +226,7 @@
                                             @if($deliveryOrder->jalur_pengiriman)
                                             <tr>
                                                 <td><strong>Jalur Pengiriman</strong></td>
-                                                <td>: 
+                                                <td>:
                                                     <span class="badge bg-secondary">
                                                         {{ \App\Models\DeliveryOrder::getJalurPengirimanLabels()[$deliveryOrder->jalur_pengiriman] ?? $deliveryOrder->jalur_pengiriman }}
                                                     </span>
@@ -295,8 +295,8 @@
                                                 <th>Qty Ordered</th>
                                                 <th>Qty Delivered</th>
                                                 <th>Qty Received</th>
-                                                <th>Unit Price</th>
-                                                <th>Total Price</th>
+                                                {{-- <th>Unit Price</th>
+                                                <th>Total Price</th> --}}
                                                 <th>Keterangan</th>
                                             </tr>
                                         </thead>
@@ -311,8 +311,8 @@
                                                 <td>{{ $detail->qty_ordered }}</td>
                                                 <td>{{ $detail->qty_delivered }}</td>
                                                 <td>{{ $detail->qty_received }}</td>
-                                                <td>{{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                                <td>{{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                                {{-- <td>{{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                                                <td>{{ number_format($detail->total_price, 0, ',', '.') }}</td> --}}
                                                 <td>{{ $detail->keterangan ?? '-' }}</td>
                                             </tr>
                                             @empty
@@ -535,4 +535,4 @@ function checkDORevisionEligibility(doId) {
         });
 }
 </script>
-@endpush 
+@endpush
