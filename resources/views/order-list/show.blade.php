@@ -327,7 +327,19 @@
                                                     <td>
                                                         <span class="badge rounded-pill {{ $item['processing_status']['badge_class'] }} me-1" title="{{ $item['processing_status']['title'] }}">{{ $item['processing_status']['status'] }}</span>
                                                     </td>
-                                                    <td>{{ $item['nomor_po'] }}</td>
+                                                    <td>
+                                                        @if($item['nomor_po'])
+                                                            <a href="{{ route('purchase-order.view-from-ol', ['po' => $item['nomor_po']]) }}"
+                                                               class="text-primary text-decoration-none"
+                                                               target="_blank"
+                                                               title="Lihat detail Purchase Order (View Only)">
+                                                                {{ $item['nomor_po'] }}
+                                                                <i class="fas fa-external-link-alt ms-1" style="font-size: 0.7em;"></i>
+                                                            </a>
+                                                        @else
+                                                            -
+                                                        @endif
+                                                    </td>
                                                     <td>{{ $item['supplier_name'] }}</td>
                                                     <td>{{ $item['tanggal_po'] }}</td>
                                                     <td>{{ $item['keterangan'] }}</td>
