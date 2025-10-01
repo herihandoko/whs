@@ -131,7 +131,7 @@ class PurchaseOrderController extends Controller
         // Filter by type (inventory/non-inventory/mixed)
         if ($request->filled('type')) {
             $type = $request->type;
-            
+
             switch ($type) {
                 case 'inventory':
                     $query->whereDoesntHave('details', function($q) {
@@ -381,13 +381,13 @@ class PurchaseOrderController extends Controller
                 'errors' => $validator->errors()->toArray(),
                 'request_data' => $request->all()
             ]);
-            
+
             // Add custom error messages for better user experience
             $errors = $validator->errors();
             if ($errors->has('details.*.merek_id')) {
                 $errors->add('merek_required', 'Merek wajib dipilih untuk setiap item. Silakan pilih merek yang sesuai.');
             }
-            
+
             return redirect()->back()
                 ->withErrors($errors)
                 ->withInput();
@@ -412,14 +412,14 @@ class PurchaseOrderController extends Controller
         try {
             // Debug action_type
             \Log::info('PO Store - Action Type: ' . $request->input('action_type'));
-            
+
             // Determine status based on action_type
-            $status = $request->input('action_type') === 'submit' ? 
-                     PurchaseOrder::STATUS_SUBMITTED : 
+            $status = $request->input('action_type') === 'submit' ?
+                     PurchaseOrder::STATUS_SUBMITTED :
                      PurchaseOrder::STATUS_DRAFT;
-            
+
             \Log::info('PO Store - Determined Status: ' . $status);
-            
+
             // Get supplier info
             $supplier = MasterSupplier::findOrFail($request->supplier_id);
 
@@ -502,7 +502,7 @@ class PurchaseOrderController extends Controller
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') || 
+                $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isManualInput) {
@@ -528,12 +528,12 @@ class PurchaseOrderController extends Controller
                         $manualNomorPart = $detail['manual_nomor_part'] ?? '';
                         $manualNamaPart = $detail['manual_nama_part'] ?? '';
                         $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
-                        
+
                         // Try to find existing sparepart with same nomor_part
                         $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
                                              ->where('is_non_inventory', true)
                                              ->first();
-                        
+
                         if (!$sparepart) {
                             // Create new sparepart if doesn't exist
                             $sparepart = Sparepart::create([
@@ -547,10 +547,10 @@ class PurchaseOrderController extends Controller
                                 'created_by' => Auth::id()
                             ]);
                         }
-                        
+
                         // Get merek info for non-inventory items
                         $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
-                        
+
                         // Use the sparepart_id (either existing or newly created)
                         PurchaseOrderDetail::create([
                             'purchase_order_id' => $purchaseOrder->id,
@@ -614,7 +614,7 @@ class PurchaseOrderController extends Controller
                                     $olDetail->update([
                                         'qty_po' => $olDetail->qty_po + $detail['qty_ordered']
                                     ]);
-                                    
+
                                     // Create OrderListPo record to track PO information
                                     \App\Models\OrderListPo::create([
                                         'order_list_id' => $ol->id,
@@ -657,10 +657,10 @@ class PurchaseOrderController extends Controller
                 ->performedOn($purchaseOrder)
                 ->log('Purchase Order created');
 
-            $successMessage = $status === PurchaseOrder::STATUS_SUBMITTED ? 
-                             'Purchase Order berhasil dibuat dan disubmit!' : 
+            $successMessage = $status === PurchaseOrder::STATUS_SUBMITTED ?
+                             'Purchase Order berhasil dibuat dan disubmit!' :
                              'Purchase Order berhasil dibuat sebagai draft!';
-            
+
             return redirect()->route('purchase-order.index')
                 ->with('success', $successMessage);
 
@@ -699,7 +699,7 @@ class PurchaseOrderController extends Controller
         // Check if PO can be edited
         $canEditDraft = in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED]);
         $canEditForRevision = $purchaseOrder->canBeRevised() && $purchaseOrder->canBeFullyEdited();
-        
+
         if (!$canEditDraft && !$canEditForRevision) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('error', 'Purchase Order tidak dapat diedit dalam status ini atau sudah ada item yang diproses di DO/GR.');
@@ -774,14 +774,14 @@ class PurchaseOrderController extends Controller
 
         // Debug action_type
         \Log::info('PO Update - Action Type: ' . $request->input('action_type'));
-        
+
         // Determine if we should submit the PO
         $shouldSubmit = $request->input('action_type') === 'submit';
-        
+
         // Check if PO can be edited (only for update action, not submit)
         $canEditDraft = in_array($purchaseOrder->status, [PurchaseOrder::STATUS_DRAFT, PurchaseOrder::STATUS_REJECTED]);
         $canEditForRevision = $purchaseOrder->canBeRevised() && $purchaseOrder->canBeFullyEdited();
-        
+
         if (!$shouldSubmit && !$canEditDraft && !$canEditForRevision) {
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('error', 'Purchase Order tidak dapat diedit dalam status ini atau sudah ada item yang diproses di DO/GR.');
@@ -842,13 +842,13 @@ class PurchaseOrderController extends Controller
                 'errors' => $validator->errors(),
                 'input' => $request->all()
             ]);
-            
+
             // Add custom error messages for better user experience
             $errors = $validator->errors();
             if ($errors->has('details.*.merek_id')) {
                 $errors->add('merek_required', 'Merek wajib dipilih untuk setiap item. Silakan pilih merek yang sesuai.');
             }
-            
+
             return redirect()->back()
                 ->withErrors($errors)
                 ->withInput();
@@ -966,20 +966,20 @@ class PurchaseOrderController extends Controller
                 'calculated_grand_total' => $grandTotal,
                 'updated_by' => Auth::id(),
             ];
-            
+
             // Add status if submitting
             if ($shouldSubmit) {
                 $updateData['status'] = PurchaseOrder::STATUS_SUBMITTED;
             }
-            
+
             // Check if this is a revision (PO can be revised and fully edited)
             $isRevision = $canEditForRevision && !$canEditDraft;
-            
+
             if ($isRevision) {
                 // Create revision record before updating
                 $purchaseOrder->createRevision('Full edit - items not in DO/GR', []);
             }
-            
+
             // Update PO
             $purchaseOrder->update($updateData);
 
@@ -991,7 +991,7 @@ class PurchaseOrderController extends Controller
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') || 
+                $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isManualInput) {
@@ -1017,12 +1017,12 @@ class PurchaseOrderController extends Controller
                         $manualNomorPart = $detail['manual_nomor_part'] ?? '';
                         $manualNamaPart = $detail['manual_nama_part'] ?? '';
                         $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
-                        
+
                         // Try to find existing sparepart with same nomor_part
                         $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
                                              ->where('is_non_inventory', true)
                                              ->first();
-                        
+
                         if (!$sparepart) {
                             // Create new sparepart if doesn't exist
                             $sparepart = Sparepart::create([
@@ -1036,10 +1036,10 @@ class PurchaseOrderController extends Controller
                                 'created_by' => Auth::id()
                             ]);
                         }
-                        
+
                         // Get merek info for non-inventory items
                         $merek = \App\Models\MasterMerek::findOrFail($detail['merek_id']);
-                        
+
                         // Use the sparepart_id (either existing or newly created)
                         PurchaseOrderDetail::create([
                             'purchase_order_id' => $purchaseOrder->id,
@@ -1126,15 +1126,15 @@ class PurchaseOrderController extends Controller
             ]);
 
             if ($isRevision) {
-                $successMessage = $shouldSubmit ? 
-                                 'Purchase Order berhasil direvisi dan disubmit!' : 
+                $successMessage = $shouldSubmit ?
+                                 'Purchase Order berhasil direvisi dan disubmit!' :
                                  'Purchase Order berhasil direvisi!';
             } else {
-                $successMessage = $shouldSubmit ? 
-                                 'Purchase Order berhasil diperbarui dan disubmit!' : 
+                $successMessage = $shouldSubmit ?
+                                 'Purchase Order berhasil diperbarui dan disubmit!' :
                                  'Purchase Order berhasil diperbarui!';
             }
-            
+
             return redirect()->route('purchase-order.show', $purchaseOrder)
                 ->with('success', $successMessage);
 
@@ -1329,7 +1329,7 @@ class PurchaseOrderController extends Controller
 
         try {
             DB::beginTransaction();
-            
+
             $purchaseOrder->update([
                 'status' => PurchaseOrder::STATUS_REJECTED,
                 'rejection_reason' => $request->rejection_reason,
@@ -1342,7 +1342,7 @@ class PurchaseOrderController extends Controller
             $poItems = \DB::table('order_list_po')
                 ->where('nomor_po', $purchaseOrder->nomor_po)
                 ->get();
-            
+
             foreach ($poItems as $poItem) {
                 $olDetail = \App\Models\OrderListDetail::find($poItem->order_list_detail_id);
                 if ($olDetail) {
@@ -1438,7 +1438,7 @@ class PurchaseOrderController extends Controller
 
         try {
             DB::beginTransaction();
-            
+
             $purchaseOrder->update([
                 'status' => PurchaseOrder::STATUS_CANCELLED,
                 'updated_by' => Auth::id(),
@@ -1448,7 +1448,7 @@ class PurchaseOrderController extends Controller
             $poItems = \DB::table('order_list_po')
                 ->where('nomor_po', $purchaseOrder->nomor_po)
                 ->get();
-            
+
             foreach ($poItems as $poItem) {
                 $olDetail = \App\Models\OrderListDetail::find($poItem->order_list_detail_id);
                 if ($olDetail) {
@@ -1486,20 +1486,20 @@ class PurchaseOrderController extends Controller
                 'message' => 'Purchase Order tidak dapat direvisi karena status tidak sesuai!'
             ]);
         }
-        
+
         // Check if PO has related GR
         $relatedData = $purchaseOrder->hasRelatedGoodsReceipt();
-        
+
         if ($relatedData['has_gr']) {
             $message = 'Purchase Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
-            
+
             return response()->json([
                 'can_revise' => false,
                 'message' => $message,
                 'related_data' => $relatedData
             ]);
         }
-        
+
         return response()->json([
             'can_revise' => true,
             'message' => 'Purchase Order dapat direvisi.'
@@ -1520,14 +1520,14 @@ class PurchaseOrderController extends Controller
         $relatedData = $purchaseOrder->hasRelatedGoodsReceipt();
         if ($relatedData['has_gr']) {
             $message = 'Purchase Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
-            
+
             return redirect()->back()
                 ->with('error', $message);
         }
 
         // Check if PO can be fully edited (no items in DO or GR)
         $canBeFullyEdited = $purchaseOrder->canBeFullyEdited();
-        
+
         // If can be fully edited, redirect to edit form instead of revision form
         // if ($canBeFullyEdited) {
             return redirect()->route('purchase-order.edit', $purchaseOrder)
@@ -1559,29 +1559,29 @@ class PurchaseOrderController extends Controller
                 $originalDetail = $purchaseOrder->details()->find($detailId);
                 if ($originalDetail) {
                     $changes = [];
-                    
+
                     // Check if qty_ordered changed
                     if (isset($detailData['qty_ordered'])) {
                         // Remove thousand separators from formatted number
                         $qtyValue = str_replace(['.', ','], '', $detailData['qty_ordered']);
                         $qtyValue = (int) $qtyValue;
-                        
+
                         if ($qtyValue != $originalDetail->qty_ordered) {
                             $changes['qty_ordered'] = $qtyValue;
                         }
                     }
-                    
+
                     // Check if unit_price changed
                     if (isset($detailData['unit_price'])) {
                         // Remove thousand separators from formatted number
                         $priceValue = str_replace(['.', ','], '', $detailData['unit_price']);
                         $priceValue = (float) $priceValue;
-                        
+
                         if ($priceValue != $originalDetail->unit_price) {
                             $changes['unit_price'] = $priceValue;
                         }
                     }
-                    
+
                     if (!empty($changes)) {
                         $updatedDetails[$detailId] = $changes;
                     }
@@ -1595,13 +1595,13 @@ class PurchaseOrderController extends Controller
 
             // Create revision
             $purchaseOrder->createRevision($request->revision_reason, $updatedDetails);
-            
+
             return redirect()->route('purchase-order.show', $purchaseOrder->id)
                 ->with('success', 'Revisi Purchase Order berhasil dibuat.');
-                
+
         } catch (\Exception $e) {
             Log::error('Error creating PO revision: ' . $e->getMessage());
-            
+
             return redirect()->back()
                 ->with('error', 'Terjadi kesalahan saat membuat revisi Purchase Order.');
         }
@@ -1613,7 +1613,7 @@ class PurchaseOrderController extends Controller
     public function revisionHistory(PurchaseOrder $purchaseOrder)
     {
         $revisions = $purchaseOrder->revisionHistory()->orderBy('revisi_no', 'desc')->get();
-        
+
         return view('purchase-order.revision-history', compact('purchaseOrder', 'revisions'));
     }
 
@@ -1883,15 +1883,15 @@ class PurchaseOrderController extends Controller
         $nomor = preg_replace('/[\/\\\\]/', '-', $purchaseOrder->nomor_po ?? $purchaseOrder->id);
         $filename = 'purchase-order-' . $nomor . '.pdf';
         // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
-        
+
         // Configure DomPDF for better compatibility
         // return view('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
         /** untuk cetak pdf ke kantor */
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('purchase-order.print', compact('purchaseOrder', 'requestedByUser', 'acknowledgedByUser', 'approvedByUser'));
-        
+
         // Set paper size and orientation
         $pdf->setPaper('A4', 'portrait');
-        
+
         // Set options for better rendering
         $pdf->setOptions([
             'isHtml5ParserEnabled' => true,
@@ -1908,7 +1908,7 @@ class PurchaseOrderController extends Controller
             'dpi' => 96,
             'font_height_ratio' => 0.9,
         ]);
-        
+
         return $pdf->download($filename);
     }
 
@@ -2030,6 +2030,82 @@ class PurchaseOrderController extends Controller
         return redirect()->back()
             ->with('success', $message)
             ->with('errors', $errors);
+    }
+
+    /**
+     * Bulk process PO
+     */
+    public function bulkProcess(Request $request)
+    {
+        $poIds = json_decode($request->po_ids, true);
+
+        if (!$poIds || !is_array($poIds)) {
+            return redirect()->back()->with('error', 'Invalid PO IDs format.');
+        }
+
+        $request->validate([
+            'po_ids' => 'required|string'
+        ]);
+
+        $successCount = 0;
+        $errorCount = 0;
+        $errors = [];
+
+        foreach ($poIds as $poId) {
+            try {
+                $po = PurchaseOrder::findOrFail($poId);
+
+                if ($po->canBeProcessed()) {
+                    $po->update([
+                        'status' => PurchaseOrder::STATUS_PROCESSED,
+                        'updated_by' => Auth::id(),
+                    ]);
+
+                    activity()
+                        ->performedOn($po)
+                        ->log('Purchase Order processed');
+
+                    $successCount++;
+                } else {
+                    $errorCount++;
+                    $errors[] = "PO {$po->nomor_po} tidak dapat diproses dalam status ini.";
+                }
+            } catch (\Exception $e) {
+                $errorCount++;
+                $errors[] = "Error pada PO ID {$poId}: " . $e->getMessage();
+            }
+        }
+
+        $message = "Berhasil memproses {$successCount} PO.";
+        if ($errorCount > 0) {
+            $message .= " Gagal memproses {$errorCount} PO.";
+        }
+
+        return redirect()->back()
+            ->with('success', $message)
+            ->with('errors', $errors);
+    }
+
+    /**
+     * View PO from Order List (view-only, no permissions required)
+     */
+    public function viewFromOrderList(Request $request)
+    {
+        $nomorPo = $request->get('po');
+
+        if (!$nomorPo) {
+            abort(404, 'Nomor PO tidak ditemukan');
+        }
+
+        $purchaseOrder = PurchaseOrder::with([
+            'details.sparepart',
+            'supplier',
+            'lokasi',
+            'creator',
+            'updater'
+        ])->where('nomor_po', $nomorPo)->firstOrFail();
+
+        return view('purchase-order.view-from-ol', compact('purchaseOrder'));
     }
 
 }

@@ -6,7 +6,7 @@
 <div class="row">
     <div class="col-12">
         @include('purchase-order.filter')
-        
+
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
@@ -101,6 +101,9 @@
                             <button type="button" class="btn btn-primary btn-sm" id="bulkApprove" disabled>
                                 <i class="fas fa-check"></i> Bulk Approve
                             </button>
+                            <button type="button" class="btn btn-warning btn-sm" id="bulkProcess" disabled>
+                                <i class="fas fa-cogs"></i> Bulk Process
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -129,7 +132,7 @@
                             @forelse($purchaseOrders as $index => $po)
                             <tr class="{{ $po->isOverdue() ? 'table-danger' : ($po->getDaysUntilDue() <= 3 && $po->getDaysUntilDue() > 0 ? 'table-warning' : '') }}">
                                 <td>
-                                    <input type="checkbox" class="form-check-input po-checkbox" value="{{ $po->id }}" 
+                                    <input type="checkbox" class="form-check-input po-checkbox" value="{{ $po->id }}"
                                            data-status="{{ $po->status }}" data-priority="{{ $po->priority }}">
                                 </td>
                                 <td>{{ $index + 1 + ($purchaseOrders->currentPage() - 1) * $purchaseOrders->perPage() }}</td>
@@ -202,7 +205,7 @@
                                 </td>
                                 <td>
                                     <div class="dropdown">
-                                        <button class="btn btn-sm dropdown-toggle" type="button" 
+                                        <button class="btn btn-sm dropdown-toggle" type="button"
                                                 data-bs-toggle="dropdown" aria-expanded="false"
                                                 style="background: none; border: none; color: #6c757d;">
                                             <i class="fas fa-ellipsis-v"></i>
@@ -234,7 +237,7 @@
                                             @endcan
                                             @if($po->status == 'draft')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.submit', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.submit', $po->id) }}"
                                                       style="display: inline;" class="submit-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -246,7 +249,7 @@
                                             @if(in_array($po->status, ['submitted', 'acknowledged']))
                                             @can('purchase-order-approve')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.approve', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.approve', $po->id) }}"
                                                       style="display: inline;" class="approve-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -255,7 +258,7 @@
                                                 </form>
                                             </li>
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.reject', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.reject', $po->id) }}"
                                                       style="display: inline;" class="reject-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -266,7 +269,7 @@
                                             @endcan
                                             @can('purchase-order-acknowledge')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.acknowledge', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.acknowledge', $po->id) }}"
                                                       style="display: inline;" class="acknowledge-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -278,7 +281,7 @@
                                             @endif
                                             @if($po->status == 'approved')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.process', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.process', $po->id) }}"
                                                       style="display: inline;" class="process-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -289,7 +292,7 @@
                                             @endif
                                             @if($po->status == 'processing')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.close', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.close', $po->id) }}"
                                                       style="display: inline;" class="close-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item">
@@ -301,7 +304,7 @@
                                             @if(in_array($po->status, ['draft', 'submitted', 'processed']))
                                             @can('purchase-order-submit')
                                             <li>
-                                                <form method="POST" action="{{ route('purchase-order.cancel', $po->id) }}" 
+                                                <form method="POST" action="{{ route('purchase-order.cancel', $po->id) }}"
                                                       style="display: inline;" class="cancel-po-form">
                                                     @csrf
                                                     <button type="submit" class="dropdown-item text-danger">
@@ -345,6 +348,11 @@
     @csrf
     <input type="hidden" name="po_ids" id="bulkApproveIds">
 </form>
+
+<form id="bulkProcessForm" method="POST" action="{{ route('purchase-order.bulk-process') }}" style="display: none;">
+    @csrf
+    <input type="hidden" name="po_ids" id="bulkProcessIds">
+</form>
 @endsection
 
 @push('scripts')
@@ -360,7 +368,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmButtonText: 'OK'
         });
     @endif
-    
+
     @if (session('error'))
         Swal.fire({
             title: 'Error!',
@@ -519,8 +527,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectedCountSpan = document.getElementById('selectedCount');
     const bulkSubmitBtn = document.getElementById('bulkSubmit');
     const bulkApproveBtn = document.getElementById('bulkApprove');
+    const bulkProcessBtn = document.getElementById('bulkProcess');
     const bulkSubmitForm = document.getElementById('bulkSubmitForm');
     const bulkApproveForm = document.getElementById('bulkApproveForm');
+    const bulkProcessForm = document.getElementById('bulkProcessForm');
 
     // Select All Checkbox
     selectAllCheckbox.addEventListener('change', function() {
@@ -604,10 +614,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Bulk Process Button
+    bulkProcessBtn.addEventListener('click', function() {
+        const selectedIds = getSelectedIds();
+        if (selectedIds.length === 0) return;
+
+        Swal.fire({
+            title: 'Konfirmasi Process PO',
+            text: `Yakin ingin memproses ${selectedIds.length} PO yang dipilih?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#ffc107',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Process!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('bulkProcessIds').value = JSON.stringify(selectedIds);
+                bulkProcessForm.submit();
+            }
+        });
+    });
+
     function updateSelectAllCheckbox() {
         const checkedCount = document.querySelectorAll('.po-checkbox:checked').length;
         const totalCount = poCheckboxes.length;
-        
+
         if (checkedCount === 0) {
             selectAllCheckbox.checked = false;
             selectAllCheckbox.indeterminate = false;
@@ -628,12 +660,14 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateBulkButtons() {
         const selectedCheckboxes = document.querySelectorAll('.po-checkbox:checked');
         const canSubmit = Array.from(selectedCheckboxes).some(cb => cb.dataset.status === 'draft');
-        const canApprove = Array.from(selectedCheckboxes).some(cb => 
+        const canApprove = Array.from(selectedCheckboxes).some(cb =>
             ['submitted', 'acknowledged'].includes(cb.dataset.status)
         );
+        const canProcess = Array.from(selectedCheckboxes).some(cb => cb.dataset.status === 'approved');
 
         bulkSubmitBtn.disabled = !canSubmit || selectedCheckboxes.length === 0;
         bulkApproveBtn.disabled = !canApprove || selectedCheckboxes.length === 0;
+        bulkProcessBtn.disabled = !canProcess || selectedCheckboxes.length === 0;
     }
 
     function getSelectedIds() {
@@ -675,4 +709,4 @@ function checkPORevisionEligibility(poId) {
         });
 }
 </script>
-@endpush 
+@endpush
