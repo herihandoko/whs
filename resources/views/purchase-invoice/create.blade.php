@@ -352,12 +352,14 @@
                                 <table class="table table-bordered" id="invoiceDetailsTable">
                                     <thead class="table-light">
                                         <tr>
-                                            <th width="5%">No</th>
-                                            <th width="15%">Nomor Part</th>
-                                            <th width="20%">Nama Part</th>
-                                            <th width="10%">Merek</th>
-                                            <th width="20%">Qty to Invoice</th>
-                                            <th width="15%">Unit Price</th>
+                                            <th width="4%">No</th>
+                                            <th width="12%">Nomor Part</th>
+                                            <th width="18%">Nama Part</th>
+                                            <th width="8%">Merek</th>
+                                            <th width="8%">Qty to Invoice</th>
+                                            <th width="10%">Unit Price</th>
+                                            <th width="6%">PPN %</th>
+                                            <th width="6%">PPH %</th>
                                             <th width="10%">Total Price</th>
                                             <th width="5%">Action</th>
                                         </tr>
@@ -707,6 +709,28 @@ function populateInvoiceDetails(details) {
                         <input type="hidden" name="invoice_items[${index}][purchase_order_detail_id]" value="${detail.id}">
                     </td>
                     <td class="text-end">Rp ${parseFloat(detail.unit_price || 0).toLocaleString('id-ID')}</td>
+                    <td>
+                        <input type="number"
+                               class="form-control form-control-sm ppn-percentage"
+                               name="invoice_items[${index}][ppn_percentage]"
+                               value="${detail.ppn_percentage || 0}"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               placeholder="0.00"
+                               onchange="updateRowTotal(this)">
+                    </td>
+                    <td>
+                        <input type="number"
+                               class="form-control form-control-sm pph23-percentage"
+                               name="invoice_items[${index}][pph23_percentage]"
+                               value="${detail.pph23_percentage || 0}"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               placeholder="0.00"
+                               onchange="updateRowTotal(this)">
+                    </td>
                     <td class="text-end row-total" data-index="${index}">Rp ${parseFloat(totalPrice).toLocaleString('id-ID')}</td>
                     <td class="text-center">
                         <button type="button" class="btn btn-danger btn-sm" onclick="removeInvoiceItem(this)" title="Remove item from invoice">
@@ -725,10 +749,22 @@ function populateInvoiceDetails(details) {
 }
 
 function updateRowTotal(input) {
-    const qty = parseFloat($(input).val()) || 0;
-    const unitPrice = parseFloat($(input).data('unit-price')) || 0;
+    const row = $(input).closest('tr');
+    const qty = parseFloat($(row).find('.qty-input').val()) || 0;
+    const unitPrice = parseFloat($(row).find('.qty-input').data('unit-price')) || 0;
+    const ppnPercentage = parseFloat($(row).find('.ppn-percentage').val()) || 0;
+    const pph23Percentage = parseFloat($(row).find('.pph23-percentage').val()) || 0;
     const index = $(input).data('index');
-    const total = qty * unitPrice;
+    
+    // Calculate subtotal
+    const subtotal = qty * unitPrice;
+    
+    // Calculate PPN and PPH amounts
+    const ppnAmount = (subtotal * ppnPercentage) / 100;
+    const pph23Amount = (subtotal * pph23Percentage) / 100;
+    
+    // Calculate total including PPN/PPH
+    const total = subtotal + ppnAmount + pph23Amount;
 
     $(`.row-total[data-index="${index}"]`).text('Rp ' + parseFloat(total).toLocaleString('id-ID'));
     updateTotals();
@@ -736,23 +772,33 @@ function updateRowTotal(input) {
 
 function updateTotals() {
     let subtotal = 0;
+    let totalPPN = 0;
+    let totalPPH23 = 0;
 
-    // Calculate subtotal from all row totals
-    $('.row-total').each(function() {
-        const totalText = $(this).text().replace('Rp ', '').replace(/\./g, '');
-        subtotal += parseFloat(totalText) || 0;
+    // Calculate subtotal and PPN/PPH from items (per item calculation)
+    $('tr[data-item-id]').each(function() {
+        const qty = parseFloat($(this).find('.qty-input').val()) || 0;
+        const unitPrice = parseFloat($(this).find('.qty-input').data('unit-price')) || 0;
+        const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
+        const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
+        
+        const itemSubtotal = qty * unitPrice;
+        const itemPPN = (itemSubtotal * ppnPercentage) / 100;
+        const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
+        
+        subtotal += itemSubtotal;
+        totalPPN += itemPPN;
+        totalPPH23 += itemPPH23;
     });
 
     // Get financial percentages and amounts
     const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
-    const ppnPercentage = parseFloat($('#ppn_percentage').val()) || 0;
-    const pph23Percentage = parseFloat($('#pph23_percentage').val()) || 0;
     const biayaTambahan = parseFloat($('#biaya_tambahan_total').val()) || 0;
 
     console.log('Subtotal:', subtotal);
+    console.log('Total PPN (per item):', totalPPN);
+    console.log('Total PPH23 (per item):', totalPPH23);
     console.log('Discount Percentage:', discountPercentage);
-    console.log('PPN Percentage:', ppnPercentage);
-    console.log('PPH23 Percentage:', pph23Percentage);
     console.log('Biaya Tambahan:', biayaTambahan);
 
     // Calculate discount amount
@@ -761,19 +807,15 @@ function updateTotals() {
     // Calculate subtotal after discount
     const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
 
-    // Calculate PPN amount (from subtotal after discount)
-    const ppnAmount = subtotalAfterDiscount * (ppnPercentage / 100);
-
-    // Calculate PPH23 amount (from subtotal after discount)
-    const pph23Amount = subtotalAfterDiscount * (pph23Percentage / 100);
+    // Use PPN/PPH per item (already calculated above)
+    // Note: PPN/PPH per item is calculated on subtotal, not subtotal after discount
+    // This maintains consistency with item-level calculation
 
     // Calculate grand total
-    const total = subtotalAfterDiscount + ppnAmount + pph23Amount + biayaTambahan;
+    const total = subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahan;
 
     console.log('Discount Amount:', discountAmount);
     console.log('Subtotal After Discount:', subtotalAfterDiscount);
-    console.log('PPN Amount:', ppnAmount);
-    console.log('PPH23 Amount:', pph23Amount);
     console.log('Grand Total:', total);
 
     // Update display
@@ -781,10 +823,10 @@ function updateTotals() {
     $('#discount_percentage_display').text(discountPercentage.toFixed(2));
     $('#discount').text('Rp ' + discountAmount.toLocaleString('id-ID'));
     $('#subtotal_after_discount').text('Rp ' + subtotalAfterDiscount.toLocaleString('id-ID'));
-    $('#ppn_percentage_display').text(ppnPercentage.toFixed(2));
-    $('#ppn_amount').text('Rp ' + ppnAmount.toLocaleString('id-ID'));
-    $('#pph23_percentage_display').text(pph23Percentage.toFixed(2));
-    $('#pph23_amount').text('Rp ' + pph23Amount.toLocaleString('id-ID'));
+    $('#ppn_percentage_display').text('Per Item');
+    $('#ppn_amount').text('Rp ' + totalPPN.toLocaleString('id-ID'));
+    $('#pph23_percentage_display').text('Per Item');
+    $('#pph23_amount').text('Rp ' + totalPPH23.toLocaleString('id-ID'));
     $('#biaya_tambahan_display').text('Rp ' + biayaTambahan.toLocaleString('id-ID'));
     $('#total').text('Rp ' + total.toLocaleString('id-ID'));
 }
