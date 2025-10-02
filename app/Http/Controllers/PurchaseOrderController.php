@@ -798,6 +798,14 @@ class PurchaseOrderController extends Controller
                 'is_revision' => $detail->is_revision
             ];
         });
+        
+        // Debug log for details mapping
+        \Log::info('PO EDIT: Details mapping', [
+            'details_count' => $details->count(),
+            'first_detail' => $details->first(),
+            'ppn_percentage' => $details->first()['ppn_percentage'] ?? 'NULL',
+            'pph23_percentage' => $details->first()['pph23_percentage'] ?? 'NULL'
+        ]);
 
         return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations', 'details'));
     }
