@@ -422,18 +422,20 @@
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 5%; text-align: center;" class="align-center">NO</th>
-                        <th style="width: 8%; text-align: center;" class="align-center">QTY</th>
-                        <th style="width: 8%; text-align: center;" class="align-center">UOM</th>
-                        <th style="width: 44%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
-                        <th style="width: 18%; text-align: center;" class="align-center">UNIT PRICE</th>
-                        <th style="width: 17%; text-align: center;" class="align-center">TOTAL</th>
+                        <th style="width: 4%; text-align: center;" class="align-center">NO</th>
+                        <th style="width: 6%; text-align: center;" class="align-center">QTY</th>
+                        <th style="width: 6%; text-align: center;" class="align-center">UOM</th>
+                        <th style="width: 35%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
+                        <th style="width: 12%; text-align: center;" class="align-center">UNIT PRICE</th>
+                        <th style="width: 6%; text-align: center;" class="align-center">PPN %</th>
+                        <th style="width: 6%; text-align: center;" class="align-center">PPH %</th>
+                        <th style="width: 12%; text-align: center;" class="align-center">TOTAL</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if($purchaseOrder->jenisBarang)
                     <tr class="vessel-header">
-                        <td colspan="6" style="text-align: left;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
+                        <td colspan="8" style="text-align: left;"><strong>{{ strtoupper($purchaseOrder->jenisBarang->nama_jenis) }}</strong></td>
                     </tr>
                     @endif
 
@@ -441,7 +443,7 @@
                         // Process items individually to preserve PPN/PPH per item
                         $displayItems = [];
                         $grandTotal = 0;
-                        
+
                         foreach($purchaseOrder->details as $detail) {
                             // Calculate total price with PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
@@ -460,7 +462,7 @@
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
                                 'pph23_percentage' => $detail->pph23_percentage ?? 0
                             ];
-                            
+
                             $grandTotal += $itemTotalPrice;
                         }
                     @endphp
@@ -474,6 +476,8 @@
                             <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
                         </td>
                         <td class="right-align">{{ formatCurrency($item['unit_price']) }}</td>
+                        <td class="text-center">{{ number_format($item['ppn_percentage'], 2) }}%</td>
+                        <td class="text-center">{{ number_format($item['pph23_percentage'], 2) }}%</td>
                         <td class="right-align">{{ formatCurrency($item['total_price']) }}</td>
                     </tr>
                     @endforeach
@@ -487,18 +491,20 @@
                         <td>&nbsp;</td>
                         <td>&nbsp;</td>
                         <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
                     </tr>
                     @endfor
 
                     <tr>
-                        <td class="total-label right-align" colspan="5"><strong>TOTAL</strong></td>
+                        <td class="total-label right-align" colspan="7"><strong>TOTAL</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
                     </tr>
 
                     <!-- Discount Row -->
                     @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                     <tr>
-                        <td class="total-label right-align" colspan="5"><strong>DISCOUNT</strong></td>
+                        <td class="total-label right-align" colspan="7"><strong>DISCOUNT</strong></td>
                         <td class="right-align"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
                     </tr>
                     @endif
@@ -506,7 +512,7 @@
                     <!-- Subtotal After Discount Row -->
                     @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
                     <tr>
-                        <td class="total-label right-align" colspan="5"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
+                        <td class="total-label right-align" colspan="7"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
                     </tr>
                     @endif
