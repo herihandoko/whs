@@ -505,6 +505,9 @@
                                         $subtotal = 0;
                                         $totalPPN = 0;
                                         $totalPPH23 = 0;
+                                        
+                                        \Log::info('=== PI Edit Form PHP Calculation Debug ===');
+                                        
                                         foreach($purchaseInvoice->details as $detail) {
                                             $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
                                             
@@ -516,6 +519,17 @@
                                             $itemPPN = ($itemSubtotal * $ppnPercentage) / 100;
                                             $itemPPH23 = ($itemSubtotal * $pph23Percentage) / 100;
                                             
+                                            \Log::info('PI Detail Item:', [
+                                                'qty_invoiced' => $detail->qty_invoiced,
+                                                'unit_price' => $detail->unit_price,
+                                                'itemSubtotal' => $itemSubtotal,
+                                                'ppnPercentage' => $ppnPercentage,
+                                                'pph23Percentage' => $pph23Percentage,
+                                                'itemPPN' => $itemPPN,
+                                                'itemPPH23' => $itemPPH23,
+                                                'poDetail_id' => $poDetail ? $poDetail->id : 'null'
+                                            ]);
+                                            
                                             $subtotal += $itemSubtotal;
                                             $totalPPN += $itemPPN;
                                             $totalPPH23 += $itemPPH23;
@@ -525,6 +539,16 @@
                                         $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
                                         $biayaTambahanTotal = $purchaseInvoice->biaya_tambahan_total ?? 0;
                                         $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                                        
+                                        \Log::info('PI Final PHP Calculation:', [
+                                            'subtotal' => $subtotal,
+                                            'totalPPN' => $totalPPN,
+                                            'totalPPH23' => $totalPPH23,
+                                            'discountTotal' => $discountTotal,
+                                            'subtotalAfterDiscount' => $subtotalAfterDiscount,
+                                            'biayaTambahanTotal' => $biayaTambahanTotal,
+                                            'grandTotal' => $grandTotal
+                                        ]);
                                     @endphp
                                     <table class="table table-borderless financial-summary-table">
                                         <tr>
@@ -818,17 +842,29 @@ function calculateTotals() {
     let totalPPN = 0;
     let totalPPH23 = 0;
 
+    console.log('=== PI Edit Form Calculation Debug ===');
+    
     $('#invoiceDetailsBody tr').each(function() {
         const qtyInvoiced = parseFloat($(this).find('input[name*="qty_invoiced"]').val()) || 0;
         const unitPriceText = $(this).find('td:eq(6)').text().replace(/[^\d]/g, '');
         const unitPrice = parseFloat(unitPriceText) || 0;
         const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
         const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
-
+        
         const itemSubtotal = qtyInvoiced * unitPrice;
         const itemPPN = (itemSubtotal * ppnPercentage) / 100;
         const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
-
+        
+        console.log('Item:', {
+            qty: qtyInvoiced,
+            unitPrice: unitPrice,
+            subtotal: itemSubtotal,
+            ppnPercentage: ppnPercentage,
+            pph23Percentage: pph23Percentage,
+            itemPPN: itemPPN,
+            itemPPH23: itemPPH23
+        });
+        
         newSubtotal += itemSubtotal;
         totalPPN += itemPPN;
         totalPPH23 += itemPPH23;
@@ -839,9 +875,20 @@ function calculateTotals() {
 
     const discountAmount = (newSubtotal * discountPercentage) / 100;
     const subtotalAfterDiscount = Math.max(0, newSubtotal - discountAmount);
-
+    
     // Use PPN/PPH per item (already calculated above)
     const totalAmount = subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahan;
+    
+    console.log('Final Calculation:', {
+        newSubtotal: newSubtotal,
+        totalPPN: totalPPN,
+        totalPPH23: totalPPH23,
+        discountPercentage: discountPercentage,
+        discountAmount: discountAmount,
+        subtotalAfterDiscount: subtotalAfterDiscount,
+        biayaTambahan: biayaTambahan,
+        totalAmount: totalAmount
+    });
 
     // Update display
     $('#subtotal_display').text('Rp ' + newSubtotal.toLocaleString('id-ID'));
