@@ -1243,7 +1243,7 @@ function addItemRow(detail = null, idx = null) {
             <input type="number" class="form-control pph23-percentage" name="details[${idx}][pph23_percentage]" value="${detail.pph23_percentage || 0}" min="0" max="100" step="0.01" placeholder="0.00" oninput="calculateItemTotal(this)">
         </td>
         <td>
-            <input type="text" class="form-control total-price" value="${(detail.qty_ordered * detail.unit_price).toLocaleString('id-ID')}" readonly>
+            <input type="text" class="form-control total-price" value="${((detail.qty_ordered * detail.unit_price) + ((detail.qty_ordered * detail.unit_price) * (detail.ppn_percentage || 0) / 100) + ((detail.qty_ordered * detail.unit_price) * (detail.pph23_percentage || 0) / 100)).toLocaleString('id-ID')}" readonly>
         </td>
         <td>
             <input type="text" class="form-control" name="details[${idx}][keterangan]" value="${detail.keterangan || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
@@ -2408,7 +2408,12 @@ function addItemFromOrderList(item, olId) {
     lastRow.querySelector('.qty-requested').setAttribute('readonly', true);
     lastRow.querySelector('.qty-ordered').value = formatNumber(item.qty_ordered);
     lastRow.querySelector('.unit-price').value = formatNumber(item.unit_price);
-    lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');
+    // Calculate total with PPN/PPH
+    const subtotal = item.qty_ordered * item.unit_price;
+    const ppnAmount = (subtotal * (item.ppn_percentage || 0)) / 100;
+    const pph23Amount = (subtotal * (item.pph23_percentage || 0)) / 100;
+    const total = subtotal + ppnAmount + pph23Amount;
+    lastRow.querySelector('.total-price').value = total.toLocaleString('id-ID');
 
     // Set keterangan field
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
