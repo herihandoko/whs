@@ -495,30 +495,50 @@
                         <div class="financial-summary-section">
                             <div class="row">
                                 <div class="col-md-6 offset-md-6">
+                                    @php
+                                        // Calculate financial totals from items (per item PPN/PPH)
+                                        $subtotal = 0;
+                                        $totalPPN = 0;
+                                        $totalPPH23 = 0;
+                                        foreach($purchaseInvoice->details as $detail) {
+                                            $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
+                                            $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                                            $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                                            
+                                            $subtotal += $itemSubtotal;
+                                            $totalPPN += $itemPPN;
+                                            $totalPPH23 += $itemPPH23;
+                                        }
+                                        
+                                        $discountTotal = $purchaseInvoice->discount_amount ?? 0;
+                                        $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                                        $biayaTambahanTotal = $purchaseInvoice->biaya_tambahan_total ?? 0;
+                                        $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                                    @endphp
                                     <table class="table table-borderless financial-summary-table">
                                         <tr>
                                             <td><strong>Subtotal:</strong></td>
-                                            <td class="text-end" id="subtotal_display">Rp {{ number_format($purchaseInvoice->subtotal, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="subtotal_display">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Discount:</strong></td>
-                                            <td class="text-end" id="discount_amount_display">Rp {{ number_format($purchaseInvoice->discount_amount, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="discount_amount_display">Rp {{ number_format($discountTotal, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>PPN:</strong></td>
-                                            <td class="text-end" id="ppn_amount_display">Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}</td>
+                                            <td><strong>PPN (per item):</strong></td>
+                                            <td class="text-end" id="ppn_amount_display">Rp {{ number_format($totalPPN, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
-                                            <td><strong>PPH23:</strong></td>
-                                            <td class="text-end" id="pph23_amount_display">Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}</td>
+                                            <td><strong>PPH (per item):</strong></td>
+                                            <td class="text-end" id="pph23_amount_display">Rp {{ number_format($totalPPH23, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Biaya Tambahan:</strong></td>
-                                            <td class="text-end" id="biaya_tambahan_display">Rp {{ number_format($purchaseInvoice->biaya_tambahan_total, 0, ',', '.') }}</td>
+                                            <td class="text-end" id="biaya_tambahan_display">Rp {{ number_format($biayaTambahanTotal, 0, ',', '.') }}</td>
                                         </tr>
                                         <tr class="table-active">
                                             <td><strong>Total:</strong></td>
-                                            <td class="text-end"><strong id="total_amount_display">Rp {{ number_format($purchaseInvoice->total_amount, 0, ',', '.') }}</strong></td>
+                                            <td class="text-end"><strong id="total_amount_display">Rp {{ number_format($grandTotal, 0, ',', '.') }}</strong></td>
                                         </tr>
                                         <tr>
                                             <td><strong>Paid:</strong></td>
@@ -714,14 +734,14 @@ function updateRowTotal(input) {
     const ppnPercentage = parseFloat(row.find('.ppn-percentage').val()) || 0;
     const pph23Percentage = parseFloat(row.find('.pph23-percentage').val()) || 0;
     const index = row.find('input[name*="qty_invoiced"]').attr('name').match(/\[(\d+)\]/)[1];
-    
+
     // Calculate subtotal
     const subtotal = qty * unitPrice;
-    
+
     // Calculate PPN and PPH amounts
     const ppnAmount = (subtotal * ppnPercentage) / 100;
     const pph23Amount = (subtotal * pph23Percentage) / 100;
-    
+
     // Calculate total including PPN/PPH
     const total = subtotal + ppnAmount + pph23Amount;
 
@@ -793,11 +813,11 @@ function calculateTotals() {
         const unitPrice = parseFloat(unitPriceText) || 0;
         const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
         const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
-        
+
         const itemSubtotal = qtyInvoiced * unitPrice;
         const itemPPN = (itemSubtotal * ppnPercentage) / 100;
         const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
-        
+
         newSubtotal += itemSubtotal;
         totalPPN += itemPPN;
         totalPPH23 += itemPPH23;
@@ -808,7 +828,7 @@ function calculateTotals() {
 
     const discountAmount = (newSubtotal * discountPercentage) / 100;
     const subtotalAfterDiscount = Math.max(0, newSubtotal - discountAmount);
-    
+
     // Use PPN/PPH per item (already calculated above)
     const totalAmount = subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahan;
 

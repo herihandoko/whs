@@ -589,15 +589,15 @@ class PurchaseInvoiceController extends Controller
 
                         $unitPrice = $poDetail->unit_price ?? 0;
                         $subtotal = $qtyInvoiced * $unitPrice;
-                        
+
                         // Get PPN/PPH from request (per item)
                         $ppnPercentage = (float)($item['ppn_percentage'] ?? 0);
                         $pph23Percentage = (float)($item['pph23_percentage'] ?? 0);
-                        
+
                         // Calculate PPN/PPH amounts per item
                         $ppnAmount = ($subtotal * $ppnPercentage) / 100;
                         $pph23Amount = ($subtotal * $pph23Percentage) / 100;
-                        
+
                         // Calculate total price including PPN/PPH
                         $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
 
