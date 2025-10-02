@@ -202,19 +202,27 @@
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>
-                                        <th width="5%">No</th>
-                                        <th width="15%">Nomor Part</th>
-                                        <th width="20%">Nama Part</th>
-                                        <th width="10%">Merek</th>
-                                        <th width="10%">Qty Requested</th>
-                                        <th width="10%">Qty Ordered</th>
-                                        <th width="15%">Unit Price</th>
-                                        <th width="15%">Total Price</th>
-                                        <th width="10%">Keterangan</th>
+                                        <th width="4%">No</th>
+                                        <th width="12%">Nomor Part</th>
+                                        <th width="18%">Nama Part</th>
+                                        <th width="8%">Merek</th>
+                                        <th width="8%">Qty Requested</th>
+                                        <th width="8%">Qty Ordered</th>
+                                        <th width="10%">Unit Price</th>
+                                        <th width="6%">PPN %</th>
+                                        <th width="6%">PPH %</th>
+                                        <th width="12%">Total Price</th>
+                                        <th width="8%">Keterangan</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach($purchaseOrder->details as $index => $detail)
+                                    @php
+                                        $subtotal = $detail->qty_ordered * $detail->unit_price;
+                                        $ppnAmount = ($subtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                                        $pph23Amount = ($subtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                                        $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
+                                    @endphp
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $detail->nomor_part }}</td>
@@ -223,14 +231,16 @@
                                         <td class="text-center">{{ number_format($detail->qty_requested, 0, ',', '.') }}</td>
                                         <td class="text-center">{{ number_format($detail->qty_ordered, 0, ',', '.') }}</td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                        <td class="text-end">Rp {{ number_format($detail->qty_ordered * $detail->unit_price, 0, ',', '.') }}</td>
+                                        <td class="text-center">{{ number_format($detail->ppn_percentage ?? 0, 2, ',', '.') }}%</td>
+                                        <td class="text-center">{{ number_format($detail->pph23_percentage ?? 0, 2, ',', '.') }}%</td>
+                                        <td class="text-end">Rp {{ number_format($totalPrice, 0, ',', '.') }}</td>
                                         <td>{{ $detail->keterangan ?: '-' }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="7" class="text-end"><strong>Total:</strong></td>
+                                        <td colspan="9" class="text-end"><strong>Total:</strong></td>
                                         <td class="text-end">
                                             <strong>Rp {{ number_format($purchaseOrder->total_amount, 0, ',', '.') }}</strong>
                                         </td>
