@@ -452,9 +452,14 @@
                                         </td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
                                         <td>
+                                            @php
+                                                $poDetail = $detail->purchaseOrderDetail;
+                                                $ppnPercentage = $poDetail ? ($poDetail->ppn_percentage ?? 0) : ($detail->ppn_percentage ?? 0);
+                                                $pph23Percentage = $poDetail ? ($poDetail->pph23_percentage ?? 0) : ($detail->pph23_percentage ?? 0);
+                                            @endphp
                                             <input type="number" name="invoice_items[{{ $index }}][ppn_percentage]"
                                                    class="form-control form-control-sm ppn-percentage"
-                                                   value="{{ $detail->ppn_percentage ?? 0 }}"
+                                                   value="{{ $ppnPercentage }}"
                                                    min="0" max="100" step="0.01"
                                                    placeholder="0.00"
                                                    onchange="updateRowTotal(this)">
@@ -462,7 +467,7 @@
                                         <td>
                                             <input type="number" name="invoice_items[{{ $index }}][pph23_percentage]"
                                                    class="form-control form-control-sm pph23-percentage"
-                                                   value="{{ $detail->pph23_percentage ?? 0 }}"
+                                                   value="{{ $pph23Percentage }}"
                                                    min="0" max="100" step="0.01"
                                                    placeholder="0.00"
                                                    onchange="updateRowTotal(this)">
@@ -502,8 +507,14 @@
                                         $totalPPH23 = 0;
                                         foreach($purchaseInvoice->details as $detail) {
                                             $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
-                                            $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
-                                            $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                                            
+                                            // Use PPN/PPH from PO detail, not from PI detail
+                                            $poDetail = $detail->purchaseOrderDetail;
+                                            $ppnPercentage = $poDetail ? ($poDetail->ppn_percentage ?? 0) : ($detail->ppn_percentage ?? 0);
+                                            $pph23Percentage = $poDetail ? ($poDetail->pph23_percentage ?? 0) : ($detail->pph23_percentage ?? 0);
+                                            
+                                            $itemPPN = ($itemSubtotal * $ppnPercentage) / 100;
+                                            $itemPPH23 = ($itemSubtotal * $pph23Percentage) / 100;
                                             
                                             $subtotal += $itemSubtotal;
                                             $totalPPN += $itemPPN;
