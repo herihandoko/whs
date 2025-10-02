@@ -502,7 +502,7 @@ class PurchaseOrderController extends Controller
             // Create PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-                
+
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
                 $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
@@ -519,6 +519,28 @@ class PurchaseOrderController extends Controller
                     'ppn_amount' => $ppnAmount,
                     'pph23_amount' => $pph23Amount
                 ]);
+                
+                // Debug log for data to be saved
+                $detailData = [
+                    'purchase_order_id' => $purchaseOrder->id,
+                    'sparepart_id' => null,
+                    'nomor_part' => $detail['nomor_part'],
+                    'nama_part' => $detail['nama_part'],
+                    'nama_merek' => $detail['nama_merek'],
+                    'kode_merek' => $detail['kode_merek'] ?? null,
+                    'nama_satuan' => $satuan->nama_satuan,
+                    'kode_satuan' => $satuan->kode_satuan,
+                    'qty_requested' => $detail['qty_requested'],
+                    'qty_ordered' => $detail['qty_ordered'],
+                    'unit_price' => $detail['unit_price'],
+                    'ppn_percentage' => $ppnPercentage,
+                    'pph23_percentage' => $pph23Percentage,
+                    'ppn_amount' => $ppnAmount,
+                    'pph23_amount' => $pph23Amount,
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id(),
+                ];
+                \Log::info('PO CREATE: Data to be saved', $detailData);
 
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
@@ -1014,7 +1036,7 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-                
+
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
                 $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
