@@ -380,17 +380,17 @@ class PurchaseInvoice extends Model
         $subtotal = 0;
         $totalPPN = 0;
         $totalPPH23 = 0;
-        
+
         foreach($this->details as $detail) {
             $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
             $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
             $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
-            
+
             $subtotal += $itemSubtotal;
             $totalPPN += $itemPPN;
             $totalPPH23 += $itemPPH23;
         }
-        
+
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
         $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
 
