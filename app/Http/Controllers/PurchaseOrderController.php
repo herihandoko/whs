@@ -798,13 +798,24 @@ class PurchaseOrderController extends Controller
                 'is_revision' => $detail->is_revision
             ];
         });
-        
+
         // Debug log for details mapping
         \Log::info('PO EDIT: Details mapping', [
             'details_count' => $details->count(),
             'first_detail' => $details->first(),
             'ppn_percentage' => $details->first()['ppn_percentage'] ?? 'NULL',
             'pph23_percentage' => $details->first()['pph23_percentage'] ?? 'NULL'
+        ]);
+        
+        // Test raw detail data
+        $firstDetail = $purchaseOrder->details->first();
+        \Log::info('PO EDIT: Raw detail data', [
+            'detail_id' => $firstDetail->id,
+            'ppn_percentage_raw' => $firstDetail->ppn_percentage,
+            'pph23_percentage_raw' => $firstDetail->pph23_percentage,
+            'ppn_amount_raw' => $firstDetail->ppn_amount,
+            'pph23_amount_raw' => $firstDetail->pph23_amount,
+            'all_attributes' => $firstDetail->getAttributes()
         ]);
 
         return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations', 'details'));
