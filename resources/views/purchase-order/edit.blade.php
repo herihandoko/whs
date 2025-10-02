@@ -1141,6 +1141,9 @@ var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
 console.log('Raw details from controller:', @json($details));
+console.log('First detail raw:', @json($details[0] ?? null));
+console.log('PPN field check:', @json($details[0]['ppn_percentage'] ?? 'NOT_FOUND'));
+console.log('PPH field check:', @json($details[0]['pph23_percentage'] ?? 'NOT_FOUND'));
 var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
