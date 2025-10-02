@@ -444,7 +444,7 @@
                         $grandTotal = 0;
                         $totalPPN = 0;
                         $totalPPH23 = 0;
-                        
+
                         foreach($purchaseOrder->details as $detail) {
                             // Calculate total price with PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
@@ -463,7 +463,7 @@
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
                                 'pph23_percentage' => $detail->pph23_percentage ?? 0
                             ];
-                            
+
                             $grandTotal += $itemTotalPrice;
                             $totalPPN += $itemPPN;
                             $totalPPH23 += $itemPPH23;
@@ -516,18 +516,18 @@
                     </tr>
                     @endif
 
-                    <!-- PPN Row (per item) -->
+                    <!-- PPN Row -->
                     @if($totalPPN > 0)
                     <tr>
-                        <td class="total-label right-align" colspan="5"><strong>PPN (per item)</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>PPN</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($totalPPN) }}</strong></td>
                     </tr>
                     @endif
 
-                    <!-- PPH Row (per item) -->
+                    <!-- PPH Row -->
                     @if($totalPPH23 > 0)
                     <tr>
-                        <td class="total-label right-align" colspan="5"><strong>PPH (per item)</strong></td>
+                        <td class="total-label right-align" colspan="5"><strong>PPH</strong></td>
                         <td class="right-align"><strong>{{ formatCurrency($totalPPH23) }}</strong></td>
                     </tr>
                     @endif
