@@ -284,7 +284,18 @@ class PurchaseInvoiceController extends Controller
                 }
 
                 $unitPrice = $poDetail->unit_price ?? 0;
-                $totalPrice = $qtyInvoiced * $unitPrice;
+                $subtotal = $qtyInvoiced * $unitPrice;
+                
+                // Get PPN/PPH from request (per item)
+                $ppnPercentage = (float)($item['ppn_percentage'] ?? 0);
+                $pph23Percentage = (float)($item['pph23_percentage'] ?? 0);
+                
+                // Calculate PPN/PPH amounts per item
+                $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+                
+                // Calculate total price including PPN/PPH
+                $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
 
                 PurchaseInvoiceDetail::create([
                     'purchase_invoice_id' => $purchaseInvoice->id,
@@ -299,7 +310,11 @@ class PurchaseInvoiceController extends Controller
                     'qty_invoiced' => $qtyInvoiced,
                     'qty_received' => $qtyInvoiced,
                     'unit_price' => $unitPrice,
-                    'subtotal' => $totalPrice,
+                    'ppn_percentage' => $ppnPercentage,
+                    'pph23_percentage' => $pph23Percentage,
+                    'ppn_amount' => $ppnAmount,
+                    'pph23_amount' => $pph23Amount,
+                    'subtotal' => $subtotal,
                     'total_price' => $totalPrice,
                     'discount_percentage' => 0,
                     'tax_percentage' => 0,
@@ -932,6 +947,10 @@ class PurchaseInvoiceController extends Controller
                     'qty_invoiced' => $invoicedQty,
                     'qty_remaining' => $remainingQty,
                     'unit_price' => $detail->unit_price,
+                    'ppn_percentage' => $detail->ppn_percentage ?? 0,
+                    'pph23_percentage' => $detail->pph23_percentage ?? 0,
+                    'ppn_amount' => $detail->ppn_amount ?? 0,
+                    'pph23_amount' => $detail->pph23_amount ?? 0,
                     'total_price' => $detail->total_price,
                     'keterangan' => $detail->keterangan,
                     'can_be_invoiced' => $detail->canBeInvoiced(),
