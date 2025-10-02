@@ -438,49 +438,34 @@
                     @endif
 
                     @php
-                        // Group items by nomor_part and kode_merek
-                        $groupedItems = [];
+                        // Process items individually to preserve PPN/PPH per item
+                        $displayItems = [];
                         $grandTotal = 0;
                         
                         foreach($purchaseOrder->details as $detail) {
-                            $nomorPart = $detail->sparepart->nomor_part ?? '-';
-                            $kodeMerek = $detail->kode_merek ?? '-';
-                            $key = $nomorPart . '|' . $kodeMerek;
-
                             // Calculate total price with PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
                             $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
                             $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
                             $itemTotalPrice = $itemSubtotal + $itemPPN + $itemPPH23;
 
-                            if (!isset($groupedItems[$key])) {
-                                $groupedItems[$key] = [
-                                    'nomor_part' => $nomorPart,
-                                    'nama_part' => $detail->sparepart->nama_part ?? '-',
-                                    'kode_merek' => $kodeMerek,
-                                    'kode_satuan' => $detail->kode_satuan,
-                                    'unit_price' => (float) $detail->unit_price,
-                                    'total_qty' => 0,
-                                    'total_price' => 0.0,
-                                    'ppn_percentage' => $detail->ppn_percentage ?? 0,
-                                    'pph23_percentage' => $detail->pph23_percentage ?? 0
-                                ];
-                            }
-
-                            $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
-                            $groupedItems[$key]['total_price'] += $itemTotalPrice;
+                            $displayItems[] = [
+                                'nomor_part' => $detail->sparepart->nomor_part ?? '-',
+                                'nama_part' => $detail->sparepart->nama_part ?? '-',
+                                'kode_merek' => $detail->kode_merek ?? '-',
+                                'kode_satuan' => $detail->kode_satuan,
+                                'unit_price' => (float) $detail->unit_price,
+                                'total_qty' => (int) $detail->qty_ordered,
+                                'total_price' => $itemTotalPrice,
+                                'ppn_percentage' => $detail->ppn_percentage ?? 0,
+                                'pph23_percentage' => $detail->pph23_percentage ?? 0
+                            ];
+                            
                             $grandTotal += $itemTotalPrice;
-                        }
-
-                        // Calculate average unit price for grouped items
-                        foreach($groupedItems as $key => $item) {
-                            if ($item['total_qty'] > 0) {
-                                $groupedItems[$key]['unit_price'] = (float) ($item['total_price'] / $item['total_qty']);
-                            }
                         }
                     @endphp
 
-                    @foreach($groupedItems as $index => $item)
+                    @foreach($displayItems as $index => $item)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ number_format($item['total_qty']) }}</td>
@@ -494,7 +479,7 @@
                     @endforeach
 
                     <!-- Empty rows for additional items -->
-                    @for($i = count($groupedItems); $i < 4; $i++)
+                    @for($i = count($displayItems); $i < 4; $i++)
                     <tr>
                         <td>&nbsp;</td>
                         <td>&nbsp;</td>
