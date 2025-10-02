@@ -441,12 +441,12 @@
                     @php
                         // Process items individually to preserve PPN/PPH per item
                         $displayItems = [];
-                        $grandTotal = 0;
+                        $subtotal = 0;
                         $totalPPN = 0;
                         $totalPPH23 = 0;
-
+                        
                         foreach($purchaseOrder->details as $detail) {
-                            // Calculate total price with PPN/PPH per item
+                            // Calculate subtotal and PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
                             $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
                             $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
@@ -463,11 +463,17 @@
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
                                 'pph23_percentage' => $detail->pph23_percentage ?? 0
                             ];
-
-                            $grandTotal += $itemTotalPrice;
+                            
+                            $subtotal += $itemSubtotal;
                             $totalPPN += $itemPPN;
                             $totalPPH23 += $itemPPH23;
                         }
+                        
+                        // Calculate grand total like in show.blade.php
+                        $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
+                        $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                        $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
+                        $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
                     @endphp
 
                     @foreach($displayItems as $index => $item)
