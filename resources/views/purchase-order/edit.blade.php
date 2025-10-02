@@ -1151,8 +1151,9 @@ function renderItems() {
     console.log('Existing details:', existingDetails);
     existingDetails.forEach((detail, idx) => {
         console.log('Detail', idx, ':', detail);
-        console.log('PPN %:', detail.ppn_percentage);
-        console.log('PPH %:', detail.pph23_percentage);
+        console.log('PPN %:', detail.ppn_percentage, 'Type:', typeof detail.ppn_percentage);
+        console.log('PPH %:', detail.pph23_percentage, 'Type:', typeof detail.pph23_percentage);
+        console.log('All keys:', Object.keys(detail));
         addItemRow(detail, idx);
     });
 }
