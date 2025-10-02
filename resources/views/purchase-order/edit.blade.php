@@ -1140,6 +1140,7 @@ var spareparts = @json($spareparts);
 var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
+console.log('Raw details from controller:', @json($details));
 var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
