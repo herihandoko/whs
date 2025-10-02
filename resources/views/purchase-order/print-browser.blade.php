@@ -456,14 +456,12 @@
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 4%; text-align: center;" class="align-center">NO</th>
-                        <th style="width: 6%; text-align: center;" class="align-center">QTY</th>
-                        <th style="width: 6%; text-align: center;" class="align-center">UOM</th>
-                        <th style="width: 35%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
-                        <th style="width: 12%; text-align: center;" class="align-center">UNIT PRICE</th>
-                        <th style="width: 6%; text-align: center;" class="align-center">PPN %</th>
-                        <th style="width: 6%; text-align: center;" class="align-center">PPH %</th>
-                        <th style="width: 12%; text-align: center;" class="align-center">TOTAL</th>
+                        <th style="width: 5%; text-align: center;" class="align-center">NO</th>
+                        <th style="width: 8%; text-align: center;" class="align-center">QTY</th>
+                        <th style="width: 8%; text-align: center;" class="align-center">UOM</th>
+                        <th style="width: 44%; text-align: center;" class="align-center">PRODUCT / SPECIFICATION</th>
+                        <th style="width: 18%; text-align: center;" class="align-center">UNIT PRICE</th>
+                        <th style="width: 17%; text-align: center;" class="align-center">TOTAL</th>
                     </tr>
                 </thead>
                 <tbody>
