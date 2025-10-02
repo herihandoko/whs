@@ -505,11 +505,11 @@ class PurchaseOrderController extends Controller
                 
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
-                $ppnPercentage = $detail['ppn_percentage'] ?? 0;
-                $pph23Percentage = $detail['pph23_percentage'] ?? 0;
+                $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
+                $pph23Percentage = (float)($detail['pph23_percentage'] ?? 0);
                 $ppnAmount = ($subtotal * $ppnPercentage) / 100;
                 $pph23Amount = ($subtotal * $pph23Percentage) / 100;
-                
+
                 // Debug log for PPN/PPH calculation
                 \Log::info('PO CREATE: PPN/PPH calculation', [
                     'detail' => $detail,
@@ -1014,11 +1014,11 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-
+                
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
-                $ppnPercentage = $detail['ppn_percentage'] ?? 0;
-                $pph23Percentage = $detail['pph23_percentage'] ?? 0;
+                $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
+                $pph23Percentage = (float)($detail['pph23_percentage'] ?? 0);
                 $ppnAmount = ($subtotal * $ppnPercentage) / 100;
                 $pph23Amount = ($subtotal * $pph23Percentage) / 100;
 
