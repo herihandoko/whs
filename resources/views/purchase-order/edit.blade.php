@@ -1910,15 +1910,15 @@ function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, 
     if (totalAmountElement) {
         totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
     }
-    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal);
+    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, totalBiayaTambahan, grandTotal);
 }
-function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal) {
+function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, totalBiayaTambahan, grandTotal) {
     const hiddenFields = [
         { name: 'calculated_subtotal', value: subtotal },
         { name: 'calculated_discount_total', value: totalDiscount },
         { name: 'calculated_subtotal_after_discount', value: subtotalAfterDiscount },
-        { name: 'calculated_ppn_amount', value: ppnAmount },
-        { name: 'calculated_pph23_amount', value: pph23Amount },
+        { name: 'calculated_ppn_amount', value: totalPPN },
+        { name: 'calculated_pph23_amount', value: totalPPH23 },
         { name: 'calculated_biaya_tambahan_total', value: totalBiayaTambahan },
         { name: 'calculated_grand_total', value: grandTotal }
     ];
