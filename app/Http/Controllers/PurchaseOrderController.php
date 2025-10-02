@@ -501,6 +501,13 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
+                // Calculate PPN/PPH amounts for all items
+                $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
+                $ppnPercentage = $detail['ppn_percentage'] ?? 0;
+                $pph23Percentage = $detail['pph23_percentage'] ?? 0;
+                $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
@@ -519,6 +526,10 @@ class PurchaseOrderController extends Controller
                         'qty_requested' => $detail['qty_requested'],
                         'qty_ordered' => $detail['qty_ordered'],
                         'unit_price' => $detail['unit_price'],
+                        'ppn_percentage' => $ppnPercentage,
+                        'pph23_percentage' => $pph23Percentage,
+                        'ppn_amount' => $ppnAmount,
+                        'pph23_amount' => $pph23Amount,
                         'keterangan' => $detail['keterangan'] ?? null,
                         'created_by' => Auth::id(),
                     ]);
@@ -989,6 +1000,13 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
+                
+                // Calculate PPN/PPH amounts for all items
+                $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
+                $ppnPercentage = $detail['ppn_percentage'] ?? 0;
+                $pph23Percentage = $detail['pph23_percentage'] ?? 0;
+                $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                $pph23Amount = ($subtotal * $pph23Percentage) / 100;
 
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
@@ -1008,6 +1026,10 @@ class PurchaseOrderController extends Controller
                         'qty_requested' => $detail['qty_requested'],
                         'qty_ordered' => $detail['qty_ordered'],
                         'unit_price' => $detail['unit_price'],
+                        'ppn_percentage' => $ppnPercentage,
+                        'pph23_percentage' => $pph23Percentage,
+                        'ppn_amount' => $ppnAmount,
+                        'pph23_amount' => $pph23Amount,
                         'keterangan' => $detail['keterangan'] ?? null,
                         'created_by' => Auth::id(),
                     ]);
