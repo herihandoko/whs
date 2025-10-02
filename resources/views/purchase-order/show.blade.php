@@ -12,12 +12,12 @@
         $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
         $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
         $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
-        
+
         $subtotal += $itemSubtotal;
         $totalPPN += $itemPPN;
         $totalPPH23 += $itemPPH23;
     }
-    
+
     $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
     $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
     $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');

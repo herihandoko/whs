@@ -444,7 +444,7 @@
                         $subtotal = 0;
                         $totalPPN = 0;
                         $totalPPH23 = 0;
-                        
+
                         foreach($purchaseOrder->details as $detail) {
                             // Calculate subtotal and PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
@@ -460,20 +460,22 @@
                                 'unit_price' => (float) $detail->unit_price,
                                 'total_qty' => (int) $detail->qty_ordered,
                                 'total_price' => $itemTotalPrice,
+                                'total_price_original' => $detail->total_price,
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
                                 'pph23_percentage' => $detail->pph23_percentage ?? 0
                             ];
-                            
+
                             $subtotal += $itemSubtotal;
                             $totalPPN += $itemPPN;
                             $totalPPH23 += $itemPPH23;
                         }
-                        
+
                         // Calculate grand total like in show.blade.php
                         $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
                         $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
                         $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
                         $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                        $grandTotalOriginal = $subtotal;
                     @endphp
 
                     @foreach($displayItems as $index => $item)
@@ -485,7 +487,7 @@
                             <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
                         </td>
                         <td class="right-align">{{ formatCurrency($item['unit_price']) }}</td>
-                        <td class="right-align">{{ formatCurrency($item['total_price']) }}</td>
+                        <td class="right-align">{{ formatCurrency($item['total_price_original']) }}</td>
                     </tr>
                     @endforeach
 
@@ -503,7 +505,7 @@
 
                     <tr>
                         <td class="total-label right-align" colspan="5"><strong>TOTAL</strong></td>
-                        <td class="right-align"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($grandTotalOriginal) }}</strong></td>
                     </tr>
 
                     <!-- Discount Row -->

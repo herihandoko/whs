@@ -29,7 +29,7 @@ return new class extends Migration
             // Drop the added columns
             $table->dropColumn([
                 'ppn_percentage',
-                'pph23_percentage', 
+                'pph23_percentage',
                 'ppn_amount',
                 'pph23_amount'
             ]);

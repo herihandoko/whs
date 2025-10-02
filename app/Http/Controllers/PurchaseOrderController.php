@@ -806,7 +806,7 @@ class PurchaseOrderController extends Controller
             'ppn_percentage' => $details->first()['ppn_percentage'] ?? 'NULL',
             'pph23_percentage' => $details->first()['pph23_percentage'] ?? 'NULL'
         ]);
-        
+
         // Test raw detail data
         $firstDetail = $purchaseOrder->details->first();
         \Log::info('PO EDIT: Raw detail data', [

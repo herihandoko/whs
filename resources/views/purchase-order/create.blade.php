@@ -928,12 +928,12 @@
         <td>
             <input type="number" class="form-control ppn-percentage"
                    name="details[{index}][ppn_percentage]" min="0" max="100" step="0.01"
-                   placeholder="0.00" oninput="calculateItemTotal(this)">
+                   placeholder="0" oninput="calculateItemTotal(this)">
         </td>
         <td>
             <input type="number" class="form-control pph23-percentage"
                    name="details[{index}][pph23_percentage]" min="0" max="100" step="0.01"
-                   placeholder="0.00" oninput="calculateItemTotal(this)">
+                   placeholder="0" oninput="calculateItemTotal(this)">
         </td>
         <td>
             <input type="text" class="form-control total-price" readonly>
@@ -1556,14 +1556,14 @@ function calculateItemTotal(input) {
     const price = parseFloat(unformatNumber(unitPrice.value)) || 0;
     const ppn = parseFloat(ppnPercentage?.value) || 0;
     const pph23 = parseFloat(pph23Percentage?.value) || 0;
-    
+
     // Calculate subtotal
     const subtotal = qty * price;
-    
+
     // Calculate PPN and PPH amounts
     const ppnAmount = (subtotal * ppn) / 100;
     const pph23Amount = (subtotal * pph23) / 100;
-    
+
     // Calculate total including PPN/PPH
     const total = subtotal + ppnAmount + pph23Amount;
 
@@ -3286,11 +3286,11 @@ function calculateTotal() {
         const unitPrice = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
         const ppnPercentage = parseFloat(row.querySelector('.ppn-percentage')?.value) || 0;
         const pph23Percentage = parseFloat(row.querySelector('.pph23-percentage')?.value) || 0;
-        
+
         const itemSubtotal = qtyOrdered * unitPrice;
         const itemPPN = (itemSubtotal * ppnPercentage) / 100;
         const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
-        
+
         subtotal += itemSubtotal;
         totalPPN += itemPPN;
         totalPPH23 += itemPPH23;
