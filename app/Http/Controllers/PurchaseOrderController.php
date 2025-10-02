@@ -775,7 +775,31 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
 
-        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations'));
+        // Prepare details for JavaScript
+        $details = $purchaseOrder->details->map(function($detail) {
+            return [
+                'id' => $detail->id,
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'kode_merek' => $detail->kode_merek,
+                'merek_id' => $detail->merek_id ?? null,
+                'satuan_id' => $detail->satuan_id ?? null,
+                'qty_requested' => $detail->qty_requested,
+                'qty_ordered' => $detail->qty_ordered,
+                'unit_price' => $detail->unit_price,
+                'ppn_percentage' => $detail->ppn_percentage,
+                'pph23_percentage' => $detail->pph23_percentage,
+                'ppn_amount' => $detail->ppn_amount,
+                'pph23_amount' => $detail->pph23_amount,
+                'keterangan' => $detail->keterangan,
+                'is_non_inventory' => $detail->is_non_inventory,
+                'is_revision' => $detail->is_revision
+            ];
+        });
+
+        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations', 'details'));
     }
 
     /**
