@@ -362,6 +362,8 @@ class PurchaseOrderController extends Controller
             'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
+            'details.*.ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'details.*.pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'details.*.keterangan' => 'nullable|string',
             'details.*.is_non_inventory' => 'nullable|boolean',
             'details.*.manual_nomor_part' => 'nullable|string|max:50',
@@ -500,13 +502,23 @@ class PurchaseOrderController extends Controller
             // Create PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-
+                
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
                 $ppnPercentage = $detail['ppn_percentage'] ?? 0;
                 $pph23Percentage = $detail['pph23_percentage'] ?? 0;
                 $ppnAmount = ($subtotal * $ppnPercentage) / 100;
                 $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+                
+                // Debug log for PPN/PPH calculation
+                \Log::info('PO CREATE: PPN/PPH calculation', [
+                    'detail' => $detail,
+                    'subtotal' => $subtotal,
+                    'ppn_percentage' => $ppnPercentage,
+                    'pph23_percentage' => $pph23Percentage,
+                    'ppn_amount' => $ppnAmount,
+                    'pph23_amount' => $pph23Amount
+                ]);
 
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
@@ -836,6 +848,8 @@ class PurchaseOrderController extends Controller
             'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
+            'details.*.ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'details.*.pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'details.*.keterangan' => 'nullable|string',
             'details.*.is_non_inventory' => 'nullable|boolean',
             'details.*.manual_nomor_part' => 'nullable|string|max:50',
@@ -1000,7 +1014,7 @@ class PurchaseOrderController extends Controller
             // Create new PO details
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
-                
+
                 // Calculate PPN/PPH amounts for all items
                 $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
                 $ppnPercentage = $detail['ppn_percentage'] ?? 0;
