@@ -440,10 +440,18 @@
                     @php
                         // Group items by nomor_part and kode_merek
                         $groupedItems = [];
+                        $grandTotal = 0;
+                        
                         foreach($purchaseOrder->details as $detail) {
                             $nomorPart = $detail->sparepart->nomor_part ?? '-';
                             $kodeMerek = $detail->kode_merek ?? '-';
                             $key = $nomorPart . '|' . $kodeMerek;
+
+                            // Calculate total price with PPN/PPH per item
+                            $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                            $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                            $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                            $itemTotalPrice = $itemSubtotal + $itemPPN + $itemPPH23;
 
                             if (!isset($groupedItems[$key])) {
                                 $groupedItems[$key] = [
@@ -453,12 +461,15 @@
                                     'kode_satuan' => $detail->kode_satuan,
                                     'unit_price' => (float) $detail->unit_price,
                                     'total_qty' => 0,
-                                    'total_price' => 0.0
+                                    'total_price' => 0.0,
+                                    'ppn_percentage' => $detail->ppn_percentage ?? 0,
+                                    'pph23_percentage' => $detail->pph23_percentage ?? 0
                                 ];
                             }
 
                             $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
-                            $groupedItems[$key]['total_price'] += (float) $detail->total_price;
+                            $groupedItems[$key]['total_price'] += $itemTotalPrice;
+                            $grandTotal += $itemTotalPrice;
                         }
 
                         // Calculate average unit price for grouped items
@@ -496,7 +507,7 @@
 
                     <tr>
                         <td class="total-label right-align" colspan="5"><strong>TOTAL</strong></td>
-                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
                     </tr>
 
                     <!-- Discount Row -->
