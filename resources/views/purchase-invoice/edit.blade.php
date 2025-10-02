@@ -508,20 +508,20 @@
 
                                         foreach($purchaseInvoice->details as $detail) {
                                             $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
-                                            
+
                                             // Use PPN/PPH from PO detail, not from PI detail
                                             $poDetail = $detail->purchaseOrderDetail;
                                             $ppnPercentage = $poDetail ? ($poDetail->ppn_percentage ?? 0) : ($detail->ppn_percentage ?? 0);
                                             $pph23Percentage = $poDetail ? ($poDetail->pph23_percentage ?? 0) : ($detail->pph23_percentage ?? 0);
-                                            
+
                                             $itemPPN = ($itemSubtotal * $ppnPercentage) / 100;
                                             $itemPPH23 = ($itemSubtotal * $pph23Percentage) / 100;
-                                            
+
                                             $subtotal += $itemSubtotal;
                                             $totalPPN += $itemPPN;
                                             $totalPPH23 += $itemPPH23;
                                         }
-                                        
+
                                         $discountTotal = $purchaseInvoice->discount_amount ?? 0;
                                         $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
                                         $biayaTambahanTotal = $purchaseInvoice->biaya_tambahan_total ?? 0;
@@ -558,7 +558,7 @@
                                         </tr>
                                         <tr class="table-warning">
                                             <td><strong>Remaining:</strong></td>
-                                            <td class="text-end"><strong id="remaining_amount_display">Rp {{ number_format($purchaseInvoice->remaining_amount, 0, ',', '.') }}</strong></td>
+                                            <td class="text-end"><strong id="remaining_amount_display">Rp {{ number_format($grandTotal - $purchaseInvoice->paid_amount, 0, ',', '.') }}</strong></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -825,11 +825,11 @@ function calculateTotals() {
         const unitPrice = parseFloat(unitPriceText) || 0;
         const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
         const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
-        
+
         const itemSubtotal = qtyInvoiced * unitPrice;
         const itemPPN = (itemSubtotal * ppnPercentage) / 100;
         const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
-        
+
         newSubtotal += itemSubtotal;
         totalPPN += itemPPN;
         totalPPH23 += itemPPH23;
@@ -840,7 +840,7 @@ function calculateTotals() {
 
     const discountAmount = (newSubtotal * discountPercentage) / 100;
     const subtotalAfterDiscount = Math.max(0, newSubtotal - discountAmount);
-    
+
     // Use PPN/PPH per item (already calculated above)
     const totalAmount = subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahan;
 
