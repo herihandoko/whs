@@ -1131,6 +1131,10 @@
             'qty_requested' => (int)$d->qty_requested,
             'qty_ordered' => (int)$d->qty_ordered,
             'unit_price' => (float)$d->unit_price,
+            'ppn_percentage' => (float)($d->ppn_percentage ?? 0),
+            'pph23_percentage' => (float)($d->pph23_percentage ?? 0),
+            'ppn_amount' => (float)($d->ppn_amount ?? 0),
+            'pph23_amount' => (float)($d->pph23_amount ?? 0),
             'keterangan' => $d->keterangan,
             'is_revision' => $d->is_revision,
         ];
