@@ -112,7 +112,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Total Amount:</strong></td>
-                                <td><strong>Rp {{ number_format($purchaseOrder->total_amount, 0, ',', '.') }}</strong></td>
+                                <td><strong>Rp {{ number_format($grandTotal, 0, ',', '.') }}</strong></td>
                             </tr>
                             <tr>
                                 <td><strong>Created:</strong></td>
@@ -293,7 +293,27 @@
                 @endif
 
                 <!-- Financial Information -->
-                @if($purchaseOrder->calculated_subtotal > 0 || $purchaseOrder->ppn_percentage > 0 || $purchaseOrder->discount_percentage > 0)
+                @php
+                    // Calculate totals from items (per item PPN/PPH)
+                    $subtotal = 0;
+                    $totalPPN = 0;
+                    $totalPPH23 = 0;
+                    foreach($purchaseOrder->details as $detail) {
+                        $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                        $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                        $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                        
+                        $subtotal += $itemSubtotal;
+                        $totalPPN += $itemPPN;
+                        $totalPPH23 += $itemPPH23;
+                    }
+                    
+                    $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
+                    $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                    $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
+                    $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                @endphp
+                @if($subtotal > 0 || $totalPPN > 0 || $totalPPH23 > 0 || $discountTotal > 0)
                 <div class="row mt-1">
                     <div class="col-12">
                         <h5>Informasi Financial</h5>
@@ -324,54 +344,51 @@
                                         <tr>
                                             <td><strong>Subtotal:</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->calculated_subtotal, 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
-                                        @if($purchaseOrder->calculated_discount_total > 0)
+                                        @if($discountTotal > 0)
                                         <tr>
                                             <td><strong>Discount:</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->calculated_discount_total, 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($discountTotal, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td><strong>Subtotal setelah Discount:</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->calculated_subtotal_after_discount, 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($subtotalAfterDiscount, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
                                         @endif
-                                        @if($purchaseOrder->calculated_ppn_amount > 0)
+                                        @if($totalPPN > 0)
                                         <tr>
-                                            <td><strong>PPN:</strong></td>
+                                            <td><strong>PPN (per item):</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->calculated_ppn_amount, 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($totalPPN, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
                                         @endif
-                                        @if($purchaseOrder->calculated_pph23_amount > 0)
+                                        @if($totalPPH23 > 0)
                                         <tr>
-                                            <td><strong>PPH:</strong></td>
+                                            <td><strong>PPH (per item):</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->calculated_pph23_amount, 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($totalPPH23, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
                                         @endif
-                                        <!-- Debug: Biaya Tambahan count = {{ $purchaseOrder->biayaTambahan->count() }}, sum = {{ $purchaseOrder->biayaTambahan->sum('nominal') }}, condition = {{ $purchaseOrder->biayaTambahan->sum('nominal') > 0 ? 'true' : 'false' }} -->
-                                        @if($purchaseOrder->biayaTambahan->sum('nominal') > 0)
+                                        @if($biayaTambahanTotal > 0)
                                         <tr>
                                             <td><strong>Biaya Tambahan:</strong></td>
                                             <td class="text-end">
-                                                <span>Rp {{ number_format($purchaseOrder->biayaTambahan->sum('nominal'), 0, ',', '.') }}</span>
+                                                <span>Rp {{ number_format($biayaTambahanTotal, 0, ',', '.') }}</span>
                                             </td>
                                         </tr>
-                                        @else
-                                        <!-- Debug: Biaya Tambahan condition is false -->
                                         @endif
                                         <tr class="table-active">
                                             <td><strong>Grand Total:</strong></td>
                                             <td class="text-end">
-                                                <strong>Rp {{ number_format($purchaseOrder->calculated_grand_total, 0, ',', '.') }}</strong>
+                                                <strong>Rp {{ number_format($grandTotal, 0, ',', '.') }}</strong>
                                             </td>
                                         </tr>
                                     </table>
