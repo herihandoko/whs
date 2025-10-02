@@ -408,7 +408,7 @@
                     $subtotal = 0;
                     $totalPPN = 0;
                     $totalPPH23 = 0;
-                    
+
                     foreach($purchaseOrder->details as $detail) {
                         // Calculate subtotal and PPN/PPH per item
                         $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
@@ -428,12 +428,12 @@
                             'ppn_percentage' => $detail->ppn_percentage ?? 0,
                             'pph23_percentage' => $detail->pph23_percentage ?? 0
                         ];
-                        
+
                         $subtotal += $itemSubtotal;
                         $totalPPN += $itemPPN;
                         $totalPPH23 += $itemPPH23;
                     }
-                    
+
                     // Calculate grand total like in show.blade.php
                     $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
                     $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
@@ -513,7 +513,7 @@
                 @endif
                 <tr style="font-weight: bold; border-top: 2px solid #333; background-color: #f0f0f0;">
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>GRAND TOTAL</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
                 </tr>
             </tbody>
         </table>
