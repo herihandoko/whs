@@ -233,39 +233,6 @@
             font-size: 10px;
         }
 
-        .financial-summary {
-            margin: 10px 0;
-            border: 1px solid #000;
-            padding: 10px;
-        }
-
-        .financial-summary h4 {
-            color: #2c5530;
-            margin-bottom: 10px;
-            font-size: 12px;
-            text-align: center;
-        }
-
-        .financial-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .financial-table td {
-            padding: 5px;
-            border: none;
-            font-size: 10px;
-        }
-
-        .financial-table .text-right {
-            text-align: right;
-        }
-
-        .financial-table .grand-total {
-            border-top: 2px solid #000;
-            font-weight: bold;
-            background: #f0f0f0;
-        }
 
         .signatures {
             display: grid;
@@ -545,6 +512,22 @@
                     </tr>
                     @endif
 
+                    <!-- PPN Row (per item) -->
+                    @if($totalPPN > 0)
+                    <tr>
+                        <td class="total-label right-align" colspan="5"><strong>PPN (per item)</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($totalPPN) }}</strong></td>
+                    </tr>
+                    @endif
+
+                    <!-- PPH Row (per item) -->
+                    @if($totalPPH23 > 0)
+                    <tr>
+                        <td class="total-label right-align" colspan="5"><strong>PPH (per item)</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($totalPPH23) }}</strong></td>
+                    </tr>
+                    @endif
+
                     <!-- Biaya Tambahan Row -->
                     @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
                     <tr>
@@ -552,6 +535,11 @@
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                     </tr>
                     @endif
+
+                    <tr class="grand-total">
+                        <td class="total-label right-align" colspan="5"><strong>GRAND TOTAL</strong></td>
+                        <td class="right-align"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
+                    </tr>
                 </tbody>
             </table>
 
@@ -585,71 +573,6 @@
                             <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal')) }}</strong></td>
                         </tr>
                     </tfoot>
-                </table>
-            </div>
-            @endif
-            <!-- Financial Information Section -->
-            @php
-                // Calculate financial totals from items (per item PPN/PPH)
-                $subtotal = 0;
-                $totalPPN = 0;
-                $totalPPH23 = 0;
-                foreach($purchaseOrder->details as $detail) {
-                    $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
-                    $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
-                    $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
-
-                    $subtotal += $itemSubtotal;
-                    $totalPPN += $itemPPN;
-                    $totalPPH23 += $itemPPH23;
-                }
-
-                $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
-                $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
-                $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
-                $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
-            @endphp
-
-            @if($subtotal > 0 || $totalPPN > 0 || $totalPPH23 > 0 || $discountTotal > 0)
-            <div class="financial-summary">
-                <h4>FINANCIAL SUMMARY</h4>
-                <table class="financial-table">
-                    <tr>
-                        <td><strong>Subtotal:</strong></td>
-                        <td class="text-right">{{ formatCurrency($subtotal) }}</td>
-                    </tr>
-                    @if($discountTotal > 0)
-                    <tr>
-                        <td><strong>Discount:</strong></td>
-                        <td class="text-right">- {{ formatCurrency($discountTotal) }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Subtotal setelah Discount:</strong></td>
-                        <td class="text-right">{{ formatCurrency($subtotalAfterDiscount) }}</td>
-                    </tr>
-                    @endif
-                    @if($totalPPN > 0)
-                    <tr>
-                        <td><strong>PPN (per item):</strong></td>
-                        <td class="text-right">{{ formatCurrency($totalPPN) }}</td>
-                    </tr>
-                    @endif
-                    @if($totalPPH23 > 0)
-                    <tr>
-                        <td><strong>PPH (per item):</strong></td>
-                        <td class="text-right">{{ formatCurrency($totalPPH23) }}</td>
-                    </tr>
-                    @endif
-                    @if($biayaTambahanTotal > 0)
-                    <tr>
-                        <td><strong>Biaya Tambahan:</strong></td>
-                        <td class="text-right">{{ formatCurrency($biayaTambahanTotal) }}</td>
-                    </tr>
-                    @endif
-                    <tr class="grand-total">
-                        <td><strong>GRAND TOTAL:</strong></td>
-                        <td class="text-right"><strong>{{ formatCurrency($grandTotal) }}</strong></td>
-                    </tr>
                 </table>
             </div>
             @endif
