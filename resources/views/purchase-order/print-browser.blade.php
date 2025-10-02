@@ -442,7 +442,9 @@
                         // Process items individually to preserve PPN/PPH per item
                         $displayItems = [];
                         $grandTotal = 0;
-
+                        $totalPPN = 0;
+                        $totalPPH23 = 0;
+                        
                         foreach($purchaseOrder->details as $detail) {
                             // Calculate total price with PPN/PPH per item
                             $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
@@ -461,8 +463,10 @@
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
                                 'pph23_percentage' => $detail->pph23_percentage ?? 0
                             ];
-
+                            
                             $grandTotal += $itemTotalPrice;
+                            $totalPPN += $itemPPN;
+                            $totalPPH23 += $itemPPH23;
                         }
                     @endphp
 
