@@ -376,25 +376,33 @@ class PurchaseInvoice extends Model
     // Calculate total amount
     public function calculateTotalAmount()
     {
-        $subtotal = $this->details()->sum('total_price');
+        // Calculate subtotal from items (without PPN/PPH)
+        $subtotal = 0;
+        $totalPPN = 0;
+        $totalPPH23 = 0;
+        
+        foreach($this->details as $detail) {
+            $itemSubtotal = $detail->qty_invoiced * $detail->unit_price;
+            $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+            $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+            
+            $subtotal += $itemSubtotal;
+            $totalPPN += $itemPPN;
+            $totalPPH23 += $itemPPH23;
+        }
+        
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
         $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
 
-        // Calculate PPN (VAT)
-        $ppnAmount = ($subtotalAfterDiscount * $this->ppn_percentage) / 100;
-
-        // Calculate PPH23 (Income Tax)
-        $pph23Amount = ($subtotalAfterDiscount * $this->pph23_percentage) / 100;
-
-        // Calculate total amount including all components
-        $totalAmount = $subtotalAfterDiscount + $ppnAmount + $pph23Amount + $this->biaya_tambahan_total;
+        // Use PPN/PPH per item (already calculated above)
+        $totalAmount = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $this->biaya_tambahan_total;
 
         $this->update([
             'subtotal' => $subtotal,
             'discount_amount' => $discountAmount,
             'subtotal_after_discount' => $subtotalAfterDiscount,
-            'ppn_amount' => $ppnAmount,
-            'pph23_amount' => $pph23Amount,
+            'ppn_amount' => $totalPPN,
+            'pph23_amount' => $totalPPH23,
             'total_amount' => $totalAmount,
             'remaining_amount' => $totalAmount - $this->paid_amount
         ]);
