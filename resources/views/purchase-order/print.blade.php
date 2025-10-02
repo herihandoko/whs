@@ -403,38 +403,46 @@
                 @endif
 
                 @php
-                    // Group items by nomor_part and kode_merek
-                    $groupedItems = [];
+                    // Process items individually to preserve PPN/PPH per item
+                    $displayItems = [];
+                    $subtotal = 0;
+                    $totalPPN = 0;
+                    $totalPPH23 = 0;
+                    
                     foreach($purchaseOrder->details as $detail) {
-                        $nomorPart = $detail->sparepart->nomor_part ?? '-';
-                        $kodeMerek = $detail->kode_merek ?? '-';
-                        $key = $nomorPart . '|' . $kodeMerek;
+                        // Calculate subtotal and PPN/PPH per item
+                        $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                        $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                        $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                        $itemTotalPrice = $itemSubtotal + $itemPPN + $itemPPH23;
 
-                        if (!isset($groupedItems[$key])) {
-                            $groupedItems[$key] = [
-                                'nomor_part' => $nomorPart,
-                                'nama_part' => $detail->sparepart->nama_part ?? '-',
-                                'kode_merek' => $kodeMerek,
-                                'kode_satuan' => $detail->kode_satuan,
-                                'unit_price' => (float) $detail->unit_price,
-                                'total_qty' => 0,
-                                'total_price' => 0.0
-                            ];
-                        }
-
-                        $groupedItems[$key]['total_qty'] += (int) $detail->qty_ordered;
-                        $groupedItems[$key]['total_price'] += (float) $detail->total_price;
+                        $displayItems[] = [
+                            'nomor_part' => $detail->sparepart->nomor_part ?? '-',
+                            'nama_part' => $detail->sparepart->nama_part ?? '-',
+                            'kode_merek' => $detail->kode_merek ?? '-',
+                            'kode_satuan' => $detail->kode_satuan,
+                            'unit_price' => (float) $detail->unit_price,
+                            'total_qty' => (int) $detail->qty_ordered,
+                            'total_price' => $itemTotalPrice,
+                            'total_price_original' => $detail->total_price,
+                            'ppn_percentage' => $detail->ppn_percentage ?? 0,
+                            'pph23_percentage' => $detail->pph23_percentage ?? 0
+                        ];
+                        
+                        $subtotal += $itemSubtotal;
+                        $totalPPN += $itemPPN;
+                        $totalPPH23 += $itemPPH23;
                     }
-
-                    // Calculate average unit price for grouped items
-                    foreach($groupedItems as $key => $item) {
-                        if ($item['total_qty'] > 0) {
-                            $groupedItems[$key]['unit_price'] = (float) ($item['total_price'] / $item['total_qty']);
-                        }
-                    }
+                    
+                    // Calculate grand total like in show.blade.php
+                    $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
+                    $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                    $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
+                    $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                    $grandTotalOriginal = $subtotal;
                 @endphp
 
-                @foreach($groupedItems as $index => $item)
+                @foreach($displayItems as $index => $item)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px;">{{ $loop->iteration }}</td>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px;">{{ number_format($item['total_qty']) }}</td>
@@ -443,12 +451,12 @@
                         <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
                     </td>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($item['unit_price']) }}</td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($item['total_price']) }}</td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; text-align: right;">{{ formatCurrency($item['total_price_original']) }}</td>
                 </tr>
                 @endforeach
 
                 <!-- Empty rows for additional items -->
-                @for($i = count($groupedItems); $i < 4; $i++)
+                @for($i = count($displayItems); $i < 4; $i++)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px;">&nbsp;</td>
@@ -461,38 +469,38 @@
 
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>TOTAL</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($grandTotalOriginal) }}</strong></td>
                 </tr>
 
                 <!-- Discount Row -->
-                @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
+                @if($discountTotal > 0)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>DISCOUNT</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>- {{ formatCurrency($purchaseOrder->calculated_discount_total ?? 0) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>- {{ formatCurrency($discountTotal) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- Subtotal After Discount Row -->
-                @if(($purchaseOrder->calculated_discount_total ?? 0) > 0)
+                @if($discountTotal > 0)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>SUBTOTAL AFTER DISCOUNT</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_subtotal_after_discount ?? $purchaseOrder->calculated_subtotal ?? $purchaseOrder->total_amount) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($subtotalAfterDiscount) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- PPN Row -->
-                @if($purchaseOrder->ppn_percentage > 0)
+                @if($totalPPN > 0)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>PPN</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($totalPPN) }}</strong></td>
                 </tr>
                 @endif
 
                 <!-- PPH Row -->
-                @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
+                @if($totalPPH23 > 0)
                 <tr>
                     <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;" colspan="5"><strong>PPH</strong></td>
-                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
+                    <td style="padding: 5px; border: 1px solid #000000; font-size: 9px; font-weight: bold; text-align: right;"><strong>{{ formatCurrency($totalPPH23) }}</strong></td>
                 </tr>
                 @endif
 
