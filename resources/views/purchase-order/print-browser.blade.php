@@ -547,22 +547,6 @@
                     </tr>
                     @endif
 
-                    <!-- PPN Row -->
-                    @if($purchaseOrder->ppn_percentage > 0)
-                    <tr>
-                        <td class="total-label right-align" colspan="5"><strong>PPN</strong></td>
-                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_ppn_amount ?? 0) }}</strong></td>
-                    </tr>
-                    @endif
-
-                    <!-- PPH Row -->
-                    @if(($purchaseOrder->calculated_pph23_amount ?? 0) > 0)
-                    <tr>
-                        <td class="total-label right-align" colspan="5"><strong>PPH</strong></td>
-                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_pph23_amount ?? 0) }}</strong></td>
-                    </tr>
-                    @endif
-
                     <!-- Biaya Tambahan Row -->
                     @if(($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) > 0)
                     <tr>
@@ -570,11 +554,6 @@
                         <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->biayaTambahan->sum('nominal') ?? 0) }}</strong></td>
                     </tr>
                     @endif
-
-                    <tr class="grand-total">
-                        <td class="total-label right-align" colspan="5"><strong>GRAND TOTAL</strong></td>
-                        <td class="right-align"><strong>{{ formatCurrency($purchaseOrder->calculated_grand_total ?? $purchaseOrder->total_amount) }}</strong></td>
-                    </tr>
                 </tbody>
             </table>
 
@@ -621,18 +600,18 @@
                     $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
                     $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
                     $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
-                    
+
                     $subtotal += $itemSubtotal;
                     $totalPPN += $itemPPN;
                     $totalPPH23 += $itemPPH23;
                 }
-                
+
                 $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
                 $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
                 $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
                 $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
             @endphp
-            
+
             @if($subtotal > 0 || $totalPPN > 0 || $totalPPH23 > 0 || $discountTotal > 0)
             <div class="financial-summary">
                 <h4>FINANCIAL SUMMARY</h4>
