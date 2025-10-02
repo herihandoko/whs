@@ -285,15 +285,15 @@ class PurchaseInvoiceController extends Controller
 
                 $unitPrice = $poDetail->unit_price ?? 0;
                 $subtotal = $qtyInvoiced * $unitPrice;
-                
+
                 // Get PPN/PPH from request (per item)
                 $ppnPercentage = (float)($item['ppn_percentage'] ?? 0);
                 $pph23Percentage = (float)($item['pph23_percentage'] ?? 0);
-                
+
                 // Calculate PPN/PPH amounts per item
                 $ppnAmount = ($subtotal * $ppnPercentage) / 100;
                 $pph23Amount = ($subtotal * $pph23Percentage) / 100;
-                
+
                 // Calculate total price including PPN/PPH
                 $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
 
@@ -588,7 +588,18 @@ class PurchaseInvoiceController extends Controller
                         }
 
                         $unitPrice = $poDetail->unit_price ?? 0;
-                        $totalPrice = $qtyInvoiced * $unitPrice;
+                        $subtotal = $qtyInvoiced * $unitPrice;
+                        
+                        // Get PPN/PPH from request (per item)
+                        $ppnPercentage = (float)($item['ppn_percentage'] ?? 0);
+                        $pph23Percentage = (float)($item['pph23_percentage'] ?? 0);
+                        
+                        // Calculate PPN/PPH amounts per item
+                        $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                        $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+                        
+                        // Calculate total price including PPN/PPH
+                        $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
 
                         \App\Models\PurchaseInvoiceDetail::create([
                             'purchase_invoice_id' => $purchaseInvoice->id,
@@ -603,7 +614,11 @@ class PurchaseInvoiceController extends Controller
                             'qty_invoiced' => $qtyInvoiced,
                             'qty_received' => $qtyInvoiced,
                             'unit_price' => $unitPrice,
-                            'subtotal' => $totalPrice,
+                            'ppn_percentage' => $ppnPercentage,
+                            'pph23_percentage' => $pph23Percentage,
+                            'ppn_amount' => $ppnAmount,
+                            'pph23_amount' => $pph23Amount,
+                            'subtotal' => $subtotal,
                             'total_price' => $totalPrice,
                             'discount_percentage' => 0,
                             'tax_percentage' => 0,

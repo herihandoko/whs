@@ -755,14 +755,14 @@ function updateRowTotal(input) {
     const ppnPercentage = parseFloat($(row).find('.ppn-percentage').val()) || 0;
     const pph23Percentage = parseFloat($(row).find('.pph23-percentage').val()) || 0;
     const index = $(input).data('index');
-    
+
     // Calculate subtotal
     const subtotal = qty * unitPrice;
-    
+
     // Calculate PPN and PPH amounts
     const ppnAmount = (subtotal * ppnPercentage) / 100;
     const pph23Amount = (subtotal * pph23Percentage) / 100;
-    
+
     // Calculate total including PPN/PPH
     const total = subtotal + ppnAmount + pph23Amount;
 
@@ -781,11 +781,11 @@ function updateTotals() {
         const unitPrice = parseFloat($(this).find('.qty-input').data('unit-price')) || 0;
         const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
         const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
-        
+
         const itemSubtotal = qty * unitPrice;
         const itemPPN = (itemSubtotal * ppnPercentage) / 100;
         const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
-        
+
         subtotal += itemSubtotal;
         totalPPN += itemPPN;
         totalPPH23 += itemPPH23;

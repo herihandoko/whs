@@ -315,7 +315,8 @@
                                     @enderror
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            {{-- PPN/PPH now handled per item in the items table --}}
+                            {{-- <div class="col-md-6">
                                 <div class="form-group-enhanced">
                                     <label for="ppn_percentage" class="form-label-enhanced">
                                         <i data-feather="percent" class="me-1" style="width: 14px; height: 14px;"></i>
@@ -341,7 +342,7 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
-                            </div>
+                            </div> --}}
                             <div class="col-md-6">
                                 <div class="form-group-enhanced">
                                     <label for="biaya_tambahan_total" class="form-label-enhanced">
@@ -418,14 +419,16 @@
                             <table class="table table-bordered" id="invoiceDetailsTable">
                                 <thead class="table-light">
                                     <tr>
-                                        <th width="5%">No</th>
-                                        <th width="15%">Nomor Part</th>
-                                        <th width="20%">Nama Part</th>
-                                        <th width="10%">Merek</th>
-                                        <th width="10%">Qty Ordered</th>
-                                        <th width="10%">Qty Invoiced</th>
-                                        <th width="15%">Unit Price</th>
-                                        <th width="15%">Total Price</th>
+                                        <th width="4%">No</th>
+                                        <th width="12%">Nomor Part</th>
+                                        <th width="18%">Nama Part</th>
+                                        <th width="8%">Merek</th>
+                                        <th width="8%">Qty Ordered</th>
+                                        <th width="8%">Qty Invoiced</th>
+                                        <th width="10%">Unit Price</th>
+                                        <th width="6%">PPN %</th>
+                                        <th width="6%">PPH %</th>
+                                        <th width="10%">Total Price</th>
                                         <th width="5%">Action</th>
                                     </tr>
                                 </thead>
@@ -448,7 +451,23 @@
                                                    value="{{ $detail->purchase_order_detail_id }}">
                                         </td>
                                         <td class="text-end">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                        <td class="text-end">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
+                                        <td>
+                                            <input type="number" name="invoice_items[{{ $index }}][ppn_percentage]"
+                                                   class="form-control form-control-sm ppn-percentage"
+                                                   value="{{ $detail->ppn_percentage ?? 0 }}"
+                                                   min="0" max="100" step="0.01"
+                                                   placeholder="0.00"
+                                                   onchange="updateRowTotal(this)">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="invoice_items[{{ $index }}][pph23_percentage]"
+                                                   class="form-control form-control-sm pph23-percentage"
+                                                   value="{{ $detail->pph23_percentage ?? 0 }}"
+                                                   min="0" max="100" step="0.01"
+                                                   placeholder="0.00"
+                                                   onchange="updateRowTotal(this)">
+                                        </td>
+                                        <td class="text-end row-total" data-index="{{ $index }}">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
                                         <td class="text-center">
                                             <button type="button" class="btn btn-danger btn-sm" onclick="removeInvoiceItem(this)" title="Remove item from invoice">
                                                 <i class="fas fa-trash"></i>
@@ -686,6 +705,30 @@ $('#discount_percentage, #ppn_percentage, #pph23_percentage, #biaya_tambahan_tot
     calculateTotals();
 });
 
+// Update row total when PPN/PPH changes
+function updateRowTotal(input) {
+    const row = $(input).closest('tr');
+    const qty = parseFloat(row.find('input[name*="qty_invoiced"]').val()) || 0;
+    const unitPriceText = row.find('td:eq(6)').text().replace(/[^\d]/g, '');
+    const unitPrice = parseFloat(unitPriceText) || 0;
+    const ppnPercentage = parseFloat(row.find('.ppn-percentage').val()) || 0;
+    const pph23Percentage = parseFloat(row.find('.pph23-percentage').val()) || 0;
+    const index = row.find('input[name*="qty_invoiced"]').attr('name').match(/\[(\d+)\]/)[1];
+    
+    // Calculate subtotal
+    const subtotal = qty * unitPrice;
+    
+    // Calculate PPN and PPH amounts
+    const ppnAmount = (subtotal * ppnPercentage) / 100;
+    const pph23Amount = (subtotal * pph23Percentage) / 100;
+    
+    // Calculate total including PPN/PPH
+    const total = subtotal + ppnAmount + pph23Amount;
+
+    row.find('.row-total').text('Rp ' + parseFloat(total).toLocaleString('id-ID'));
+    calculateTotals();
+}
+
 // Update totals when qty_invoiced changes
 function updateTotals() {
     calculateTotals();
@@ -739,31 +782,41 @@ function removeInvoiceItem(button) {
 
 // Calculate totals function
 function calculateTotals() {
-    // Calculate new subtotal based on qty_invoiced changes
+    // Calculate subtotal and PPN/PPH from items (per item calculation)
     let newSubtotal = 0;
+    let totalPPN = 0;
+    let totalPPH23 = 0;
+
     $('#invoiceDetailsBody tr').each(function() {
         const qtyInvoiced = parseFloat($(this).find('input[name*="qty_invoiced"]').val()) || 0;
         const unitPriceText = $(this).find('td:eq(6)').text().replace(/[^\d]/g, '');
         const unitPrice = parseFloat(unitPriceText) || 0;
-        newSubtotal += qtyInvoiced * unitPrice;
+        const ppnPercentage = parseFloat($(this).find('.ppn-percentage').val()) || 0;
+        const pph23Percentage = parseFloat($(this).find('.pph23-percentage').val()) || 0;
+        
+        const itemSubtotal = qtyInvoiced * unitPrice;
+        const itemPPN = (itemSubtotal * ppnPercentage) / 100;
+        const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
+        
+        newSubtotal += itemSubtotal;
+        totalPPN += itemPPN;
+        totalPPH23 += itemPPH23;
     });
 
     const discountPercentage = parseFloat($('#discount_percentage').val()) || 0;
-    const ppnPercentage = parseFloat($('#ppn_percentage').val()) || 0;
-    const pph23Percentage = parseFloat($('#pph23_percentage').val()) || 0;
     const biayaTambahan = parseFloat($('#biaya_tambahan_total').val()) || 0;
 
     const discountAmount = (newSubtotal * discountPercentage) / 100;
     const subtotalAfterDiscount = Math.max(0, newSubtotal - discountAmount);
-    const ppnAmount = (subtotalAfterDiscount * ppnPercentage) / 100;
-    const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
-    const totalAmount = subtotalAfterDiscount + ppnAmount - pph23Amount + biayaTambahan;
+    
+    // Use PPN/PPH per item (already calculated above)
+    const totalAmount = subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahan;
 
     // Update display
     $('#subtotal_display').text('Rp ' + newSubtotal.toLocaleString('id-ID'));
     $('#discount_amount_display').text('Rp ' + discountAmount.toLocaleString('id-ID'));
-    $('#ppn_amount_display').text('Rp ' + ppnAmount.toLocaleString('id-ID'));
-    $('#pph23_amount_display').text('Rp ' + pph23Amount.toLocaleString('id-ID'));
+    $('#ppn_amount_display').text('Rp ' + totalPPN.toLocaleString('id-ID'));
+    $('#pph23_amount_display').text('Rp ' + totalPPH23.toLocaleString('id-ID'));
     $('#biaya_tambahan_display').text('Rp ' + biayaTambahan.toLocaleString('id-ID'));
     $('#total_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
     $('#remaining_amount_display').text('Rp ' + totalAmount.toLocaleString('id-ID'));
