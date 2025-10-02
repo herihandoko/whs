@@ -784,8 +784,8 @@ class PurchaseOrderController extends Controller
                 'nama_part' => $detail->nama_part,
                 'nama_merek' => $detail->nama_merek,
                 'kode_merek' => $detail->kode_merek,
-                'merek_id' => $detail->merek_id ?? null,
-                'satuan_id' => $detail->satuan_id ?? null,
+                'merek_id' => null, // Field tidak ada di database
+                'satuan_id' => null, // Field tidak ada di database
                 'qty_requested' => $detail->qty_requested,
                 'qty_ordered' => $detail->qty_ordered,
                 'unit_price' => $detail->unit_price,
