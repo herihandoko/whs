@@ -362,6 +362,8 @@ class PurchaseOrderController extends Controller
             'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
+            'details.*.ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'details.*.pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'details.*.keterangan' => 'nullable|string',
             'details.*.is_non_inventory' => 'nullable|boolean',
             'details.*.manual_nomor_part' => 'nullable|string|max:50',
@@ -501,27 +503,52 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
+                // Calculate PPN/PPH amounts for all items
+                $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
+                $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
+                $pph23Percentage = (float)($detail['pph23_percentage'] ?? 0);
+                $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+
+                // Debug log for PPN/PPH calculation
+                \Log::info('PO CREATE: PPN/PPH calculation', [
+                    'detail' => $detail,
+                    'subtotal' => $subtotal,
+                    'ppn_percentage' => $ppnPercentage,
+                    'pph23_percentage' => $pph23Percentage,
+                    'ppn_amount' => $ppnAmount,
+                    'pph23_amount' => $pph23Amount
+                ]);
+
+                // Debug log for data to be saved
+                $detailData = [
+                    'purchase_order_id' => $purchaseOrder->id,
+                    'sparepart_id' => null,
+                    'nomor_part' => $detail['nomor_part'],
+                    'nama_part' => $detail['nama_part'],
+                    'nama_merek' => $detail['nama_merek'],
+                    'kode_merek' => $detail['kode_merek'] ?? null,
+                    'nama_satuan' => $satuan->nama_satuan,
+                    'kode_satuan' => $satuan->kode_satuan,
+                    'qty_requested' => $detail['qty_requested'],
+                    'qty_ordered' => $detail['qty_ordered'],
+                    'unit_price' => $detail['unit_price'],
+                    'ppn_percentage' => $ppnPercentage,
+                    'pph23_percentage' => $pph23Percentage,
+                    'ppn_amount' => $ppnAmount,
+                    'pph23_amount' => $pph23Amount,
+                    'keterangan' => $detail['keterangan'] ?? null,
+                    'created_by' => Auth::id(),
+                ];
+                \Log::info('PO CREATE: Data to be saved', $detailData);
+
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isManualInput) {
                     // Manual input for "OTHERS" jenis barang
-                    PurchaseOrderDetail::create([
-                        'purchase_order_id' => $purchaseOrder->id,
-                        'sparepart_id' => null,
-                        'nomor_part' => $detail['nomor_part'],
-                        'nama_part' => $detail['nama_part'],
-                        'nama_merek' => $detail['nama_merek'],
-                        'kode_merek' => $detail['kode_merek'] ?? null,
-                        'nama_satuan' => $satuan->nama_satuan,
-                        'kode_satuan' => $satuan->kode_satuan,
-                        'qty_requested' => $detail['qty_requested'],
-                        'qty_ordered' => $detail['qty_ordered'],
-                        'unit_price' => $detail['unit_price'],
-                        'keterangan' => $detail['keterangan'] ?? null,
-                        'created_by' => Auth::id(),
-                    ]);
+                    PurchaseOrderDetail::create($detailData);
                 } else {
                     if ($isNonInventory) {
                         // Non-inventory item - check if sparepart already exists
@@ -564,6 +591,10 @@ class PurchaseOrderController extends Controller
                             'qty_requested' => $detail['qty_requested'],
                             'qty_ordered' => $detail['qty_ordered'],
                             'unit_price' => $detail['unit_price'],
+                            'ppn_percentage' => $ppnPercentage,
+                            'pph23_percentage' => $pph23Percentage,
+                            'ppn_amount' => $ppnAmount,
+                            'pph23_amount' => $pph23Amount,
                             'keterangan' => $detail['keterangan'] ?? null,
                             'is_non_inventory' => true,
                             'manual_nomor_part' => null,
@@ -588,6 +619,10 @@ class PurchaseOrderController extends Controller
                             'qty_requested' => $detail['qty_requested'],
                             'qty_ordered' => $detail['qty_ordered'],
                             'unit_price' => $detail['unit_price'],
+                            'ppn_percentage' => $ppnPercentage,
+                            'pph23_percentage' => $pph23Percentage,
+                            'ppn_amount' => $ppnAmount,
+                            'pph23_amount' => $pph23Amount,
                             'keterangan' => $detail['keterangan'] ?? null,
                             'is_non_inventory' => false,
                             'manual_nomor_part' => null,
@@ -740,7 +775,50 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->load(['details.sparepart', 'orderLists', 'biayaTambahan.masterBiayaTambahan', 'jenisBarang']);
 
-        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations'));
+        // Prepare details for JavaScript
+        $details = $purchaseOrder->details->map(function($detail) {
+            return [
+                'id' => $detail->id,
+                'sparepart_id' => $detail->sparepart_id,
+                'nomor_part' => $detail->nomor_part,
+                'nama_part' => $detail->nama_part,
+                'nama_merek' => $detail->nama_merek,
+                'kode_merek' => $detail->kode_merek,
+                'merek_id' => null, // Field tidak ada di database
+                'satuan_id' => null, // Field tidak ada di database
+                'qty_requested' => $detail->qty_requested,
+                'qty_ordered' => $detail->qty_ordered,
+                'unit_price' => $detail->unit_price,
+                'ppn_percentage' => $detail->ppn_percentage,
+                'pph23_percentage' => $detail->pph23_percentage,
+                'ppn_amount' => $detail->ppn_amount,
+                'pph23_amount' => $detail->pph23_amount,
+                'keterangan' => $detail->keterangan,
+                'is_non_inventory' => $detail->is_non_inventory,
+                'is_revision' => $detail->is_revision
+            ];
+        });
+
+        // Debug log for details mapping
+        \Log::info('PO EDIT: Details mapping', [
+            'details_count' => $details->count(),
+            'first_detail' => $details->first(),
+            'ppn_percentage' => $details->first()['ppn_percentage'] ?? 'NULL',
+            'pph23_percentage' => $details->first()['pph23_percentage'] ?? 'NULL'
+        ]);
+
+        // Test raw detail data
+        $firstDetail = $purchaseOrder->details->first();
+        \Log::info('PO EDIT: Raw detail data', [
+            'detail_id' => $firstDetail->id,
+            'ppn_percentage_raw' => $firstDetail->ppn_percentage,
+            'pph23_percentage_raw' => $firstDetail->pph23_percentage,
+            'ppn_amount_raw' => $firstDetail->ppn_amount,
+            'pph23_amount_raw' => $firstDetail->pph23_amount,
+            'all_attributes' => $firstDetail->getAttributes()
+        ]);
+
+        return view('purchase-order.edit', compact('purchaseOrder', 'suppliers', 'jenisBarang', 'spareparts', 'satuan', 'merek', 'biayaTambahan', 'orderLists', 'priorities', 'locations', 'details'));
     }
 
     /**
@@ -825,6 +903,8 @@ class PurchaseOrderController extends Controller
             'details.*.qty_requested' => 'required|integer|min:0',
             'details.*.qty_ordered' => 'required|integer|min:1',
             'details.*.unit_price' => 'required|numeric|min:0',
+            'details.*.ppn_percentage' => 'nullable|numeric|min:0|max:100',
+            'details.*.pph23_percentage' => 'nullable|numeric|min:0|max:100',
             'details.*.keterangan' => 'nullable|string',
             'details.*.is_non_inventory' => 'nullable|boolean',
             'details.*.manual_nomor_part' => 'nullable|string|max:50',
@@ -990,6 +1070,13 @@ class PurchaseOrderController extends Controller
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
+                // Calculate PPN/PPH amounts for all items
+                $subtotal = $detail['qty_ordered'] * $detail['unit_price'];
+                $ppnPercentage = (float)($detail['ppn_percentage'] ?? 0);
+                $pph23Percentage = (float)($detail['pph23_percentage'] ?? 0);
+                $ppnAmount = ($subtotal * $ppnPercentage) / 100;
+                $pph23Amount = ($subtotal * $pph23Percentage) / 100;
+
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
@@ -1008,6 +1095,10 @@ class PurchaseOrderController extends Controller
                         'qty_requested' => $detail['qty_requested'],
                         'qty_ordered' => $detail['qty_ordered'],
                         'unit_price' => $detail['unit_price'],
+                        'ppn_percentage' => $ppnPercentage,
+                        'pph23_percentage' => $pph23Percentage,
+                        'ppn_amount' => $ppnAmount,
+                        'pph23_amount' => $pph23Amount,
                         'keterangan' => $detail['keterangan'] ?? null,
                         'created_by' => Auth::id(),
                     ]);
@@ -1053,6 +1144,10 @@ class PurchaseOrderController extends Controller
                             'qty_requested' => $detail['qty_requested'],
                             'qty_ordered' => $detail['qty_ordered'],
                             'unit_price' => $detail['unit_price'],
+                            'ppn_percentage' => $ppnPercentage,
+                            'pph23_percentage' => $pph23Percentage,
+                            'ppn_amount' => $ppnAmount,
+                            'pph23_amount' => $pph23Amount,
                             'keterangan' => $detail['keterangan'] ?? null,
                             'is_non_inventory' => true,
                             'manual_nomor_part' => null,
@@ -1077,6 +1172,10 @@ class PurchaseOrderController extends Controller
                             'qty_requested' => $detail['qty_requested'],
                             'qty_ordered' => $detail['qty_ordered'],
                             'unit_price' => $detail['unit_price'],
+                            'ppn_percentage' => $ppnPercentage,
+                            'pph23_percentage' => $pph23Percentage,
+                            'ppn_amount' => $ppnAmount,
+                            'pph23_amount' => $pph23Amount,
                             'keterangan' => $detail['keterangan'] ?? null,
                             'is_non_inventory' => false,
                             'manual_nomor_part' => null,

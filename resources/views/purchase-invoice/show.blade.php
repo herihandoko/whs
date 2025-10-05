@@ -150,17 +150,17 @@
                                             <td><strong>Rp {{ number_format($purchaseInvoice->subtotal_after_discount, 0, ',', '.') }}</strong></td>
                                         </tr>
                                         @endif
-                                        @if($purchaseInvoice->ppn_percentage > 0)
+                                        @if($purchaseInvoice->ppn_amount > 0)
                                         <tr>
-                                            <td><strong>PPN ({{ $purchaseInvoice->ppn_percentage }}%):</strong></td>
+                                            <td><strong>PPN (per item):</strong></td>
                                             <td>
                                                 Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}
                                             </td>
                                         </tr>
                                         @endif
-                                        @if($purchaseInvoice->pph23_percentage > 0)
+                                        @if($purchaseInvoice->pph23_amount > 0)
                                         <tr>
-                                            <td><strong>PPH23 ({{ $purchaseInvoice->pph23_percentage }}%):</strong></td>
+                                            <td><strong>PPH (per item):</strong></td>
                                             <td>
                                                 Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}
                                             </td>
@@ -288,15 +288,15 @@
                                     <td><strong>Rp {{ number_format($purchaseInvoice->subtotal_after_discount, 0, ',', '.') }}</strong></td>
                                 </tr>
                                 @endif
-                                @if($purchaseInvoice->ppn_percentage > 0)
+                                @if($purchaseInvoice->ppn_amount > 0)
                                 <tr>
-                                    <td><strong>PPN ({{ $purchaseInvoice->ppn_percentage }}%):</strong></td>
+                                    <td><strong>PPN (per item):</strong></td>
                                     <td class="text-success">+ Rp {{ number_format($purchaseInvoice->ppn_amount, 0, ',', '.') }}</td>
                                 </tr>
                                 @endif
-                                @if($purchaseInvoice->pph23_percentage > 0)
+                                @if($purchaseInvoice->pph23_amount > 0)
                                 <tr>
-                                    <td><strong>PPH23 ({{ $purchaseInvoice->pph23_percentage }}%):</strong></td>
+                                    <td><strong>PPH (per item):</strong></td>
                                     <td class="text-success">+ Rp {{ number_format($purchaseInvoice->pph23_amount, 0, ',', '.') }}</td>
                                 </tr>
                                 @endif
@@ -357,6 +357,8 @@
                                             <th>Qty Invoiced</th>
                                             <th>Qty Received</th>
                                             <th>Unit Price</th>
+                                            <th>PPN %</th>
+                                            <th>PPH %</th>
                                             <th>Subtotal</th>
                                             <th>Total Price</th>
                                         </tr>
@@ -371,12 +373,14 @@
                                             <td>{{ $detail->qty_invoiced }}</td>
                                             <td>{{ $detail->qty_received }}</td>
                                             <td class="text-right">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                                            <td class="text-center">{{ number_format($detail->ppn_percentage ?? 0, 2, ',', '.') }}%</td>
+                                            <td class="text-center">{{ number_format($detail->pph23_percentage ?? 0, 2, ',', '.') }}%</td>
                                             <td class="text-right">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                                             <td class="text-right">Rp {{ number_format($detail->total_price, 0, ',', '.') }}</td>
                                         </tr>
                                         @empty
                                         <tr>
-                                            <td colspan="9" class="text-center">No details found</td>
+                                            <td colspan="11" class="text-center">No details found</td>
                                         </tr>
                                         @endforelse
                                     </tbody>
