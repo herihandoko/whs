@@ -189,7 +189,27 @@
                                     @endif
                                 </td>
                                 <td class="text-end">
-                                    Rp {{ number_format($po->calculated_grand_total, 0, ',', '.') }}
+                                    @php
+                                        // Calculate total amount with per-item PPN/PPH
+                                        $subtotal = 0;
+                                        $totalPPN = 0;
+                                        $totalPPH23 = 0;
+                                        foreach($po->details as $detail) {
+                                            $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                                            $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                                            $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+
+                                            $subtotal += $itemSubtotal;
+                                            $totalPPN += $itemPPN;
+                                            $totalPPH23 += $itemPPH23;
+                                        }
+
+                                        $discountTotal = $po->calculated_discount_total ?? 0;
+                                        $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                                        $biayaTambahanTotal = $po->biayaTambahan->sum('nominal');
+                                        $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                                    @endphp
+                                    Rp {{ number_format($grandTotal, 0, ',', '.') }}
                                     @if($po->getCompletionPercentage() > 0)
                                     <br><small class="text-success">{{ $po->getCompletionPercentage() }}% complete</small>
                                     @endif
@@ -320,7 +340,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="10" class="text-center">Tidak ada data Purchase Order</td>
+                                <td colspan="11" class="text-center">Tidak ada data Purchase Order</td>
                             </tr>
                             @endforelse
                         </tbody>

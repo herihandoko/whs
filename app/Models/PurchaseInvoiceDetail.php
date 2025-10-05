@@ -10,7 +10,7 @@ class PurchaseInvoiceDetail extends Model
     use HasFactory;
 
     protected $table = 'purchase_invoice_details';
-    
+
     protected $fillable = [
         'purchase_invoice_id',
         'purchase_order_detail_id',
@@ -24,6 +24,10 @@ class PurchaseInvoiceDetail extends Model
         'qty_invoiced',
         'qty_received',
         'unit_price',
+        'ppn_percentage',
+        'pph23_percentage',
+        'ppn_amount',
+        'pph23_amount',
         'discount_amount',
         'discount_percentage',
         'tax_amount',
@@ -39,6 +43,10 @@ class PurchaseInvoiceDetail extends Model
         'qty_invoiced' => 'integer',
         'qty_received' => 'integer',
         'unit_price' => 'decimal:2',
+        'ppn_percentage' => 'decimal:2',
+        'pph23_percentage' => 'decimal:2',
+        'ppn_amount' => 'decimal:2',
+        'pph23_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'discount_percentage' => 'decimal:2',
         'tax_amount' => 'decimal:2',
@@ -95,14 +103,14 @@ class PurchaseInvoiceDetail extends Model
         $discountAmount = ($subtotal * $this->discount_percentage) / 100;
         $taxAmount = (($subtotal - $discountAmount) * $this->tax_percentage) / 100;
         $totalPrice = $subtotal - $discountAmount + $taxAmount;
-        
+
         $this->update([
             'subtotal' => $subtotal,
             'discount_amount' => $discountAmount,
             'tax_amount' => $taxAmount,
             'total_price' => $totalPrice
         ]);
-        
+
         return $totalPrice;
     }
 }

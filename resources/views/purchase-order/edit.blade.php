@@ -415,16 +415,18 @@
                             <table class="table table-bordered table-sm" id="itemsTable">
                                 <thead>
                                     <tr>
-                                        <th width="4%">No</th>
-                                        <th width="18%">Sparepart</th>
-                                        <th width="10%">Merek</th>
-                                        <th width="8%">Satuan</th>
-                                        <th width="8%">Qty Req</th>
-                                        <th width="8%">Qty Ord</th>
-                                        <th width="12%">Unit Price</th>
-                                        <th width="12%">Total Price</th>
-                                        <th width="10%">Keterangan</th>
-                                        <th width="10%">Action</th>
+                                        <th width="3%">No</th>
+                                        <th width="14%">Sparepart</th>
+                                        <th width="7%">Merek</th>
+                                        <th width="6%">Satuan</th>
+                                        <th width="6%">Qty Req</th>
+                                        <th width="6%">Qty Ord</th>
+                                        <th width="8%">Unit Price</th>
+                                        <th width="6%">PPN %</th>
+                                        <th width="6%">PPH %</th>
+                                        <th width="8%">Total Price</th>
+                                        <th width="6%">Keterangan</th>
+                                        <th width="8%">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="itemsBody">
@@ -912,6 +914,16 @@
                    oninput="formatNumberInput(this)">
         </td>
         <td>
+            <input type="number" class="form-control ppn-percentage"
+                   name="details[{index}][ppn_percentage]" min="0" max="100" step="0.01"
+                   placeholder="0.00" oninput="calculateItemTotal(this)">
+        </td>
+        <td>
+            <input type="number" class="form-control pph23-percentage"
+                   name="details[{index}][pph23_percentage]" min="0" max="100" step="0.01"
+                   placeholder="0.00" oninput="calculateItemTotal(this)">
+        </td>
+        <td>
             <input type="text" class="form-control total-price" readonly>
         </td>
         <td>
@@ -1119,6 +1131,10 @@
             'qty_requested' => (int)$d->qty_requested,
             'qty_ordered' => (int)$d->qty_ordered,
             'unit_price' => (float)$d->unit_price,
+            'ppn_percentage' => (float)($d->ppn_percentage ?? 0),
+            'pph23_percentage' => (float)($d->pph23_percentage ?? 0),
+            'ppn_amount' => (float)($d->ppn_amount ?? 0),
+            'pph23_amount' => (float)($d->pph23_amount ?? 0),
             'keterangan' => $d->keterangan,
             'is_revision' => $d->is_revision,
         ];
@@ -1128,6 +1144,10 @@ var spareparts = @json($spareparts);
 var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
+console.log('Raw details from controller:', @json($details));
+console.log('First detail raw:', @json($details[0] ?? null));
+console.log('PPN field check:', @json($details[0]['ppn_percentage'] ?? 'NOT_FOUND'));
+console.log('PPH field check:', @json($details[0]['pph23_percentage'] ?? 'NOT_FOUND'));
 var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
@@ -1136,7 +1156,12 @@ let itemIndex = existingDetails.length;
 function renderItems() {
     const tbody = document.getElementById('itemsBody');
     tbody.innerHTML = '';
+    console.log('Existing details:', existingDetails);
     existingDetails.forEach((detail, idx) => {
+        console.log('Detail', idx, ':', detail);
+        console.log('PPN %:', detail.ppn_percentage, 'Type:', typeof detail.ppn_percentage);
+        console.log('PPH %:', detail.pph23_percentage, 'Type:', typeof detail.pph23_percentage);
+        console.log('All keys:', Object.keys(detail));
         addItemRow(detail, idx);
     });
 }
@@ -1155,6 +1180,8 @@ function addItemRow(detail = null, idx = null) {
         qty_requested: 1,
         qty_ordered: 1,
         unit_price: 0,
+        ppn_percentage: 0,
+        pph23_percentage: 0,
         keterangan: '',
         is_revision: false
     };
@@ -1210,7 +1237,13 @@ function addItemRow(detail = null, idx = null) {
             <input type="text" class="form-control unit-price" name="details[${idx}][unit_price]" value="${formatNumber(detail.unit_price)}" min="0" step="0.01" required oninput="formatNumberInput(this)">
         </td>
         <td>
-            <input type="text" class="form-control total-price" value="${(detail.qty_ordered * detail.unit_price).toLocaleString('id-ID')}" readonly>
+            <input type="number" class="form-control ppn-percentage" name="details[${idx}][ppn_percentage]" value="${detail.ppn_percentage || 0}" min="0" max="100" step="0.01" placeholder="0.00" oninput="calculateItemTotal(this)">
+        </td>
+        <td>
+            <input type="number" class="form-control pph23-percentage" name="details[${idx}][pph23_percentage]" value="${detail.pph23_percentage || 0}" min="0" max="100" step="0.01" placeholder="0.00" oninput="calculateItemTotal(this)">
+        </td>
+        <td>
+            <input type="text" class="form-control total-price" value="${((detail.qty_ordered * detail.unit_price) + ((detail.qty_ordered * detail.unit_price) * (detail.ppn_percentage || 0) / 100) + ((detail.qty_ordered * detail.unit_price) * (detail.pph23_percentage || 0) / 100)).toLocaleString('id-ID')}" readonly>
         </td>
         <td>
             <input type="text" class="form-control" name="details[${idx}][keterangan]" value="${detail.keterangan || ''}" ${(isRevisionPO || detail.is_revision) ? 'readonly' : ''}>
@@ -1763,23 +1796,56 @@ function formatNumber(value) {
 // Calculate item total
 function calculateItemTotal(input) {
     const row = input.closest('tr');
-    const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
-    const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
-    const total = qty * price;
+    if (!row) return;
 
-    row.querySelector('.total-price').value = total.toLocaleString('id-ID');
-    calculateTotal();
+    const qtyOrdered = row.querySelector('.qty-ordered');
+    const unitPrice = row.querySelector('.unit-price');
+    const ppnPercentage = row.querySelector('.ppn-percentage');
+    const pph23Percentage = row.querySelector('.pph23-percentage');
+    const totalPrice = row.querySelector('.total-price');
+
+    if (!qtyOrdered || !unitPrice || !totalPrice) return;
+
+    const qty = parseFloat(unformatNumber(qtyOrdered.value)) || 0;
+    const price = parseFloat(unformatNumber(unitPrice.value)) || 0;
+    const ppn = parseFloat(ppnPercentage?.value) || 0;
+    const pph23 = parseFloat(pph23Percentage?.value) || 0;
+
+    // Calculate subtotal
+    const subtotal = qty * price;
+
+    // Calculate PPN and PPH amounts
+    const ppnAmount = (subtotal * ppn) / 100;
+    const pph23Amount = (subtotal * pph23) / 100;
+
+    // Calculate total including PPN/PPH
+    const total = subtotal + ppnAmount + pph23Amount;
+
+    totalPrice.value = total.toLocaleString('id-ID');
+    calculateTotal(); // Recalculate grand total
 }
 
 // Calculate total amount
 function calculateTotal() {
     let subtotal = 0;
+    let totalPPN = 0;
+    let totalPPH23 = 0;
     const rows = document.querySelectorAll('.item-row');
 
+    // Calculate subtotal and PPN/PPH from items
     rows.forEach(row => {
-        const qty = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
-        const price = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
-        subtotal += qty * price;
+        const qtyOrdered = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
+        const unitPrice = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
+        const ppnPercentage = parseFloat(row.querySelector('.ppn-percentage')?.value) || 0;
+        const pph23Percentage = parseFloat(row.querySelector('.pph23-percentage')?.value) || 0;
+
+        const itemSubtotal = qtyOrdered * unitPrice;
+        const itemPPN = (itemSubtotal * ppnPercentage) / 100;
+        const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
+
+        subtotal += itemSubtotal;
+        totalPPN += itemPPN;
+        totalPPH23 += itemPPH23;
     });
 
     const totalAmountElement = document.getElementById('totalAmount');
@@ -1787,22 +1853,16 @@ function calculateTotal() {
         totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
     }
     // Calculate financial components
-    calculateFinancialComponents(subtotal);
+    calculateFinancialComponents(subtotal, totalPPN, totalPPH23);
 }
-function calculateFinancialComponents(subtotal) {
+function calculateFinancialComponents(subtotal, totalPPN, totalPPH23) {
     const discountPercentageElement = document.getElementById('discount_percentage');
     const discountAmountElement = document.getElementById('discount_amount');
-    const ppnPercentageElement = document.getElementById('ppn_percentage');
-    const pph23PercentageElement = document.getElementById('pph23_percentage');
     const discountPercentage = discountPercentageElement ? parseFloat(discountPercentageElement.value) || 0 : 0;
     const discountAmount = discountAmountElement ? parseFloat(unformatNumber(discountAmountElement.value)) || 0 : 0;
-    const ppnPercentage = ppnPercentageElement ? parseFloat(ppnPercentageElement.value) || 0 : 0;
-    const pph23Percentage = pph23PercentageElement ? parseFloat(pph23PercentageElement.value) || 0 : 0;
 
     const validatedDiscountPercentage = Math.max(0, Math.min(100, discountPercentage));
     const validatedDiscountAmount = Math.max(0, discountAmount);
-    const validatedPpnPercentage = Math.max(0, Math.min(100, ppnPercentage));
-    const validatedPph23Percentage = Math.max(0, Math.min(100, pph23Percentage));
 
     if (discountPercentageElement && discountPercentage !== validatedDiscountPercentage) {
         discountPercentageElement.value = validatedDiscountPercentage;
@@ -1810,21 +1870,14 @@ function calculateFinancialComponents(subtotal) {
     if (discountAmountElement && discountAmount !== validatedDiscountAmount) {
         discountAmountElement.value = validatedDiscountAmount;
     }
-    if (ppnPercentageElement && ppnPercentage !== validatedPpnPercentage) {
-        ppnPercentageElement.value = validatedPpnPercentage;
-    }
-    if (pph23PercentageElement && pph23Percentage !== validatedPph23Percentage) {
-        pph23PercentageElement.value = validatedPph23Percentage;
-    }
 
     const discountFromPercentage = (subtotal * validatedDiscountPercentage) / 100;
     const totalDiscount = discountFromPercentage + validatedDiscountAmount;
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
 
-        // Formula: PPN = subtotal_after_discount × (ppn_percentage / 100)
-    const ppnAmount = (subtotalAfterDiscount * (validatedPpnPercentage / 100));
-    // Calculate PPH based on percentage
-    const pph23Amount = (subtotalAfterDiscount * validatedPph23Percentage) / 100;
+    // Use PPN/PPH per item (already calculated above)
+    // Note: PPN/PPH per item is calculated on subtotal, not subtotal after discount
+    // This maintains consistency with item-level calculation
 
     // Calculate Biaya Tambahan total
     let totalBiayaTambahan = 0;
@@ -1834,11 +1887,11 @@ function calculateFinancialComponents(subtotal) {
         totalBiayaTambahan += value;
     });
 
-    const grandTotal = subtotalAfterDiscount + ppnAmount + pph23Amount + totalBiayaTambahan;
+    const grandTotal = subtotalAfterDiscount + totalPPN + totalPPH23 + totalBiayaTambahan;
 
-    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal);
+    updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, grandTotal);
 }
-function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, grandTotal) {
+function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, grandTotal) {
     // Calculate Biaya Tambahan total
     let totalBiayaTambahan = 0;
     const biayaTambahanInputs = document.querySelectorAll('.nominal-biaya');
@@ -1851,8 +1904,8 @@ function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, 
         'subtotalDisplay': subtotal,
         'discountDisplay': totalDiscount,
         'subtotalAfterDiscountDisplay': subtotalAfterDiscount,
-        'ppnDisplay': ppnAmount,
-        'pph23Display': pph23Amount,
+        'ppnDisplay': totalPPN,
+        'pph23Display': totalPPH23,
         'biayaTambahanDisplay': totalBiayaTambahan,
         'grandTotalDisplay': grandTotal
     };
@@ -1866,15 +1919,15 @@ function updateFinancialDisplay(subtotal, totalDiscount, subtotalAfterDiscount, 
     if (totalAmountElement) {
         totalAmountElement.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
     }
-    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal);
+    updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, totalBiayaTambahan, grandTotal);
 }
-function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, ppnAmount, pph23Amount, totalBiayaTambahan, grandTotal) {
+function updateHiddenFinancialFields(subtotal, totalDiscount, subtotalAfterDiscount, totalPPN, totalPPH23, totalBiayaTambahan, grandTotal) {
     const hiddenFields = [
         { name: 'calculated_subtotal', value: subtotal },
         { name: 'calculated_discount_total', value: totalDiscount },
         { name: 'calculated_subtotal_after_discount', value: subtotalAfterDiscount },
-        { name: 'calculated_ppn_amount', value: ppnAmount },
-        { name: 'calculated_pph23_amount', value: pph23Amount },
+        { name: 'calculated_ppn_amount', value: totalPPN },
+        { name: 'calculated_pph23_amount', value: totalPPH23 },
         { name: 'calculated_biaya_tambahan_total', value: totalBiayaTambahan },
         { name: 'calculated_grand_total', value: grandTotal }
     ];
@@ -2355,7 +2408,12 @@ function addItemFromOrderList(item, olId) {
     lastRow.querySelector('.qty-requested').setAttribute('readonly', true);
     lastRow.querySelector('.qty-ordered').value = formatNumber(item.qty_ordered);
     lastRow.querySelector('.unit-price').value = formatNumber(item.unit_price);
-    lastRow.querySelector('.total-price').value = (item.qty_ordered * item.unit_price).toLocaleString('id-ID');
+    // Calculate total with PPN/PPH
+    const subtotal = item.qty_ordered * item.unit_price;
+    const ppnAmount = (subtotal * (item.ppn_percentage || 0)) / 100;
+    const pph23Amount = (subtotal * (item.pph23_percentage || 0)) / 100;
+    const total = subtotal + ppnAmount + pph23Amount;
+    lastRow.querySelector('.total-price').value = total.toLocaleString('id-ID');
 
     // Set keterangan field
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');

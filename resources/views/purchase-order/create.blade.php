@@ -426,17 +426,19 @@
                             <table class="table table-bordered table-sm" id="itemsTable">
                                 <thead>
                                     <tr>
-                                        <th width="4%">No</th>
-                                        <th width="16%">Sparepart</th>
-                                        <th width="8%">Merek</th>
-                                        <th width="7%">Satuan</th>
-                                        <th width="7%">Qty Req</th>
-                                        <th width="7%">Qty Ord</th>
-                                        <th width="10%">Unit Price</th>
-                                        <th width="10%">Total Price</th>
-                                        <th width="8%">Status</th>
-                                        <th width="8%">Keterangan</th>
-                                        <th width="9%">Action</th>
+                                        <th width="3%">No</th>
+                                        <th width="14%">Sparepart</th>
+                                        <th width="7%">Merek</th>
+                                        <th width="6%">Satuan</th>
+                                        <th width="6%">Qty Req</th>
+                                        <th width="6%">Qty Ord</th>
+                                        <th width="8%">Unit Price</th>
+                                        <th width="6%">PPN %</th>
+                                        <th width="6%">PPH %</th>
+                                        <th width="8%">Total Price</th>
+                                        <th width="6%">Status</th>
+                                        <th width="7%">Keterangan</th>
+                                        <th width="8%">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="itemsBody">
@@ -922,6 +924,16 @@
             <input type="text" class="form-control unit-price"
                    name="details[{index}][unit_price]" min="0" step="0.01" required
                    oninput="formatNumberInput(this)">
+        </td>
+        <td>
+            <input type="number" class="form-control ppn-percentage"
+                   name="details[{index}][ppn_percentage]" min="0" max="100" step="0.01"
+                   placeholder="0" oninput="calculateItemTotal(this)">
+        </td>
+        <td>
+            <input type="number" class="form-control pph23-percentage"
+                   name="details[{index}][pph23_percentage]" min="0" max="100" step="0.01"
+                   placeholder="0" oninput="calculateItemTotal(this)">
         </td>
         <td>
             <input type="text" class="form-control total-price" readonly>
@@ -1527,20 +1539,33 @@ function unformatNumber(value) {
     return value.toString().replace(/[.,]/g, '');
 }
 
-// Calculate item total
+// Calculate item total with PPN/PPH
 function calculateItemTotal(input) {
     const row = input.closest('tr');
     if (!row) return;
 
     const qtyOrdered = row.querySelector('.qty-ordered');
     const unitPrice = row.querySelector('.unit-price');
+    const ppnPercentage = row.querySelector('.ppn-percentage');
+    const pph23Percentage = row.querySelector('.pph23-percentage');
     const totalPrice = row.querySelector('.total-price');
 
     if (!qtyOrdered || !unitPrice || !totalPrice) return;
 
     const qty = parseFloat(unformatNumber(qtyOrdered.value)) || 0;
     const price = parseFloat(unformatNumber(unitPrice.value)) || 0;
-    const total = qty * price;
+    const ppn = parseFloat(ppnPercentage?.value) || 0;
+    const pph23 = parseFloat(pph23Percentage?.value) || 0;
+
+    // Calculate subtotal
+    const subtotal = qty * price;
+
+    // Calculate PPN and PPH amounts
+    const ppnAmount = (subtotal * ppn) / 100;
+    const pph23Amount = (subtotal * pph23) / 100;
+
+    // Calculate total including PPN/PPH
+    const total = subtotal + ppnAmount + pph23Amount;
 
     totalPrice.value = total.toLocaleString('id-ID');
     calculateTotal();
@@ -3249,15 +3274,26 @@ function getProcessingStatusBadge(status, qtyPo, remainingQty) {
     return `<span class="badge ${badgeClass}" title="${tooltipText}" style="font-size: 0.7rem;">${badgeText}</span>`;
 }
 
-// Update calculateTotal function to include biaya tambahan
+// Update calculateTotal function to include PPN/PPH per item
 function calculateTotal() {
     let subtotal = 0;
+    let totalPPN = 0;
+    let totalPPH23 = 0;
 
-    // Calculate subtotal from items
+    // Calculate subtotal and PPN/PPH from items
     document.querySelectorAll('.item-row').forEach(row => {
         const qtyOrdered = parseFloat(unformatNumber(row.querySelector('.qty-ordered').value)) || 0;
         const unitPrice = parseFloat(unformatNumber(row.querySelector('.unit-price').value)) || 0;
-        subtotal += qtyOrdered * unitPrice;
+        const ppnPercentage = parseFloat(row.querySelector('.ppn-percentage')?.value) || 0;
+        const pph23Percentage = parseFloat(row.querySelector('.pph23-percentage')?.value) || 0;
+
+        const itemSubtotal = qtyOrdered * unitPrice;
+        const itemPPN = (itemSubtotal * ppnPercentage) / 100;
+        const itemPPH23 = (itemSubtotal * pph23Percentage) / 100;
+
+        subtotal += itemSubtotal;
+        totalPPN += itemPPN;
+        totalPPH23 += itemPPH23;
     });
 
     // Calculate discount
@@ -3269,10 +3305,9 @@ function calculateTotal() {
     // Calculate subtotal after discount
     const subtotalAfterDiscount = Math.max(0, subtotal - totalDiscount);
 
-    // Calculate PPN
-            // Formula: PPN = subtotal_after_discount × (ppn_percentage / 100)
-    const ppnPercentage = parseFloat(document.getElementById('ppn_percentage').value) || 0;
-                    const ppnAmount = (subtotalAfterDiscount * (ppnPercentage / 100));
+    // Use PPN/PPH per item (already calculated above)
+    // Note: PPN/PPH per item is calculated on subtotal, not subtotal after discount
+    // This maintains consistency with item-level calculation
 
     // Calculate biaya tambahan
     let totalBiayaTambahan = 0;
@@ -3281,19 +3316,15 @@ function calculateTotal() {
         totalBiayaTambahan += nominal;
     });
 
-    // Calculate PPH based on percentage
-    const pph23Percentage = parseFloat(document.getElementById('pph23_percentage').value) || 0;
-    const pph23Amount = (subtotalAfterDiscount * pph23Percentage) / 100;
-
-    // Calculate grand total
-    const grandTotal = subtotalAfterDiscount + ppnAmount + totalBiayaTambahan + pph23Amount;
+    // Calculate grand total using PPN/PPH per item
+    const grandTotal = subtotalAfterDiscount + totalPPN + totalBiayaTambahan + totalPPH23;
 
     // Update displays with proper formatting
     document.getElementById('subtotalDisplay').textContent = 'Rp ' + formatNumber(subtotal.toString());
     document.getElementById('discountDisplay').textContent = 'Rp ' + formatNumber(totalDiscount.toString());
     document.getElementById('subtotalAfterDiscountDisplay').textContent = 'Rp ' + formatNumber(subtotalAfterDiscount.toString());
-    document.getElementById('ppnDisplay').textContent = 'Rp ' + ppnAmount.toLocaleString('id-ID');
-    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(pph23Amount.toString());
+    document.getElementById('ppnDisplay').textContent = 'Rp ' + formatNumber(totalPPN.toString());
+    document.getElementById('pph23Display').textContent = 'Rp ' + formatNumber(totalPPH23.toString());
     document.getElementById('biayaTambahanDisplay').textContent = 'Rp ' + formatNumber(totalBiayaTambahan.toString());
     document.getElementById('grandTotalDisplay').textContent = 'Rp ' + formatNumber(grandTotal.toString());
 }
