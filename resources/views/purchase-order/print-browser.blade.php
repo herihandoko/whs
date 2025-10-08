@@ -119,7 +119,7 @@
         }
 
         .company-details {
-            font-size: 10px;
+            font-size: 11px;
             color: #333;
             line-height: 1.4;
         }
@@ -144,7 +144,7 @@
 
         .detail-section p {
             margin: 5px 0;
-            font-size: 10px;
+            font-size: 11px;
         }
 
         .items-table {
@@ -157,7 +157,7 @@
             background: #90EE90;
             padding: 8px;
             text-align: left;
-            font-size: 9px;
+            font-size: 10px;
             font-weight: bold;
             border: 1px solid #000;
         }
@@ -165,7 +165,7 @@
         .items-table td {
             padding: 5px;
             border: 1px solid #000;
-            font-size: 9px;
+            font-size: 10px;
         }
 
         .vessel-header {
@@ -183,7 +183,7 @@
 
         .invoice-section h4 {
             margin: 0 0 10px 0;
-            font-size: 10px;
+            font-size: 11px;
             color: #333;
         }
 
@@ -230,7 +230,7 @@
 
         .payment-terms p {
             margin: 5px 0;
-            font-size: 10px;
+            font-size: 11px;
         }
 
 
@@ -246,20 +246,20 @@
         }
 
         .signature-label {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: bold;
             margin-bottom: 60px;
         }
 
         .signature-name {
-            font-size: 10px;
+            font-size: 11px;
             border-top: 1px solid #333;
             padding-top: 5px;
         }
 
         .ol-number {
             text-align: right;
-            font-size: 10px;
+            font-size: 11px;
             margin-top: 20px;
             color: #666;
         }
@@ -278,7 +278,7 @@
         }
 
         .ol-item {
-            font-size: 9px;
+            font-size: 10px;
             padding: 1px 3px;
             min-width: 80px;
             text-align: center;
@@ -307,7 +307,7 @@
             background: #e0e0e0;
             padding: 5px;
             text-align: left;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: bold;
             border: 1px solid #000;
         }
@@ -315,7 +315,7 @@
         .biaya-tambahan-table td {
             padding: 8px;
             border: 1px solid #000;
-            font-size: 10px;
+            font-size: 11px;
         }
 
         .biaya-tambahan-total {
@@ -394,20 +394,20 @@
                 <div class="detail-section">
                     <table style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 15%; font-weight: bold; font-size: 10px;">DATE</td>
-                            <td style="width: 35%; font-size: 10px;">:&nbsp;{{ formatDate($purchaseOrder->tanggal_po) }}</td>
+                            <td style="width: 15%; font-weight: bold; font-size: 11px;">DATE</td>
+                            <td style="width: 35%; font-size: 11px;">:&nbsp;{{ formatDate($purchaseOrder->tanggal_po) }}</td>
                         </tr>
                         <tr>
-                            <td style="font-weight: bold; font-size: 10px;">TO</td>
-                            <td style="font-size: 10px;">:&nbsp;{{ $purchaseOrder->supplier_name }}</td>
+                            <td style="font-weight: bold; font-size: 11px;">TO</td>
+                            <td style="font-size: 11px;">:&nbsp;{{ $purchaseOrder->supplier_name }}</td>
                         </tr>
                         <tr>
-                            <td style="font-weight: bold; font-size: 10px;">ATTN</td>
-                            <td style="font-size: 10px;">:&nbsp;{{ $purchaseOrder->attendance ?? '-' }}</td>
+                            <td style="font-weight: bold; font-size: 11px;">ATTN</td>
+                            <td style="font-size: 11px;">:&nbsp;{{ $purchaseOrder->attendance ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td style="font-weight: bold; font-size: 10px;">PAGES</td>
-                            <td style="font-size: 10px;">:&nbsp;<span id="page-info">1/1</span></td>
+                            <td style="font-weight: bold; font-size: 11px;">PAGES</td>
+                            <td style="font-size: 11px;">:&nbsp;<span id="page-info">1/1</span></td>
                         </tr>
                     </table>
                 </div>
