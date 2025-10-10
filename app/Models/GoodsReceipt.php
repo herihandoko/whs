@@ -14,7 +14,7 @@ class GoodsReceipt extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'goods_receipts';
-    
+
     protected $fillable = [
         'nomor_gr',
         'delivery_order_id',
@@ -30,6 +30,8 @@ class GoodsReceipt extends Model
         'priority',
         'keterangan',
         'remarks',
+        'jalur_pengiriman',
+        'jasa_pengiriman',
         'inspection_notes',
         'rejection_reason',
         'total_amount',
@@ -77,6 +79,11 @@ class GoodsReceipt extends Model
     const PRIORITY_HIGH = 'high';
     const PRIORITY_URGENT = 'urgent';
 
+    // Jalur Pengiriman Constants
+    const JALUR_DARAT = 'darat';
+    const JALUR_LAUT = 'laut';
+    const JALUR_UDARA = 'udara';
+
     // Status Labels
     public static function getStatusLabels()
     {
@@ -99,6 +106,16 @@ class GoodsReceipt extends Model
         return [
             self::PRIORITY_NORMAL => 'Normal',
             self::PRIORITY_URGENT => 'Urgent',
+        ];
+    }
+
+    // Jalur Pengiriman Labels
+    public static function getJalurPengirimanLabels()
+    {
+        return [
+            self::JALUR_DARAT => 'Via Darat',
+            self::JALUR_LAUT => 'Via Laut',
+            self::JALUR_UDARA => 'Via Udara',
         ];
     }
 
@@ -207,6 +224,8 @@ class GoodsReceipt extends Model
                 'priority',
                 'keterangan',
                 'remarks',
+                'jalur_pengiriman',
+                'jasa_pengiriman',
                 'total_amount'
             ])
             ->logOnlyDirty()
@@ -218,7 +237,7 @@ class GoodsReceipt extends Model
     {
         $year = date('y');
         $currentUser = auth()->user();
-        
+
         // Get user's location initial
         $lokasiInitial = 'ADG'; // Default fallback
         if ($currentUser && $currentUser->id_lokasi) {
@@ -227,13 +246,13 @@ class GoodsReceipt extends Model
                 $lokasiInitial = $lokasi->lokasi_initial;
             }
         }
-        
+
         // Get last GR for current year and location (RESET PER TAHUN)
         $lastGR = self::whereYear('created_at', date('Y'))
                       ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
                       ->orderBy('id', 'desc')
                       ->first();
-        
+
         $sequence = 1;
         if ($lastGR && $lastGR->nomor_gr) {
             // Extract sequence number from existing GR number
@@ -242,7 +261,7 @@ class GoodsReceipt extends Model
                 $sequence = intval($parts[0]) + 1;
             }
         }
-        
+
         return sprintf('%04d/GR-%s/%s', $sequence, $lokasiInitial, $year);
     }
 
@@ -341,4 +360,4 @@ class GoodsReceipt extends Model
         }
         return $value;
     }
-} 
+}

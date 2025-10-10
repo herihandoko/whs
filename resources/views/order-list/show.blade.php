@@ -328,7 +328,7 @@
                                                         <span class="badge rounded-pill {{ $item['processing_status']['badge_class'] }} me-1" title="{{ $item['processing_status']['title'] }}">{{ $item['processing_status']['status'] }}</span>
                                                     </td>
                                                     <td>
-                                                        @if($item['nomor_po'])
+                                                        @if($item['nomor_po'] && $item['nomor_po'] != '-')
                                                             <a href="{{ route('purchase-order.view-from-ol', ['po' => $item['nomor_po']]) }}"
                                                                class="text-primary text-decoration-none"
                                                                target="_blank"

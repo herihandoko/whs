@@ -339,6 +339,33 @@
                         </div>
                     </div>
 
+                    <!-- Shipping Information -->
+                    <div class="row mt-1">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="jalur_pengiriman">Jalur Pengiriman</label>
+                                <select class="form-control" id="jalur_pengiriman" name="jalur_pengiriman">
+                                    <option value="">Pilih Jalur Pengiriman</option>
+                                    @foreach($jalurPengirimanOptions as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-truck"></i> Pilih jalur pengiriman yang digunakan
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="jasa_pengiriman">Jasa Pengiriman</label>
+                                <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman" placeholder="Nama jasa pengiriman (contoh: JNE, TIKI, Pos Indonesia)">
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-shipping-fast"></i> Nama perusahaan jasa pengiriman
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- PO Details Preview -->
                     <div class="row mt-2" id="po-details-section">
                         <div class="col-12">

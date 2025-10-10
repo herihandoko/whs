@@ -124,8 +124,8 @@
                                 <td>:</td>
                                 <td>
                                     <span class="badge bg-info">
-                                        {{ $goodsReceipt->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
-                                        <i class="fas fa-arrow-right"></i> 
+                                        {{ $goodsReceipt->sendingLokasi->lokasi_nama ?? 'Unknown' }}
+                                        <i class="fas fa-arrow-right"></i>
                                         {{ $goodsReceipt->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                     </span>
                                 </td>
@@ -145,6 +145,24 @@
                                 <td><strong>Keterangan</strong></td>
                                 <td>:</td>
                                 <td>{{ $goodsReceipt->keterangan ?: '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jalur Pengiriman</strong></td>
+                                <td>:</td>
+                                <td>
+                                    @if($goodsReceipt->jalur_pengiriman)
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-truck"></i> {{ $goodsReceipt->getJalurPengirimanLabels()[$goodsReceipt->jalur_pengiriman] ?? $goodsReceipt->jalur_pengiriman }}
+                                        </span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jasa Pengiriman</strong></td>
+                                <td>:</td>
+                                <td>{{ $goodsReceipt->jasa_pengiriman ?: '-' }}</td>
                             </tr>
                             <tr>
                                 <td><strong>Created By</strong></td>
@@ -279,7 +297,7 @@
         </div>
     </div>
 </div>
-@endsection 
+@endsection
 
 @push('scripts')
 <script>
@@ -331,7 +349,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('cancelForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const reason = document.getElementById('cancellation_reason').value.trim();
-        
+
         if (!reason) {
             Swal.fire({
                 title: 'Error!',
@@ -380,4 +398,4 @@ document.querySelectorAll('.qty-input').forEach(function(input) {
     });
 });
 </script>
-@endpush 
+@endpush

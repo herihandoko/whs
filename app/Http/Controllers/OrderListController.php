@@ -174,7 +174,7 @@ class OrderListController extends Controller
         // Monthly Growth (compare with last month)
         $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
         $lastMonthEnd = $now->copy()->subMonth()->endOfMonth();
-        
+
         $lastMonthQuery = DB::table('order_list');
         if (!empty($accessibleLocationIds)) {
             $lastMonthQuery->whereIn('lokasi_id', $accessibleLocationIds);
@@ -185,13 +185,13 @@ class OrderListController extends Controller
             ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
             ->count();
 
-        $monthlyGrowth = $lastMonthOrderLists > 0 ? 
+        $monthlyGrowth = $lastMonthOrderLists > 0 ?
             (($thisMonthOrderLists - $lastMonthOrderLists) / $lastMonthOrderLists) * 100 : 0;
 
         // Weekly Growth (compare with last week)
         $lastWeekStart = $now->copy()->subWeek()->startOfWeek();
         $lastWeekEnd = $now->copy()->subWeek()->endOfWeek();
-        
+
         $lastWeekQuery = DB::table('order_list');
         if (!empty($accessibleLocationIds)) {
             $lastWeekQuery->whereIn('lokasi_id', $accessibleLocationIds);
@@ -202,7 +202,7 @@ class OrderListController extends Controller
             ->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])
             ->count();
 
-        $weeklyGrowth = $lastWeekOrderLists > 0 ? 
+        $weeklyGrowth = $lastWeekOrderLists > 0 ?
             (($thisWeekOrderLists - $lastWeekOrderLists) / $lastWeekOrderLists) * 100 : 0;
 
         // Expiring Soon (Order Lists that will expire in next 7 days)
@@ -278,6 +278,20 @@ class OrderListController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Apply processing status filter
+        if ($request->filled('processing_status')) {
+            $processingStatus = $request->processing_status;
+
+            // Since processing status is calculated dynamically, we need to filter after getting the data
+            // We'll handle this in the view or use a different approach
+            // For now, we'll store the filter in session and handle it in the view
+            session(['processing_status_filter' => $processingStatus]);
+        } else {
+            session()->forget('processing_status_filter');
+        }
+
+
+
         if ($request->filled('tanggal_ol')) {
             $query->whereDate('tanggal_ol', $request->tanggal_ol);
         }
@@ -321,20 +335,20 @@ class OrderListController extends Controller
 
         // Get POs for filter autocomplete - get unique PO numbers from both relationships
         $pos = collect();
-        
+
         // Get POs from purchaseOrders relationship
         $purchaseOrderPos = DB::table('purchase_order_order_list')
             ->join('purchase_orders', 'purchase_order_order_list.purchase_order_id', '=', 'purchase_orders.id')
             ->select('purchase_orders.nomor_po', 'purchase_orders.supplier_name')
             ->distinct()
             ->get();
-        
+
         // Get POs from poItems relationship
         $poItemPos = DB::table('order_list_po')
             ->select('nomor_po', 'supplier_name')
             ->distinct()
             ->get();
-        
+
         // Combine and deduplicate
         $pos = $purchaseOrderPos->concat($poItemPos)
             ->unique('nomor_po')
@@ -349,6 +363,18 @@ class OrderListController extends Controller
                 return [$status => OrderList::getStatusLabels()[$status] ?? ucfirst(str_replace('_', ' ', $status))];
             })
             ->toArray();
+
+        // Get processing status data
+        $processingStatusData = [
+            'Not Processed' => 'Not Processed',
+            'Partially Processed' => 'Partially Processed',
+            'Processed' => 'Processed',
+            'Processed to DO' => 'Processed to DO',
+            'Partially Received' => 'Partially Received',
+            'Completed' => 'Completed',
+            'Expired' => 'Expired'
+        ];
+
 
         // Get actual category data from database
         $categoryData = OrderList::select('category')
@@ -367,7 +393,7 @@ class OrderListController extends Controller
             ->pluck('jenis_barang')
             ->toArray();
 
-        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'pos', 'statusData', 'categoryData', 'jenisBarangData'));
+        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'pos', 'statusData', 'processingStatusData', 'categoryData', 'jenisBarangData'));
     }
 
     /**
@@ -403,7 +429,7 @@ class OrderListController extends Controller
         // Debug: Log all request data
         \Log::info('Order List Store - Request received');
         \Log::info('Order List Store - All request data: ' . json_encode($request->all()));
-        
+
         try {
             $request->validate([
                 'unit_code' => 'nullable|string|max:50',
@@ -431,14 +457,14 @@ class OrderListController extends Controller
         try {
             // Debug action_type
             \Log::info('Order List Store - Action Type: ' . $request->input('action_type'));
-            
+
             // Determine status based on action_type
-            $status = $request->input('action_type') === 'submit' ? 
-                     OrderList::STATUS_SUBMITTED : 
+            $status = $request->input('action_type') === 'submit' ?
+                     OrderList::STATUS_SUBMITTED :
                      OrderList::STATUS_DRAFT;
-            
+
             \Log::info('Order List Store - Determined Status: ' . $status);
-            
+
             // Create main order list
             $orderList = OrderList::create([
                 'nomor_ol' => OrderList::generateOLNumber(),
@@ -467,19 +493,19 @@ class OrderListController extends Controller
                 ];
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') || 
+                $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isNonInventory) {
                     // Non-inventory item - check if sparepart already exists
                     $manualNomorPart = $detail['manual_nomor_part'] ?? '';
                     $manualNamaPart = $detail['manual_nama_part'] ?? '';
-                    
+
                     // Try to find existing sparepart with same nomor_part
                     $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
                                          ->whereNull('deleted_at')
                                          ->first();
-                    
+
                     if (!$sparepart) {
                         // Create new sparepart if doesn't exist
                         $sparepart = Sparepart::create([
@@ -493,7 +519,7 @@ class OrderListController extends Controller
                             'created_by' => Auth::id()
                         ]);
                     }
-                    
+
                     // Use the sparepart_id (either existing or newly created)
                     $detailData['is_non_inventory'] = true;
                     $detailData['sparepart_id'] = $sparepart->id;
@@ -525,11 +551,11 @@ class OrderListController extends Controller
             }
 
             DB::commit();
-            
-            $successMessage = $status === OrderList::STATUS_SUBMITTED ? 
-                             'Order List berhasil dibuat dan disubmit ke HO!' : 
+
+            $successMessage = $status === OrderList::STATUS_SUBMITTED ?
+                             'Order List berhasil dibuat dan disubmit ke HO!' :
                              'Order List berhasil dibuat sebagai draft!';
-            
+
             return redirect()->route('order-list.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
@@ -552,6 +578,7 @@ class OrderListController extends Controller
             'updater',
             'activePoItems.purchaseOrder' // Load only active PO items
         ])->findOrFail($id);
+
 
         // Get PO information from order_list_po table (only active POs)
         $poItems = $orderList->activePoItems;
@@ -584,12 +611,12 @@ class OrderListController extends Controller
         $usedWOIds = DB::table('order_list_work_order')
             ->where('order_list_id', '!=', $orderList->id)
             ->pluck('permohonan_barang_id')->toArray();
-        
+
         // Get current OL's work orders to include them in the list
         $currentOLWorkOrderIds = DB::table('order_list_work_order')
             ->where('order_list_id', $orderList->id)
             ->pluck('permohonan_barang_id')->toArray();
-        
+
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
             ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
                 $query->whereNotIn('id', $usedWOIds)
@@ -599,6 +626,7 @@ class OrderListController extends Controller
 
         $details = $orderList->details->map(function($d) {
             return [
+                'id' => $d->id, // Add detail ID for revision
                 'sparepart_id' => $d->sparepart_id,
                 'nomor_part' => $d->nomor_part,
                 'nama_part' => $d->nama_part,
@@ -620,7 +648,7 @@ class OrderListController extends Controller
     {
         \Log::info('Order List Update - Starting update for ID: ' . $id);
         \Log::info('Order List Update - Request data: ' . json_encode($request->all()));
-        
+
         $orderList = OrderList::findOrFail($id);
         \Log::info('Order List Update - Current status: ' . $orderList->status);
 
@@ -636,11 +664,11 @@ class OrderListController extends Controller
         }
 
         \Log::info('Order List Update - Starting validation...');
-        
+
         try {
             // Check if this is a revision
-            $isRevision = $orderList->status === OrderList::STATUS_SUBMITTED || $request->has('revision_reason');
-            
+            $isRevision = in_array($orderList->status, [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION]) || $request->has('revision_reason');
+
             $validationRules = [
                 'unit_code' => 'nullable|string|max:50',
                 'unit_name' => 'nullable|string|max:100',
@@ -659,12 +687,12 @@ class OrderListController extends Controller
                 'details.*.sparepart_id' => 'nullable|exists:master_sparepart,id',
                 'action_type' => 'nullable|in:update,submit'
             ];
-            
+
             // Add revision reason validation if this is a revision
             if ($isRevision) {
                 $validationRules['revision_reason'] = 'required|string|max:500';
             }
-            
+
             $request->validate($validationRules);
             \Log::info('Order List Update - Validation passed');
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -678,30 +706,47 @@ class OrderListController extends Controller
             \Log::info('Order List Update - Action Type: ' . $request->input('action_type'));
             \Log::info('Order List Update - Details count: ' . count($request->details));
             \Log::info('Order List Update - Is Revision: ' . ($isRevision ? 'Yes' : 'No'));
-            
+
             // Determine if we should submit the order list
             $shouldSubmit = $request->input('action_type') === 'submit';
-            
+
             // If this is a revision, use revision system
             if ($isRevision) {
                 \Log::info('Order List Update - Processing as revision');
-                
+
                 // Prepare updated details for revision
                 $updatedDetails = [];
+                \Log::info('Order List Revision - All request details', [
+                    'details' => $request->details
+                ]);
+
                 foreach ($request->details as $detailData) {
                     if (isset($detailData['id'])) {
                         $updatedDetails[$detailData['id']] = [
                             'jumlah_permintaan' => $detailData['jumlah_permintaan'],
                             'keterangan' => $detailData['keterangan'] ?? null
                         ];
+                        \Log::info('Order List Revision - Detail update', [
+                            'detail_id' => $detailData['id'],
+                            'old_qty' => $orderList->details()->find($detailData['id'])->jumlah_permintaan ?? 'not found',
+                            'new_qty' => $detailData['jumlah_permintaan']
+                        ]);
+                    } else {
+                        \Log::warning('Order List Revision - Detail without ID', [
+                            'detail_data' => $detailData
+                        ]);
                     }
                 }
-                
+
+                \Log::info('Order List Revision - Updated details prepared', [
+                    'updated_details' => $updatedDetails
+                ]);
+
                 // Create revision
                 $orderList->createRevision($request->revision_reason, $updatedDetails);
-                
+
                 // Update main order list data
-                $orderList->update([
+                $updateData = [
                     'unit_code' => $request->unit_code,
                     'unit_name' => $request->unit_name,
                     'serial_number' => $request->serial_number,
@@ -710,10 +755,19 @@ class OrderListController extends Controller
                     'tanggal_ol' => $request->tanggal_ol,
                     'masa_aktif' => $request->masa_aktif,
                     'keterangan' => $request->keterangan,
-                    'status' => OrderList::STATUS_REVISION,
                     'updated_by' => Auth::id()
-                ]);
-                
+                ];
+
+                // If submitting revision, set status to submitted
+                if ($shouldSubmit) {
+                    $updateData['status'] = OrderList::STATUS_SUBMITTED;
+                    \Log::info('Order List Update - Submitting revision');
+                } else {
+                    $updateData['status'] = OrderList::STATUS_REVISION;
+                }
+
+                $orderList->update($updateData);
+
                 \Log::info('Order List Update - Revision created successfully');
             } else {
                 // Regular update (not revision)
@@ -728,13 +782,13 @@ class OrderListController extends Controller
                     'keterangan' => $request->keterangan,
                     'updated_by' => Auth::id()
                 ];
-                
+
                 // If submitting, update status
                 if ($shouldSubmit) {
                     $updateData['status'] = OrderList::STATUS_SUBMITTED;
                     \Log::info('Order List Update - Submitting order list');
                 }
-                
+
                 // Update main order list
                 $orderList->update($updateData);
             }
@@ -759,19 +813,19 @@ class OrderListController extends Controller
                 ];
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') || 
+                $isNonInventory = $request->has('global_non_inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isNonInventory) {
                     // Non-inventory item - check if sparepart already exists
                     $manualNomorPart = $detail['manual_nomor_part'] ?? '';
                     $manualNamaPart = $detail['manual_nama_part'] ?? '';
-                    
+
                     // Try to find existing sparepart with same nomor_part
                     $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
                                          ->whereNull('deleted_at')
                                          ->first();
-                    
+
                     if (!$sparepart) {
                         // Create new sparepart if doesn't exist
                         $sparepart = Sparepart::create([
@@ -785,7 +839,7 @@ class OrderListController extends Controller
                             'created_by' => Auth::id()
                         ]);
                     }
-                    
+
                     // Use the sparepart_id (either existing or newly created)
                     $detailData['is_non_inventory'] = true;
                     $detailData['sparepart_id'] = $sparepart->id;
@@ -816,11 +870,16 @@ class OrderListController extends Controller
             $orderList->workOrders()->sync($request->work_order_ids ?? []);
 
             DB::commit();
-            
-            $successMessage = $shouldSubmit ? 
-                             'Order List berhasil diupdate dan disubmit ke HO!' : 
+
+            $successMessage = $shouldSubmit ?
+                             'Order List berhasil diupdate dan disubmit ke HO!' :
                              'Order List berhasil diupdate!';
-            
+
+            // For revisions, redirect to show page to see updated data
+            if ($isRevision) {
+                return redirect()->route('order-list.show', $orderList->id)->with('success', $successMessage);
+            }
+
             return redirect()->route('order-list.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
@@ -893,7 +952,7 @@ class OrderListController extends Controller
     public function checkRevisionEligibility(string $id)
     {
         $orderList = OrderList::findOrFail($id);
-        
+
         // Check if OL is expired first
         if ($orderList->isExpired()) {
             return response()->json([
@@ -901,7 +960,7 @@ class OrderListController extends Controller
                 'message' => 'Order List tidak bisa di edit atau di cancel karena OL sudah expired'
             ]);
         }
-        
+
         // Check basic revision eligibility
         if (!$orderList->canBeRevised()) {
             return response()->json([
@@ -909,31 +968,31 @@ class OrderListController extends Controller
                 'message' => 'Order List tidak dapat diedit karena status tidak sesuai!'
             ]);
         }
-        
+
         // Check if OL has related PO or DO
         $relatedData = $orderList->hasRelatedPOOrDO();
-        
+
         if ($relatedData['has_any']) {
             $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
             $relatedItems = [];
-            
+
             if ($relatedData['has_po']) {
                 $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
             }
-            
+
             if ($relatedData['has_do']) {
                 $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
             }
-            
+
             $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
-            
+
             return response()->json([
                 'can_revise' => false,
                 'message' => $message,
                 'related_data' => $relatedData
             ]);
         }
-        
+
         return response()->json([
             'can_revise' => true,
             'message' => 'Order List dapat diedit.'
@@ -963,23 +1022,24 @@ class OrderListController extends Controller
         if ($relatedData['has_any']) {
             $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
             $relatedItems = [];
-            
+
             if ($relatedData['has_po']) {
                 $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
             }
-            
+
             if ($relatedData['has_do']) {
                 $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
             }
-            
+
             $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
-            
+
             return redirect()->back()
                 ->with('error', $message);
         }
 
-        // Redirect to edit form like PO does
+        // Set session flag for revision and redirect to edit form
         return redirect()->route('order-list.edit', $orderList)
+            ->with('is_revision', true)
             ->with('info', 'Order List dapat diedit karena belum ada item yang diproses di PO atau DO.');
     }
 
@@ -989,10 +1049,10 @@ class OrderListController extends Controller
     public function showRevisionHistory(string $id)
     {
         $orderList = OrderList::with(['revisionHistory.reviser', 'revisionHistory.sparepart'])->findOrFail($id);
-        
+
         // Get all revisions including original
         $allRevisions = $orderList->getAllRevisions();
-        
+
         return view('order-list.revision-history', compact('orderList', 'allRevisions'));
     }
 
@@ -1058,17 +1118,17 @@ public function requestRevision(Request $request, string $id)
         if ($relatedData['has_any']) {
             $message = 'Order List tidak dapat diedit karena sudah dibuatkan ';
             $relatedItems = [];
-            
+
             if ($relatedData['has_po']) {
                 $relatedItems[] = 'PO dengan nomor: ' . implode(', ', $relatedData['po_numbers']);
             }
-            
+
             if ($relatedData['has_do']) {
                 $relatedItems[] = 'DO dengan nomor: ' . implode(', ', $relatedData['do_numbers']);
             }
-            
+
             $message .= implode(' dan ', $relatedItems) . '. Harap cancel PO/DO tersebut terlebih dahulu.';
-            
+
             return back()->with('error', $message);
         }
 
@@ -1078,7 +1138,7 @@ public function requestRevision(Request $request, string $id)
 
         if ($orderList->requestRevision($request->revision_reason)) {
             $orderList->update(['updated_by' => Auth::id()]);
-            
+
             activity()
                 ->performedOn($orderList)
                 ->log('Order List requested for revision');
@@ -1192,11 +1252,11 @@ public function requestRevision(Request $request, string $id)
             $usedWOIds = DB::table('order_list_work_order')
                 ->where('order_list_id', '!=', $orderListId)
                 ->pluck('permohonan_barang_id')->toArray();
-            
+
             $currentOLWorkOrderIds = DB::table('order_list_work_order')
                 ->where('order_list_id', $orderListId)
                 ->pluck('permohonan_barang_id')->toArray();
-            
+
             $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
                 ->where('unit_code', $unitCode)
                 ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
@@ -1268,11 +1328,11 @@ public function requestRevision(Request $request, string $id)
             $usedWOIds = DB::table('order_list_work_order')
                 ->where('order_list_id', '!=', $orderListId)
                 ->pluck('permohonan_barang_id')->toArray();
-            
+
             $currentOLWorkOrderIds = DB::table('order_list_work_order')
                 ->where('order_list_id', $orderListId)
                 ->pluck('permohonan_barang_id')->toArray();
-            
+
             $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
                 ->where('unit_code', $unitCode)
                 ->where(function($q) use ($usedWOIds, $currentOLWorkOrderIds) {
@@ -1485,11 +1545,11 @@ public function requestRevision(Request $request, string $id)
     {
         $id = $request->get('id');
         $sparepart = Sparepart::find($id);
-        
+
         if (!$sparepart) {
             return response()->json(['error' => 'Sparepart not found'], 404);
         }
-        
+
         return response()->json([
             'id' => $sparepart->id,
             'nomor_part' => $sparepart->nomor_part,
@@ -1504,16 +1564,16 @@ public function requestRevision(Request $request, string $id)
     public function checkSparepartExists(Request $request)
     {
         $nomorPart = $request->get('nomor_part');
-        
+
         if (!$nomorPart) {
             return response()->json(['exists' => false]);
         }
-        
+
         // Check if sparepart exists (both inventory and non-inventory)
         $sparepart = Sparepart::where('nomor_part', $nomorPart)
                              ->whereNull('deleted_at')
                              ->first();
-        
+
         if ($sparepart) {
             return response()->json([
                 'exists' => true,
@@ -1525,7 +1585,7 @@ public function requestRevision(Request $request, string $id)
                 ]
             ]);
         }
-        
+
         return response()->json(['exists' => false]);
     }
 }

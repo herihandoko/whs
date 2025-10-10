@@ -57,6 +57,7 @@ class CleanOperationalData extends Command
             DB::table('order_list_detail')->truncate();
             DB::table('order_list_po')->truncate();
             DB::table('order_list_work_order')->truncate();
+            DB::table('order_list_revision_history')->truncate();
             DB::table('order_list')->truncate();
 
             // Clean Work Order (Permohonan Barang) related data
@@ -123,6 +124,7 @@ class CleanOperationalData extends Command
             $this->info('   • Purchase Order Biaya Tambahan');
             $this->info('   • Purchase Order Revision History');
             $this->info('   • Order Lists dan detailnya');
+            $this->info('   • Order List Revision History');
             $this->info('   • Work Orders (Permohonan Barang) dan detailnya');
             $this->info('   • Inquiries dan detailnya');
             $this->info('   • Stock Opname dan detailnya');
@@ -143,4 +145,4 @@ class CleanOperationalData extends Command
 
         return 0;
     }
-} 
+}

@@ -694,6 +694,44 @@ function initializeSelect2() {
         var row = $(this).closest('tr');
         var counter = row.find('td:first').text();
 
+        // Check for duplicate sparepart selection
+        var selectedSparepartId = data.id;
+        var isDuplicate = false;
+
+        // Check all existing sparepart selections
+        $('#items-tbody tr').each(function() {
+            var currentRow = $(this);
+            var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+            // Skip the current row being edited
+            if (currentRow[0] === row[0]) {
+                return;
+            }
+
+            var currentSparepartId = currentSparepartSelect.val();
+
+            // Convert both to string for comparison
+            if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                isDuplicate = true;
+                return false; // Break the loop
+            }
+        });
+
+        if (isDuplicate) {
+            // Show error message
+            Swal.fire({
+                title: 'Sparepart Duplikat!',
+                text: 'Sparepart "' + data.nomor_part + ' - ' + data.nama_part + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+
+            // Clear the selection
+            $(this).val(null).trigger('change');
+            return;
+        }
+
+        // If not duplicate, proceed with normal flow
         row.find('[name*="[nomor_part]"]').val(data.nomor_part || '');
         row.find('[name*="[nama_part]"]').val(data.nama_part || '');
         row.find('[name*="[nama_merek]"]').val(data.nama_merek || '');
@@ -917,7 +955,46 @@ function addItem(existingDetail = null) {
         }).on('select2:select', function(e) {
             var data = e.params.data;
             var rowId = this.id.replace('sparepart-select-', '');
+            var row = this.closest('tr');
 
+            // Check for duplicate sparepart selection
+            var selectedSparepartId = data.id;
+            var isDuplicate = false;
+
+            // Check all existing sparepart selections
+            $('#items-tbody tr').each(function() {
+                var currentRow = $(this);
+                var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+                // Skip the current row being edited
+                if (currentRow[0] === row) {
+                    return;
+                }
+
+                var currentSparepartId = currentSparepartSelect.val();
+
+                // Convert both to string for comparison
+                if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                    isDuplicate = true;
+                    return false; // Break the loop
+                }
+            });
+
+            if (isDuplicate) {
+                // Show error message
+                Swal.fire({
+                    title: 'Sparepart Duplikat!',
+                    text: 'Sparepart "' + data.nomor_part + ' - ' + data.nama_part + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+
+                // Clear the selection
+                $(this).val(null).trigger('change');
+                return;
+            }
+
+            // If not duplicate, proceed with normal flow
             // Fetch sparepart details
             fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                 .then(response => response.json())
@@ -1092,7 +1169,46 @@ function toggleGlobalNonInventory() {
                 }).on('select2:select', function(e) {
                     var data = e.params.data;
                     var rowId = this.id.replace('sparepart-select-', '');
+                    var row = this.closest('tr');
 
+                    // Check for duplicate sparepart selection
+                    var selectedSparepartId = data.id;
+                    var isDuplicate = false;
+
+                    // Check all existing sparepart selections
+                    $('#items-tbody tr').each(function() {
+                        var currentRow = $(this);
+                        var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+                        // Skip the current row being edited
+                        if (currentRow[0] === row) {
+                            return;
+                        }
+
+                        var currentSparepartId = currentSparepartSelect.val();
+
+                        // Convert both to string for comparison
+                        if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                            isDuplicate = true;
+                            return false; // Break the loop
+                        }
+                    });
+
+                    if (isDuplicate) {
+                        // Show error message
+                        Swal.fire({
+                            title: 'Sparepart Duplikat!',
+                            text: 'Sparepart "' + data.nomor_part + ' - ' + data.nama_part + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+
+                        // Clear the selection
+                        $(this).val(null).trigger('change');
+                        return;
+                    }
+
+                    // If not duplicate, proceed with normal flow
                     // Fetch sparepart details
                     fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                         .then(response => response.json())

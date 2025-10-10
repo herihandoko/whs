@@ -49,6 +49,15 @@
                     </select>
                 </div>
                 <div class="col-md-3 mb-1">
+                    <label class="form-label">Processing Status</label>
+                    <select name="processing_status" class="form-control">
+                        <option value="">Semua Processing Status</option>
+                        @foreach($processingStatusData as $value => $label)
+                            <option value="{{ $value }}" {{ request('processing_status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 mb-1">
                     <label class="form-label">Tanggal OL</label>
                     <input type="date" class="form-control" name="tanggal_ol" value="{{ request('tanggal_ol') }}">
                 </div>
@@ -81,12 +90,12 @@
 <script>
 $(document).ready(function() {
     console.log('Order List filter script loaded');
-    
+
     // Data for autocomplete
     const units = @json($units);
     const spareparts = @json($spareparts);
     const pos = @json($pos);
-    
+
     // Initialize autocomplete for Unit Code
     $('input[name="unit_code"]').autocomplete({
         source: function(request, response) {
@@ -95,15 +104,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.kode_unit.toLowerCase().includes(term) ||
                 unit.nama_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.kode_unit} - ${unit.nama_unit}`,
                 value: unit.kode_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -113,7 +122,7 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
+
     // Initialize autocomplete for Unit Name
     $('input[name="unit_name"]').autocomplete({
         source: function(request, response) {
@@ -122,15 +131,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.nama_unit.toLowerCase().includes(term) ||
                 unit.kode_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.nama_unit} (${unit.kode_unit})`,
                 value: unit.nama_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -140,7 +149,7 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
+
     // Initialize autocomplete for Nomor Sparepart
     $('input[name="nomor_sparepart"]').autocomplete({
         source: function(request, response) {
@@ -149,15 +158,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = spareparts.filter(sparepart => 
+
+            const matches = spareparts.filter(sparepart =>
                 sparepart.nomor_part.toLowerCase().includes(term) ||
                 sparepart.nama_part.toLowerCase().includes(term)
             ).map(sparepart => ({
                 label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
                 value: sparepart.nomor_part
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -167,7 +176,7 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
+
     // Initialize autocomplete for Nomor PO
     $('input[name="nomor_po"]').autocomplete({
         source: function(request, response) {
@@ -176,15 +185,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = pos.filter(po => 
+
+            const matches = pos.filter(po =>
                 po.nomor_po.toLowerCase().includes(term) ||
                 (po.supplier_name && po.supplier_name.toLowerCase().includes(term))
             ).map(po => ({
                 label: `${po.nomor_po}${po.supplier_name ? ' - ' + po.supplier_name : ''}`,
                 value: po.nomor_po
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -225,4 +234,4 @@ $(document).ready(function() {
     border-bottom: none;
 }
 </style>
-@endpush 
+@endpush
