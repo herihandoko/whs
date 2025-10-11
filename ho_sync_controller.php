@@ -1,0 +1,145 @@
+<?php
+/**
+ * HO SERVER SYNC CONTROLLER
+ *
+ * Copy file ini ke HO server di: app/Http/Controllers/SyncController.php
+ */
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use App\Models\OrderList;
+use App\Models\PurchaseOrder;
+use App\Models\DeliveryOrder;
+use App\Models\StockOpname;
+
+class SyncController extends Controller
+{
+    /**
+     * Health check endpoint
+     */
+    public function health(): JsonResponse
+    {
+        return response()->json([
+            'status' => 'ok',
+            'message' => 'HO Sync API is running',
+            'timestamp' => now()
+        ]);
+    }
+
+    /**
+     * Receive transactions from SITE
+     */
+    public function receiveTransactions(Request $request): JsonResponse
+    {
+        try {
+            $data = $request->validate([
+                'site_id' => 'required|integer',
+                'transactions' => 'required|array',
+                'transactions.*.type' => 'required|string',
+                'transactions.*.id' => 'required|integer',
+                'transactions.*.data' => 'required|array'
+            ]);
+
+            $syncedCount = 0;
+            $errors = [];
+
+            foreach ($data['transactions'] as $transaction) {
+                try {
+                    $this->processTransaction($transaction);
+                    $syncedCount++;
+                } catch (\Exception $e) {
+                    $errors[] = [
+                        'type' => $transaction['type'],
+                        'id' => $transaction['id'],
+                        'error' => $e->getMessage()
+                    ];
+                }
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Synced {$syncedCount} transactions",
+                'synced_count' => $syncedCount,
+                'errors' => $errors
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
+     * Process individual transaction
+     */
+    private function processTransaction(array $transaction): void
+    {
+        $type = $transaction['type'];
+        $data = $transaction['data'];
+
+        switch ($type) {
+            case 'order_lists':
+                $this->syncOrderList($data);
+                break;
+            case 'purchase_orders':
+                $this->syncPurchaseOrder($data);
+                break;
+            case 'delivery_orders':
+                $this->syncDeliveryOrder($data);
+                break;
+            case 'stock_opnames':
+                $this->syncStockOpname($data);
+                break;
+            default:
+                throw new \Exception("Unknown transaction type: {$type}");
+        }
+    }
+
+    /**
+     * Sync Order List
+     */
+    private function syncOrderList(array $data): void
+    {
+        OrderList::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Purchase Order
+     */
+    private function syncPurchaseOrder(array $data): void
+    {
+        PurchaseOrder::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Delivery Order
+     */
+    private function syncDeliveryOrder(array $data): void
+    {
+        DeliveryOrder::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Stock Opname
+     */
+    private function syncStockOpname(array $data): void
+    {
+        StockOpname::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+}

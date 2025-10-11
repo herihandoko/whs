@@ -20,6 +20,7 @@ return [
     'retry_attempts' => env('SYNC_RETRY_ATTEMPTS', 3),
     'retry_delay' => env('SYNC_RETRY_DELAY', 5),
     'rate_limit' => env('SYNC_RATE_LIMIT', 60),
+    'verify_ssl' => env('SYNC_VERIFY_SSL', false), // Set to false for development
 
     // Sync Configuration
     'batch_size' => env('SYNC_BATCH_SIZE', 100),
