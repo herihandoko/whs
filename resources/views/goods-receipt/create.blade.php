@@ -340,7 +340,7 @@
                     </div>
 
                     <!-- Shipping Information -->
-                    <div class="row mt-1">
+                    <div class="row mt-1 d-none">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="jalur_pengiriman">Jalur Pengiriman</label>
@@ -1221,6 +1221,17 @@ function showDODetails(data) {
                 <strong>Total Items:</strong> ${details.length} item(s)
             </div>
         </div>
+        ${doInfo.jalur_pengiriman || doInfo.jasa_pengiriman ? `
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h6 class="mb-2"><i class="fas fa-truck"></i> Informasi Pengiriman</h6>
+                    ${doInfo.jalur_pengiriman ? `<strong>Jalur Pengiriman:</strong> ${getJalurPengirimanLabel(doInfo.jalur_pengiriman)}<br>` : ''}
+                    ${doInfo.jasa_pengiriman ? `<strong>Jasa Pengiriman:</strong> ${doInfo.jasa_pengiriman}` : ''}
+                </div>
+            </div>
+        </div>
+        ` : ''}
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
                 <thead>
@@ -1262,6 +1273,16 @@ function showDODetails(data) {
     `;
 
     $('#do-details-container').html(html);
+}
+
+// Helper function to get jalur pengiriman label
+function getJalurPengirimanLabel(jalur) {
+    const labels = {
+        'darat': 'Via Darat',
+        'laut': 'Via Laut',
+        'udara': 'Via Udara'
+    };
+    return labels[jalur] || jalur;
 }
 
 function showAutoPriorityMessage(source, priority) {

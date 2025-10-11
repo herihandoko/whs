@@ -31,7 +31,7 @@
                     </div>
 
                     <!-- Shipping Information -->
-                    <div class="row mb-4">
+                    <div class="row mb-4 d-none">
                         <div class="col-12">
                             <h6 class="mb-2">
                                 <i data-feather="truck" class="me-1" style="width: 16px; height: 16px;"></i>

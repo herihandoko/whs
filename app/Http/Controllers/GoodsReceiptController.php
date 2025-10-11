@@ -870,6 +870,8 @@ class GoodsReceiptController extends Controller
                         'status' => $deliveryOrder->status,
                         'priority' => $deliveryOrder->priority,
                         'total_amount' => $deliveryOrder->total_amount,
+                        'jalur_pengiriman' => $deliveryOrder->jalur_pengiriman,
+                        'jasa_pengiriman' => $deliveryOrder->jasa_pengiriman,
                     ],
                     'details' => $details
                 ]

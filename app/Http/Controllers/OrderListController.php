@@ -250,7 +250,7 @@ class OrderListController extends Controller
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
         }else{
-            $query->whereIn('status', [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO, OrderList::STATUS_PROCESSED_TO_DO, OrderList::STATUS_OUTSTANDING_PO, OrderList::STATUS_CLOSED]);
+            $query->whereIn('status', [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO, OrderList::STATUS_PROCESSED_TO_DO, OrderList::STATUS_OUTSTANDING_PO, OrderList::STATUS_CLOSED, OrderList::STATUS_CANCELLED]);
         }
 
         // Apply filters
