@@ -8,6 +8,8 @@ Sistem WMS hybrid ini dirancang untuk beroperasi dalam dua mode:
 
 **🆕 UPDATE: Sekarang menggunakan API-based sync untuk keamanan dan skalabilitas yang lebih baik!**
 
+**🆕 UPDATE TERBARU: Single Endpoint Sync - 1 endpoint untuk sync bolak-balik!**
+
 **📝 CATATAN**: Site bisa menggunakan MySQL atau SQLite tergantung kebutuhan:
 - **MySQL**: Untuk site dengan infrastruktur yang baik
 - **SQLite**: Untuk site dengan resource terbatas atau mobile deployment
@@ -42,6 +44,327 @@ Sistem WMS hybrid ini dirancang untuk beroperasi dalam dua mode:
             │ │ - Retry   │ │ │ │ - Retry │ │
             │ └───────────┘ │ │ └─────────┘ │
             └───────────────┘ └─────────────┘
+```
+
+## ⚡ QUICK START GUIDE
+
+### **Setup dalam 5 Menit:**
+
+#### **1. Generate API Token (HO)**
+```bash
+cd /path/to/ho
+php artisan tinker
+>>> $user = App\Models\User::find(1);
+>>> $token = $user->createToken('sync-token')->plainTextToken;
+>>> echo $token;
+# Copy token yang dihasilkan
+```
+
+#### **2. Setup Environment (Site)**
+```bash
+cd /path/to/site
+# Edit .env
+echo "HO_API_URL=https://ho.wms.com" >> .env
+echo "SYNC_API_TOKEN=YOUR_TOKEN_HERE" >> .env
+echo "SITE_ID=1" >> .env
+```
+
+#### **3. Test Connection**
+```bash
+# Test koneksi
+curl -X GET "https://ho.wms.com/api/api/sync/health" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+**✅ Response yang diharapkan:**
+```json
+{
+  "status": "healthy",
+  "timestamp": "2025-10-11T12:04:47.672522Z",
+  "version": "1.0.0",
+  "database": {
+    "connected": true,
+    "driver": "mysql",
+    "database": "db_wms"
+  },
+  "system": {
+    "memory_usage": 0.78,
+    "memory_used": "4 MB",
+    "memory_limit": "512M",
+    "php_version": "8.2.28",
+    "laravel_version": "10.48.29"
+  },
+  "sync": {
+    "recent_syncs": 0,
+    "failed_syncs": 0,
+    "success_rate": 100
+  },
+  "duration_ms": 3
+}
+```
+
+#### **4. Run First Sync**
+```bash
+# Manual sync pertama
+php artisan sync:api-data --direction=bidirectional
+```
+
+#### **5. Setup Auto Sync**
+```bash
+# Setup cron job
+crontab -e
+# Tambahkan: */15 * * * * cd /path/to/site && php artisan sync:api-data --direction=bidirectional
+```
+
+### **Verification:**
+```bash
+# Cek status
+php artisan sync:status
+
+# Cek logs
+php artisan sync:view-errors
+```
+
+## 🚀 SINGLE ENDPOINT SYNC (RECOMMENDED)
+
+### **Endpoint Utama:**
+```http
+POST /api/sync/sync-all
+```
+
+### **Cara Kerja:**
+1. **Site hit 1 endpoint saja** di HO
+2. **HO otomatis melakukan sync bolak-balik**:
+   - 📥 **HO → Site**: Master data + Transactions + Inventory
+   - 📤 **Site → HO**: Transactions + Inventory yang dikirim site
+
+### **Step-by-Step Implementation:**
+
+#### **1. Setup Environment Variables**
+```bash
+# Di file .env HO
+HO_API_URL=https://ho.wms.com
+SYNC_API_TOKEN=your-secure-token-here
+SITE_ID=1
+
+# Di file .env Site
+HO_API_URL=https://ho.wms.com
+SYNC_API_TOKEN=your-secure-token-here
+SITE_ID=1
+```
+
+#### **2. Generate API Token**
+```bash
+# Method 1: Menggunakan script generator (Recommended)
+php generate_token.php
+
+# Method 2: Manual via tinker
+php artisan tinker
+>>> $user = App\Models\User::find(1);
+>>> $token = $user->createToken('sync-token')->plainTextToken;
+>>> echo $token;
+```
+
+**📝 Token yang dihasilkan:**
+```
+SYNC_API_TOKEN=1|9avbeqRewF0orw78yt0Pby3GciXZCGlIeIbdPWvw5d47873b
+```
+
+#### **3. Test Connectivity**
+```bash
+# Test koneksi ke HO
+curl -X GET "https://ho.wms.com/api/sync/health" \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+#### **4. Manual Sync (Testing)**
+```bash
+# Site melakukan sync ke HO
+curl -X POST "https://ho.wms.com/api/sync/sync-all" \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "site_id": 1,
+    "last_sync_time": "2025-10-10T00:00:00Z",
+    "send_transactions": [
+      {
+        "type": "order_lists",
+        "id": 123,
+        "data": {...}
+      }
+    ],
+    "send_inventory": [
+      {
+        "id": 456,
+        "qty": 100,
+        "data": {...}
+      }
+    ],
+    "sync_timestamp": "2025-10-11T18:52:46Z"
+  }'
+```
+
+#### **5. Automated Sync (Production)**
+```bash
+# Setup cron job di Site
+# Crontab: */15 * * * * cd /path/to/site && php artisan sync:api-data --direction=bidirectional
+
+# Atau gunakan command yang sudah ada
+php artisan sync:midnight-sync
+```
+
+### **Response Format:**
+```json
+{
+  "success": true,
+  "message": "Bidirectional sync completed successfully",
+  "results": {
+    "master_data": {"success": true, "records": 150, "errors": []},
+    "transactions_to_ho": {"success": true, "processed": 5, "errors": []},
+    "transactions_from_ho": {"success": true, "records": 10, "errors": []},
+    "inventory_to_ho": {"success": true, "processed": 3, "errors": []},
+    "inventory_from_ho": {"success": true, "records": 25, "errors": []}
+  },
+  "sync_timestamp": "2025-10-11T18:52:46Z",
+  "duration_ms": 1250,
+  "site_id": 1
+}
+```
+
+## 💰 PPN & PPH SYNC SUPPORT
+
+### **Field yang di-sync:**
+#### **Header Purchase Order:**
+- `ppn_percentage`, `pph23_percentage`
+- `ppn_amount`, `pph23_amount`
+- `discount_percentage`, `discount_amount`
+- `subtotal`, `subtotal_after_discount`, `grand_total`
+
+#### **Detail Items:**
+- `ppn_percentage`, `pph23_percentage`
+- `ppn_amount`, `pph23_amount`
+- `total_price` (sudah termasuk PPN/PPH)
+- Field lainnya: `sparepart_id`, `nomor_part`, `nama_part`, `unit_price`, dll
+
+### **Contoh Data yang di-sync:**
+```json
+{
+  "purchase_orders": [
+    {
+      "id": 123,
+      "nomor_po": "PO-001/2025",
+      "ppn_percentage": 11.0,
+      "pph23_percentage": 2.0,
+      "ppn_amount": 110000,
+      "pph23_amount": 20000,
+      "details": [
+        {
+          "id": 456,
+          "sparepart_id": 789,
+          "nomor_part": "PART-001",
+          "nama_part": "Sparepart Name",
+          "unit_price": 100000,
+          "ppn_percentage": 11.0,
+          "pph23_percentage": 2.0,
+          "ppn_amount": 11000,
+          "pph23_amount": 2000,
+          "total_price": 113000
+        }
+      ]
+    }
+  ]
+}
+```
+
+## 🔧 TROUBLESHOOTING & MONITORING
+
+### **1. Check Sync Status**
+```bash
+# Cek status sync
+php artisan sync:status
+
+# Cek health sync
+php artisan sync:health-check
+
+# Cek connectivity
+php artisan sync:check-connectivity
+```
+
+### **2. View Sync Logs**
+```bash
+# Lihat log sync
+php artisan sync:view-errors
+
+# Lihat log detail
+tail -f storage/logs/laravel.log | grep "sync"
+```
+
+### **3. Reset Failed Sync**
+```bash
+# Reset sync yang gagal
+php artisan sync:reset-failed
+
+# Process queue offline
+php artisan sync:process-queue
+```
+
+### **4. Manual Sync Commands**
+```bash
+# Sync master data saja
+php artisan sync:api-data --type=master --direction=ho-to-site
+
+# Sync transactions saja
+php artisan sync:api-data --type=transaction --direction=bidirectional
+
+# Sync inventory saja
+php artisan sync:api-data --type=inventory --direction=bidirectional
+
+# Full sync dengan backup
+php artisan sync:midnight-sync
+```
+
+### **5. Monitoring Endpoints**
+```bash
+# Cek status via API
+curl -X GET "https://ho.wms.com/api/sync/monitor/status" \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+
+# Cek statistics
+curl -X GET "https://ho.wms.com/api/sync/monitor/statistics" \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+
+# Cek conflicts
+curl -X GET "https://ho.wms.com/api/sync/monitor/conflicts" \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+### **6. Common Issues & Solutions**
+
+#### **Issue: Connection Timeout**
+```bash
+# Solution: Increase timeout
+# Di .env
+SYNC_TIMEOUT=60
+SYNC_RETRY_ATTEMPTS=5
+SYNC_RETRY_DELAY=10
+```
+
+#### **Issue: Rate Limit Exceeded**
+```bash
+# Solution: Reduce sync frequency
+# Crontab: */30 * * * * (every 30 minutes instead of 15)
+```
+
+#### **Issue: Data Conflicts**
+```bash
+# Solution: Resolve conflicts
+php artisan sync:resolve-conflicts --strategy=ho_wins
+```
+
+#### **Issue: Large Data Sync**
+```bash
+# Solution: Use batch sync
+php artisan sync:batch-sync --batch-size=50 --delay=5
 ```
 
 ## 🗄️ DATABASE OPTIONS UNTUK SITE

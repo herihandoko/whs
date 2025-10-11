@@ -19,7 +19,7 @@ class ConfigController extends Controller
         $groups = Config::getGroups();
         $activeGroup = request('group', 'general');
         $configs = Config::getGroup($activeGroup);
-        
+
         return view('configs.index', compact('groups', 'activeGroup', 'configs'));
     }
 
@@ -27,25 +27,86 @@ class ConfigController extends Controller
     {
         foreach ($request->except('_token') as $key => $value) {
             $config = Config::where('key', $key)->first();
-            
+
             if ($config) {
                 if ($config->type === 'file' && $request->hasFile($key)) {
                     // Delete old file if exists
                     if ($config->value) {
                         Storage::disk('public')->delete($config->value);
                     }
-                    
+
                     // Store new file
                     $path = $request->file($key)->store('configs', 'public');
                     $value = $path;
                 }
-                
+
                 $config->update(['value' => $value]);
                 Cache::forget('config.' . $key);
             }
         }
 
         return redirect()->back()->with('success', 'Configuration updated successfully.');
+    }
+
+    /**
+     * Generate API token for sync
+     */
+    public function generateSyncToken(Request $request)
+    {
+        try {
+            $user = auth()->user();
+
+            // Delete existing sync tokens
+            $user->tokens()->where('name', 'like', 'sync-token%')->delete();
+
+            // Generate new token
+            $tokenName = 'sync-token-' . now()->format('Y-m-d-H-i-s');
+            $token = $user->createToken($tokenName);
+
+            return response()->json([
+                'success' => true,
+                'token' => $token->plainTextToken,
+                'token_name' => $tokenName,
+                'message' => 'Sync token generated successfully!'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to generate token: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get current sync token
+     */
+    public function getSyncToken()
+    {
+        try {
+            $user = auth()->user();
+            $syncToken = $user->tokens()->where('name', 'like', 'sync-token%')->first();
+
+            if ($syncToken) {
+                return response()->json([
+                    'success' => true,
+                    'token' => $syncToken->plainTextToken,
+                    'token_name' => $syncToken->name,
+                    'created_at' => $syncToken->created_at
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'No sync token found'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to get token: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function seed()
@@ -70,7 +131,7 @@ class ConfigController extends Controller
                 'validation' => 'nullable|string',
                 'order' => 2
             ],
-            
+
             // Appearance
             [
                 'key' => 'app_logo',
@@ -108,7 +169,7 @@ class ConfigController extends Controller
                 'validation' => 'required|string|max:7',
                 'order' => 4
             ],
-            
+
             // Date & Time
             [
                 'key' => 'date_format',
@@ -148,7 +209,7 @@ class ConfigController extends Controller
                 'validation' => 'required|string',
                 'order' => 3
             ],
-            
+
             // Order List Configuration
             [
                 'key' => 'order_list_masa_aktif_days',
