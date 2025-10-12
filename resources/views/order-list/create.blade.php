@@ -1098,7 +1098,52 @@ function addItem() {
         }).on('select2:select', function(e) {
             var data = e.params.data;
             var rowId = this.id.replace('sparepart-select-', '');
+            var row = this.closest('tr');
 
+            // Check for duplicate sparepart selection
+            var selectedSparepartId = data.id;
+            var isDuplicate = false;
+
+            // Check all existing sparepart selections
+            $('#items-tbody tr').each(function() {
+                var currentRow = $(this);
+                var currentSparepartSelect = currentRow.find('.sparepart-select');
+                var currentSparepartHidden = currentRow.find('input[name*="[sparepart_id]"]');
+
+                // Skip the current row being edited
+                if (currentRow[0] === row[0]) {
+                    return;
+                }
+
+                // Also skip if it's the same row by ID
+                if (currentRow.attr('id') === row.id) {
+                    return;
+                }
+
+                // Check both sparepart select and hidden input
+                var currentSparepartId = currentSparepartSelect.val() || currentSparepartHidden.val();
+
+                // Convert both to string for comparison
+                if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                    isDuplicate = true;
+                    return false; // Break the loop
+                }
+            });
+            if (isDuplicate) {
+                // Show error message
+                Swal.fire({
+                    title: 'Sparepart Duplikat!',
+                    text: 'Sparepart "' + (data.nomor_part || data.text || 'ID: ' + data.id) + '" sudah ada dari Work Order atau dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+
+                // Clear the selection
+                $(this).val(null).trigger('change');
+                return;
+            }
+
+            // If not duplicate, proceed with normal flow
             // Fetch sparepart details
             fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                 .then(response => response.json())
@@ -1171,7 +1216,7 @@ function toggleGlobalNonInventory() {
             manualNamaPartInput.disabled = false;
             manualNomorPartInput.required = true;
             manualNamaPartInput.required = true;
-            
+
             // Add oninput event listener for checking sparepart existence
             manualNomorPartInput.setAttribute('oninput', 'checkSparepartExists(' + rowNumber + ')');
 
@@ -1194,10 +1239,10 @@ function toggleGlobalNonInventory() {
             manualNamaPartInput.disabled = true;
             manualNomorPartInput.required = false;
             manualNamaPartInput.required = false;
-            
+
             // Remove oninput event listener
             manualNomorPartInput.removeAttribute('oninput');
-            
+
             // Remove any existing warning
             removeSparepartExistsWarning(rowNumber);
 
@@ -1242,7 +1287,53 @@ function toggleGlobalNonInventory() {
                 }).on('select2:select', function(e) {
                     var data = e.params.data;
                     var rowId = this.id.replace('sparepart-select-', '');
+                    var row = this.closest('tr');
 
+                    // Check for duplicate sparepart selection
+                    var selectedSparepartId = data.id;
+                    var isDuplicate = false;
+
+                    // Check all existing sparepart selections
+                    $('#items-tbody tr').each(function() {
+                        var currentRow = $(this);
+                        var currentSparepartSelect = currentRow.find('.sparepart-select');
+                        var currentSparepartHidden = currentRow.find('input[name*="[sparepart_id]"]');
+
+                        // Skip the current row being edited
+                        if (currentRow[0] === row[0]) {
+                            return;
+                        }
+
+                        // Also skip if it's the same row by ID
+                        if (currentRow.attr('id') === row.id) {
+                            return;
+                        }
+
+                        // Check both sparepart select and hidden input
+                        var currentSparepartId = currentSparepartSelect.val() || currentSparepartHidden.val();
+
+                        // Convert both to string for comparison
+                        if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                            isDuplicate = true;
+                            return false; // Break the loop
+                        }
+                    });
+
+                    if (isDuplicate) {
+                        // Show error message
+                        Swal.fire({
+                            title: 'Sparepart Duplikat!',
+                            text: 'Sparepart "' + (data.nomor_part || data.text || 'ID: ' + data.id) + '" sudah ada dari Work Order atau dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+
+                        // Clear the selection
+                        $(this).val(null).trigger('change');
+                        return;
+                    }
+
+                    // If not duplicate, proceed with normal flow
                     // Fetch sparepart details
                     fetch('{{ route("order-list.sparepart.details") }}?id=' + data.id)
                         .then(response => response.json())
@@ -1267,7 +1358,7 @@ function removeItem(counter) {
             clearTimeout(sparepartCheckTimers[counter]);
             delete sparepartCheckTimers[counter];
         }
-        
+
         // Remove any existing warning for this row
         removeSparepartExistsWarning(counter);
         row.remove();
@@ -1278,7 +1369,7 @@ function removeItem(counter) {
 function renumberItems() {
     var rows = document.querySelectorAll('#items-tbody tr:not(.sparepart-warning-row)');
     var counter = 1;
-    
+
     rows.forEach(function(row) {
         row.id = 'item-row-' + counter;
         if (row.cells[0]) {
@@ -1293,13 +1384,13 @@ function renumberItems() {
                 input.setAttribute('name', name.replace(/\[\d+\]/, '[' + counter + ']'));
             }
         });
-        
+
         // Update IDs for manual inputs
         var manualNomorPartInput = row.querySelector('input[id*="manual-nomor-part-"]');
         var manualNamaPartInput = row.querySelector('input[id*="manual-nama-part-"]');
         var nomorPartInput = row.querySelector('input[id*="nomor-part-"]');
         var namaPartInput = row.querySelector('input[id*="nama-part-"]');
-        
+
         if (manualNomorPartInput) {
             manualNomorPartInput.id = 'manual-nomor-part-' + counter;
             manualNomorPartInput.setAttribute('oninput', 'checkSparepartExists(' + counter + ')');
@@ -1313,7 +1404,7 @@ function renumberItems() {
         if (namaPartInput) {
             namaPartInput.id = 'nama-part-' + counter;
         }
-        
+
         counter++;
     });
     itemCounter = rows.length;
@@ -1925,13 +2016,13 @@ function clearAllWorkOrderItems() {
         removeSparepartExistsWarning(rowNumber);
         item.remove();
     });
-    
+
     // Also remove any warning rows
     var warningRows = document.querySelectorAll('#items-tbody tr.sparepart-warning-row');
     warningRows.forEach(function(warningRow) {
         warningRow.remove();
     });
-    
+
     renumberItems();
     updateHiddenInputs();
 
@@ -1952,7 +2043,7 @@ function clearItemsFromWorkOrders() {
         removeSparepartExistsWarning(rowNumber);
         item.remove();
     });
-    
+
     // Also remove any warning rows
     var warningRows = document.querySelectorAll('#items-tbody tr.sparepart-warning-row');
     warningRows.forEach(function(warningRow) {
@@ -2010,7 +2101,7 @@ function checkSparepartExists(rowNumber) {
     var nomorPartInput = document.getElementById('manual-nomor-part-' + rowNumber);
     var namaPartInput = document.getElementById('manual-nama-part-' + rowNumber);
     var nomorPart = nomorPartInput.value.trim();
-    
+
     if (!nomorPart) {
         // Clear styling and warning if empty
         nomorPartInput.style.borderColor = '';
@@ -2020,12 +2111,12 @@ function checkSparepartExists(rowNumber) {
         removeSparepartExistsWarning(rowNumber);
         return;
     }
-    
+
     // Clear existing timer for this row
     if (sparepartCheckTimers[rowNumber]) {
         clearTimeout(sparepartCheckTimers[rowNumber]);
     }
-    
+
     // Set new timer with debounce (500ms delay)
     sparepartCheckTimers[rowNumber] = setTimeout(function() {
         performSparepartCheck(rowNumber, nomorPart);
@@ -2036,11 +2127,11 @@ function checkSparepartExists(rowNumber) {
 function performSparepartCheck(rowNumber, nomorPart) {
     var nomorPartInput = document.getElementById('manual-nomor-part-' + rowNumber);
     var namaPartInput = document.getElementById('manual-nama-part-' + rowNumber);
-    
+
     // Show loading indicator
     nomorPartInput.style.borderColor = '#ffc107';
     nomorPartInput.style.backgroundColor = '#fff3cd';
-    
+
     // Make AJAX request to check if sparepart exists
     fetch('{{ route("order-list.sparepart.check-exists") }}?nomor_part=' + encodeURIComponent(nomorPart))
         .then(response => response.json())
@@ -2050,7 +2141,7 @@ function performSparepartCheck(rowNumber, nomorPart) {
                 namaPartInput.value = data.sparepart.nama_part;
                 namaPartInput.style.borderColor = '#28a745';
                 namaPartInput.style.backgroundColor = '#d4edda';
-                
+
                 // Show warning message
                 showSparepartExistsWarning(rowNumber, data.sparepart);
             } else {
@@ -2059,7 +2150,7 @@ function performSparepartCheck(rowNumber, nomorPart) {
                 nomorPartInput.style.backgroundColor = '';
                 namaPartInput.style.borderColor = '';
                 namaPartInput.style.backgroundColor = '';
-                
+
                 // Remove any existing warning
                 removeSparepartExistsWarning(rowNumber);
             }
@@ -2076,7 +2167,7 @@ function performSparepartCheck(rowNumber, nomorPart) {
 function showSparepartExistsWarning(rowNumber, sparepart) {
     // Remove existing warning if any
     removeSparepartExistsWarning(rowNumber);
-    
+
     // Create warning row
     var warningRow = document.createElement('tr');
     warningRow.id = 'sparepart-warning-' + rowNumber;
@@ -2089,13 +2180,13 @@ function showSparepartExistsWarning(rowNumber, sparepart) {
             </small>
         </td>
     `;
-    
+
     // Insert warning after the row
     var row = document.getElementById('item-row-' + rowNumber);
     if (row && row.parentNode) {
         row.parentNode.insertBefore(warningRow, row.nextSibling);
     }
-    
+
     // Reinitialize feather icons
     if (typeof feather !== 'undefined') {
         feather.replace();
@@ -2205,5 +2296,6 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
         }
     });
 });
+
 </script>
 @endpush

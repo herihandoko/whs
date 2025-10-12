@@ -119,7 +119,10 @@ class GoodsReceiptController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('goods-receipt.create', compact('purchaseOrders', 'deliveryOrders'));
+        // Get jalur pengiriman options
+        $jalurPengirimanOptions = GoodsReceipt::getJalurPengirimanLabels();
+
+        return view('goods-receipt.create', compact('purchaseOrders', 'deliveryOrders', 'jalurPengirimanOptions'));
     }
 
     /**
@@ -133,6 +136,8 @@ class GoodsReceiptController extends Controller
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'jalur_pengiriman' => 'nullable|in:darat,laut,udara',
+            'jasa_pengiriman' => 'nullable|string|max:100',
             'action_type' => 'nullable|in:save,submit',
             'details' => 'required|array|min:1',
             'details.*.qty_received' => 'required|integer|min:0',
@@ -207,6 +212,8 @@ class GoodsReceiptController extends Controller
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
+                    'jalur_pengiriman' => $request->jalur_pengiriman,
+                    'jasa_pengiriman' => $request->jasa_pengiriman,
                     'total_amount' => 0,
                     'currency' => 'IDR',
                     'lokasi_id' => Auth::user()->id_lokasi,
@@ -276,6 +283,8 @@ class GoodsReceiptController extends Controller
                     'priority' => $request->priority,
                     'keterangan' => $request->keterangan,
                     'remarks' => $request->remarks,
+                    'jalur_pengiriman' => $request->jalur_pengiriman ?: $deliveryOrder->jalur_pengiriman,
+                    'jasa_pengiriman' => $request->jasa_pengiriman ?: $deliveryOrder->jasa_pengiriman,
                     'total_amount' => 0,
                     'currency' => 'IDR',
                     'lokasi_id' => Auth::user()->id_lokasi,
@@ -482,8 +491,9 @@ class GoodsReceiptController extends Controller
 
         $goodsReceipt->load(['details.sparepart', 'details.satuan', 'deliveryOrder', 'purchaseOrder']);
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
+        $jalurPengirimanOptions = GoodsReceipt::getJalurPengirimanLabels();
 
-        return view('goods-receipt.edit', compact('goodsReceipt', 'suppliers'));
+        return view('goods-receipt.edit', compact('goodsReceipt', 'suppliers', 'jalurPengirimanOptions'));
     }
 
     /**
@@ -502,6 +512,8 @@ class GoodsReceiptController extends Controller
             'priority' => 'required|in:normal,urgent',
             'keterangan' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'jalur_pengiriman' => 'nullable|in:darat,laut,udara',
+            'jasa_pengiriman' => 'nullable|string|max:100',
             'action_type' => 'nullable|in:update,submit',
             'details' => 'required|array|min:1',
             'details.*.qty_received' => 'required|integer|min:0',
@@ -569,6 +581,8 @@ class GoodsReceiptController extends Controller
                 'priority' => $request->priority,
                 'keterangan' => $request->keterangan,
                 'remarks' => $request->remarks,
+                'jalur_pengiriman' => $request->jalur_pengiriman,
+                'jasa_pengiriman' => $request->jasa_pengiriman,
                 'status' => $request->action_type === 'submit' ? GoodsReceipt::STATUS_SUBMITTED : $goodsReceipt->status,
                 'updated_by' => Auth::id(),
             ];
@@ -856,6 +870,8 @@ class GoodsReceiptController extends Controller
                         'status' => $deliveryOrder->status,
                         'priority' => $deliveryOrder->priority,
                         'total_amount' => $deliveryOrder->total_amount,
+                        'jalur_pengiriman' => $deliveryOrder->jalur_pengiriman,
+                        'jasa_pengiriman' => $deliveryOrder->jasa_pengiriman,
                     ],
                     'details' => $details
                 ]
@@ -1069,7 +1085,9 @@ class GoodsReceiptController extends Controller
         try {
             $request->validate([
                 'revision_reason' => 'required|string|max:500',
-                'details' => 'required|array'
+                'details' => 'required|array',
+                'jalur_pengiriman' => 'nullable|in:darat,laut,udara',
+                'jasa_pengiriman' => 'nullable|string|max:100'
             ]);
 
             if (!$goodsReceipt->canBeRevised()) {
@@ -1095,17 +1113,51 @@ class GoodsReceiptController extends Controller
                 }
             }
 
-            if (empty($updatedDetails)) {
-                return redirect()->back()
-                    ->with('error', 'Tidak ada perubahan yang dilakukan.');
+            // Debug: Log all request data
+            Log::info('=== REVISION DEBUG START ===');
+            Log::info('All request data:', $request->all());
+            Log::info('Has jalur_pengiriman: ' . ($request->has('jalur_pengiriman') ? 'true' : 'false'));
+            Log::info('Has jasa_pengiriman: ' . ($request->has('jasa_pengiriman') ? 'true' : 'false'));
+            Log::info('Jalur value: ' . ($request->jalur_pengiriman ?? 'null'));
+            Log::info('Jasa value: ' . ($request->jasa_pengiriman ?? 'null'));
+            Log::info('Updated details count: ' . count($updatedDetails));
+            Log::info('=== REVISION DEBUG END ===');
+
+            // REMOVE ALL VALIDATION - Just process the revision
+            // if (empty($updatedDetails) && !$request->has('revision_reason')) {
+            //     return redirect()->back()
+            //         ->with('error', 'Tidak ada perubahan yang dilakukan.');
+            // }
+
+            // Update details if there are changes
+            if (!empty($updatedDetails)) {
+                foreach ($updatedDetails as $detailId => $changes) {
+                    $detail = $goodsReceipt->details()->find($detailId);
+                    if ($detail) {
+                        $detail->update($changes);
+                    }
+                }
             }
 
-            // Update details
-            foreach ($updatedDetails as $detailId => $changes) {
-                $detail = $goodsReceipt->details()->find($detailId);
-                if ($detail) {
-                    $detail->update($changes);
-                }
+            // FORCE UPDATE SHIPPING - Always update if fields exist
+            $shippingUpdates = [];
+            if ($request->jalur_pengiriman !== null) {
+                $shippingUpdates['jalur_pengiriman'] = $request->jalur_pengiriman;
+            }
+            if ($request->jasa_pengiriman !== null) {
+                $shippingUpdates['jasa_pengiriman'] = $request->jasa_pengiriman;
+            }
+
+            // Always update shipping if there are any values
+            if (!empty($shippingUpdates) || $request->has('jalur_pengiriman') || $request->has('jasa_pengiriman')) {
+                $goodsReceipt->update([
+                    'jalur_pengiriman' => $request->jalur_pengiriman,
+                    'jasa_pengiriman' => $request->jasa_pengiriman
+                ]);
+                Log::info('Shipping FORCE updated:', [
+                    'jalur' => $request->jalur_pengiriman,
+                    'jasa' => $request->jasa_pengiriman
+                ]);
             }
 
             // Recalculate total amount

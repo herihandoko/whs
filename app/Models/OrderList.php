@@ -750,9 +750,19 @@ class OrderList extends Model
                         ]);
 
                         // Update the detail
+                        $oldQty = $detail->jumlah_permintaan;
+                        $newQty = $changes['jumlah_permintaan'] ?? $detail->jumlah_permintaan;
+
                         $detail->update([
-                            'jumlah_permintaan' => $changes['jumlah_permintaan'] ?? $detail->jumlah_permintaan,
+                            'jumlah_permintaan' => $newQty,
                             'keterangan' => $changes['keterangan'] ?? $detail->keterangan,
+                        ]);
+
+                        \Log::info('Order List Revision - Detail updated in database', [
+                            'detail_id' => $detail->id,
+                            'old_qty' => $oldQty,
+                            'new_qty' => $newQty,
+                            'updated_at' => $detail->updated_at
                         ]);
                     }
                 }

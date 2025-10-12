@@ -345,7 +345,8 @@ class ApiSyncDataCommand extends Command
         }
 
         if ($type === 'transaction' || $type === 'all') {
-            $transactionCount = $this->getLocalTransactions($siteId);
+            $transactions = $this->getLocalTransactions($siteId);
+            $transactionCount = count($transactions);
             $this->info("   📤 {$transactionCount} transactions from Site to HO");
         }
 

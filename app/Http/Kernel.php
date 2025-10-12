@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         'location.access' => \App\Http\Middleware\CheckLocationAccess::class,
+        'sync.api' => \App\Http\Middleware\SyncApiMiddleware::class,
     ];
 }

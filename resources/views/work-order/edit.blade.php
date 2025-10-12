@@ -18,7 +18,7 @@
                 <form action="{{ route('work-order.update', $permohonan->id) }}" method="POST" id="work-order-form">
                     @csrf
                     @method('PUT')
-                    
+
                     <!-- Header Information -->
                     <div class="row">
                         <div class="col-md-6">
@@ -30,8 +30,8 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="tanggal_periode" class="form-label">Tanggal Periode <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_periode') is-invalid @enderror" 
-                                       id="tanggal_periode" name="tanggal_periode" 
+                                <input type="date" class="form-control @error('tanggal_periode') is-invalid @enderror"
+                                       id="tanggal_periode" name="tanggal_periode"
                                        value="{{ old('tanggal_periode', $permohonan->tanggal_periode ? $permohonan->tanggal_periode->format('Y-m-d') : '') }}" required>
                                 @error('tanggal_periode')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -44,13 +44,13 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="unit_code" class="form-label">Unit <span class="text-danger">*</span></label>
-                                <select class="form-select @error('unit_code') is-invalid @enderror" 
+                                <select class="form-select @error('unit_code') is-invalid @enderror"
                                         id="unit_code" name="unit_code" required
                                         data-placeholder="Pilih Unit (ketik untuk mencari...)"
                                         data-allow-clear="true">
                                     <option value="">Pilih Unit</option>
                                     @foreach($units as $unit)
-                                        <option value="{{ $unit->kode_unit }}" 
+                                        <option value="{{ $unit->kode_unit }}"
                                                 data-unit-name="{{ $unit->nama_unit }}"
                                                 data-serial-number="{{ $unit->serial_number }}"
                                                 {{ old('unit_code', $permohonan->unit_code) == $unit->kode_unit ? 'selected' : '' }}>
@@ -66,7 +66,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="unit_name" class="form-label">Nama Unit</label>
-                                <input type="text" class="form-control" id="unit_name" readonly 
+                                <input type="text" class="form-control" id="unit_name" readonly
                                        value="{{ $units->firstWhere('kode_unit', $permohonan->unit_code)->nama_unit ?? '' }}">
                             </div>
                         </div>
@@ -76,14 +76,14 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="unit_name" class="form-label">Nama Unit</label>
-                                <input type="text" class="form-control" id="unit_name" readonly 
+                                <input type="text" class="form-control" id="unit_name" readonly
                                        value="{{ $units->firstWhere('kode_unit', $permohonan->unit_code)->nama_unit ?? '' }}">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="serial_number" class="form-label">Serial Number</label>
-                                <input type="text" class="form-control" id="serial_number" readonly 
+                                <input type="text" class="form-control" id="serial_number" readonly
                                        value="{{ $units->firstWhere('kode_unit', $permohonan->unit_code)->serial_number ?? '' }}">
                             </div>
                         </div>
@@ -93,7 +93,7 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
-                                <select class="form-select @error('priority') is-invalid @enderror select-two"  
+                                <select class="form-select @error('priority') is-invalid @enderror select-two"
                                         id="priority" name="priority" required>
                                     <option value="">Pilih Priority</option>
                                     @foreach(['normal' => 'Normal', 'urgent' => 'Urgent'] as $key => $value)
@@ -110,8 +110,8 @@
                         <div class="col-md-6">
                             <div class="mb-1">
                                 <label for="keperluan" class="form-label">Keperluan</label>
-                                <textarea class="form-control @error('keperluan') is-invalid @enderror" 
-                                          id="keperluan" name="keperluan" rows="3" 
+                                <textarea class="form-control @error('keperluan') is-invalid @enderror"
+                                          id="keperluan" name="keperluan" rows="3"
                                           placeholder="Jelaskan keperluan permintaan barang...">{{ old('keperluan', $permohonan->keperluan) }}</textarea>
                                 @error('keperluan')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -258,11 +258,11 @@ var formatConfig = {
 // Function to format number with thousands separator
 function formatNumber(value) {
     if (!value) return '';
-    
+
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
     if (isNaN(num)) return '';
-    
+
     // Format with thousands separator
     return num.toLocaleString('id-ID', {
         minimumFractionDigits: 0,
@@ -281,11 +281,11 @@ function updateUnitInfo(selectElement) {
     var selectedOption = selectElement.options[selectElement.selectedIndex];
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
+
     if (selectedOption && selectedOption.value) {
         var unitName = selectedOption.getAttribute('data-unit-name');
         var serialNumber = selectedOption.getAttribute('data-serial-number');
-        
+
         if (unitNameField) {
             unitNameField.value = unitName || '';
         }
@@ -306,7 +306,7 @@ var satuanOptions = @json($satuan);
 
 // Wait for page to load
 document.addEventListener('DOMContentLoaded', function() {
-    
+
     // Get elements
     var addButton = document.getElementById('add-item');
     var tableBody = document.querySelector('#items-table tbody');
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var unitSelect = document.getElementById('unit_code');
     var unitNameField = document.getElementById('unit_name');
     var serialNumberField = document.getElementById('serial_number');
-    
+
     // Initialize Select2 for unit dropdown
     if (unitSelect) {
         $(unitSelect).select2({
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
             templateResult: function(data) {
                 if (data.loading) return data.text;
                 if (!data.id) return data.text;
-                
+
                 return $(`
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -348,33 +348,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 return data.text;
             }
         });
-        
+
         // Handle unit selection change
         $(unitSelect).on('select2:select', function(e) {
             var selectedOption = e.params.data;
             var optionElement = unitSelect.querySelector(`option[value="${selectedOption.id}"]`);
-            
+
             if (optionElement) {
                 var unitName = optionElement.getAttribute('data-unit-name');
                 var serialNumber = optionElement.getAttribute('data-serial-number');
-                
+
                 if (unitNameField) unitNameField.value = unitName || '';
                 if (serialNumberField) serialNumberField.value = serialNumber || '';
             }
         });
-        
+
         // Handle unit selection clear
         $(unitSelect).on('select2:clear', function(e) {
             if (unitNameField) unitNameField.value = '';
             if (serialNumberField) serialNumberField.value = '';
         });
     }
-    
+
     // Check if elements exist for items table
     if (!addButton || !tableBody) {
         return;
     }
-    
+
     // Add item function
     function addItem(detail = null) {
         itemCounter++;
@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
-            
+
             // Unformat on focus
             qtyInput.addEventListener('focus', function() {
                 var value = this.value;
@@ -465,11 +465,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 templateResult: function(data) {
                     if (data.loading) return data.text;
                     if (!data.id) return data.text;
-                    
+
                     // Extract stock from the option text
                     var stockMatch = data.text.match(/\(Stock: (\d+)\)/);
                     var stock = stockMatch ? stockMatch[1] : 0;
-                    
+
                     return $(
                         '<div class="d-flex justify-content-between align-items-center">' +
                         '<div><strong>' + (data.text.split(' - ')[0] || '') + '</strong><br><small>' + (data.text.split(' - ')[1] || '') + '</small></div>' +
@@ -482,31 +482,73 @@ document.addEventListener('DOMContentLoaded', function() {
                     return data.text.split(' (Stock:')[0]; // Remove stock info from selection
                 }
             });
-            
+
             // Add event handler for existing dropdown
             $(sparepartSelect).on('select2:select', function(e) {
                 var selectedOption = this.options[this.selectedIndex];
                 var row = this.closest('tr');
-                if (row) {
+
+                if (row && selectedOption && selectedOption.value) {
+                    // Check for duplicate sparepart selection
+                    var selectedSparepartId = selectedOption.value;
+                    var isDuplicate = false;
+                    var duplicateRow = null;
+
+                    // Check all existing sparepart selections
+                    $('#items-table tbody tr').each(function() {
+                        var currentRow = $(this);
+                        var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+                        // Skip the current row being edited
+                        if (currentRow[0] === row) {
+                            return;
+                        }
+
+                        var currentSparepartId = currentSparepartSelect.val();
+                        if (currentSparepartId && currentSparepartId === selectedSparepartId) {
+                            isDuplicate = true;
+                            duplicateRow = currentRow;
+                            return false; // Break the loop
+                        }
+                    });
+
+                    if (isDuplicate) {
+                        // Show error message
+                        Swal.fire({
+                            title: 'Sparepart Duplikat!',
+                            text: 'Sparepart "' + selectedOption.getAttribute('data-nomor') + ' - ' + selectedOption.getAttribute('data-nama') + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+
+                        // Clear the selection
+                        $(this).val(null).trigger('change');
+                        return;
+                    }
+
+                    // If not duplicate, proceed with normal flow
                     var nomorPart = row.querySelector('.nomor-part');
                     var namaPart = row.querySelector('.nama-part');
                     var sisaBarang = row.querySelector('.sisa-barang');
                     var satuanSelect = row.querySelector('.satuan-select');
-                    
-                    if (selectedOption && selectedOption.value) {
-                        if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
-                        if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
-                        if (sisaBarang) sisaBarang.value = selectedOption.getAttribute('data-stock') || 0;
-                        if (satuanSelect) satuanSelect.value = selectedOption.getAttribute('data-satuan') || '';
-                    } else {
-                        if (nomorPart) nomorPart.value = '';
-                        if (namaPart) namaPart.value = '';
-                        if (sisaBarang) sisaBarang.value = 0;
-                        if (satuanSelect) satuanSelect.value = '';
-                    }
+
+                    if (nomorPart) nomorPart.value = selectedOption.getAttribute('data-nomor') || '';
+                    if (namaPart) namaPart.value = selectedOption.getAttribute('data-nama') || '';
+                    if (sisaBarang) sisaBarang.value = selectedOption.getAttribute('data-stock') || 0;
+                    if (satuanSelect) satuanSelect.value = selectedOption.getAttribute('data-satuan') || '';
+                } else if (row) {
+                    var nomorPart = row.querySelector('.nomor-part');
+                    var namaPart = row.querySelector('.nama-part');
+                    var sisaBarang = row.querySelector('.sisa-barang');
+                    var satuanSelect = row.querySelector('.satuan-select');
+
+                    if (nomorPart) nomorPart.value = '';
+                    if (namaPart) namaPart.value = '';
+                    if (sisaBarang) sisaBarang.value = 0;
+                    if (satuanSelect) satuanSelect.value = '';
                 }
             });
-            
+
             $(sparepartSelect).on('select2:clear', function(e) {
                 var row = this.closest('tr');
                 if (row) {
@@ -514,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     var namaPart = row.querySelector('.nama-part');
                     var sisaBarang = row.querySelector('.sisa-barang');
                     var satuanSelect = row.querySelector('.satuan-select');
-                    
+
                     if (nomorPart) nomorPart.value = '';
                     if (namaPart) namaPart.value = '';
                     if (sisaBarang) sisaBarang.value = 0;
@@ -580,12 +622,51 @@ document.addEventListener('DOMContentLoaded', function() {
                     return (data.nomor_part || '') + ' - ' + (data.nama_part || '');
                 }
             });
-            
+
             // Add event handler for new dropdown
             $(sparepartSelect).on('select2:select', function(e) {
                 var data = e.params.data;
                 var row = this.closest('tr');
-                if (row) {
+
+                if (row && data) {
+                    // Check for duplicate sparepart selection
+                    var selectedSparepartId = data.id;
+                    var isDuplicate = false;
+                    var duplicateRow = null;
+
+                    // Check all existing sparepart selections
+                    $('#items-table tbody tr').each(function() {
+                        var currentRow = $(this);
+                        var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+                        // Skip the current row being edited
+                        if (currentRow[0] === row) {
+                            return;
+                        }
+
+                        var currentSparepartId = currentSparepartSelect.val();
+                        if (currentSparepartId && currentSparepartId === selectedSparepartId) {
+                            isDuplicate = true;
+                            duplicateRow = currentRow;
+                            return false; // Break the loop
+                        }
+                    });
+
+                    if (isDuplicate) {
+                        // Show error message
+                        Swal.fire({
+                            title: 'Sparepart Duplikat!',
+                            text: 'Sparepart "' + data.nomor_part + ' - ' + data.nama_part + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+
+                        // Clear the selection
+                        $(this).val(null).trigger('change');
+                        return;
+                    }
+
+                    // If not duplicate, proceed with normal flow
                     var nomorPart = row.querySelector('.nomor-part');
                     var namaPart = row.querySelector('.nama-part');
                     var sisaBarang = row.querySelector('.sisa-barang');
@@ -596,7 +677,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (satuanSelect) satuanSelect.value = data.satuan_id || '';
                 }
             });
-            
+
             $(sparepartSelect).on('select2:clear', function(e) {
                 var row = this.closest('tr');
                 if (row) {
@@ -604,7 +685,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     var namaPart = row.querySelector('.nama-part');
                     var sisaBarang = row.querySelector('.sisa-barang');
                     var satuanSelect = row.querySelector('.satuan-select');
-                    
+
                     if (nomorPart) nomorPart.value = '';
                     if (namaPart) namaPart.value = '';
                     if (sisaBarang) sisaBarang.value = 0;
@@ -627,7 +708,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-    
+
     // Remove item function
     function removeItem(itemId) {
         var row = document.getElementById('item-' + itemId);
@@ -636,7 +717,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renumberItems();
         }
     }
-    
+
     // Renumber items
     function renumberItems() {
         var rows = tableBody.querySelectorAll('tr');
@@ -647,13 +728,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-    
+
     // Add button click
     addButton.addEventListener('click', function(e) {
         e.preventDefault();
         addItem();
     });
-    
+
     // Remove button click (event delegation)
     tableBody.addEventListener('click', function(e) {
         var target = e.target;
@@ -668,12 +749,12 @@ document.addEventListener('DOMContentLoaded', function() {
             target = target.parentNode;
         }
     });
-    
+
     // Form validation
     if (form) {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             var itemCount = tableBody.querySelectorAll('tr').length;
             if (itemCount === 0) {
                 Swal.fire({
@@ -685,18 +766,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 return false;
             }
-            
+
             // Get which button was clicked
             var actionType = e.submitter ? e.submitter.value : 'update';
             console.log('Edit form action type:', actionType);
-            
+
             var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Perubahan';
-            var text = actionType === 'submit' ? 
-                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' : 
+            var text = actionType === 'submit' ?
+                      'Apakah Anda yakin ingin submit Work Order ini? Work Order akan langsung dikirim untuk approval.' :
                       'Apakah Anda yakin ingin menyimpan perubahan Work Order ini?';
             var confirmText = actionType === 'submit' ? 'Ya, Submit!' : 'Ya, Simpan!';
             var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
-            
+
             Swal.fire({
                 title: title,
                 text: text,
@@ -715,23 +796,23 @@ document.addEventListener('DOMContentLoaded', function() {
                             input.value = unformatNumber(input.value);
                         }
                     });
-                    
+
                     // Add action_type to form before submit
                     var actionTypeInput = document.createElement('input');
                     actionTypeInput.type = 'hidden';
                     actionTypeInput.name = 'action_type';
                     actionTypeInput.value = actionType;
                     form.appendChild(actionTypeInput);
-                    
+
                     console.log('Edit form submitting with action:', actionType);
-                    
+
                     // Submit the form
                     form.submit();
                 }
             });
         });
     }
-    
+
     // Load existing details
     if (existingDetails && existingDetails.length > 0) {
         existingDetails.forEach(function(detail) {
@@ -752,5 +833,55 @@ function getSatuanOptions(selectedId) {
     });
     return html;
 }
+
+// Global event delegation for sparepart duplicate validation
+$(document).on('select2:select', '.sparepart-select', function(e) {
+    var selectedData = e.params.data;
+    var row = this.closest('tr');
+
+    if (row && selectedData) {
+        console.log('Global validation - Checking for duplicate sparepart:', selectedData.id);
+
+        // Check for duplicate sparepart selection
+        var selectedSparepartId = selectedData.id;
+        var isDuplicate = false;
+        var duplicateRow = null;
+
+        // Check all existing sparepart selections
+        $('#items-table tbody tr').each(function() {
+            var currentRow = $(this);
+            var currentSparepartSelect = currentRow.find('.sparepart-select');
+
+            // Skip the current row being edited
+            if (currentRow[0] === row) {
+                return;
+            }
+
+            var currentSparepartId = currentSparepartSelect.val();
+
+            // Convert both to string for comparison
+            if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
+                console.log('Global validation - Duplicate found!');
+                isDuplicate = true;
+                duplicateRow = currentRow;
+                return false; // Break the loop
+            }
+        });
+
+        if (isDuplicate) {
+            // Show error message
+            Swal.fire({
+                title: 'Sparepart Duplikat!',
+                text: 'Sparepart "' + selectedData.nomor_part + ' - ' + selectedData.nama_part + '" sudah dipilih di baris lain. Silakan pilih sparepart yang berbeda.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+
+            // Clear the selection
+            $(this).val(null).trigger('change');
+            return false; // Prevent default behavior
+        }
+    }
+});
 </script>
-@endpush 
+@endpush

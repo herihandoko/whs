@@ -47,7 +47,7 @@
         border-color: #7367f0 !important;
         box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25) !important;
     }
-    
+
     /* Custom styling for PO/DO info card */
     .source-info-card {
         background: #f8f9fa;
@@ -63,25 +63,25 @@
     .source-info-card strong {
         color: #495057;
     }
-    
+
     /* Priority dropdown styling */
     #priority option.priority-normal {
         background-color: #e3f2fd;
         color: #1976d2;
         font-weight: 500;
     }
-    
+
     #priority option.priority-urgent {
         background-color: #ffebee;
         color: #d32f2f;
         font-weight: 500;
     }
-    
+
     #priority:focus {
         border-color: #7367f0;
         box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25);
     }
-    
+
     /* Priority badge styling */
     .priority-badge {
         padding: 4px 8px;
@@ -89,12 +89,12 @@
         font-size: 0.75rem;
         font-weight: 500;
     }
-    
+
     .priority-badge.normal {
         background-color: #e3f2fd;
         color: #1976d2;
     }
-    
+
     .priority-badge.urgent {
         background-color: #ffebee;
         color: #d32f2f;
@@ -145,7 +145,7 @@
                 <form action="{{ route('goods-receipt.update', $goodsReceipt) }}" method="POST" id="gr-form">
                     @csrf
                     @method('PUT')
-                    
+
                     <!-- Source Information (Read-only) -->
                     <div class="row mb-3">
                         <div class="col-12">
@@ -308,6 +308,49 @@
                         </div>
                     </div>
 
+                    <!-- Shipping Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="truck" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Pengiriman
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jalur_pengiriman" class="form-label">
+                                            Jalur Pengiriman
+                                        </label>
+                                        <select class="form-control" id="jalur_pengiriman" name="jalur_pengiriman">
+                                            <option value="">Pilih Jalur Pengiriman</option>
+                                            @foreach($jalurPengirimanOptions as $value => $label)
+                                                <option value="{{ $value }}" {{ old('jalur_pengiriman', $goodsReceipt->jalur_pengiriman) == $value ? 'selected' : '' }}>
+                                                    {{ $label }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            <i class="fas fa-truck"></i> Pilih jalur pengiriman yang digunakan
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jasa_pengiriman" class="form-label">
+                                            Jasa Pengiriman
+                                        </label>
+                                        <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman"
+                                               value="{{ old('jasa_pengiriman', $goodsReceipt->jasa_pengiriman) }}"
+                                               placeholder="Nama jasa pengiriman (contoh: JNE, TIKI, Pos Indonesia)">
+                                        <small class="form-text text-muted">
+                                            <i class="fas fa-shipping-fast"></i> Nama perusahaan jasa pengiriman
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Source Details Preview -->
                     <div class="row mt-2">
                         <div class="col-12">
@@ -332,7 +375,7 @@
                                                 <strong>Total Items:</strong> {{ $goodsReceipt->details->count() }} item(s)
                                             </div>
                                         </div>
-                                        
+
                                         <!-- DO Items Table -->
                                         <div class="table-responsive">
                                             <table class="table table-bordered table-striped">
@@ -379,7 +422,7 @@
                                                 <strong>Total Items:</strong> {{ $goodsReceipt->details->count() }} item(s)
                                             </div>
                                         </div>
-                                        
+
                                         <!-- PO Items Table -->
                                         <div class="table-responsive">
                                             <table class="table table-bordered table-striped">
@@ -456,12 +499,12 @@
                                                         <td>{{ $detail->satuan ? $detail->satuan->nama_satuan : 'PCS' }}</td>
                                                         <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
                                                         <td class="text-center">
-                                                            <input type="number" 
-                                                                   class="form-control form-control-sm text-center qty-received-input" 
-                                                                   name="details[{{ $detail->id }}][qty_received]" 
-                                                                   value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}" 
-                                                                   min="0" 
-                                                                   max="{{ $detail->qty_ordered }}" 
+                                                            <input type="number"
+                                                                   class="form-control form-control-sm text-center qty-received-input"
+                                                                   name="details[{{ $detail->id }}][qty_received]"
+                                                                   value="{{ old('details.' . $detail->id . '.qty_received', $detail->qty_received) }}"
+                                                                   min="0"
+                                                                   max="{{ $detail->qty_ordered }}"
                                                                    step="1"
                                                                    data-item-id="{{ $detail->id }}"
                                                                    data-unit-price="{{ $detail->unit_price }}"
@@ -522,7 +565,7 @@ $(document).ready(function() {
             return $(this).data('placeholder');
         }
     });
-    
+
     // Number formatting function
     function formatNumber(number) {
         try {
@@ -531,7 +574,7 @@ $(document).ready(function() {
             return number || '0';
         }
     }
-    
+
     // Real-time total calculation for items
     $(document).on('input', '.qty-received-input', function() {
         var itemId = $(this).data('item-id');
@@ -559,7 +602,7 @@ $(document).ready(function() {
                 hasValidInput = true;
             }
         });
-        
+
         if (!hasValidInput) {
             e.preventDefault();
             alert('Minimal harus ada 1 item dengan Qty Received yang diisi!');
@@ -568,4 +611,4 @@ $(document).ready(function() {
     });
 });
 </script>
-@endpush 
+@endpush

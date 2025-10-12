@@ -73,6 +73,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Offline Mode
+    |--------------------------------------------------------------------------
+    |
+    | When offline mode is enabled, all new records will be marked as
+    | offline created and will be synced to HO when online.
+    |
+    */
+    'offline_mode' => env('OFFLINE_MODE', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

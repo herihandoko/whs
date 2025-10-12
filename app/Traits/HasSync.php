@@ -49,8 +49,8 @@ trait HasSync
         $this->updated_at_sync = now();
         $this->sync_hash = $this->generateSyncHash();
 
-        // If status is synced, mark as pending for sync
-        if ($this->sync_status === 'synced') {
+        // Only mark as pending if it was previously synced and we're not explicitly setting it to synced
+        if ($this->sync_status === 'synced' && !$this->isDirty('sync_status')) {
             $this->sync_status = 'pending';
         }
     }
