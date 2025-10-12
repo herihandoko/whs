@@ -19,13 +19,54 @@
             <div class="card-body">
                 <form action="{{ route('goods-receipt.revision', $goodsReceipt) }}" method="POST" id="revisionForm">
                     @csrf
-                    
+
                     <!-- Revision Reason -->
-                    <div class="row mb-4">
+                    <div class="row">
                         <div class="col-12">
                             <div class="mb-3">
                                 <label for="revision_reason" class="form-label">Alasan Revisi <span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="revision_reason" name="revision_reason" rows="3" required placeholder="Masukkan alasan revisi..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Information -->
+                    <div class="row mb-4 d-none">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="truck" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Pengiriman
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jalur_pengiriman" class="form-label">
+                                            Jalur Pengiriman
+                                        </label>
+                                        <select class="form-control" id="jalur_pengiriman" name="jalur_pengiriman">
+                                            <option value="">Pilih Jalur Pengiriman</option>
+                                            <option value="darat" {{ old('jalur_pengiriman', $goodsReceipt->jalur_pengiriman) == 'darat' ? 'selected' : '' }}>Via Darat</option>
+                                            <option value="laut" {{ old('jalur_pengiriman', $goodsReceipt->jalur_pengiriman) == 'laut' ? 'selected' : '' }}>Via Laut</option>
+                                            <option value="udara" {{ old('jalur_pengiriman', $goodsReceipt->jalur_pengiriman) == 'udara' ? 'selected' : '' }}>Via Udara</option>
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            <i class="fas fa-truck"></i> Pilih jalur pengiriman yang digunakan
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="jasa_pengiriman" class="form-label">
+                                            Jasa Pengiriman
+                                        </label>
+                                        <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman"
+                                               value="{{ old('jasa_pengiriman', $goodsReceipt->jasa_pengiriman) }}"
+                                               placeholder="Nama jasa pengiriman (contoh: JNE, TIKI, Pos Indonesia)">
+                                        <small class="form-text text-muted">
+                                            <i class="fas fa-shipping-fast"></i> Nama perusahaan jasa pengiriman
+                                        </small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -59,11 +100,11 @@
                                             <td class="text-center">{{ number_format($detail->qty_ordered, 0) }}</td>
                                             <td class="text-center">{{ number_format($detail->qty_received, 0) }}</td>
                                             <td class="text-center">
-                                                <input type="number" 
-                                                       class="form-control qty-input" 
-                                                       name="details[{{ $detail->id }}][qty_received]" 
-                                                       value="{{ $detail->qty_received }}" 
-                                                       min="0" 
+                                                <input type="number"
+                                                       class="form-control qty-input"
+                                                       name="details[{{ $detail->id }}][qty_received]"
+                                                       value="{{ $detail->qty_received }}"
+                                                       min="0"
                                                        max="{{ $detail->qty_ordered }}"
                                                        required>
                                             </td>
@@ -122,9 +163,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Revision form submission
     document.getElementById('revisionForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        
+
         const reason = document.getElementById('revision_reason').value.trim();
-        
+
         if (!reason) {
             Swal.fire({
                 title: 'Error!',
@@ -136,14 +177,27 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Check if there are any changes
+        // Check if there are any changes (quantity OR shipping)
         let hasChanges = false;
+
+        // Check quantity changes
         document.querySelectorAll('.qty-input').forEach(function(input) {
             const originalValue = input.getAttribute('data-original-value') || input.value;
             if (input.value !== originalValue) {
                 hasChanges = true;
             }
         });
+
+        // Check shipping changes
+        const jalurSelect = document.getElementById('jalur_pengiriman');
+        const jasaInput = document.getElementById('jasa_pengiriman');
+
+        if (jalurSelect && jalurSelect.value !== '') {
+            hasChanges = true;
+        }
+        if (jasaInput && jasaInput.value !== '') {
+            hasChanges = true;
+        }
 
         if (!hasChanges) {
             Swal.fire({
@@ -176,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.qty-input').forEach(function(input) {
         // Store original value
         input.setAttribute('data-original-value', input.value);
-        
+
         input.addEventListener('input', function(e) {
             // Remove leading zero
             if (this.value.length > 1 && this.value.startsWith('0')) {
@@ -187,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.value = 0;
             }
         });
-        
+
         // On blur, if empty, set to 0
         input.addEventListener('blur', function(e) {
             if (this.value === '') {

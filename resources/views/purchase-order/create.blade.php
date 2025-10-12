@@ -1856,6 +1856,11 @@ function loadOrderListItems() {
         fetch(`/purchase-order/order-list/${olId}/items`)
             .then(response => response.json())
             .then(items => {
+                // Ensure items is an array
+                if (!Array.isArray(items)) {
+                    items = [];
+                }
+
                 items.forEach(item => {
                     addItemFromOrderList(item, olId);
                     totalItems++;

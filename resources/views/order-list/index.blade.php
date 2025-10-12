@@ -71,6 +71,15 @@
                         </thead>
                         <tbody>
                             @forelse ($orderLists as $orderList)
+                            @php
+                                $processingStatus = $orderList->getProcessingStatus();
+                                $processingStatusFilter = session('processing_status_filter');
+
+                                // Skip this row if processing status filter is applied and doesn't match
+                                if ($processingStatusFilter && $processingStatus['status'] !== $processingStatusFilter) {
+                                    continue;
+                                }
+                            @endphp
                             <tr>
                                 <td>{{ $loop->iteration + $orderLists->firstItem() - 1 }}</td>
                                 <td>{{ $orderList->nomor_ol }}</td>
@@ -88,9 +97,6 @@
                                     <span class="badge rounded-pill {{ $orderListType['badge_class'] }} me-1" title="{{ $orderListType['title'] }}">{{ $orderListType['type'] }}</span>
                                 </td>
                                 <td>
-                                    @php
-                                        $processingStatus = $orderList->getProcessingStatus();
-                                    @endphp
                                     <span class="badge {{ $processingStatus['badge_class'] }}" title="{{ $processingStatus['title'] }}">{{ $processingStatus['status'] }}</span>
                                 </td>
                                 <td>
@@ -117,7 +123,7 @@
                                                 <i class="fas fa-file-pdf me-50"></i>
                                                 <span>Cetak PDF</span>
                                             </a>
-                                            
+
                                             <a class="dropdown-item" href="{{ route('order-list.print-browser', $orderList->id) }}" target="_blank">
                                                 <i class="fas fa-print me-50"></i>
                                                 <span>Print</span>
@@ -141,7 +147,7 @@
                                                 @endif
                                                 @endcan
                                             @endif
-                                            
+
                                             @if($orderList->status == 'draft')
                                                 @can('submit_order_list')
                                                 @php

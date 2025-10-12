@@ -49,6 +49,9 @@ Route::prefix('api/sync')->middleware([
 
     // Health check endpoint
     Route::get('/health', [SyncController::class, 'healthCheck']);
+
+    // Single bidirectional sync endpoint
+    Route::post('/sync-all', [SyncController::class, 'syncAllData']);
 });
 
 /*

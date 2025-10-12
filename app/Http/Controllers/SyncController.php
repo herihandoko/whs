@@ -458,10 +458,66 @@ class SyncController extends Controller
             }
 
             try {
-                $transactions['purchase_orders'] = PurchaseOrder::where('lokasi_id', $siteId)
+                $transactions['purchase_orders'] = PurchaseOrder::with(['details'])
+                    ->where('lokasi_id', $siteId)
                     ->where('updated_at', '>', $since)
                     ->limit($limit)
                     ->get()
+                    ->map(function($po) {
+                        return [
+                            'id' => $po->id,
+                            'nomor_po' => $po->nomor_po,
+                            'supplier_id' => $po->supplier_id,
+                            'supplier_name' => $po->supplier_name,
+                            'tanggal_po' => $po->tanggal_po,
+                            'status' => $po->status,
+                            'priority' => $po->priority,
+                            'total_amount' => $po->total_amount,
+                            'ppn_percentage' => $po->ppn_percentage,
+                            'pph23_percentage' => $po->pph23_percentage,
+                            'ppn_amount' => $po->ppn_amount,
+                            'pph23_amount' => $po->pph23_amount,
+                            'discount_percentage' => $po->discount_percentage,
+                            'discount_amount' => $po->discount_amount,
+                            'subtotal' => $po->subtotal,
+                            'subtotal_after_discount' => $po->subtotal_after_discount,
+                            'grand_total' => $po->grand_total,
+                            'keterangan' => $po->keterangan,
+                            'remarks' => $po->remarks,
+                            'lokasi_id' => $po->lokasi_id,
+                            'created_by' => $po->created_by,
+                            'updated_by' => $po->updated_by,
+                            'created_at' => $po->created_at,
+                            'updated_at' => $po->updated_at,
+                            'details' => $po->details->map(function($detail) {
+                                return [
+                                    'id' => $detail->id,
+                                    'sparepart_id' => $detail->sparepart_id,
+                                    'nomor_part' => $detail->nomor_part,
+                                    'nama_part' => $detail->nama_part,
+                                    'nama_merek' => $detail->nama_merek,
+                                    'kode_merek' => $detail->kode_merek,
+                                    'nama_satuan' => $detail->nama_satuan,
+                                    'kode_satuan' => $detail->kode_satuan,
+                                    'qty_requested' => $detail->qty_requested,
+                                    'qty_ordered' => $detail->qty_ordered,
+                                    'unit_price' => $detail->unit_price,
+                                    'ppn_percentage' => $detail->ppn_percentage,
+                                    'pph23_percentage' => $detail->pph23_percentage,
+                                    'ppn_amount' => $detail->ppn_amount,
+                                    'pph23_amount' => $detail->pph23_amount,
+                                    'total_price' => $detail->total_price,
+                                    'keterangan' => $detail->keterangan,
+                                    'is_non_inventory' => $detail->is_non_inventory,
+                                    'manual_nomor_part' => $detail->manual_nomor_part,
+                                    'manual_nama_part' => $detail->manual_nama_part,
+                                    'manual_nama_merek' => $detail->manual_nama_merek,
+                                    'created_at' => $detail->created_at,
+                                    'updated_at' => $detail->updated_at
+                                ];
+                            })
+                        ];
+                    })
                     ->toArray();
                 $totalRecords += count($transactions['purchase_orders']);
             } catch (Exception $e) {
@@ -611,6 +667,17 @@ class SyncController extends Controller
                 $data
             );
 
+            // Handle details for Purchase Order
+            if ($transaction['type'] === 'purchase_orders' && isset($data['details'])) {
+                // Delete existing details
+                $entity->details()->delete();
+
+                // Create new details
+                foreach ($data['details'] as $detailData) {
+                    $entity->details()->create($detailData);
+                }
+            }
+
             // Mark as synced
             $entity->update([
                 'sync_status' => 'synced',
@@ -627,6 +694,143 @@ class SyncController extends Controller
                 'success' => false,
                 'error' => $e->getMessage()
             ];
+        }
+    }
+
+    /**
+     * Single endpoint for bidirectional sync - Site hits this endpoint
+     * Automatically syncs master data, transactions, and inventory both ways
+     */
+    public function syncAllData(Request $request)
+    {
+        $startTime = microtime(true);
+        $syncLogId = null;
+
+        try {
+            // Validate request
+            $validator = Validator::make($request->all(), [
+                'site_id' => 'required|integer',
+                'last_sync_time' => 'nullable|date',
+                'send_transactions' => 'nullable|array',
+                'send_inventory' => 'nullable|array',
+                'sync_timestamp' => 'required|date'
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Invalid request parameters',
+                    'details' => $validator->errors()
+                ], 400);
+            }
+
+            $siteId = $request->get('site_id');
+            $lastSyncTime = $request->get('last_sync_time');
+            $sendTransactions = $request->get('send_transactions', []);
+            $sendInventory = $request->get('send_inventory', []);
+            $syncTimestamp = $request->get('sync_timestamp');
+
+            // Create sync log
+            $syncLogId = $this->createSyncLog(
+                SyncLog::TYPE_TRANSACTION,
+                'sync_all_data',
+                0,
+                SyncLog::ACTION_SYNC,
+                SyncLog::DIRECTION_BIDIRECTIONAL,
+                [
+                    'site_id' => $siteId,
+                    'transaction_count' => count($sendTransactions),
+                    'inventory_count' => count($sendInventory)
+                ],
+                $siteId
+            );
+
+            $results = [
+                'master_data' => ['success' => false, 'records' => 0, 'errors' => []],
+                'transactions_to_ho' => ['success' => false, 'processed' => 0, 'errors' => []],
+                'transactions_from_ho' => ['success' => false, 'records' => 0, 'errors' => []],
+                'inventory_to_ho' => ['success' => false, 'processed' => 0, 'errors' => []],
+                'inventory_from_ho' => ['success' => false, 'records' => 0, 'errors' => []]
+            ];
+
+            DB::beginTransaction();
+
+            try {
+                // 1. Send master data from HO to Site
+                $this->info('📥 Sending master data to site...');
+                $masterDataResult = $this->getMasterDataForSync($siteId, $lastSyncTime);
+                $results['master_data'] = $masterDataResult;
+
+                // 2. Receive transactions from Site to HO
+                if (!empty($sendTransactions)) {
+                    $this->info('📤 Receiving transactions from site...');
+                    $transactionResult = $this->processTransactionsFromSite($sendTransactions, $siteId);
+                    $results['transactions_to_ho'] = $transactionResult;
+                }
+
+                // 3. Send transactions from HO to Site
+                $this->info('📥 Sending transactions to site...');
+                $transactionsFromHO = $this->getTransactionsForSiteSync($siteId, $lastSyncTime);
+                $results['transactions_from_ho'] = $transactionsFromHO;
+
+                // 4. Receive inventory from Site to HO
+                if (!empty($sendInventory)) {
+                    $this->info('📤 Receiving inventory from site...');
+                    $inventoryResult = $this->processInventoryFromSite($sendInventory, $siteId);
+                    $results['inventory_to_ho'] = $inventoryResult;
+                }
+
+                // 5. Send inventory from HO to Site
+                $this->info('📥 Sending inventory to site...');
+                $inventoryFromHO = $this->getInventoryForSiteSync($siteId, $lastSyncTime);
+                $results['inventory_from_ho'] = $inventoryFromHO;
+
+                DB::commit();
+
+            } catch (Exception $e) {
+                DB::rollback();
+                throw $e;
+            }
+
+            $duration = round((microtime(true) - $startTime) * 1000);
+
+            // Update sync log
+            $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
+                'results' => $results,
+                'duration_ms' => $duration
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Bidirectional sync completed successfully',
+                'results' => $results,
+                'sync_timestamp' => now(),
+                'duration_ms' => $duration,
+                'site_id' => $siteId
+            ]);
+
+        } catch (Exception $e) {
+            $duration = round((microtime(true) - $startTime) * 1000);
+
+            // Update sync log with failure
+            if ($syncLogId) {
+                $this->updateSyncLog($syncLogId, SyncLog::STATUS_FAILED, [
+                    'error' => $e->getMessage(),
+                    'duration_ms' => $duration
+                ]);
+            }
+
+            Log::error('Sync all data failed', [
+                'site_id' => $request->get('site_id'),
+                'error' => $e->getMessage(),
+                'duration_ms' => $duration
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'duration_ms' => $duration
+            ], 500);
         }
     }
 

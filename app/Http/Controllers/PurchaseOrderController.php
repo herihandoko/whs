@@ -1881,7 +1881,10 @@ class PurchaseOrderController extends Controller
     {
         $orderList = OrderList::with(['details.sparepart'])->findOrFail($id);
 
-        $items = $orderList->details->map(function($detail) {
+        $items = $orderList->details->filter(function($detail) {
+            // Only include items that are NOT fully processed
+            return !$detail->isFullyProcessed();
+        })->map(function($detail) {
             $remainingQty = $detail->remaining_qty;
             $isFullyProcessed = $detail->isFullyProcessed();
             $isPartiallyProcessed = $detail->isPartiallyProcessed();
@@ -1906,7 +1909,7 @@ class PurchaseOrderController extends Controller
             ];
         });
 
-        return response()->json($items);
+        return response()->json($items->values());
     }
 
     /**

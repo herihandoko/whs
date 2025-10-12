@@ -73,21 +73,8 @@ class SyncApiMiddleware
      */
     protected function validateApiToken(Request $request)
     {
-        $token = $request->bearerToken();
-
-        if (!$token) {
-            return false;
-        }
-
-        // Check if token matches configured sync token
-        $validToken = config('sync.api_token');
-
-        if (!$validToken) {
-            Log::error('Sync API token not configured');
-            return false;
-        }
-
-        return hash_equals($validToken, $token);
+        // Use Sanctum authentication
+        return $request->user() !== null;
     }
 
     /**

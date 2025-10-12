@@ -27,9 +27,11 @@ class InventoryPermissionSeeder extends Seeder
         }
 
         // Assign permissions to roles
-        $roles = ['super-admin', 'admin', 'manager', 'supervisor'];
-        
-        foreach ($roles as $roleName) {
+        // All roles can have create_inventory permission, but button only shows for HO location users
+        $allRoles = ['super-admin', 'admin', 'manager', 'supervisor', 'ho', 'site'];
+
+        // Give all permissions to all roles (location check is done in view)
+        foreach ($allRoles as $roleName) {
             $role = Role::where('name', $roleName)->first();
             if ($role) {
                 $role->givePermissionTo($permissions);
@@ -38,4 +40,4 @@ class InventoryPermissionSeeder extends Seeder
 
         $this->command->info('Inventory permissions created and assigned to roles successfully!');
     }
-} 
+}

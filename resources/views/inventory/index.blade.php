@@ -10,32 +10,32 @@
     .interchange-info {
         max-width: 150px;
     }
-    
+
     .interchange-info .badge {
         font-size: 0.7rem;
         cursor: help;
         margin-bottom: 0.25rem;
     }
-    
+
     .interchange-info .badge:hover {
         opacity: 0.8;
     }
-    
+
     .table th, .table td {
         vertical-align: middle;
     }
-    
+
     /* Responsive table */
     @media (max-width: 768px) {
         .table-responsive {
             font-size: 0.875rem;
         }
-        
+
         .interchange-info .badge {
             font-size: 0.65rem;
             margin-bottom: 0.2rem;
         }
-        
+
         .interchange-info {
             max-width: 120px;
         }
@@ -53,6 +53,12 @@
                     <h4 class="mb-0">Stock Management</h4>
                 </div>
                 @can('create_inventory')
+                @php
+                    // Check if user has HO location
+                    $hoLocation = \App\Models\MasterDataLokasi::where('lokasi_initial', 'HO')->first();
+                    $isHOLocation = $hoLocation && auth()->user()->id_lokasi == $hoLocation->id;
+                @endphp
+                @if($isHOLocation)
                 <div class="dt-action-buttons text-end">
                     <div class="dt-buttons d-inline-flex">
                         <a href="{{ route('inventory.create') }}" class="dt-button create-new btn btn-primary">
@@ -72,6 +78,22 @@
                         </a>
                     </div>
                 </div>
+                @else
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons d-inline-flex">
+                        <a href="{{ route('inventory.dashboard') }}" class="dt-button btn btn-info">
+                            <span>
+                                <i data-feather="bar-chart-2"></i> Dashboard
+                            </span>
+                        </a>
+                        <a href="{{ route('inventory.export') }}" class="dt-button btn btn-success ms-1">
+                            <span>
+                                <i data-feather="download"></i> Export
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                @endif
                 @endcan
             </div>
             <div class="card-body">
@@ -205,12 +227,12 @@
 $(document).ready(function() {
     // Initialize tooltips for interchange badges
     $('[data-bs-toggle="tooltip"]').tooltip();
-    
+
     // Add click event to interchange badges to show details
     $('.interchange-info .badge').on('click', function() {
         const partNumber = $(this).text();
         const partName = $(this).attr('title');
-        
+
         // Show modal or alert with interchange details
         Swal.fire({
             title: 'Interchange Detail',
@@ -226,7 +248,7 @@ $(document).ready(function() {
             confirmButtonColor: '#3085d6'
         });
     });
-    
+
     // Add hover effect for interchange badges
     $('.interchange-info .badge').hover(
         function() {

@@ -93,6 +93,8 @@ Route::middleware('auth')->group(function () {
     Route::get('configs', [ConfigController::class, 'index'])->name('configs.index');
     Route::post('configs', [ConfigController::class, 'update'])->name('configs.update');
     Route::get('configs/seed', [ConfigController::class, 'seed'])->name('configs.seed');
+    Route::post('configs/generate-sync-token', [ConfigController::class, 'generateSyncToken'])->name('configs.generate-sync-token');
+    Route::get('configs/sync-token', [ConfigController::class, 'getSyncToken'])->name('configs.sync-token');
 
     Route::resource('status-order', MasterStatusOrderListController::class);
 

@@ -44,12 +44,12 @@ class PermohonanBarangController extends Controller
 
         $query = PermohonanBarang::with(['creator', 'details', 'unit', 'lokasi'])
             ->withCount('details');
-            
+
         // If user is not HO or super-admin, filter by their location
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
         }else{
-            $query->whereIn('status', [PermohonanBarang::STATUS_SUBMITTED, PermohonanBarang::STATUS_ACKNOWLEDGED, PermohonanBarang::STATUS_APPROVED,PermohonanBarang::STATUS_CLOSED]);
+            $query->whereIn('status', [PermohonanBarang::STATUS_SUBMITTED, PermohonanBarang::STATUS_ACKNOWLEDGED, PermohonanBarang::STATUS_APPROVED,PermohonanBarang::STATUS_CLOSED, PermohonanBarang::STATUS_CANCELLED]);
         }
 
         // Apply filters
@@ -128,12 +128,12 @@ class PermohonanBarangController extends Controller
         $currentUser = Auth::user();
 
         $permohonan = PermohonanBarang::with(['creator', 'details', 'lokasi']);
-            
+
         // If user is not HO or super-admin, filter by their location
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $permohonan->byLokasi(); // Filter by current user's location
         }
-        
+
         $permohonan->orderBy('created_at', 'desc');
 
         return DataTables::of($permohonan)
@@ -220,7 +220,7 @@ class PermohonanBarangController extends Controller
         // Debug: Log all request data
         \Log::info('Work Order Store - Request received');
         \Log::info('Work Order Store - All request data: ' . json_encode($request->all()));
-        
+
         try {
             $request->validate([
                 'tanggal_periode' => 'required|date',
@@ -250,10 +250,10 @@ class PermohonanBarangController extends Controller
             \Log::info('Work Order Store - All Request Data: ' . json_encode($request->all()));
 
             // Determine status based on action_type
-            $status = $request->input('action_type') === 'submit' ? 
-                     PermohonanBarang::STATUS_SUBMITTED : 
+            $status = $request->input('action_type') === 'submit' ?
+                     PermohonanBarang::STATUS_SUBMITTED :
                      PermohonanBarang::STATUS_DRAFT;
-            
+
             \Log::info('Work Order Store - Determined Status: ' . $status);
 
             $permohonanData = [
@@ -291,11 +291,11 @@ class PermohonanBarangController extends Controller
             }
 
             DB::commit();
-            
-            $successMessage = $status === PermohonanBarang::STATUS_SUBMITTED ? 
-                             'Work Order berhasil dibuat dan langsung disubmit!' : 
+
+            $successMessage = $status === PermohonanBarang::STATUS_SUBMITTED ?
+                             'Work Order berhasil dibuat dan langsung disubmit!' :
                              'Work Order berhasil dibuat sebagai draft!';
-            
+
             return redirect()->route('work-order.index')->with('success', $successMessage);
 
         } catch (\Exception $e) {
@@ -376,13 +376,13 @@ class PermohonanBarangController extends Controller
         try {
             $currentUser = Auth::user();
             $unit = MasterUnit::where('kode_unit', $request->unit_code)->first();
-            
+
             // Debug action_type
             \Log::info('Work Order Update - Action Type: ' . $request->input('action_type'));
-            
+
             // Determine if we should submit the work order
             $shouldSubmit = $request->input('action_type') === 'submit';
-            
+
             $updateData = [
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => $request->keperluan ?? 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
@@ -391,14 +391,14 @@ class PermohonanBarangController extends Controller
                 'requested_by_user_id' => $currentUser->id,
                 'updated_by' => $currentUser->id
             ];
-            
+
             // If submitting, update status and add submitted timestamp
             if ($shouldSubmit) {
                 $updateData['status'] = PermohonanBarang::STATUS_SUBMITTED;
                 $updateData['requested_at'] = now();
                 \Log::info('Work Order Update - Submitting work order');
             }
-            
+
             $permohonan->update($updateData);
             $permohonan->details()->delete();
             foreach ($request->details as $index => $detail) {
@@ -418,11 +418,11 @@ class PermohonanBarangController extends Controller
                 ]);
             }
             DB::commit();
-            
-            $successMessage = $shouldSubmit ? 
-                             'Work Order berhasil diupdate dan disubmit!' : 
+
+            $successMessage = $shouldSubmit ?
+                             'Work Order berhasil diupdate dan disubmit!' :
                              'Work Order berhasil diupdate!';
-            
+
             return redirect()->route('work-order.index')->with('success', $successMessage);
         } catch (\Exception $e) {
             DB::rollBack();
