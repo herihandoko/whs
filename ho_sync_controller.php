@@ -94,6 +94,9 @@ class SyncController extends Controller
             case 'stock_opnames':
                 $this->syncStockOpname($data);
                 break;
+            case 'work_orders':
+                $this->syncWorkOrder($data);
+                break;
             default:
                 throw new \Exception("Unknown transaction type: {$type}");
         }
@@ -138,6 +141,17 @@ class SyncController extends Controller
     private function syncStockOpname(array $data): void
     {
         StockOpname::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Work Order
+     */
+    private function syncWorkOrder(array $data): void
+    {
+        \App\Models\PermohonanBarang::updateOrCreate(
             ['id' => $data['id']],
             $data
         );

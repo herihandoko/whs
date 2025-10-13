@@ -217,7 +217,7 @@ class ApiSyncService
 
             // Update sync log with success
             $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
-                'records_processed' => $data['processed'],
+                'records_processed' => $data['synced_count'] ?? $data['processed'] ?? 0,
                 'errors_count' => count($data['errors'] ?? []),
                 'duration_ms' => $duration,
                 'api_response' => $data
@@ -226,7 +226,7 @@ class ApiSyncService
             return [
                 'success' => true,
                 'data' => $data,
-                'records_processed' => $data['processed'],
+                'records_processed' => $data['synced_count'] ?? $data['processed'] ?? 0,
                 'errors' => $data['errors'] ?? [],
                 'duration_ms' => $duration
             ];
@@ -639,7 +639,7 @@ class ApiSyncService
                 throw new Exception("Invalid transaction format: missing required fields");
             }
 
-            if (!in_array($transaction['type'], ['order_lists', 'purchase_orders', 'delivery_orders', 'stock_opnames'])) {
+            if (!in_array($transaction['type'], ['order_lists', 'purchase_orders', 'delivery_orders', 'stock_opnames', 'work_orders'])) {
                 throw new Exception("Invalid transaction type: {$transaction['type']}");
             }
         }
@@ -744,6 +744,7 @@ class ApiSyncService
             'purchase_orders' => \App\Models\PurchaseOrder::class,
             'delivery_orders' => \App\Models\DeliveryOrder::class,
             'stock_opnames' => \App\Models\StockOpname::class,
+            'work_orders' => \App\Models\PermohonanBarang::class,
         ];
 
         return $modelMap[$entityType] ?? null;
