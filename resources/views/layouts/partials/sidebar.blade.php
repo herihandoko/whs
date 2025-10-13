@@ -109,7 +109,7 @@
             @endcan
 
             <!-- Navigation Header: Master Data -->
-            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order', 'view_sparepart'])
+            @canany(['view_lokasi', 'view_satuan', 'view_unit', 'view_merek', 'view_jenis_barang', 'view_posisi_barang', 'view_supplier', 'view_kelompok', 'view_jenis_unit', 'view_biaya_tambahan', 'view_status_order', 'view_sparepart', 'view_inventory', 'view_stock_opname', 'view_goods_receipt', 'view_stock_outs', 'view_satuan'])
             <li class="navigation-header">
                 <span data-i18n="Master Data">Master Data</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-horizontal">
