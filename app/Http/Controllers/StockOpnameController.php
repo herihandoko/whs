@@ -22,7 +22,7 @@ class StockOpnameController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin|manager|supervisor|site|ho|staff-request');
+        $this->middleware('permission:view_stock_opname');
         $this->locationService = new LocationAccessService();
     }
 

@@ -55,7 +55,7 @@
             @endcan
 
             <!-- Order Management -->
-            @canany(['view_order_list', 'purchase-order-list', 'delivery-order-list'])
+            @canany(['view_order_list', 'purchase-order-list', 'delivery-order-list', 'purchase-invoice-list'])
             <li class="nav-item has-sub {{ request()->is('order-list*', 'purchase-order*', 'delivery-order*') ? 'open' : '' }}">
                 <a class="d-flex align-items-center" href="#">
                     <i data-feather="shopping-bag"></i>
