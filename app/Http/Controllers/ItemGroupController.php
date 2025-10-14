@@ -16,7 +16,7 @@ class ItemGroupController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin|manager|supervisor|staff-request');
+        $this->middleware('permission:view_item_groups');
     }
 
     /**
