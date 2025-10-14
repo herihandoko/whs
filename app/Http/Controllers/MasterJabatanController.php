@@ -12,7 +12,7 @@ class MasterJabatanController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:super-admin|admin');
+        $this->middleware('permission:view_jabatan');
     }
 
     /**
