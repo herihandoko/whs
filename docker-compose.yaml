@@ -1,30 +1,14 @@
-version: '3.8'
-
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: laravel_app
-    volumes:
-      - .:/var/www
+  service:
+    build: .
+    image: ${DOCKER_SERVICE_NAME}
+    container_name: ${DOCKER_SERVICE_NAME}
+    restart: ${DOCKER_SERVICE_RESTART}
     ports:
-      - 8000:8000
-    depends_on:
-      - db
-    working_dir: /var/www
-    command: php artisan serve --host=0.0.0.0 --port=8000
+      - ${DOCKER_SERVICE_PORT_MAPPING}
+    networks:
+      - network
 
-  db:
-    image: mysql:8.0
-    container_name: laravel_db
-    # ports:
-    #   - 3306:3306
-    environment:
-      MYSQL_DATABASE: db_wms
-      MYSQL_ROOT_PASSWORD:
-    volumes:
-      - db_data:/var/lib/mysql
-
-volumes:
-  db_data:
+networks:
+  network:
+    driver: bridge

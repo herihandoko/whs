@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# Enable Apache modules
+a2enmod ssl
+a2enmod rewrite
+
+# Configure PHP handler
+echo '<FilesMatch \.php$>' > /etc/apache2/conf-available/php-fpm.conf
+echo '    SetHandler application/x-httpd-php' >> /etc/apache2/conf-available/php-fpm.conf
+echo '</FilesMatch>' >> /etc/apache2/conf-available/php-fpm.conf
+
+a2enconf php-fpm
+
+# Start Apache in foreground
+apache2-foreground

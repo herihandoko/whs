@@ -32,7 +32,7 @@ class NotificationController extends Controller
     {
         $notification = Auth::user()->notifications()->findOrFail($id);
         $notification->markAsRead();
-        
+
         return response()->json(['success' => true]);
     }
 
@@ -42,7 +42,7 @@ class NotificationController extends Controller
     public function markAllAsRead()
     {
         Auth::user()->unreadNotifications->markAsRead();
-        
+
         return response()->json(['success' => true]);
     }
 
@@ -52,7 +52,7 @@ class NotificationController extends Controller
     public function getRecent()
     {
         $notifications = Auth::user()->unreadNotifications()->take(5)->get();
-        
+
         $formattedNotifications = $notifications->map(function ($notification) {
             return [
                 'id' => $notification->id,
@@ -63,7 +63,7 @@ class NotificationController extends Controller
                 'created_at' => $notification->created_at->diffForHumans(),
             ];
         });
-        
-        return response()->json($formattedNotifications);
+
+        return $formattedNotifications;
     }
 }

@@ -146,7 +146,7 @@
                                                 <i data-feather="file-text" class="me-50"></i>
                                                 <span>Cetak PDF</span>
                                             </a>
-                                            
+
                                             <a class="dropdown-item" href="{{ route('work-order.print-browser', $workOrder->id) }}" target="_blank">
                                                 <i data-feather="printer" class="me-50"></i>
                                                 <span>Print</span>
