@@ -121,6 +121,7 @@
                                 <th>Unit</th>
                                 @if(Auth::user()->hasRole('ho') || Auth::user()->hasRole('super-admin'))
                                 <th>Unit Price</th>
+                                <th>Total Price</th>
                                 @endif
                                 <th>Status</th>
                                 <th>Aksi</th>
@@ -160,6 +161,13 @@
                                 <td class="text-right">
                                     @if(isset($inventory->last_unit_price) && $inventory->last_unit_price > 0)
                                         <span class="font-weight-bold text-success">Rp {{ number_format($inventory->last_unit_price, 0) }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-right">
+                                    @if(isset($inventory->last_unit_price) && $inventory->last_unit_price > 0)
+                                        <span class="font-weight-bold text-success">Rp {{ number_format($inventory->last_unit_price * $inventory->quantity, 0) }}</span>
                                     @else
                                         <span class="text-muted">-</span>
                                     @endif
