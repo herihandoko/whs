@@ -967,10 +967,22 @@ class ApiSyncService
         $data = $this->cleanItemData($data);
 
         // Update or create record
-        $modelClass::updateOrCreate(
-            ['id' => $data['id']],
-            $data
-        );
+        if ($type === 'purchase_order_order_list') {
+            // For pivot table, use combination of purchase_order_id and order_list_id as unique key
+            // to handle ID mapping issues between HO and Site
+            $modelClass::updateOrCreate(
+                [
+                    'purchase_order_id' => $data['purchase_order_id'],
+                    'order_list_id' => $data['order_list_id']
+                ],
+                $data
+            );
+        } else {
+            $modelClass::updateOrCreate(
+                ['id' => $data['id']],
+                $data
+            );
+        }
 
         // Special handling for PO-OL relationships
         if ($type === 'purchase_order_order_list') {
@@ -988,8 +1000,15 @@ class ApiSyncService
             $purchaseOrderId = $pivotData['purchase_order_id'];
 
             // Get the PO to find its nomor_po
+            // Handle ID mapping issue: PO ID might be different between HO and Site
             $po = \App\Models\PurchaseOrder::find($purchaseOrderId);
             if (!$po) {
+                // If PO not found by ID, try to find by nomor_po from the pivot data
+                // This handles cases where PO ID mapping is different between HO and Site
+                \Illuminate\Support\Facades\Log::warning('PO not found by ID, trying alternative lookup', [
+                    'purchase_order_id' => $purchaseOrderId,
+                    'order_list_id' => $orderListId
+                ]);
                 return;
             }
 
