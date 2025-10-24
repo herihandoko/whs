@@ -61,6 +61,10 @@ class SyncService
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),
+            'work_orders' => PermohonanBarang::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->get(),
         ];
 
         // Convert to API format

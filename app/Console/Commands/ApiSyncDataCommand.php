@@ -310,6 +310,20 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
+        // Get work orders (permohonan_barang)
+        $workOrders = \App\Models\PermohonanBarang::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($workOrders as $wo) {
+            $transactions[] = [
+                'type' => 'work_orders',
+                'id' => $wo->id,
+                'data' => $wo->toArray()
+            ];
+        }
+
         return $transactions;
     }
 
