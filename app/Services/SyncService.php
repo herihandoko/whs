@@ -55,6 +55,7 @@ class SyncService
             })
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
                 ->get(),
             'purchase_orders' => PurchaseOrder::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
@@ -382,5 +383,13 @@ class SyncService
         }
 
         $syncLog->markAsSuccess($resolutionData);
+    }
+
+    /**
+     * Sync transactions from HO to Site
+     */
+    public function syncTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        return $this->apiSyncService->syncTransactionsFromHO($siteId, $lastSyncTime);
     }
 }

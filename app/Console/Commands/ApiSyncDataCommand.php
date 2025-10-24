@@ -123,6 +123,18 @@ class ApiSyncDataCommand extends Command
             }
         }
 
+        // Transaction sync (HO → Site)
+        if ($direction === 'ho_to_site' || $direction === 'bidirectional' || $type === 'transaction' || $type === 'all') {
+            $this->info('📥 Syncing transactions from HO...');
+            $result = $this->syncTransactionsFromHO($siteId, $batchSize, $timeout);
+            $results['details']['transactions_from_ho'] = $result;
+            $results['total_processed'] += $result['records_processed'] ?? 0;
+            $results['total_errors'] += $result['errors_count'] ?? 0;
+            if (!$result['success']) {
+                $results['overall_success'] = false;
+            }
+        }
+
         // Inventory sync (Bidirectional)
         if ($direction === 'bidirectional' || $type === 'inventory' || $type === 'all') {
             $this->info('🔄 Syncing inventory changes...');
@@ -341,6 +353,40 @@ class ApiSyncDataCommand extends Command
         }
 
         return $transactions;
+    }
+
+    protected function syncTransactionsFromHO($siteId, $batchSize, $timeout)
+    {
+        try {
+            $result = $this->apiSyncService->syncTransactionsFromHO($siteId);
+
+            if ($result['success']) {
+                $this->info("✅ Transactions from HO: {$result['records_processed']} records processed");
+                return [
+                    'success' => true,
+                    'records_processed' => $result['records_processed'],
+                    'errors_count' => count($result['errors'] ?? []),
+                    'duration_ms' => $result['duration_ms']
+                ];
+            } else {
+                $this->error("❌ Transactions from HO failed: {$result['error']}");
+                return [
+                    'success' => false,
+                    'error' => $result['error'],
+                    'records_processed' => 0,
+                    'errors_count' => 1
+                ];
+            }
+
+        } catch (Exception $e) {
+            $this->error("❌ Transactions from HO failed: {$e->getMessage()}");
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'records_processed' => 0,
+                'errors_count' => 1
+            ];
+        }
     }
 
     protected function getLocalInventory($siteId)

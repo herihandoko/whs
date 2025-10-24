@@ -826,6 +826,149 @@ class ApiSyncService
     }
 
     /**
+     * Sync transactions from HO to Site
+     */
+    public function syncTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        $startTime = microtime(true);
+        $syncLogId = null;
+
+        try {
+            // Create initial sync log
+            $syncLogId = $this->createSyncLog(
+                SyncLog::TYPE_TRANSACTION,
+                'transactions',
+                0,
+                SyncLog::ACTION_SYNC,
+                SyncLog::DIRECTION_HO_TO_SITE,
+                ['site_id' => $siteId, 'last_sync_time' => $lastSyncTime],
+                $siteId
+            );
+
+            // Fetch transactions from HO
+            $transactions = $this->fetchTransactionsFromHO($siteId, $lastSyncTime);
+
+            if (empty($transactions)) {
+                $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
+                    'sync_duration' => (microtime(true) - $startTime) * 1000,
+                    'records_processed' => 0,
+                    'error_message' => 'No transactions to sync'
+                ]);
+
+                return [
+                    'success' => true,
+                    'data' => null,
+                    'records_processed' => 0,
+                    'duration_ms' => (microtime(true) - $startTime) * 1000
+                ];
+            }
+
+            // Process transactions
+            $processedCount = 0;
+            $errors = [];
+
+            foreach ($transactions as $transaction) {
+                try {
+                    $this->processTransactionFromHO($transaction, $siteId);
+                    $processedCount++;
+                } catch (Exception $e) {
+                    $errors[] = [
+                        'type' => $transaction['type'],
+                        'id' => $transaction['id'],
+                        'error' => $e->getMessage()
+                    ];
+                }
+            }
+
+            $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
+                'sync_duration' => (microtime(true) - $startTime) * 1000,
+                'records_processed' => $processedCount,
+                'error_message' => count($errors) > 0 ? json_encode($errors) : null
+            ]);
+
+            return [
+                'success' => true,
+                'data' => null,
+                'records_processed' => $processedCount,
+                'errors' => $errors,
+                'duration_ms' => (microtime(true) - $startTime) * 1000
+            ];
+
+        } catch (Exception $e) {
+            if ($syncLogId) {
+                $this->updateSyncLog($syncLogId, SyncLog::STATUS_FAILED, [
+                    'sync_duration' => (microtime(true) - $startTime) * 1000,
+                    'error_message' => $e->getMessage()
+                ]);
+            }
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'records_processed' => 0,
+                'duration_ms' => (microtime(true) - $startTime) * 1000
+            ];
+        }
+    }
+
+    /**
+     * Fetch transactions from HO
+     */
+    protected function fetchTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        $lastSyncTime = $lastSyncTime ?: Carbon::now()->subDays(7);
+
+        try {
+            $response = Http::timeout($this->timeout)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json'
+                ])
+                ->withOptions([
+                    'verify' => false
+                ])
+                ->get($this->hoBaseUrl . '/api/sync/transactions', [
+                    'site_id' => $siteId,
+                    'last_sync_time' => $lastSyncTime->toISOString()
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return $data['data'] ?? [];
+            } else {
+                throw new Exception("Failed to fetch transactions from HO: " . $response->body());
+            }
+        } catch (Exception $e) {
+            throw new Exception("Error fetching transactions from HO: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Process transaction from HO
+     */
+    protected function processTransactionFromHO($transaction, $siteId)
+    {
+        $type = $transaction['type'];
+        $data = $transaction['data'];
+
+        // Map entity type to model class
+        $modelClass = $this->getModelClassForTransaction($type);
+        if (!$modelClass) {
+            throw new Exception("Unknown transaction type: {$type}");
+        }
+
+        // Clean data
+        $data = $this->cleanItemData($data);
+
+        // Update or create record
+        $modelClass::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
      * Get sync statistics
      */
     public function getSyncStatistics($siteId = null, $days = 7)
