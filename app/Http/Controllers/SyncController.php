@@ -16,6 +16,9 @@ use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
 use App\Models\PermohonanBarang;
 use App\Models\PermohonanBarangDetail;
+use App\Models\PurchaseOrderDetail;
+use App\Models\PurchaseOrderBiayaTambahan;
+use App\Models\PurchaseOrderOrderList;
 use Carbon\Carbon;
 
 class SyncController extends Controller
@@ -94,6 +97,15 @@ class SyncController extends Controller
                 break;
             case 'purchase_orders':
                 $this->syncPurchaseOrder($data);
+                break;
+            case 'purchase_order_details':
+                $this->syncPurchaseOrderDetail($data);
+                break;
+            case 'purchase_order_biaya_tambahan':
+                $this->syncPurchaseOrderBiayaTambahan($data);
+                break;
+            case 'purchase_order_order_list':
+                $this->syncPurchaseOrderOrderList($data);
                 break;
             case 'delivery_orders':
                 $this->syncDeliveryOrder($data);
@@ -205,6 +217,39 @@ class SyncController extends Controller
     }
 
     /**
+     * Sync Purchase Order Detail
+     */
+    private function syncPurchaseOrderDetail(array $data): void
+    {
+        PurchaseOrderDetail::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Purchase Order Biaya Tambahan
+     */
+    private function syncPurchaseOrderBiayaTambahan(array $data): void
+    {
+        PurchaseOrderBiayaTambahan::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Purchase Order Order List Relationship
+     */
+    private function syncPurchaseOrderOrderList(array $data): void
+    {
+        PurchaseOrderOrderList::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
      * Fetch transactions for site sync
      */
     public function fetchTransactions(Request $request): JsonResponse
@@ -241,6 +286,63 @@ class SyncController extends Controller
                     'type' => 'purchase_orders',
                     'id' => $po->id,
                     'data' => $po->toArray()
+                ];
+            }
+
+            // Get purchase order details for the site
+            $poDetails = PurchaseOrderDetail::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where(function($q) use ($siteId) {
+                    $q->where('lokasi_id', $siteId)
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-' . $siteId . '/%')
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-HO/%');
+                });
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($poDetails as $detail) {
+                $transactions[] = [
+                    'type' => 'purchase_order_details',
+                    'id' => $detail->id,
+                    'data' => $detail->toArray()
+                ];
+            }
+
+            // Get purchase order biaya tambahan for the site
+            $poBiaya = PurchaseOrderBiayaTambahan::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where(function($q) use ($siteId) {
+                    $q->where('lokasi_id', $siteId)
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-' . $siteId . '/%')
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-HO/%');
+                });
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($poBiaya as $biaya) {
+                $transactions[] = [
+                    'type' => 'purchase_order_biaya_tambahan',
+                    'id' => $biaya->id,
+                    'data' => $biaya->toArray()
+                ];
+            }
+
+            // Get purchase order order list relationships for the site
+            $poOlRelations = PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where(function($q) use ($siteId) {
+                    $q->where('lokasi_id', $siteId)
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-' . $siteId . '/%')
+                      ->orWhere('nomor_po', 'LIKE', '%/PO-HO/%');
+                });
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($poOlRelations as $relation) {
+                $transactions[] = [
+                    'type' => 'purchase_order_order_list',
+                    'id' => $relation->id,
+                    'data' => $relation->toArray()
                 ];
             }
 
