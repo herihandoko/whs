@@ -6,6 +6,7 @@ use App\Models\SyncLog;
 use App\Models\MasterDataLokasi;
 use App\Models\Inventory;
 use App\Models\OrderList;
+use App\Models\OrderListDetail;
 use App\Models\PurchaseOrder;
 use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
@@ -46,6 +47,12 @@ class SyncService
         // Get local transactions
         $transactions = [
             'order_lists' => OrderList::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->get(),
+            'order_list_details' => OrderListDetail::whereHas('orderList', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),

@@ -324,6 +324,22 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
+        // Get order list details
+        $orderListDetails = \App\Models\OrderListDetail::whereHas('orderList', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($orderListDetails as $detail) {
+            $transactions[] = [
+                'type' => 'order_list_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
         return $transactions;
     }
 
