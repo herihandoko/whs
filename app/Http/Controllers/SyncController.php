@@ -15,6 +15,7 @@ use App\Models\PurchaseOrder;
 use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
 use App\Models\PermohonanBarang;
+use App\Models\PermohonanBarangDetail;
 use Carbon\Carbon;
 
 class SyncController extends Controller
@@ -103,6 +104,9 @@ class SyncController extends Controller
             case 'work_orders':
                 $this->syncWorkOrder($data);
                 break;
+            case 'work_order_details':
+                $this->syncWorkOrderDetail($data);
+                break;
             default:
                 throw new \Exception("Unknown transaction type: {$type}");
         }
@@ -173,6 +177,17 @@ class SyncController extends Controller
     private function syncWorkOrder(array $data): void
     {
         PermohonanBarang::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Work Order Detail
+     */
+    private function syncWorkOrderDetail(array $data): void
+    {
+        PermohonanBarangDetail::updateOrCreate(
             ['id' => $data['id']],
             $data
         );
