@@ -970,6 +970,66 @@ class ApiSyncService
             ['id' => $data['id']],
             $data
         );
+
+        // Special handling for PO-OL relationships
+        if ($type === 'purchase_order_order_list') {
+            $this->updateOrderListQtyPo($data);
+        }
+    }
+
+    /**
+     * Update OrderList qty_po when PO-OL relationship is synced
+     */
+    protected function updateOrderListQtyPo($pivotData)
+    {
+        try {
+            $orderListId = $pivotData['order_list_id'];
+            $purchaseOrderId = $pivotData['purchase_order_id'];
+
+            // Get the PO to find its details
+            $po = \App\Models\PurchaseOrder::find($purchaseOrderId);
+            if (!$po) {
+                return;
+            }
+
+            // Get PO details
+            $poDetails = $po->details;
+            if ($poDetails->isEmpty()) {
+                return;
+            }
+
+            // Get OrderList details
+            $orderList = \App\Models\OrderList::find($orderListId);
+            if (!$orderList) {
+                return;
+            }
+
+            $orderListDetails = $orderList->details;
+
+            // Update qty_po for matching items
+            foreach ($orderListDetails as $olDetail) {
+                foreach ($poDetails as $poDetail) {
+                    // Match by sparepart_id or nama_part
+                    if (($olDetail->sparepart_id && $poDetail->sparepart_id && $olDetail->sparepart_id == $poDetail->sparepart_id) ||
+                        ($olDetail->nama_part && $poDetail->nama_part && $olDetail->nama_part == $poDetail->nama_part)) {
+
+                        $olDetail->qty_po = $poDetail->qty_po ?? 0;
+                        $olDetail->save();
+
+                        \Illuminate\Support\Facades\Log::info('Updated qty_po for OrderListDetail', [
+                            'order_list_detail_id' => $olDetail->id,
+                            'qty_po' => $olDetail->qty_po,
+                            'part_name' => $olDetail->nama_part
+                        ]);
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error updating OrderList qty_po', [
+                'error' => $e->getMessage(),
+                'pivot_data' => $pivotData
+            ]);
+        }
     }
 
     /**
