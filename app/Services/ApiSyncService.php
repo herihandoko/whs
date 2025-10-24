@@ -639,7 +639,7 @@ class ApiSyncService
                 throw new Exception("Invalid transaction format: missing required fields");
             }
 
-            if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'delivery_orders', 'stock_opnames', 'work_orders', 'work_order_details'])) {
+            if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'purchase_order_details', 'purchase_order_biaya_tambahan', 'purchase_order_order_list', 'delivery_orders', 'stock_opnames', 'work_orders', 'work_order_details'])) {
                 throw new Exception("Invalid transaction type: {$transaction['type']}");
             }
         }
@@ -743,6 +743,9 @@ class ApiSyncService
             'order_lists' => \App\Models\OrderList::class,
             'order_list_details' => \App\Models\OrderListDetail::class,
             'purchase_orders' => \App\Models\PurchaseOrder::class,
+            'purchase_order_details' => \App\Models\PurchaseOrderDetail::class,
+            'purchase_order_biaya_tambahan' => \App\Models\PurchaseOrderBiayaTambahan::class,
+            'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::class,
             'delivery_orders' => \App\Models\DeliveryOrder::class,
             'stock_opnames' => \App\Models\StockOpname::class,
             'work_orders' => \App\Models\PermohonanBarang::class,

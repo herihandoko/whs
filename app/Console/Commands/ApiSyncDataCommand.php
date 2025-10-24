@@ -368,6 +368,54 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
+        // Get purchase order details
+        $poDetails = \App\Models\PurchaseOrderDetail::whereHas('purchaseOrder', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($poDetails as $detail) {
+            $transactions[] = [
+                'type' => 'purchase_order_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get purchase order biaya tambahan
+        $poBiaya = \App\Models\PurchaseOrderBiayaTambahan::whereHas('purchaseOrder', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($poBiaya as $biaya) {
+            $transactions[] = [
+                'type' => 'purchase_order_biaya_tambahan',
+                'id' => $biaya->id,
+                'data' => $biaya->toArray()
+            ];
+        }
+
+        // Get purchase order order list relationships
+        $poOlRelations = \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($poOlRelations as $relation) {
+            $transactions[] = [
+                'type' => 'purchase_order_order_list',
+                'id' => $relation->id,
+                'data' => $relation->toArray()
+            ];
+        }
+
         return $transactions;
     }
 

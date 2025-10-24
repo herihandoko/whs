@@ -61,6 +61,27 @@ class SyncService
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),
+            'purchase_order_details' => \App\Models\PurchaseOrderDetail::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'purchase_order_biaya_tambahan' => \App\Models\PurchaseOrderBiayaTambahan::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
             'delivery_orders' => DeliveryOrder::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
