@@ -11,4 +11,5 @@ use App\Http\Controllers\SyncController;
 Route::prefix('sync')->group(function () {
     Route::get('/health', [SyncController::class, 'health']);
     Route::post('/transactions', [SyncController::class, 'receiveTransactions']);
+    Route::get('/transactions', [SyncController::class, 'fetchTransactions']);
 });

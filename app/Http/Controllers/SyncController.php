@@ -15,6 +15,7 @@ use App\Models\PurchaseOrder;
 use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
 use App\Models\PermohonanBarang;
+use Carbon\Carbon;
 
 class SyncController extends Controller
 {
@@ -186,5 +187,79 @@ class SyncController extends Controller
             ['id' => $data['id']],
             $data
         );
+    }
+
+    /**
+     * Fetch transactions for site sync
+     */
+    public function fetchTransactions(Request $request): JsonResponse
+    {
+        try {
+            $siteId = $request->get('site_id');
+            $lastSyncTime = $request->get('last_sync_time');
+
+            if (!$siteId) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Site ID is required'
+                ], 400);
+            }
+
+            $lastSyncTime = $lastSyncTime ? Carbon::parse($lastSyncTime) : Carbon::now()->subDays(7);
+
+            // Get transactions for the site
+            $transactions = [];
+
+            // Get purchase orders for the site
+            $purchaseOrders = PurchaseOrder::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($purchaseOrders as $po) {
+                $transactions[] = [
+                    'type' => 'purchase_orders',
+                    'id' => $po->id,
+                    'data' => $po->toArray()
+                ];
+            }
+
+            // Get delivery orders for the site
+            $deliveryOrders = DeliveryOrder::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($deliveryOrders as $do) {
+                $transactions[] = [
+                    'type' => 'delivery_orders',
+                    'id' => $do->id,
+                    'data' => $do->toArray()
+                ];
+            }
+
+            // Get stock opnames for the site
+            $stockOpnames = StockOpname::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($stockOpnames as $so) {
+                $transactions[] = [
+                    'type' => 'stock_opnames',
+                    'id' => $so->id,
+                    'data' => $so->toArray()
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $transactions,
+                'count' => count($transactions)
+            ]);
+
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }
