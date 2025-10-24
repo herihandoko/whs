@@ -19,6 +19,7 @@ use App\Models\PermohonanBarangDetail;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderBiayaTambahan;
 use App\Models\PurchaseOrderOrderList;
+use App\Models\OrderListPo;
 use Carbon\Carbon;
 
 class SyncController extends Controller
@@ -106,6 +107,9 @@ class SyncController extends Controller
                 break;
             case 'purchase_order_order_list':
                 $this->syncPurchaseOrderOrderList($data);
+                break;
+            case 'order_list_po':
+                $this->syncOrderListPo($data);
                 break;
             case 'delivery_orders':
                 $this->syncDeliveryOrder($data);
@@ -250,6 +254,17 @@ class SyncController extends Controller
     }
 
     /**
+     * Sync Order List PO Relationship
+     */
+    private function syncOrderListPo(array $data): void
+    {
+        OrderListPo::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
      * Fetch transactions for site sync
      */
     public function fetchTransactions(Request $request): JsonResponse
@@ -341,6 +356,21 @@ class SyncController extends Controller
             foreach ($poOlRelations as $relation) {
                 $transactions[] = [
                     'type' => 'purchase_order_order_list',
+                    'id' => $relation->id,
+                    'data' => $relation->toArray()
+                ];
+            }
+
+            // Get order list po relationships for the site
+            $orderListPoRelations = OrderListPo::whereHas('orderList', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($orderListPoRelations as $relation) {
+                $transactions[] = [
+                    'type' => 'order_list_po',
                     'id' => $relation->id,
                     'data' => $relation->toArray()
                 ];
