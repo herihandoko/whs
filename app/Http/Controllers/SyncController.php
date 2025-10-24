@@ -211,7 +211,11 @@ class SyncController extends Controller
             $transactions = [];
 
             // Get purchase orders for the site
-            $purchaseOrders = PurchaseOrder::where('lokasi_id', $siteId)
+            // FIXED: Also include POs that might have been synced with different lokasi_id
+            $purchaseOrders = PurchaseOrder::where(function($query) use ($siteId) {
+                    $query->where('lokasi_id', $siteId)
+                          ->orWhere('nomor_po', 'LIKE', '%/PO-' . $siteId . '/%');
+                })
                 ->where('updated_at', '>', $lastSyncTime)
                 ->get();
 
