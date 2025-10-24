@@ -400,21 +400,37 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
-        // Get purchase order order list relationships
-        $poOlRelations = \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
-            $query->where('lokasi_id', $siteId);
-        })
-            ->where('is_offline_created', true)
-            ->where('sync_status', '!=', 'synced')
-            ->get();
+           // Get purchase order order list relationships
+           $poOlRelations = \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+               $query->where('lokasi_id', $siteId);
+           })
+               ->where('is_offline_created', true)
+               ->where('sync_status', '!=', 'synced')
+               ->get();
 
-        foreach ($poOlRelations as $relation) {
-            $transactions[] = [
-                'type' => 'purchase_order_order_list',
-                'id' => $relation->id,
-                'data' => $relation->toArray()
-            ];
-        }
+           foreach ($poOlRelations as $relation) {
+               $transactions[] = [
+                   'type' => 'purchase_order_order_list',
+                   'id' => $relation->id,
+                   'data' => $relation->toArray()
+               ];
+           }
+
+           // Get order list po relationships
+           $orderListPoRelations = \App\Models\OrderListPo::whereHas('orderList', function($query) use ($siteId) {
+               $query->where('lokasi_id', $siteId);
+           })
+               ->where('is_offline_created', true)
+               ->where('sync_status', '!=', 'synced')
+               ->get();
+
+           foreach ($orderListPoRelations as $relation) {
+               $transactions[] = [
+                   'type' => 'order_list_po',
+                   'id' => $relation->id,
+                   'data' => $relation->toArray()
+               ];
+           }
 
         return $transactions;
     }

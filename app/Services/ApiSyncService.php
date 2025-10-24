@@ -639,7 +639,7 @@ class ApiSyncService
                 throw new Exception("Invalid transaction format: missing required fields");
             }
 
-            if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'purchase_order_details', 'purchase_order_biaya_tambahan', 'purchase_order_order_list', 'delivery_orders', 'stock_opnames', 'work_orders', 'work_order_details'])) {
+               if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'purchase_order_details', 'purchase_order_biaya_tambahan', 'purchase_order_order_list', 'order_list_po', 'delivery_orders', 'stock_opnames', 'work_orders', 'work_order_details'])) {
                 throw new Exception("Invalid transaction type: {$transaction['type']}");
             }
         }
@@ -745,11 +745,12 @@ class ApiSyncService
             'purchase_orders' => \App\Models\PurchaseOrder::class,
             'purchase_order_details' => \App\Models\PurchaseOrderDetail::class,
             'purchase_order_biaya_tambahan' => \App\Models\PurchaseOrderBiayaTambahan::class,
-            'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::class,
-            'delivery_orders' => \App\Models\DeliveryOrder::class,
-            'stock_opnames' => \App\Models\StockOpname::class,
-            'work_orders' => \App\Models\PermohonanBarang::class,
-            'work_order_details' => \App\Models\PermohonanBarangDetail::class,
+               'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::class,
+               'order_list_po' => \App\Models\OrderListPo::class,
+               'delivery_orders' => \App\Models\DeliveryOrder::class,
+               'stock_opnames' => \App\Models\StockOpname::class,
+               'work_orders' => \App\Models\PermohonanBarang::class,
+               'work_order_details' => \App\Models\PermohonanBarangDetail::class,
         ];
 
         return $modelMap[$entityType] ?? null;
@@ -986,15 +987,23 @@ class ApiSyncService
             $orderListId = $pivotData['order_list_id'];
             $purchaseOrderId = $pivotData['purchase_order_id'];
 
-            // Get the PO to find its details
+            // Get the PO to find its nomor_po
             $po = \App\Models\PurchaseOrder::find($purchaseOrderId);
             if (!$po) {
                 return;
             }
 
-            // Get PO details
-            $poDetails = $po->details;
-            if ($poDetails->isEmpty()) {
+            // Get qty_po from order_list_po table (not from PO details)
+            $orderListPoRecords = \DB::table('order_list_po')
+                ->where('order_list_id', $orderListId)
+                ->where('nomor_po', $po->nomor_po)
+                ->get();
+
+            if ($orderListPoRecords->isEmpty()) {
+                \Illuminate\Support\Facades\Log::warning('No order_list_po records found for automatic qty_po update', [
+                    'order_list_id' => $orderListId,
+                    'nomor_po' => $po->nomor_po
+                ]);
                 return;
             }
 
@@ -1008,18 +1017,17 @@ class ApiSyncService
 
             // Update qty_po for matching items
             foreach ($orderListDetails as $olDetail) {
-                foreach ($poDetails as $poDetail) {
-                    // Match by sparepart_id or nama_part
-                    if (($olDetail->sparepart_id && $poDetail->sparepart_id && $olDetail->sparepart_id == $poDetail->sparepart_id) ||
-                        ($olDetail->nama_part && $poDetail->nama_part && $olDetail->nama_part == $poDetail->nama_part)) {
-
-                        $olDetail->qty_po = $poDetail->qty_po ?? 0;
+                foreach ($orderListPoRecords as $olPoRecord) {
+                    // Match by order_list_detail_id
+                    if ($olDetail->id == $olPoRecord->order_list_detail_id) {
+                        $olDetail->qty_po = $olPoRecord->qty_po ?? 0;
                         $olDetail->save();
 
                         \Illuminate\Support\Facades\Log::info('Updated qty_po for OrderListDetail', [
                             'order_list_detail_id' => $olDetail->id,
                             'qty_po' => $olDetail->qty_po,
-                            'part_name' => $olDetail->nama_part
+                            'part_name' => $olDetail->nama_part,
+                            'nomor_po' => $olPoRecord->nomor_po
                         ]);
                     }
                 }
