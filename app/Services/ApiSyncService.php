@@ -639,7 +639,7 @@ class ApiSyncService
                 throw new Exception("Invalid transaction format: missing required fields");
             }
 
-            if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'delivery_orders', 'stock_opnames', 'work_orders'])) {
+            if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'delivery_orders', 'stock_opnames', 'work_orders', 'work_order_details'])) {
                 throw new Exception("Invalid transaction type: {$transaction['type']}");
             }
         }
@@ -746,6 +746,7 @@ class ApiSyncService
             'delivery_orders' => \App\Models\DeliveryOrder::class,
             'stock_opnames' => \App\Models\StockOpname::class,
             'work_orders' => \App\Models\PermohonanBarang::class,
+            'work_order_details' => \App\Models\PermohonanBarangDetail::class,
         ];
 
         return $modelMap[$entityType] ?? null;

@@ -352,6 +352,22 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
+        // Get work order details
+        $workOrderDetails = \App\Models\PermohonanBarangDetail::whereHas('permohonan', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($workOrderDetails as $detail) {
+            $transactions[] = [
+                'type' => 'work_order_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
         return $transactions;
     }
 
