@@ -10,6 +10,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Models\OrderList;
+use App\Models\OrderListDetail;
 use App\Models\PurchaseOrder;
 use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
@@ -86,6 +87,9 @@ class SyncController extends Controller
             case 'order_lists':
                 $this->syncOrderList($data);
                 break;
+            case 'order_list_details':
+                $this->syncOrderListDetail($data);
+                break;
             case 'purchase_orders':
                 $this->syncPurchaseOrder($data);
                 break;
@@ -108,10 +112,25 @@ class SyncController extends Controller
      */
     private function syncOrderList(array $data): void
     {
+        // Extract details from data
+        $details = $data['details'] ?? [];
+        unset($data['details']); // Remove details from main data
+
+        // Sync OrderList
         OrderList::updateOrCreate(
             ['id' => $data['id']],
             $data
         );
+
+        // Sync OrderListDetails
+        if (!empty($details)) {
+            foreach ($details as $detail) {
+                OrderListDetail::updateOrCreate(
+                    ['id' => $detail['id']],
+                    $detail
+                );
+            }
+        }
     }
 
     /**
@@ -153,6 +172,17 @@ class SyncController extends Controller
     private function syncWorkOrder(array $data): void
     {
         PermohonanBarang::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Order List Detail
+     */
+    private function syncOrderListDetail(array $data): void
+    {
+        OrderListDetail::updateOrCreate(
             ['id' => $data['id']],
             $data
         );
