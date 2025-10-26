@@ -1038,7 +1038,7 @@ class ApiSyncService
                 if ($poDetails) {
                     // Update qty_po with the qty from order_list_po
                     $detail->update(['qty_po' => $qtyPo]);
-                    
+
                     \Illuminate\Support\Facades\Log::info('Updated OrderListDetail qty_po from order_list_po', [
                         'order_list_id' => $orderListId,
                         'detail_id' => $detail->id,
