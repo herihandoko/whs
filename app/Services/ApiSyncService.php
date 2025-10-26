@@ -977,6 +977,16 @@ class ApiSyncService
                 ],
                 $data
             );
+        } elseif ($type === 'order_list_po') {
+            // For order_list_po table, use combination of order_list_id and nomor_po as unique key
+            // to handle ID mapping issues between HO and Site
+            $modelClass::updateOrCreate(
+                [
+                    'order_list_id' => $data['order_list_id'],
+                    'nomor_po' => $data['nomor_po']
+                ],
+                $data
+            );
         } else {
             $modelClass::updateOrCreate(
                 ['id' => $data['id']],
@@ -987,6 +997,62 @@ class ApiSyncService
         // Special handling for PO-OL relationships
         if ($type === 'purchase_order_order_list') {
             $this->updateOrderListQtyPo($data);
+        } elseif ($type === 'order_list_po') {
+            $this->updateOrderListQtyPoFromOrderListPo($data);
+        }
+    }
+
+    /**
+     * Update OrderList qty_po when order_list_po is synced
+     */
+    protected function updateOrderListQtyPoFromOrderListPo($orderListPoData)
+    {
+        try {
+            $orderListId = $orderListPoData['order_list_id'];
+            $nomorPo = $orderListPoData['nomor_po'];
+            $qtyPo = $orderListPoData['qty_po'] ?? 0;
+
+            // Get the PO by nomor_po
+            $po = \App\Models\PurchaseOrder::where('nomor_po', $nomorPo)->first();
+            if (!$po) {
+                \Illuminate\Support\Facades\Log::warning('PO not found for order_list_po qty_po update', [
+                    'order_list_id' => $orderListId,
+                    'nomor_po' => $nomorPo
+                ]);
+                return;
+            }
+
+            // Get OrderList details
+            $orderList = \App\Models\OrderList::find($orderListId);
+            if (!$orderList) {
+                return;
+            }
+
+            // Update qty_po in OrderListDetail based on sparepart_id
+            foreach ($orderList->details as $detail) {
+                // Check if this detail matches the PO's sparepart
+                $poDetails = \App\Models\PurchaseOrderDetail::where('purchase_order_id', $po->id)
+                    ->where('sparepart_id', $detail->sparepart_id)
+                    ->first();
+
+                if ($poDetails) {
+                    // Update qty_po with the qty from order_list_po
+                    $detail->update(['qty_po' => $qtyPo]);
+                    
+                    \Illuminate\Support\Facades\Log::info('Updated OrderListDetail qty_po from order_list_po', [
+                        'order_list_id' => $orderListId,
+                        'detail_id' => $detail->id,
+                        'sparepart_id' => $detail->sparepart_id,
+                        'qty_po' => $qtyPo
+                    ]);
+                }
+            }
+
+        } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error updating OrderList qty_po from order_list_po', [
+                'error' => $e->getMessage(),
+                'order_list_po_data' => $orderListPoData
+            ]);
         }
     }
 
