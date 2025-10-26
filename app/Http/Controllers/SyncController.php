@@ -21,6 +21,10 @@ use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderBiayaTambahan;
 use App\Models\PurchaseOrderOrderList;
 use App\Models\OrderListPo;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptDetail;
+use App\Models\StockOut;
+use App\Models\StockOutItem;
 use App\Models\MasterDataLokasi;
 use App\Models\MasterSupplier;
 use App\Models\Sparepart;
@@ -122,6 +126,18 @@ class SyncController extends Controller
             case 'stock_opnames':
                 $this->syncStockOpname($data);
                 break;
+            case 'goods_receipts':
+                $this->syncGoodsReceipt($data);
+                break;
+            case 'goods_receipt_details':
+                $this->syncGoodsReceiptDetail($data);
+                break;
+            case 'stock_outs':
+                $this->syncStockOut($data);
+                break;
+            case 'stock_out_items':
+                $this->syncStockOutItem($data);
+                break;
             case 'work_orders':
                 $this->syncWorkOrder($data);
                 break;
@@ -198,6 +214,50 @@ class SyncController extends Controller
     private function syncWorkOrder(array $data): void
     {
         PermohonanBarang::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Goods Receipt
+     */
+    private function syncGoodsReceipt($data)
+    {
+        GoodsReceipt::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Goods Receipt Detail
+     */
+    private function syncGoodsReceiptDetail($data)
+    {
+        GoodsReceiptDetail::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Stock Out
+     */
+    private function syncStockOut($data)
+    {
+        StockOut::updateOrCreate(
+            ['id' => $data['id']],
+            $data
+        );
+    }
+
+    /**
+     * Sync Stock Out Item
+     */
+    private function syncStockOutItem($data)
+    {
+        StockOutItem::updateOrCreate(
             ['id' => $data['id']],
             $data
         );
@@ -572,6 +632,62 @@ class SyncController extends Controller
                     'type' => 'stock_opnames',
                     'id' => $so->id,
                     'data' => $so->toArray()
+                ];
+            }
+
+            // Get goods receipts for the site
+            $goodsReceipts = GoodsReceipt::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($goodsReceipts as $gr) {
+                $transactions[] = [
+                    'type' => 'goods_receipts',
+                    'id' => $gr->id,
+                    'data' => $gr->toArray()
+                ];
+            }
+
+            // Get goods receipt details for the site
+            $goodsReceiptDetails = GoodsReceiptDetail::whereHas('goodsReceipt', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($goodsReceiptDetails as $detail) {
+                $transactions[] = [
+                    'type' => 'goods_receipt_details',
+                    'id' => $detail->id,
+                    'data' => $detail->toArray()
+                ];
+            }
+
+            // Get stock outs for the site
+            $stockOuts = StockOut::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($stockOuts as $so) {
+                $transactions[] = [
+                    'type' => 'stock_outs',
+                    'id' => $so->id,
+                    'data' => $so->toArray()
+                ];
+            }
+
+            // Get stock out items for the site
+            $stockOutItems = StockOutItem::whereHas('stockOut', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->get();
+
+            foreach ($stockOutItems as $item) {
+                $transactions[] = [
+                    'type' => 'stock_out_items',
+                    'id' => $item->id,
+                    'data' => $item->toArray()
                 ];
             }
 
