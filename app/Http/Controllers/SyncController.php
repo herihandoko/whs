@@ -306,7 +306,7 @@ class SyncController extends Controller
                     'created_at' => $location->created_at,
                     'updated_at' => $location->updated_at,
                 ];
-                
+
                 $masterData[] = [
                     'type' => 'lokasi',
                     'id' => $location->id,
@@ -319,20 +319,19 @@ class SyncController extends Controller
             foreach ($suppliers as $supplier) {
                 $supplierData = [
                     'id' => $supplier->id,
-                    'supplier_nama' => $supplier->supplier_nama,
-                    'supplier_alamat' => $supplier->supplier_alamat,
-                    'supplier_kota' => $supplier->supplier_kota,
-                    'supplier_provinsi' => $supplier->supplier_provinsi,
-                    'supplier_negara' => $supplier->supplier_negara,
-                    'supplier_kode_pos' => $supplier->supplier_kode_pos,
-                    'supplier_telepon' => $supplier->supplier_telepon,
-                    'supplier_email' => $supplier->supplier_email,
-                    'supplier_contact_person' => $supplier->supplier_contact_person,
-                    'supplier_npwp' => $supplier->supplier_npwp,
+                    'nama_supplier' => $supplier->nama_supplier,
+                    'alamat' => $supplier->alamat,
+                    'kota' => $supplier->kota,
+                    'propinsi' => $supplier->propinsi,
+                    'negara' => $supplier->negara,
+                    'kode_pos' => $supplier->kode_pos,
+                    'telepon' => $supplier->telepon,
+                    'email' => $supplier->email,
+                    'kontak_person' => $supplier->kontak_person,
                     'created_at' => $supplier->created_at,
                     'updated_at' => $supplier->updated_at,
                 ];
-                
+
                 $masterData[] = [
                     'type' => 'suppliers',
                     'id' => $supplier->id,
@@ -359,7 +358,7 @@ class SyncController extends Controller
                     'created_at' => $sparepart->created_at,
                     'updated_at' => $sparepart->updated_at,
                 ];
-                
+
                 $masterData[] = [
                     'type' => 'spareparts',
                     'id' => $sparepart->id,
@@ -380,7 +379,7 @@ class SyncController extends Controller
                     'created_at' => $user->created_at,
                     'updated_at' => $user->updated_at,
                 ];
-                
+
                 $masterData[] = [
                     'type' => 'users',
                     'id' => $user->id,
