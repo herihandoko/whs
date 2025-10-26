@@ -21,6 +21,10 @@ use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderBiayaTambahan;
 use App\Models\PurchaseOrderOrderList;
 use App\Models\OrderListPo;
+use App\Models\MasterDataLokasi;
+use App\Models\MasterSupplier;
+use App\Models\Sparepart;
+use App\Models\User;
 use Carbon\Carbon;
 
 class SyncController extends Controller
@@ -263,6 +267,139 @@ class SyncController extends Controller
             ['id' => $data['id']],
             $data
         );
+    }
+
+    /**
+     * Fetch master data for site sync
+     */
+    public function fetchMasterData(Request $request, $siteId = null): JsonResponse
+    {
+        try {
+            $siteId = $siteId ?: $request->get('site_id');
+            $lastSyncTime = $request->get('last_sync_time');
+
+            if (!$siteId) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Site ID is required'
+                ], 400);
+            }
+
+            $lastSyncTime = $lastSyncTime ? Carbon::parse($lastSyncTime) : Carbon::now()->subDays(7);
+
+            // Get master data for the site
+            $masterData = [];
+
+            // Get locations (always return all for initial sync)
+            $locations = MasterDataLokasi::all();
+            foreach ($locations as $location) {
+                $locationData = [
+                    'id' => $location->id,
+                    'lokasi_nama' => $location->lokasi_nama,
+                    'lokasi_alamat' => $location->lokasi_alamat,
+                    'lokasi_kota' => $location->lokasi_kota,
+                    'lokasi_provinsi' => $location->lokasi_provinsi,
+                    'lokasi_negara' => $location->lokasi_negara,
+                    'lokasi_kode_pos' => $location->lokasi_kode_pos,
+                    'lokasi_telepon' => $location->lokasi_telepon,
+                    'lokasi_email' => $location->lokasi_email,
+                    'created_at' => $location->created_at,
+                    'updated_at' => $location->updated_at,
+                ];
+                
+                $masterData[] = [
+                    'type' => 'lokasi',
+                    'id' => $location->id,
+                    'data' => $locationData
+                ];
+            }
+
+            // Get suppliers (always return all for initial sync)
+            $suppliers = MasterSupplier::all();
+            foreach ($suppliers as $supplier) {
+                $supplierData = [
+                    'id' => $supplier->id,
+                    'supplier_nama' => $supplier->supplier_nama,
+                    'supplier_alamat' => $supplier->supplier_alamat,
+                    'supplier_kota' => $supplier->supplier_kota,
+                    'supplier_provinsi' => $supplier->supplier_provinsi,
+                    'supplier_negara' => $supplier->supplier_negara,
+                    'supplier_kode_pos' => $supplier->supplier_kode_pos,
+                    'supplier_telepon' => $supplier->supplier_telepon,
+                    'supplier_email' => $supplier->supplier_email,
+                    'supplier_contact_person' => $supplier->supplier_contact_person,
+                    'supplier_npwp' => $supplier->supplier_npwp,
+                    'created_at' => $supplier->created_at,
+                    'updated_at' => $supplier->updated_at,
+                ];
+                
+                $masterData[] = [
+                    'type' => 'suppliers',
+                    'id' => $supplier->id,
+                    'data' => $supplierData
+                ];
+            }
+
+            // Get spareparts (always return all for initial sync)
+            $spareparts = Sparepart::all();
+            foreach ($spareparts as $sparepart) {
+                $sparepartData = [
+                    'id' => $sparepart->id,
+                    'nama_part' => $sparepart->nama_part,
+                    'part_number' => $sparepart->part_number,
+                    'merek_id' => $sparepart->merek_id,
+                    'satuan_id' => $sparepart->satuan_id,
+                    'kelompok_id' => $sparepart->kelompok_id,
+                    'posisi_barang_id' => $sparepart->posisi_barang_id,
+                    'supplier_id' => $sparepart->supplier_id,
+                    'unit_price' => $sparepart->unit_price,
+                    'jenis_barang_id' => $sparepart->jenis_barang_id,
+                    'peringatan_stock' => $sparepart->peringatan_stock,
+                    'is_non_inventory' => $sparepart->is_non_inventory,
+                    'created_at' => $sparepart->created_at,
+                    'updated_at' => $sparepart->updated_at,
+                ];
+                
+                $masterData[] = [
+                    'type' => 'spareparts',
+                    'id' => $sparepart->id,
+                    'data' => $sparepartData
+                ];
+            }
+
+            // Get users (always return all for initial sync)
+            $users = User::all();
+            foreach ($users as $user) {
+                $userData = [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'email_verified_at' => $user->email_verified_at,
+                    'jabatan_id' => $user->jabatan_id,
+                    'lokasi_id' => $user->lokasi_id,
+                    'created_at' => $user->created_at,
+                    'updated_at' => $user->updated_at,
+                ];
+                
+                $masterData[] = [
+                    'type' => 'users',
+                    'id' => $user->id,
+                    'data' => $userData
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $masterData,
+                'count' => count($masterData)
+            ]);
+
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
