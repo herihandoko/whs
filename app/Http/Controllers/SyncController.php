@@ -9,6 +9,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Exception;
 use App\Models\OrderList;
 use App\Models\OrderListDetail;
 use App\Models\PurchaseOrder;
@@ -350,7 +351,25 @@ class SyncController extends Controller
                       ->orWhere('nomor_po', 'LIKE', '%/PO-HO/%');
                 });
             })
-                ->where('updated_at', '>', $lastSyncTime)
+                ->where(function($query) use ($lastSyncTime) {
+                    // Include records that either:
+                    // 1. Have updated_at > lastSyncTime (normal case)
+                    // 2. Have NULL updated_at but have created_at > lastSyncTime (legacy data)
+                    // 3. Have NULL timestamps but sync_status is NULL or 'pending' (unsynced data)
+                    $query->where('updated_at', '>', $lastSyncTime)
+                          ->orWhere(function($q) use ($lastSyncTime) {
+                              $q->whereNull('updated_at')
+                                ->where('created_at', '>', $lastSyncTime);
+                          })
+                          ->orWhere(function($q) {
+                              $q->whereNull('updated_at')
+                                ->whereNull('created_at')
+                                ->where(function($subQ) {
+                                    $subQ->whereNull('sync_status')
+                                         ->orWhere('sync_status', 'pending');
+                                });
+                          });
+                })
                 ->get();
 
             foreach ($poOlRelations as $relation) {
@@ -365,7 +384,25 @@ class SyncController extends Controller
             $orderListPoRelations = OrderListPo::whereHas('orderList', function($query) use ($siteId) {
                 $query->where('lokasi_id', $siteId);
             })
-                ->where('updated_at', '>', $lastSyncTime)
+                ->where(function($query) use ($lastSyncTime) {
+                    // Include records that either:
+                    // 1. Have updated_at > lastSyncTime (normal case)
+                    // 2. Have NULL updated_at but have created_at > lastSyncTime (legacy data)
+                    // 3. Have NULL timestamps but sync_status is NULL or 'pending' (unsynced data)
+                    $query->where('updated_at', '>', $lastSyncTime)
+                          ->orWhere(function($q) use ($lastSyncTime) {
+                              $q->whereNull('updated_at')
+                                ->where('created_at', '>', $lastSyncTime);
+                          })
+                          ->orWhere(function($q) {
+                              $q->whereNull('updated_at')
+                                ->whereNull('created_at')
+                                ->where(function($subQ) {
+                                    $subQ->whereNull('sync_status')
+                                         ->orWhere('sync_status', 'pending');
+                                });
+                          });
+                })
                 ->get();
 
             foreach ($orderListPoRelations as $relation) {
