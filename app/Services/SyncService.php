@@ -97,6 +97,30 @@ class SyncService
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),
+            'goods_receipts' => \App\Models\GoodsReceipt::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'goods_receipt_details' => \App\Models\GoodsReceiptDetail::whereHas('goodsReceipt', function($query) use ($siteId) {
+                    $query->where('lokasi_id', $siteId);
+                })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'stock_outs' => \App\Models\StockOut::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'stock_out_items' => \App\Models\StockOutItem::whereHas('stockOut', function($query) use ($siteId) {
+                    $query->where('lokasi_id', $siteId);
+                })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
             'work_orders' => PermohonanBarang::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)

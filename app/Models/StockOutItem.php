@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasSync;
 
 class StockOutItem extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSync;
 
     protected $fillable = [
         'stock_out_id',
@@ -16,6 +17,11 @@ class StockOutItem extends Model
         'qty',
         'is_interchange',
         'keterangan',
+        'is_offline_created',
+        'sync_status',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_hash'
     ];
 
     public function stockOut()

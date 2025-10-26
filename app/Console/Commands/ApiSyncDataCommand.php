@@ -432,6 +432,66 @@ class ApiSyncDataCommand extends Command
                ];
            }
 
+        // Get goods receipts
+        $goodsReceipts = \App\Models\GoodsReceipt::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($goodsReceipts as $gr) {
+            $transactions[] = [
+                'type' => 'goods_receipts',
+                'id' => $gr->id,
+                'data' => $gr->toArray()
+            ];
+        }
+
+        // Get goods receipt details
+        $goodsReceiptDetails = \App\Models\GoodsReceiptDetail::whereHas('goodsReceipt', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($goodsReceiptDetails as $detail) {
+            $transactions[] = [
+                'type' => 'goods_receipt_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get stock outs
+        $stockOuts = \App\Models\StockOut::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($stockOuts as $so) {
+            $transactions[] = [
+                'type' => 'stock_outs',
+                'id' => $so->id,
+                'data' => $so->toArray()
+            ];
+        }
+
+        // Get stock out items
+        $stockOutItems = \App\Models\StockOutItem::whereHas('stockOut', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($stockOutItems as $item) {
+            $transactions[] = [
+                'type' => 'stock_out_items',
+                'id' => $item->id,
+                'data' => $item->toArray()
+            ];
+        }
+
         return $transactions;
     }
 

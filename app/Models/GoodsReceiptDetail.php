@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class GoodsReceiptDetail extends Model
 {
-    use HasFactory, SoftDeletes, LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity, HasSync;
 
     protected $table = 'goods_receipt_details';
     
@@ -31,7 +32,12 @@ class GoodsReceiptDetail extends Model
         'keterangan',
         'created_by',
         'updated_by',
-        'deleted_by'
+        'deleted_by',
+        'is_offline_created',
+        'sync_status',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_hash'
     ];
 
     protected $casts = [
