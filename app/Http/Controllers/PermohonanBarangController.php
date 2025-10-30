@@ -114,10 +114,7 @@ class PermohonanBarangController extends Controller
         // Get units for filter autocomplete
         $units = MasterUnit::all();
 
-        // Get spareparts for filter autocomplete
-        $spareparts = Sparepart::all();
-
-        return view('work-order.index', compact('workOrders', 'units', 'spareparts'));
+        return view('work-order.index', compact('workOrders', 'units'));
     }
 
     /**
