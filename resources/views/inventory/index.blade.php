@@ -220,7 +220,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $inventories->links() }}
+                        {{ $inventories->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

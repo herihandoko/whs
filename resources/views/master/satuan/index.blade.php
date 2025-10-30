@@ -82,7 +82,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $satuan->links() }}
+                        {{ $satuan->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

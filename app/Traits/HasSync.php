@@ -32,7 +32,7 @@ trait HasSync
 
         $this->created_at_sync = $now;
         $this->updated_at_sync = $now;
-        $this->sync_status = 'synced';
+        $this->sync_status = 'pending'; // Changed from 'synced' to 'pending'
         $this->sync_hash = $this->generateSyncHash();
 
         // Mark as offline created if in offline mode

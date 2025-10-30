@@ -32,7 +32,7 @@
                         </div>
                     </div>
                 @endif
-                
+
                 @if (session('error'))
                     <div class="alert alert-danger" role="alert">
                         <div class="alert-body">
@@ -40,7 +40,7 @@
                         </div>
                     </div>
                 @endif
-                
+
                 <div class="table-responsive" style="overflow-y: auto; min-height: 300px;">
                     <table class="table table-striped">
                         <thead>
@@ -131,11 +131,11 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $itemGroups->links() }}
+                        {{ $itemGroups->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+@endsection

@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\HasSync;
 
 class OrderListPo extends Model
 {
-    use HasFactory, LogsActivity;
+    use HasFactory, LogsActivity, HasSync;
 
     protected $table = 'order_list_po';
     
@@ -19,7 +20,12 @@ class OrderListPo extends Model
         'nomor_po',
         'supplier_name',
         'qty_po',
-        'tanggal_po'
+        'tanggal_po',
+        'is_offline_created',
+        'sync_status',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_hash'
     ];
 
     protected $casts = [

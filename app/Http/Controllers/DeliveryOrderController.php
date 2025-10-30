@@ -41,7 +41,7 @@ class DeliveryOrderController extends Controller
     public function index(Request $request)
     {
         $currentUser = Auth::user();
-        
+
         $query = DeliveryOrder::with(['purchaseOrder', 'supplier', 'creator', 'lokasi'])
             ->withCount('details');
 
@@ -94,9 +94,9 @@ class DeliveryOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = DeliveryOrder::getStatusLabels();
         $priorities = DeliveryOrder::getPriorityLabels();
-        $spareparts = Sparepart::orderBy('nomor_part')->get();
+        // $spareparts = Sparepart::orderBy('nomor_part')->get();
 
-        return view('delivery-order.index', compact('deliveryOrders', 'suppliers', 'statuses', 'priorities', 'spareparts'));
+        return view('delivery-order.index', compact('deliveryOrders', 'suppliers', 'statuses', 'priorities'));
     }
 
     /**
@@ -126,7 +126,7 @@ class DeliveryOrderController extends Controller
         // Get Order Lists that can be used for DO creation (with stock availability check)
         // Note: OL that have relationship with PO will be filtered out by canBeUsedForDO() method
         // because they should be processed via PO workflow, not directly via DO
-        
+
         // Load OrderLists dengan relasi yang diperlukan
         $orderLists = \App\Models\OrderList::with(['lokasi', 'details.sparepart'])
             ->whereIn('lokasi_id', $accessibleLocationIds)
@@ -221,7 +221,7 @@ class DeliveryOrderController extends Controller
             // Check if all items in OL have stock in HO
             $inventoryService = app(\App\Services\InventoryService::class);
             $stockAvailable = $inventoryService->checkOrderListStockInHO($ol);
-            
+
             if (!$stockAvailable) {
                 Log::info('DO Create: OrderList filtered out due to stock', [
                     'ol_id' => $ol->id,
@@ -361,10 +361,10 @@ class DeliveryOrderController extends Controller
                     ]);
 
                     // Determine status based on action_type
-                    $status = $request->input('action_type') === 'submit' ? 
-                             DeliveryOrder::STATUS_DELIVERED : 
+                    $status = $request->input('action_type') === 'submit' ?
+                             DeliveryOrder::STATUS_DELIVERED :
                              DeliveryOrder::STATUS_DRAFT;
-                    
+
                     $deliveryOrder = DeliveryOrder::create([
                         'nomor_do' => $request->nomor_do,
                         'order_list_id' => $request->order_list_id,
@@ -403,7 +403,7 @@ class DeliveryOrderController extends Controller
                     foreach ($orderList->details as $index => $olDetail) {
                         // Get qty to deliver from request, default to original qty if not provided
                         $qtyToDeliver = $request->ol_items[$index]['qty_deliver'] ?? $olDetail->jumlah_permintaan;
-                        
+
                         Log::info('DO Store: Creating DO detail', [
                             'ol_detail_id' => $olDetail->id,
                             'sparepart_id' => $olDetail->sparepart_id,
@@ -460,7 +460,7 @@ class DeliveryOrderController extends Controller
                 // PO workflow: Get PO and supplier info
                 $purchaseOrder = PurchaseOrder::with(['details.sparepart.satuan', 'supplier', 'orderLists'])->findOrFail($request->purchase_order_id);
                 $supplier = MasterSupplier::findOrFail($request->supplier_id);
-                
+
                 // Check if PO is related to any Order List
                 $relatedOrderList = $purchaseOrder->orderLists->first();
                 Log::info('DO Store: PO Order Lists check', [
@@ -473,26 +473,26 @@ class DeliveryOrderController extends Controller
                 foreach ($request->po_items as $index => $poItem) {
                     $poDetail = $purchaseOrder->details[$index];
                     $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
-                    
+
                     // Get remaining quantity for this PO detail
                     $remainingQty = $poDetail->getRemainingQuantity();
-                    
+
                     if ($qtyToDeliver > $remainingQty) {
                         throw new \Exception("Quantity untuk item {$poDetail->nomor_part} melebihi quantity yang tersisa. Tersisa: {$remainingQty}, Diminta: {$qtyToDeliver}");
                     }
                 }
 
                 // Determine status based on action_type
-                $status = $request->input('action_type') === 'submit' ? 
-                         DeliveryOrder::STATUS_DELIVERED : 
+                $status = $request->input('action_type') === 'submit' ?
+                         DeliveryOrder::STATUS_DELIVERED :
                          DeliveryOrder::STATUS_DRAFT;
-                
+
                 // Create DO for PO workflow
                 Log::info('DO Store: Creating DO for PO workflow', [
                     'order_list_id' => $relatedOrderList ? $relatedOrderList->id : null,
                     'purchase_order_id' => $request->purchase_order_id
                 ]);
-                
+
                 $deliveryOrder = DeliveryOrder::create([
                     'nomor_do' => $request->nomor_do,
                     'order_list_id' => $relatedOrderList ? $relatedOrderList->id : null,
@@ -522,10 +522,10 @@ class DeliveryOrderController extends Controller
                 foreach ($purchaseOrder->details as $index => $poDetail) {
                     // Get qty to deliver from request, default to original qty if not provided
                     $qtyToDeliver = $request->po_items[$index]['qty_deliver'] ?? $poDetail->qty_ordered;
-                    
+
                     // Calculate adjusted total price based on qty to deliver
                     $adjustedTotalPrice = ($poDetail->unit_price * $qtyToDeliver);
-                    
+
                     // Get default satuan if sparepart doesn't have one
                     $satuanId = $poDetail->sparepart->satuan_id ?? \App\Models\MasterSatuan::first()->id ?? 11;
 
@@ -620,7 +620,7 @@ class DeliveryOrderController extends Controller
             } else {
                 $message .= ' DO berstatus Draft.';
             }
-            
+
             return redirect()->route('delivery-order.index')
                 ->with('success', $message);
 
@@ -671,20 +671,20 @@ class DeliveryOrderController extends Controller
                 'message' => 'Delivery Order tidak dapat direvisi karena status tidak sesuai!'
             ]);
         }
-        
+
         // Check if DO has related GR
         $relatedData = $deliveryOrder->hasRelatedGoodsReceipt();
-        
+
         if ($relatedData['has_gr']) {
             $message = 'Delivery Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
-            
+
             return response()->json([
                 'can_revise' => false,
                 'message' => $message,
                 'related_data' => $relatedData
             ]);
         }
-        
+
         return response()->json([
             'can_revise' => true,
             'message' => 'Delivery Order dapat direvisi.'
@@ -706,7 +706,7 @@ class DeliveryOrderController extends Controller
         $relatedData = $deliveryOrder->hasRelatedGoodsReceipt();
         if ($relatedData['has_gr']) {
             $message = 'Delivery Order tidak dapat direvisi karena sudah dibuatkan GR dengan nomor: ' . implode(', ', $relatedData['gr_numbers']) . '. Harap cancel GR tersebut terlebih dahulu.';
-            
+
             return redirect()->route('delivery-order.show', $deliveryOrder)
                 ->with('error', $message);
         }
@@ -811,7 +811,7 @@ class DeliveryOrderController extends Controller
                 $updateData['status'] = DeliveryOrder::STATUS_DELIVERED;
                 $updateData['delivered_by'] = Auth::id();
                 $updateData['delivered_at'] = now();
-                
+
                 // Update qty_delivered for all DO details when status changes to DELIVERED
                 foreach ($deliveryOrder->details as $detail) {
                     $detail->update([
@@ -839,7 +839,7 @@ class DeliveryOrderController extends Controller
             if ($request->input('action_type') === 'submit') {
                 $message .= ' DO berstatus Delivered.';
             }
-            
+
             return redirect()->route('delivery-order.index')
                 ->with('success', $message);
 
@@ -1058,7 +1058,7 @@ class DeliveryOrderController extends Controller
                 'delivered_at' => now(),
                 'updated_by' => Auth::id(),
             ]);
-            
+
             // Update qty_delivered for all DO details when status changes to DELIVERED
             foreach ($deliveryOrder->details as $detail) {
                 $detail->update([
@@ -1420,7 +1420,7 @@ class DeliveryOrderController extends Controller
     private function updateDeliveryOrderDetails(DeliveryOrder $deliveryOrder, array $details)
     {
         $existingDetailIds = [];
-        
+
         foreach ($details as $detailData) {
             if (!empty($detailData['id'])) {
                 // Update existing detail
@@ -1452,7 +1452,7 @@ class DeliveryOrderController extends Controller
                 $existingDetailIds[] = $newDetail->id;
             }
         }
-        
+
         // Delete details that are no longer in the request
         $deliveryOrder->details()->whereNotIn('id', $existingDetailIds)->delete();
     }

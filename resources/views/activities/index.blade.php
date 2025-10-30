@@ -52,10 +52,10 @@
                     </table>
                 </div>
                 <div class="mt-2">
-                    {{ $activities->links() }}
+                    {{ $activities->appends(request()->query())->links() }}
                 </div>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+@endsection

@@ -123,6 +123,18 @@ class ApiSyncDataCommand extends Command
             }
         }
 
+        // Transaction sync (HO → Site)
+        if ($direction === 'ho_to_site' || $direction === 'bidirectional' || $type === 'transaction' || $type === 'all') {
+            $this->info('📥 Syncing transactions from HO...');
+            $result = $this->syncTransactionsFromHO($siteId, $batchSize, $timeout);
+            $results['details']['transactions_from_ho'] = $result;
+            $results['total_processed'] += $result['records_processed'] ?? 0;
+            $results['total_errors'] += $result['errors_count'] ?? 0;
+            if (!$result['success']) {
+                $results['overall_success'] = false;
+            }
+        }
+
         // Inventory sync (Bidirectional)
         if ($direction === 'bidirectional' || $type === 'inventory' || $type === 'all') {
             $this->info('🔄 Syncing inventory changes...');
@@ -310,7 +322,211 @@ class ApiSyncDataCommand extends Command
             ];
         }
 
+        // Get work orders (permohonan_barang)
+        $workOrders = \App\Models\PermohonanBarang::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($workOrders as $wo) {
+            $transactions[] = [
+                'type' => 'work_orders',
+                'id' => $wo->id,
+                'data' => $wo->toArray()
+            ];
+        }
+
+        // Get order list details
+        $orderListDetails = \App\Models\OrderListDetail::whereHas('orderList', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($orderListDetails as $detail) {
+            $transactions[] = [
+                'type' => 'order_list_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get work order details
+        $workOrderDetails = \App\Models\PermohonanBarangDetail::whereHas('permohonan', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($workOrderDetails as $detail) {
+            $transactions[] = [
+                'type' => 'work_order_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get purchase order details
+        $poDetails = \App\Models\PurchaseOrderDetail::whereHas('purchaseOrder', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($poDetails as $detail) {
+            $transactions[] = [
+                'type' => 'purchase_order_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get purchase order biaya tambahan
+        $poBiaya = \App\Models\PurchaseOrderBiayaTambahan::whereHas('purchaseOrder', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($poBiaya as $biaya) {
+            $transactions[] = [
+                'type' => 'purchase_order_biaya_tambahan',
+                'id' => $biaya->id,
+                'data' => $biaya->toArray()
+            ];
+        }
+
+           // Get purchase order order list relationships
+           $poOlRelations = \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+               $query->where('lokasi_id', $siteId);
+           })
+               ->where('is_offline_created', true)
+               ->where('sync_status', '!=', 'synced')
+               ->get();
+
+           foreach ($poOlRelations as $relation) {
+               $transactions[] = [
+                   'type' => 'purchase_order_order_list',
+                   'id' => $relation->id,
+                   'data' => $relation->toArray()
+               ];
+           }
+
+           // Get order list po relationships
+           $orderListPoRelations = \App\Models\OrderListPo::whereHas('orderList', function($query) use ($siteId) {
+               $query->where('lokasi_id', $siteId);
+           })
+               ->where('is_offline_created', true)
+               ->where('sync_status', '!=', 'synced')
+               ->get();
+
+           foreach ($orderListPoRelations as $relation) {
+               $transactions[] = [
+                   'type' => 'order_list_po',
+                   'id' => $relation->id,
+                   'data' => $relation->toArray()
+               ];
+           }
+
+        // Get goods receipts
+        $goodsReceipts = \App\Models\GoodsReceipt::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($goodsReceipts as $gr) {
+            $transactions[] = [
+                'type' => 'goods_receipts',
+                'id' => $gr->id,
+                'data' => $gr->toArray()
+            ];
+        }
+
+        // Get goods receipt details
+        $goodsReceiptDetails = \App\Models\GoodsReceiptDetail::whereHas('goodsReceipt', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($goodsReceiptDetails as $detail) {
+            $transactions[] = [
+                'type' => 'goods_receipt_details',
+                'id' => $detail->id,
+                'data' => $detail->toArray()
+            ];
+        }
+
+        // Get stock outs
+        $stockOuts = \App\Models\StockOut::where('lokasi_id', $siteId)
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($stockOuts as $so) {
+            $transactions[] = [
+                'type' => 'stock_outs',
+                'id' => $so->id,
+                'data' => $so->toArray()
+            ];
+        }
+
+        // Get stock out items
+        $stockOutItems = \App\Models\StockOutItem::whereHas('stockOut', function($query) use ($siteId) {
+            $query->where('lokasi_id', $siteId);
+        })
+            ->where('is_offline_created', true)
+            ->where('sync_status', '!=', 'synced')
+            ->get();
+
+        foreach ($stockOutItems as $item) {
+            $transactions[] = [
+                'type' => 'stock_out_items',
+                'id' => $item->id,
+                'data' => $item->toArray()
+            ];
+        }
+
         return $transactions;
+    }
+
+    protected function syncTransactionsFromHO($siteId, $batchSize, $timeout)
+    {
+        try {
+            $result = $this->apiSyncService->syncTransactionsFromHO($siteId);
+
+            if ($result['success']) {
+                $this->info("✅ Transactions from HO: {$result['records_processed']} records processed");
+                return [
+                    'success' => true,
+                    'records_processed' => $result['records_processed'],
+                    'errors_count' => count($result['errors'] ?? []),
+                    'duration_ms' => $result['duration_ms']
+                ];
+            } else {
+                $this->error("❌ Transactions from HO failed: {$result['error']}");
+                return [
+                    'success' => false,
+                    'error' => $result['error'],
+                    'records_processed' => 0,
+                    'errors_count' => 1
+                ];
+            }
+
+        } catch (Exception $e) {
+            $this->error("❌ Transactions from HO failed: {$e->getMessage()}");
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'records_processed' => 0,
+                'errors_count' => 1
+            ];
+        }
     }
 
     protected function getLocalInventory($siteId)

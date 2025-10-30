@@ -83,7 +83,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $merek->links() }}
+                        {{ $merek->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

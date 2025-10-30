@@ -270,9 +270,9 @@ class PurchaseOrderController extends Controller
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $statuses = PurchaseOrder::getStatusLabels();
         $priorities = PurchaseOrder::getPriorityLabels();
-        $spareparts = Sparepart::orderBy('nomor_part')->get();
+        // $spareparts = Sparepart::orderBy('nomor_part')->get();
 
-        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities', 'spareparts'));
+        return view('purchase-order.index', compact('purchaseOrders', 'suppliers', 'statuses', 'priorities'));
     }
 
     /**

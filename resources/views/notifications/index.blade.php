@@ -103,7 +103,7 @@
                 </div>
 
                 <div class="mt-2">
-                    {{ $notifications->links() }}
+                    {{ $notifications->appends(request()->query())->links() }}
                 </div>
             </div>
         </div>

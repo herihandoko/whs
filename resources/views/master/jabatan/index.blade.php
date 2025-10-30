@@ -95,7 +95,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $jabatan->links() }}
+                        {{ $jabatan->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

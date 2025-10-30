@@ -100,10 +100,10 @@ class InquiryController extends Controller
         // Data for filter - only show accessible locations
         $lokasi = $this->locationService->getAccessibleLocations();
         $suppliers = \App\Models\MasterSupplier::orderBy('nama_supplier')->get();
-        $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
+        // $spareparts = \App\Models\Sparepart::orderBy('nomor_part')->get();
         $units = \App\Models\MasterUnit::orderBy('kode_unit')->get();
 
-        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'spareparts', 'units'));
+        return view('inquiry.index', compact('inquiries', 'lokasi', 'suppliers', 'units'));
     }
 
     /**
@@ -383,12 +383,12 @@ class InquiryController extends Controller
     public function show(string $id)
     {
         $inquiry = Inquiry::with(['details.sparepart', 'details.satuan', 'suppliers', 'lokasi', 'creator'])->findOrFail($id);
-        
+
         // Check location access
         if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
             return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
         }
-        
+
         return view('inquiry.show', compact('inquiry'));
     }
 
@@ -405,12 +405,12 @@ class InquiryController extends Controller
             'details.orderList.lokasi',
             'suppliers'
         ])->findOrFail($id);
-        
+
         // Check location access
         if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
             return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
         }
-        
+
         $suppliers = MasterSupplier::orderBy('nama_supplier')->get();
         $satuan = MasterSatuan::orderBy('nama_satuan')->get();
         $units = MasterUnit::orderBy('kode_unit')->get();
@@ -456,7 +456,7 @@ class InquiryController extends Controller
     public function update(Request $request, string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
-        
+
         // Check location access
         if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
             return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
@@ -537,7 +537,7 @@ class InquiryController extends Controller
     public function destroy(string $id)
     {
         $inquiry = Inquiry::findOrFail($id);
-        
+
         // Check location access
         if (!$this->locationService->hasAccessToLocation($inquiry->lokasi_id)) {
             return redirect()->route('inquiry.index')->with('error', 'Anda tidak memiliki akses ke inquiry tersebut.');
