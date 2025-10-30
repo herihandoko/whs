@@ -132,35 +132,6 @@ $(document).ready(function() {
         }
     });
 
-    // Initialize Select2 AJAX for Nomor Sparepart only
-    if ($.fn.select2) {
-        $('#filter_nomor_part').select2({
-            placeholder: $('#filter_nomor_part').data('placeholder') || 'Cari nomor part...',
-            allowClear: true,
-            width: '100%',
-            ajax: {
-                url: '{{ route('work-order.sparepart.data') }}',
-                dataType: 'json',
-                delay: 300,
-                data: function (params) {
-                    return {
-                        search: params.term || ''
-                    };
-                },
-                processResults: function (data) {
-                    const results = (data || []).map(function(item) {
-                        return {
-                            id: item.nomor_part,
-                            text: item.nomor_part + (item.nama_part ? ' - ' + item.nama_part : '')
-                        };
-                    });
-                    return { results: results };
-                },
-                cache: true
-            },
-            minimumInputLength: 3
-        });
-    }
 });
 </script>
 
