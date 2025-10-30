@@ -109,7 +109,7 @@ class PermohonanBarangController extends Controller
             });
         }
 
-        $workOrders = $query->orderBy('created_at', 'desc')->paginate(25);
+        $workOrders = $query->orderBy('created_at', 'desc')->paginate(10);
 
         // Get units for filter autocomplete
         $units = MasterUnit::all();

@@ -53,7 +53,11 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Sparepart</label>
-                    <input type="text" class="form-control autocomplete-input" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                    <select name="nomor_part" id="filter_nomor_part" class="form-control" data-placeholder="Ketik minimal 3 karakter...">
+                        @if(request('nomor_part'))
+                            <option value="{{ request('nomor_part') }}" selected>{{ request('nomor_part') }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -74,7 +78,7 @@ $(document).ready(function() {
     // Data for autocomplete
     const units = @json($units);
     const spareparts = @json($spareparts);
-    
+
     // Initialize autocomplete for Unit Code
     $('input[name="unit_code"]').autocomplete({
         source: function(request, response) {
@@ -83,15 +87,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.kode_unit.toLowerCase().includes(term) ||
                 unit.nama_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.kode_unit} - ${unit.nama_unit}`,
                 value: unit.kode_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -101,7 +105,7 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
+
     // Initialize autocomplete for Unit Name
     $('input[name="unit_name"]').autocomplete({
         source: function(request, response) {
@@ -110,15 +114,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.nama_unit.toLowerCase().includes(term) ||
                 unit.kode_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.nama_unit} (${unit.kode_unit})`,
                 value: unit.nama_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -128,33 +132,36 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
-    // Initialize autocomplete for Nomor Sparepart
-    $('input[name="nomor_part"]').autocomplete({
-        source: function(request, response) {
-            const term = request.term.toLowerCase();
-            if (term.length < 3) {
-                response([]);
-                return;
-            }
-            
-            const matches = spareparts.filter(sparepart => 
-                sparepart.nomor_part.toLowerCase().includes(term) ||
-                sparepart.nama_part.toLowerCase().includes(term)
-            ).map(sparepart => ({
-                label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
-                value: sparepart.nomor_part
-            }));
-            
-            response(matches.slice(0, 10)); // Limit to 10 results
-        },
-        minLength: 3,
-        delay: 300,
-        autoFocus: true,
-        classes: {
-            "ui-autocomplete": "autocomplete-dropdown"
-        }
-    });
+
+    // Initialize Select2 AJAX for Nomor Sparepart only
+    if ($.fn.select2) {
+        $('#filter_nomor_part').select2({
+            placeholder: $('#filter_nomor_part').data('placeholder') || 'Cari nomor part...',
+            allowClear: true,
+            width: '100%',
+            ajax: {
+                url: '{{ route('work-order.sparepart.data') }}',
+                dataType: 'json',
+                delay: 300,
+                data: function (params) {
+                    return {
+                        search: params.term || ''
+                    };
+                },
+                processResults: function (data) {
+                    const results = (data || []).map(function(item) {
+                        return {
+                            id: item.nomor_part,
+                            text: item.nomor_part + (item.nama_part ? ' - ' + item.nama_part : '')
+                        };
+                    });
+                    return { results: results };
+                },
+                cache: true
+            },
+            minimumInputLength: 3
+        });
+    }
 });
 </script>
 
@@ -186,4 +193,4 @@ $(document).ready(function() {
     border-bottom: none;
 }
 </style>
-@endpush 
+@endpush

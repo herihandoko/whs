@@ -146,7 +146,7 @@
                                                 <i data-feather="file-text" class="me-50"></i>
                                                 <span>Cetak PDF</span>
                                             </a>
-                                            
+
                                             <a class="dropdown-item" href="{{ route('work-order.print-browser', $workOrder->id) }}" target="_blank">
                                                 <i data-feather="printer" class="me-50"></i>
                                                 <span>Print</span>
@@ -375,17 +375,17 @@ function confirmDelete(url, nomorWO) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = url;
-            
+
             const csrfToken = document.createElement('input');
             csrfToken.type = 'hidden';
             csrfToken.name = '_token';
             csrfToken.value = '{{ csrf_token() }}';
-            
+
             const methodField = document.createElement('input');
             methodField.type = 'hidden';
             methodField.name = '_method';
             methodField.value = 'DELETE';
-            
+
             form.appendChild(csrfToken);
             form.appendChild(methodField);
             document.body.appendChild(form);
