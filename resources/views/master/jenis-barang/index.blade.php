@@ -81,7 +81,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $jenis_barang->links() }}
+                        {{ $jenis_barang->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

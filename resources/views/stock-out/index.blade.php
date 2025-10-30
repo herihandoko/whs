@@ -108,7 +108,7 @@
                     </table>
                 </div>
                 <div class="mt-2">
-                    {{ $stockOuts->links() }}
+                    {{ $stockOuts->appends(request()->query())->links() }}
                 </div>
             </div>
         </div>

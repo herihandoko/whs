@@ -81,7 +81,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $permissions->links() }}
+                        {{ $permissions->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

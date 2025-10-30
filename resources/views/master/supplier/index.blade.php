@@ -93,7 +93,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $supplier->links() }}
+                        {{ $supplier->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

@@ -78,7 +78,6 @@
 $(document).ready(function() {
     // Data for autocomplete
     const suppliers = @json($suppliers);
-    const spareparts = @json($spareparts);
     const units = @json($units);
 
     // Initialize autocomplete for Supplier
