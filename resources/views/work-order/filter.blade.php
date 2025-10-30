@@ -77,7 +77,6 @@
 $(document).ready(function() {
     // Data for autocomplete
     const units = @json($units);
-    const spareparts = @json($spareparts);
 
     // Initialize autocomplete for Unit Code
     $('input[name="unit_code"]').autocomplete({
@@ -165,6 +164,8 @@ $(document).ready(function() {
 });
 </script>
 
+@include('partials.select2-sparepart', ['selector' => '#filter_nomor_part'])
+
 <style>
 .autocomplete-dropdown {
     max-height: 200px;
@@ -191,6 +192,16 @@ $(document).ready(function() {
 
 .autocomplete-dropdown .ui-menu-item:last-child {
     border-bottom: none;
+}
+
+/* Hide Select2 default arrow on single select */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none !important;
+}
+
+/* Adjust padding since arrow is hidden */
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding-right: 8px !important;
 }
 </style>
 @endpush
