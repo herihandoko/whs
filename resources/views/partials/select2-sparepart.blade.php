@@ -14,7 +14,7 @@ $(document).ready(function() {
             allowClear: true,
             width: '100%',
             ajax: {
-                url: '{{ route('work-order.sparepart.data') }}',
+                url: '{{ route('filters.spareparts') }}',
                 dataType: 'json',
                 delay: 300,
                 data: function (params) {
