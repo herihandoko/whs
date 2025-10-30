@@ -36,12 +36,27 @@ $(document).ready(function() {
     }
 });
 </script>
+
+<style>
+/* Stronger, global selectors to hide Select2 arrow (fallback if styles stack not used) */
+.select2-container .select2-selection--single .select2-selection__arrow,
+.select2-container .select2-selection--single .select2-selection__arrow b {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+.select2-container .select2-selection--single .select2-selection__rendered {
+    padding-right: 8px !important;
+}
+</style>
 @endpush
 
 @push('styles')
 <style>
 /* Hide Select2 default arrow on single select globally for filters */
-.select2-container--default .select2-selection--single .select2-selection__arrow {
+.select2-container--default .select2-selection--single .select2-selection__arrow,
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
     display: none !important;
 }
 /* Adjust padding since arrow is hidden */
