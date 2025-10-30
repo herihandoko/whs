@@ -54,7 +54,11 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Sparepart</label>
-                    <input type="text" class="form-control autocomplete-input" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                    <select name="nomor_part" id="filter_nomor_part_inquiry" class="form-control" data-placeholder="Ketik minimal 3 karakter...">
+                        @if(request('nomor_part'))
+                            <option value="{{ request('nomor_part') }}" selected>{{ request('nomor_part') }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -76,7 +80,7 @@ $(document).ready(function() {
     const suppliers = @json($suppliers);
     const spareparts = @json($spareparts);
     const units = @json($units);
-    
+
     // Initialize autocomplete for Supplier
     $('input[name="supplier"]').autocomplete({
         source: function(request, response) {
@@ -85,41 +89,14 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = suppliers.filter(supplier => 
+
+            const matches = suppliers.filter(supplier =>
                 supplier.nama_supplier.toLowerCase().includes(term)
             ).map(supplier => ({
                 label: supplier.nama_supplier,
                 value: supplier.nama_supplier
             }));
-            
-            response(matches.slice(0, 10)); // Limit to 10 results
-        },
-        minLength: 3,
-        delay: 300,
-        autoFocus: true,
-        classes: {
-            "ui-autocomplete": "autocomplete-dropdown"
-        }
-    });
-    
-    // Initialize autocomplete for Nomor Sparepart
-    $('input[name="nomor_part"]').autocomplete({
-        source: function(request, response) {
-            const term = request.term.toLowerCase();
-            if (term.length < 3) {
-                response([]);
-                return;
-            }
-            
-            const matches = spareparts.filter(sparepart => 
-                sparepart.nomor_part.toLowerCase().includes(term) ||
-                sparepart.nama_part.toLowerCase().includes(term)
-            ).map(sparepart => ({
-                label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
-                value: sparepart.nomor_part
-            }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -138,14 +115,14 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.kode_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.kode_unit} - ${unit.nama_unit}`,
                 value: unit.kode_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -164,14 +141,14 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.nama_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.kode_unit} - ${unit.nama_unit}`,
                 value: unit.nama_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -183,6 +160,8 @@ $(document).ready(function() {
     });
 });
 </script>
+
+@include('partials.select2-sparepart', ['selector' => '#filter_nomor_part_inquiry'])
 
 <style>
 .autocomplete-dropdown {
@@ -212,4 +191,4 @@ $(document).ready(function() {
     border-bottom: none;
 }
 </style>
-@endpush 
+@endpush
