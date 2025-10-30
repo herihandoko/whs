@@ -37,3 +37,16 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+
+@push('styles')
+<style>
+/* Hide Select2 default arrow on single select globally for filters */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none !important;
+}
+/* Adjust padding since arrow is hidden */
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding-right: 8px !important;
+}
+</style>
+@endpush
