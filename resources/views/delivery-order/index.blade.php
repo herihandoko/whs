@@ -11,7 +11,7 @@
 <div class="row">
     <div class="col-12">
         @include('delivery-order.filter')
-        
+
         <div class="card">
             <div class="card-header">
                 <div class="head-label">
@@ -97,8 +97,8 @@
                                 <td>
                                     @if($deliveryOrder->sending_lokasi_id && $deliveryOrder->receiving_lokasi_id)
                                         <span class="badge bg-info">
-                                            {{ $deliveryOrder->sendingLokasi->lokasi_nama ?? 'Unknown' }} 
-                                            <i class="fas fa-arrow-right"></i> 
+                                            {{ $deliveryOrder->sendingLokasi->lokasi_nama ?? 'Unknown' }}
+                                            <i class="fas fa-arrow-right"></i>
                                             {{ $deliveryOrder->receivingLokasi->lokasi_nama ?? 'Unknown' }}
                                         </span>
                                     @else
@@ -107,7 +107,7 @@
                                 </td>
                                 <td>
                                     <div class="dropdown">
-                                        <button class="btn btn-sm dropdown-toggle" type="button" 
+                                        <button class="btn btn-sm dropdown-toggle" type="button"
                                                 data-bs-toggle="dropdown" aria-expanded="false"
                                                 style="background: none; border: none; color: #6c757d;">
                                             <i class="fas fa-ellipsis-v"></i>
@@ -144,7 +144,7 @@
                                                 @endcan
                                                 @can('delivery-order-delete')
                                                 <li>
-                                                    <form method="POST" action="{{ route('delivery-order.destroy', $deliveryOrder) }}" 
+                                                    <form method="POST" action="{{ route('delivery-order.destroy', $deliveryOrder) }}"
                                                           style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus DO ini?')">
                                                         @csrf
                                                         @method('DELETE')
@@ -232,12 +232,12 @@
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = `/delivery-order/${doId}/cancel`;
-                
+
                 const csrfToken = document.createElement('input');
                 csrfToken.type = 'hidden';
                 csrfToken.name = '_token';
                 csrfToken.value = '{{ csrf_token() }}';
-                
+
                 form.appendChild(csrfToken);
                 document.body.appendChild(form);
                 form.submit();
@@ -275,4 +275,4 @@
             });
     }
 </script>
-@endpush 
+@endpush

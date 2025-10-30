@@ -330,9 +330,6 @@ class OrderListController extends Controller
         // Get units for filter autocomplete
         $units = MasterUnit::all();
 
-        // Get spareparts for filter autocomplete
-        $spareparts = Sparepart::all();
-
         // Get POs for filter autocomplete - get unique PO numbers from both relationships
         $pos = collect();
 
@@ -393,7 +390,7 @@ class OrderListController extends Controller
             ->pluck('jenis_barang')
             ->toArray();
 
-        return view('order-list.index', compact('orderLists', 'units', 'spareparts', 'pos', 'statusData', 'processingStatusData', 'categoryData', 'jenisBarangData'));
+        return view('order-list.index', compact('orderLists', 'units', 'pos', 'statusData', 'processingStatusData', 'categoryData', 'jenisBarangData'));
     }
 
     /**
