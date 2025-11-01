@@ -6,6 +6,7 @@ use App\Models\SyncLog;
 use App\Models\MasterDataLokasi;
 use App\Models\Inventory;
 use App\Models\OrderList;
+use App\Models\OrderListDetail;
 use App\Models\PurchaseOrder;
 use App\Models\DeliveryOrder;
 use App\Models\StockOpname;
@@ -49,10 +50,45 @@ class SyncService
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),
+            'order_list_details' => OrderListDetail::whereHas('orderList', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
             'purchase_orders' => PurchaseOrder::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
                 ->get(),
+            'purchase_order_details' => \App\Models\PurchaseOrderDetail::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'purchase_order_biaya_tambahan' => \App\Models\PurchaseOrderBiayaTambahan::whereHas('purchaseOrder', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+               'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::whereHas('purchaseOrder', function($query) use ($siteId) {
+                   $query->where('lokasi_id', $siteId);
+               })
+                   ->where('updated_at', '>', $lastSyncTime)
+                   ->where('is_offline_created', true)
+                   ->where('sync_status', '!=', 'synced')
+                   ->get(),
+               'order_list_po' => \App\Models\OrderListPo::whereHas('orderList', function($query) use ($siteId) {
+                   $query->where('lokasi_id', $siteId);
+               })
+                   ->where('updated_at', '>', $lastSyncTime)
+                   ->where('is_offline_created', true)
+                   ->where('sync_status', '!=', 'synced')
+                   ->get(),
             'delivery_orders' => DeliveryOrder::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
@@ -60,6 +96,41 @@ class SyncService
             'stock_opnames' => StockOpname::where('lokasi_id', $siteId)
                 ->where('updated_at', '>', $lastSyncTime)
                 ->where('is_offline_created', true)
+                ->get(),
+            'goods_receipts' => \App\Models\GoodsReceipt::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'goods_receipt_details' => \App\Models\GoodsReceiptDetail::whereHas('goodsReceipt', function($query) use ($siteId) {
+                    $query->where('lokasi_id', $siteId);
+                })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'stock_outs' => \App\Models\StockOut::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'stock_out_items' => \App\Models\StockOutItem::whereHas('stockOut', function($query) use ($siteId) {
+                    $query->where('lokasi_id', $siteId);
+                })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
+                ->get(),
+            'work_orders' => PermohonanBarang::where('lokasi_id', $siteId)
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->get(),
+            'work_order_details' => \App\Models\PermohonanBarangDetail::whereHas('permohonan', function($query) use ($siteId) {
+                $query->where('lokasi_id', $siteId);
+            })
+                ->where('updated_at', '>', $lastSyncTime)
+                ->where('is_offline_created', true)
+                ->where('sync_status', '!=', 'synced')
                 ->get(),
         ];
 
@@ -371,5 +442,13 @@ class SyncService
         }
 
         $syncLog->markAsSuccess($resolutionData);
+    }
+
+    /**
+     * Sync transactions from HO to Site
+     */
+    public function syncTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        return $this->apiSyncService->syncTransactionsFromHO($siteId, $lastSyncTime);
     }
 }

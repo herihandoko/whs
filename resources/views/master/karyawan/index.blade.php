@@ -117,10 +117,10 @@
                     </table>
                 </div>
                 <div class="mt-2">
-                    {{ $karyawan->links() }}
+                    {{ $karyawan->appends(request()->query())->links() }}
                 </div>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+@endsection

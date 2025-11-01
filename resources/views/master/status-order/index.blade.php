@@ -82,7 +82,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $statusOrders->links() }}
+                        {{ $statusOrders->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>

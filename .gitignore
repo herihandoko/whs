@@ -18,3 +18,5 @@ yarn-error.log
 /.vscode
 docker-compose.yaml
 Dockerfile
+*.md
+*.DS_Store

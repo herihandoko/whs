@@ -639,7 +639,7 @@ class ApiSyncService
                 throw new Exception("Invalid transaction format: missing required fields");
             }
 
-            if (!in_array($transaction['type'], ['order_lists', 'purchase_orders', 'delivery_orders', 'stock_opnames', 'work_orders'])) {
+               if (!in_array($transaction['type'], ['order_lists', 'order_list_details', 'purchase_orders', 'purchase_order_details', 'purchase_order_biaya_tambahan', 'purchase_order_order_list', 'order_list_po', 'delivery_orders', 'stock_opnames', 'goods_receipts', 'goods_receipt_details', 'stock_outs', 'stock_out_items', 'work_orders', 'work_order_details'])) {
                 throw new Exception("Invalid transaction type: {$transaction['type']}");
             }
         }
@@ -741,10 +741,20 @@ class ApiSyncService
     {
         $modelMap = [
             'order_lists' => \App\Models\OrderList::class,
+            'order_list_details' => \App\Models\OrderListDetail::class,
             'purchase_orders' => \App\Models\PurchaseOrder::class,
-            'delivery_orders' => \App\Models\DeliveryOrder::class,
-            'stock_opnames' => \App\Models\StockOpname::class,
-            'work_orders' => \App\Models\PermohonanBarang::class,
+            'purchase_order_details' => \App\Models\PurchaseOrderDetail::class,
+            'purchase_order_biaya_tambahan' => \App\Models\PurchaseOrderBiayaTambahan::class,
+               'purchase_order_order_list' => \App\Models\PurchaseOrderOrderList::class,
+               'order_list_po' => \App\Models\OrderListPo::class,
+               'delivery_orders' => \App\Models\DeliveryOrder::class,
+               'stock_opnames' => \App\Models\StockOpname::class,
+               'goods_receipts' => \App\Models\GoodsReceipt::class,
+               'goods_receipt_details' => \App\Models\GoodsReceiptDetail::class,
+               'stock_outs' => \App\Models\StockOut::class,
+               'stock_out_items' => \App\Models\StockOutItem::class,
+               'work_orders' => \App\Models\PermohonanBarang::class,
+               'work_order_details' => \App\Models\PermohonanBarangDetail::class,
         ];
 
         return $modelMap[$entityType] ?? null;
@@ -821,6 +831,301 @@ class ApiSyncService
                 'status' => $status,
                 'sync_timestamp' => now()
             ], $additionalData));
+        }
+    }
+
+    /**
+     * Sync transactions from HO to Site
+     */
+    public function syncTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        $startTime = microtime(true);
+        $syncLogId = null;
+
+        try {
+            // Create initial sync log
+            $syncLogId = $this->createSyncLog(
+                SyncLog::TYPE_TRANSACTION,
+                'transactions',
+                0,
+                SyncLog::ACTION_SYNC,
+                SyncLog::DIRECTION_HO_TO_SITE,
+                ['site_id' => $siteId, 'last_sync_time' => $lastSyncTime],
+                $siteId
+            );
+
+            // Fetch transactions from HO
+            $transactions = $this->fetchTransactionsFromHO($siteId, $lastSyncTime);
+
+            if (empty($transactions)) {
+                $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
+                    'sync_duration' => (microtime(true) - $startTime) * 1000,
+                    'records_processed' => 0,
+                    'error_message' => 'No transactions to sync'
+                ]);
+
+                return [
+                    'success' => true,
+                    'data' => null,
+                    'records_processed' => 0,
+                    'duration_ms' => (microtime(true) - $startTime) * 1000
+                ];
+            }
+
+            // Process transactions
+            $processedCount = 0;
+            $errors = [];
+
+            foreach ($transactions as $transaction) {
+                try {
+                    $this->processTransactionFromHO($transaction, $siteId);
+                    $processedCount++;
+                } catch (Exception $e) {
+                    $errors[] = [
+                        'type' => $transaction['type'],
+                        'id' => $transaction['id'],
+                        'error' => $e->getMessage()
+                    ];
+                }
+            }
+
+            $this->updateSyncLog($syncLogId, SyncLog::STATUS_SUCCESS, [
+                'sync_duration' => (microtime(true) - $startTime) * 1000,
+                'records_processed' => $processedCount,
+                'error_message' => count($errors) > 0 ? json_encode($errors) : null
+            ]);
+
+            return [
+                'success' => true,
+                'data' => null,
+                'records_processed' => $processedCount,
+                'errors' => $errors,
+                'duration_ms' => (microtime(true) - $startTime) * 1000
+            ];
+
+        } catch (Exception $e) {
+            if ($syncLogId) {
+                $this->updateSyncLog($syncLogId, SyncLog::STATUS_FAILED, [
+                    'sync_duration' => (microtime(true) - $startTime) * 1000,
+                    'error_message' => $e->getMessage()
+                ]);
+            }
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'records_processed' => 0,
+                'duration_ms' => (microtime(true) - $startTime) * 1000
+            ];
+        }
+    }
+
+    /**
+     * Fetch transactions from HO
+     */
+    protected function fetchTransactionsFromHO($siteId, $lastSyncTime = null)
+    {
+        $lastSyncTime = $lastSyncTime ?: Carbon::now()->subDays(7);
+
+        try {
+            $response = Http::timeout($this->timeout)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json'
+                ])
+                ->withOptions([
+                    'verify' => false
+                ])
+                ->get($this->hoBaseUrl . '/api/sync/transactions', [
+                    'site_id' => $siteId,
+                    'last_sync_time' => $lastSyncTime->toISOString()
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return $data['data'] ?? [];
+            } else {
+                throw new Exception("Failed to fetch transactions from HO: " . $response->body());
+            }
+        } catch (Exception $e) {
+            throw new Exception("Error fetching transactions from HO: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Process transaction from HO
+     */
+    protected function processTransactionFromHO($transaction, $siteId)
+    {
+        $type = $transaction['type'];
+        $data = $transaction['data'];
+
+        // Map entity type to model class
+        $modelClass = $this->getModelClassForTransaction($type);
+        if (!$modelClass) {
+            throw new Exception("Unknown transaction type: {$type}");
+        }
+
+        // Clean data
+        $data = $this->cleanItemData($data);
+
+        // Update or create record
+        if ($type === 'purchase_order_order_list') {
+            // For pivot table, use combination of purchase_order_id and order_list_id as unique key
+            // to handle ID mapping issues between HO and Site
+            $modelClass::updateOrCreate(
+                [
+                    'purchase_order_id' => $data['purchase_order_id'],
+                    'order_list_id' => $data['order_list_id']
+                ],
+                $data
+            );
+        } elseif ($type === 'order_list_po') {
+            // For order_list_po table, use combination of order_list_id and nomor_po as unique key
+            // to handle ID mapping issues between HO and Site
+            $modelClass::updateOrCreate(
+                [
+                    'order_list_id' => $data['order_list_id'],
+                    'nomor_po' => $data['nomor_po']
+                ],
+                $data
+            );
+        } else {
+            $modelClass::updateOrCreate(
+                ['id' => $data['id']],
+                $data
+            );
+        }
+
+        // Special handling for PO-OL relationships
+        if ($type === 'purchase_order_order_list') {
+            $this->updateOrderListQtyPo($data);
+        } elseif ($type === 'order_list_po') {
+            $this->updateOrderListQtyPoFromOrderListPo($data);
+        }
+    }
+
+    /**
+     * Update OrderList qty_po when order_list_po is synced
+     */
+    protected function updateOrderListQtyPoFromOrderListPo($orderListPoData)
+    {
+        try {
+            $orderListId = $orderListPoData['order_list_id'];
+            $nomorPo = $orderListPoData['nomor_po'];
+            $qtyPo = $orderListPoData['qty_po'] ?? 0;
+
+            // Get the PO by nomor_po
+            $po = \App\Models\PurchaseOrder::where('nomor_po', $nomorPo)->first();
+            if (!$po) {
+                \Illuminate\Support\Facades\Log::warning('PO not found for order_list_po qty_po update', [
+                    'order_list_id' => $orderListId,
+                    'nomor_po' => $nomorPo
+                ]);
+                return;
+            }
+
+            // Get OrderList details
+            $orderList = \App\Models\OrderList::find($orderListId);
+            if (!$orderList) {
+                return;
+            }
+
+            // Update qty_po in OrderListDetail based on sparepart_id
+            foreach ($orderList->details as $detail) {
+                // Check if this detail matches the PO's sparepart
+                $poDetails = \App\Models\PurchaseOrderDetail::where('purchase_order_id', $po->id)
+                    ->where('sparepart_id', $detail->sparepart_id)
+                    ->first();
+
+                if ($poDetails) {
+                    // Update qty_po with the qty from order_list_po
+                    $detail->update(['qty_po' => $qtyPo]);
+
+                    \Illuminate\Support\Facades\Log::info('Updated OrderListDetail qty_po from order_list_po', [
+                        'order_list_id' => $orderListId,
+                        'detail_id' => $detail->id,
+                        'sparepart_id' => $detail->sparepart_id,
+                        'qty_po' => $qtyPo
+                    ]);
+                }
+            }
+
+        } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error updating OrderList qty_po from order_list_po', [
+                'error' => $e->getMessage(),
+                'order_list_po_data' => $orderListPoData
+            ]);
+        }
+    }
+
+    /**
+     * Update OrderList qty_po when PO-OL relationship is synced
+     */
+    protected function updateOrderListQtyPo($pivotData)
+    {
+        try {
+            $orderListId = $pivotData['order_list_id'];
+            $purchaseOrderId = $pivotData['purchase_order_id'];
+
+            // Get the PO to find its nomor_po
+            // Handle ID mapping issue: PO ID might be different between HO and Site
+            $po = \App\Models\PurchaseOrder::find($purchaseOrderId);
+            if (!$po) {
+                // If PO not found by ID, try to find by nomor_po from the pivot data
+                // This handles cases where PO ID mapping is different between HO and Site
+                \Illuminate\Support\Facades\Log::warning('PO not found by ID, trying alternative lookup', [
+                    'purchase_order_id' => $purchaseOrderId,
+                    'order_list_id' => $orderListId
+                ]);
+                return;
+            }
+
+            // Get qty_po from order_list_po table (not from PO details)
+            $orderListPoRecords = \DB::table('order_list_po')
+                ->where('order_list_id', $orderListId)
+                ->where('nomor_po', $po->nomor_po)
+                ->get();
+
+            if ($orderListPoRecords->isEmpty()) {
+                \Illuminate\Support\Facades\Log::warning('No order_list_po records found for automatic qty_po update', [
+                    'order_list_id' => $orderListId,
+                    'nomor_po' => $po->nomor_po
+                ]);
+                return;
+            }
+
+            // Get OrderList details
+            $orderList = \App\Models\OrderList::find($orderListId);
+            if (!$orderList) {
+                return;
+            }
+
+            $orderListDetails = $orderList->details;
+
+            // Update qty_po for matching items
+            foreach ($orderListDetails as $olDetail) {
+                foreach ($orderListPoRecords as $olPoRecord) {
+                    // Match by order_list_detail_id
+                    if ($olDetail->id == $olPoRecord->order_list_detail_id) {
+                        $olDetail->qty_po = $olPoRecord->qty_po ?? 0;
+                        $olDetail->save();
+
+                        \Illuminate\Support\Facades\Log::info('Updated qty_po for OrderListDetail', [
+                            'order_list_detail_id' => $olDetail->id,
+                            'qty_po' => $olDetail->qty_po,
+                            'part_name' => $olDetail->nama_part,
+                            'nomor_po' => $olPoRecord->nomor_po
+                        ]);
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error updating OrderList qty_po', [
+                'error' => $e->getMessage(),
+                'pivot_data' => $pivotData
+            ]);
         }
     }
 

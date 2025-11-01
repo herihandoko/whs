@@ -53,7 +53,11 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Sparepart</label>
-                    <input type="text" class="form-control autocomplete-input" name="nomor_part" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                    <select name="nomor_part" id="filter_nomor_part" class="form-control" data-placeholder="Ketik minimal 3 karakter...">
+                        @if(request('nomor_part'))
+                            <option value="{{ request('nomor_part') }}" selected>{{ request('nomor_part') }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="col-md-12 mt-1 align-self-end">
                     <button type="submit" class="btn btn-primary waves-effect waves-float waves-light">
@@ -73,8 +77,7 @@
 $(document).ready(function() {
     // Data for autocomplete
     const units = @json($units);
-    const spareparts = @json($spareparts);
-    
+
     // Initialize autocomplete for Unit Code
     $('input[name="unit_code"]').autocomplete({
         source: function(request, response) {
@@ -83,15 +86,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.kode_unit.toLowerCase().includes(term) ||
                 unit.nama_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.kode_unit} - ${unit.nama_unit}`,
                 value: unit.kode_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -101,7 +104,7 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
+
     // Initialize autocomplete for Unit Name
     $('input[name="unit_name"]').autocomplete({
         source: function(request, response) {
@@ -110,15 +113,15 @@ $(document).ready(function() {
                 response([]);
                 return;
             }
-            
-            const matches = units.filter(unit => 
+
+            const matches = units.filter(unit =>
                 unit.nama_unit.toLowerCase().includes(term) ||
                 unit.kode_unit.toLowerCase().includes(term)
             ).map(unit => ({
                 label: `${unit.nama_unit} (${unit.kode_unit})`,
                 value: unit.nama_unit
             }));
-            
+
             response(matches.slice(0, 10)); // Limit to 10 results
         },
         minLength: 3,
@@ -128,35 +131,11 @@ $(document).ready(function() {
             "ui-autocomplete": "autocomplete-dropdown"
         }
     });
-    
-    // Initialize autocomplete for Nomor Sparepart
-    $('input[name="nomor_part"]').autocomplete({
-        source: function(request, response) {
-            const term = request.term.toLowerCase();
-            if (term.length < 3) {
-                response([]);
-                return;
-            }
-            
-            const matches = spareparts.filter(sparepart => 
-                sparepart.nomor_part.toLowerCase().includes(term) ||
-                sparepart.nama_part.toLowerCase().includes(term)
-            ).map(sparepart => ({
-                label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
-                value: sparepart.nomor_part
-            }));
-            
-            response(matches.slice(0, 10)); // Limit to 10 results
-        },
-        minLength: 3,
-        delay: 300,
-        autoFocus: true,
-        classes: {
-            "ui-autocomplete": "autocomplete-dropdown"
-        }
-    });
+
 });
 </script>
+
+@include('partials.select2-sparepart', ['selector' => '#filter_nomor_part'])
 
 <style>
 .autocomplete-dropdown {
@@ -185,5 +164,15 @@ $(document).ready(function() {
 .autocomplete-dropdown .ui-menu-item:last-child {
     border-bottom: none;
 }
+
+/* Hide Select2 default arrow on single select */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none !important;
+}
+
+/* Adjust padding since arrow is hidden */
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding-right: 8px !important;
+}
 </style>
-@endpush 
+@endpush

@@ -83,11 +83,11 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $brands->links() }}
+                        {{ $brands->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+@endsection

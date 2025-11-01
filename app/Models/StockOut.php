@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasSync;
 
 class StockOut extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSync;
 
     // Status constants
     const STATUS_DRAFT = 'draft';
@@ -26,6 +27,11 @@ class StockOut extends Model
         'keterangan',
         'status',
         'created_by',
+        'is_offline_created',
+        'sync_status',
+        'created_at_sync',
+        'updated_at_sync',
+        'sync_hash'
     ];
 
     protected $casts = [

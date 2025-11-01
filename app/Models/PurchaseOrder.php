@@ -458,8 +458,9 @@ class PurchaseOrder extends Model
         }
 
         // Get last PO for current year and location (RESET PER TAHUN)
+        // FIXED: Search by nomor_po pattern instead of lokasi_id to handle sync inconsistencies
         $lastPO = self::whereYear('created_at', date('Y'))
-                      ->where('lokasi_id', $currentUser ? $currentUser->id_lokasi : null)
+                      ->where('nomor_po', 'LIKE', '%/PO-' . $lokasiInitial . '/' . $year)
                       ->orderBy('id', 'desc')
                       ->first();
 

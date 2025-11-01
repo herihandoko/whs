@@ -67,7 +67,11 @@
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor Sparepart</label>
-                    <input type="text" class="form-control autocomplete-input" name="nomor_sparepart" value="{{ request('nomor_sparepart') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                    <select name="nomor_sparepart" id="filter_nomor_part" class="form-control" data-placeholder="Ketik minimal 3 karakter...">
+                        @if(request('nomor_sparepart'))
+                            <option value="{{ request('nomor_sparepart') }}" selected>{{ request('nomor_sparepart') }}</option>
+                        @endif
+                    </select>
                 </div>
                 <div class="col-md-3 mb-1">
                     <label class="form-label">Nomor PO</label>
@@ -89,11 +93,8 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    console.log('Order List filter script loaded');
-
     // Data for autocomplete
     const units = @json($units);
-    const spareparts = @json($spareparts);
     const pos = @json($pos);
 
     // Initialize autocomplete for Unit Code
@@ -205,6 +206,8 @@ $(document).ready(function() {
     });
 });
 </script>
+
+@include('partials.select2-sparepart', ['selector' => '#filter_nomor_part'])
 
 <style>
 .autocomplete-dropdown {

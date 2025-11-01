@@ -60,7 +60,11 @@
                     </div>
                     <div class="col-md-2 mb-1">
                         <label class="form-label">Part Number</label>
-                        <input type="text" class="form-control autocomplete-input" name="nomor_part" id="part-autocomplete" value="{{ request('nomor_part') }}" placeholder="Ketik minimal 3 karakter..." data-source="spareparts" data-field="nomor_part" data-display="nomor_part">
+                        <select name="nomor_part" id="filter_nomor_part_do" class="form-control" data-placeholder="Ketik minimal 3 karakter...">
+                            @if(request('nomor_part'))
+                                <option value="{{ request('nomor_part') }}" selected>{{ request('nomor_part') }}</option>
+                            @endif
+                        </select>
                     </div>
                 </div>
                 <div class="row">
@@ -89,49 +93,23 @@ document.addEventListener('DOMContentLoaded', function() {
             allowClear: true,
             width: '100%'
         });
-        
+
         jQuery('#status-filter').select2({
             placeholder: 'Cari Status...',
             allowClear: true,
             width: '100%'
         });
-        
+
         jQuery('#priority-filter').select2({
             placeholder: 'Cari Priority...',
             allowClear: true,
             width: '100%'
         });
-        
-        // Initialize autocomplete for Part Number
-        const spareparts = @json($spareparts);
-        jQuery('#part-autocomplete').autocomplete({
-            source: function(request, response) {
-                const term = request.term.toLowerCase();
-                if (term.length < 3) {
-                    response([]);
-                    return;
-                }
-                
-                const matches = spareparts.filter(sparepart => 
-                    sparepart.nomor_part.toLowerCase().includes(term) ||
-                    sparepart.nama_part.toLowerCase().includes(term)
-                ).map(sparepart => ({
-                    label: `${sparepart.nomor_part} - ${sparepart.nama_part}`,
-                    value: sparepart.nomor_part
-                }));
-                
-                response(matches.slice(0, 10)); // Limit to 10 results
-            },
-            minLength: 3,
-            delay: 300,
-            autoFocus: true,
-            classes: {
-                "ui-autocomplete": "autocomplete-dropdown"
-            }
-        });
     }
 });
 </script>
+
+@include('partials.select2-sparepart', ['selector' => '#filter_nomor_part_do'])
 
 <style>
 /* Hide dropdown arrow for Select2 in filter */
@@ -174,4 +152,4 @@ document.addEventListener('DOMContentLoaded', function() {
 .autocomplete-dropdown .ui-menu-item:last-child {
     border-bottom: none;
 }
-</style> 
+</style>

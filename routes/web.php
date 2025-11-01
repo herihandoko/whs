@@ -42,6 +42,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\DeliveryOrderController;
 use App\Http\Controllers\GoodsReceiptController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\FilterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -283,6 +284,9 @@ Route::resource('stock-management', App\Http\Controllers\StockManagementControll
 
     // Item Groups Routes
     Route::resource('item-groups', ItemGroupController::class);
+
+    // Global Filters (shared across pages)
+    Route::get('filters/spareparts', [FilterController::class, 'spareparts'])->name('filters.spareparts');
 
     // Stock Out Routes
     Route::get('stock-outs/search-spareparts', [StockOutController::class, 'searchSpareparts'])->name('stock-outs.search-spareparts');

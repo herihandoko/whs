@@ -83,7 +83,7 @@
                         </tbody>
                     </table>
                     <div class="mt-2">
-                        {{ $jenis_unit->links() }}
+                        {{ $jenis_unit->appends(request()->query())->links() }}
                     </div>
                 </div>
             </div>
