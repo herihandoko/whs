@@ -162,14 +162,14 @@
                                     @if(isset($inventory->last_unit_price) && $inventory->last_unit_price > 0)
                                         <span class="font-weight-bold text-success">Rp {{ number_format($inventory->last_unit_price, 0) }}</span>
                                     @else
-                                        <span class="text-muted">-</span>
+                                        <span class="text-muted">Rp {{ number_format($inventory->unit_price, 0) }}</span>
                                     @endif
                                 </td>
                                 <td class="text-right">
                                     @if(isset($inventory->last_unit_price) && $inventory->last_unit_price > 0)
                                         <span class="font-weight-bold text-success">Rp {{ number_format($inventory->last_unit_price * $inventory->quantity, 0) }}</span>
                                     @else
-                                        <span class="text-muted">-</span>
+                                        <span class="text-muted">Rp {{ number_format($inventory->unit_price * $inventory->quantity, 0) }}</span>
                                     @endif
                                 </td>
                                 @endif
