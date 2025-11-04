@@ -60,7 +60,8 @@ class PurchaseOrder extends Model
         'revisi_form',
         'original_po_id',
         'revision_reason',
-        'revised_by'
+        'revised_by',
+        'approved_by'
     ];
 
     protected $casts = [

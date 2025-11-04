@@ -359,8 +359,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label for="nomor_ol" class="form-label">Nomor OL</label>
-                                <input type="text" class="form-control" id="nomor_ol" value="{{ $olNumber }}" readonly>
+                                <label for="nomor_ol" class="form-label">Nomor OL <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nomor_ol" name="nomor_ol" value="{{ $olNumber }}" required>
+                                @error('nomor_ol')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
