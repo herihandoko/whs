@@ -90,8 +90,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-1">
-                                <label for="nomor_permohonan" class="form-label">Nomor WO</label>
-                                <input type="text" class="form-control" id="nomor_permohonan" value="{{ $woNumber }}" readonly>
+                                <label for="nomor_permohonan" class="form-label">Nomor WO <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nomor_permohonan" name="nomor_permohonan" value="{{ $woNumber }}" required>
+                                @error('nomor_permohonan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6">
