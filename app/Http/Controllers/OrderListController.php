@@ -429,6 +429,7 @@ class OrderListController extends Controller
 
         try {
             $request->validate([
+                'nomor_ol' => 'required|string|max:50|unique:order_list,nomor_ol',
                 'unit_code' => 'nullable|string|max:50',
                 'unit_name' => 'nullable|string|max:100',
                 'serial_number' => 'nullable|string|max:100',
@@ -464,7 +465,8 @@ class OrderListController extends Controller
 
             // Create main order list
             $orderList = OrderList::create([
-                'nomor_ol' => OrderList::generateOLNumber(),
+                // 'nomor_ol' => OrderList::generateOLNumber(),
+                'nomor_ol' => $request->nomor_ol,
                 'unit_code' => $request->unit_code,
                 'unit_name' => $request->unit_name,
                 'serial_number' => $request->serial_number,
@@ -667,6 +669,7 @@ class OrderListController extends Controller
             $isRevision = in_array($orderList->status, [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION]) || $request->has('revision_reason');
 
             $validationRules = [
+                'nomor_ol' => 'required|string|max:50|unique:order_list,nomor_ol' . ($id ? ',' . $id : ''),
                 'unit_code' => 'nullable|string|max:50',
                 'unit_name' => 'nullable|string|max:100',
                 'serial_number' => 'nullable|string|max:100',
@@ -752,7 +755,8 @@ class OrderListController extends Controller
                     'tanggal_ol' => $request->tanggal_ol,
                     'masa_aktif' => $request->masa_aktif,
                     'keterangan' => $request->keterangan,
-                    'updated_by' => Auth::id()
+                    'updated_by' => Auth::id(),
+                    'nomor_ol' => $request->nomor_ol
                 ];
 
                 // If submitting revision, set status to submitted

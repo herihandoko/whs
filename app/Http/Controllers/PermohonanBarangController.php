@@ -229,7 +229,8 @@ class PermohonanBarangController extends Controller
                 'details.*.satuan_id' => 'required|exists:master_satuan,id',
                 'details.*.jumlah_permintaan' => 'required|integer|min:1',
                 'details.*.keterangan' => 'nullable|string',
-                'action_type' => 'nullable|in:draft,submit'
+                'action_type' => 'nullable|in:draft,submit',
+                'nomor_permohonan' => 'required|string|max:50|unique:permohonan_barang,nomor_permohonan'
             ]);
             \Log::info('Work Order Store - Validation passed');
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -257,7 +258,8 @@ class PermohonanBarangController extends Controller
                 'tanggal_periode' => $request->tanggal_periode,
                 'keperluan' => $request->keperluan ?? 'Permintaan barang untuk unit ' . $unit->nama_unit . ' (' . $unit->kode_unit . ')',
                 'priority' => $request->priority,
-                'nomor_permohonan' => PermohonanBarang::generateWONumber(),
+                // 'nomor_permohonan' => PermohonanBarang::generateWONumber(),
+                'nomor_permohonan' => $request->nomor_permohonan,
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
                 'requested_at' => now(),
@@ -367,7 +369,8 @@ class PermohonanBarangController extends Controller
             'details.*.satuan_id' => 'required|exists:master_satuan,id',
             'details.*.jumlah_permintaan' => 'required|integer|min:1',
             'details.*.keterangan' => 'nullable|string',
-            'action_type' => 'nullable|in:update,submit'
+            'action_type' => 'nullable|in:update,submit',
+            'nomor_permohonan' => 'required|string|max:50|unique:permohonan_barang,nomor_permohonan' . ($id ? ',' . $id : '')
         ]);
         DB::beginTransaction();
         try {
@@ -386,7 +389,8 @@ class PermohonanBarangController extends Controller
                 'priority' => $request->priority,
                 'requested_by' => $currentUser->name,
                 'requested_by_user_id' => $currentUser->id,
-                'updated_by' => $currentUser->id
+                'updated_by' => $currentUser->id,
+                'nomor_permohonan' => $request->nomor_permohonan
             ];
 
             // If submitting, update status and add submitted timestamp
