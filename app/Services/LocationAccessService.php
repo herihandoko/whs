@@ -15,7 +15,7 @@ class LocationAccessService
     public function getAccessibleLocationIds(): array
     {
         $user = Auth::user();
-        
+
         if (!$user) {
             return [];
         }
@@ -24,7 +24,7 @@ class LocationAccessService
         $locationIds = [];
         $userRoleIds = $user->roles->pluck('id')->toArray();
         $userRoles = Role::with('locations')->whereIn('id', $userRoleIds)->get();
-        
+
         foreach ($userRoles as $role) {
             $roleLocationIds = $role->locations->pluck('id')->toArray();
             $locationIds = array_merge($locationIds, $roleLocationIds);
@@ -39,7 +39,7 @@ class LocationAccessService
     public function getAccessibleLocations()
     {
         $locationIds = $this->getAccessibleLocationIds();
-        
+
         if (empty($locationIds)) {
             return collect();
         }
@@ -53,7 +53,7 @@ class LocationAccessService
     public function hasAccessToLocation($locationId): bool
     {
         $user = Auth::user();
-        
+
         if (!$user) {
             return false;
         }
@@ -61,7 +61,7 @@ class LocationAccessService
         // Check if any of user's roles have access to this location
         $userRoleIds = $user->roles->pluck('id')->toArray();
         $userRoles = Role::with('locations')->whereIn('id', $userRoleIds)->get();
-        
+
         foreach ($userRoles as $role) {
             if ($role->hasLocationAccess($locationId)) {
                 return true;
@@ -77,13 +77,13 @@ class LocationAccessService
     public function applyLocationFilter(Builder $query, string $locationColumn = 'lokasi_id'): Builder
     {
         $user = Auth::user();
-        
+
         if (!$user) {
             return $query->whereRaw('1 = 0'); // No access if not authenticated
         }
 
         $accessibleLocationIds = $this->getAccessibleLocationIds();
-        
+
         if (empty($accessibleLocationIds)) {
             return $query->whereRaw('1 = 0'); // No access if no locations assigned
         }
@@ -97,13 +97,13 @@ class LocationAccessService
     public function applyCrossLocationFilter(Builder $query, string $sendingColumn = 'sending_lokasi_id', string $receivingColumn = 'receiving_lokasi_id'): Builder
     {
         $user = Auth::user();
-        
+
         if (!$user) {
             return $query->whereRaw('1 = 0');
         }
 
         $accessibleLocationIds = $this->getAccessibleLocationIds();
-        
+
         if (empty($accessibleLocationIds)) {
             return $query->whereRaw('1 = 0');
         }
@@ -120,7 +120,7 @@ class LocationAccessService
     public function getLocationOptions(): array
     {
         $locations = $this->getAccessibleLocations();
-        
+
         return $locations->pluck('lokasi_nama', 'id')->toArray();
     }
 
@@ -130,7 +130,7 @@ class LocationAccessService
     public function getLocationOptionsWithInfo(): array
     {
         $locations = $this->getAccessibleLocations();
-        
+
         $options = [];
         foreach ($locations as $location) {
             $label = $location->lokasi_nama;
@@ -139,7 +139,7 @@ class LocationAccessService
             }
             $options[$location->id] = $label;
         }
-        
+
         return $options;
     }
 }
