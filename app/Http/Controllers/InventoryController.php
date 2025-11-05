@@ -486,9 +486,9 @@ class InventoryController extends Controller
 
             foreach ($inventories as $inventory) {
                 $row = [
-                    $inventory->sparepart->nomor_part,
-                    $inventory->sparepart->nama_part,
-                    $inventory->lokasi->lokasi_nama,
+                    $inventory->sparepart->nomor_part ?? '-',
+                    $inventory->sparepart->nama_part ?? '-',
+                    $inventory->lokasi->lokasi_nama ?? '-',
                     $inventory->quantity,
                     $inventory->min_stock,
                     $inventory->max_stock,
