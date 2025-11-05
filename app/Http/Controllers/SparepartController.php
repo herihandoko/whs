@@ -65,7 +65,7 @@ class SparepartController extends Controller
             'nama_part' => [
                 'required',
                 'max:100',
-                Rule::unique('master_sparepart', 'nama_part')->whereNull('deleted_at')
+                // Rule::unique('master_sparepart', 'nama_part')->whereNull('deleted_at')
             ],
             'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'peringatan_stock' => 'nullable|numeric|min:0',
@@ -109,9 +109,9 @@ class SparepartController extends Controller
             'nama_part' => [
                 'required',
                 'max:100',
-                Rule::unique('master_sparepart', 'nama_part')
-                    ->whereNull('deleted_at')
-                    ->ignore($sparepart->id)
+                // Rule::unique('master_sparepart', 'nama_part')
+                //     ->whereNull('deleted_at')
+                //     ->ignore($sparepart->id)
             ],
             'jenis_barang_id' => 'required|exists:master_jenis_barang,id',
             'peringatan_stock' => 'nullable|numeric|min:0',

@@ -485,8 +485,15 @@ class InventoryController extends Controller
             fputcsv($file, $headers);
 
             foreach ($inventories as $inventory) {
+                // Format part_number with tab character to preserve leading zeros in Excel
+                $partNumber = $inventory->sparepart->nomor_part ?? '-';
+                if ($partNumber !== '-' && is_numeric($partNumber)) {
+                    // Add tab character to force Excel to treat as text
+                    $partNumber = "\t" . $partNumber;
+                }
+
                 $row = [
-                    $inventory->sparepart->nomor_part ?? '-',
+                    $partNumber,
                     $inventory->sparepart->nama_part ?? '-',
                     $inventory->lokasi->lokasi_nama ?? '-',
                     $inventory->quantity,
