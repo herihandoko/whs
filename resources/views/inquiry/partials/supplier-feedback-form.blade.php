@@ -168,10 +168,10 @@
 if (typeof window.supplierFeedbackInitialized === 'undefined') {
     window.supplierFeedbackInitialized = true;
     
-    console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
+    // console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
     
     $(document).ready(function() {
-        console.log('=== DOCUMENT READY ===');
+        // console.log('=== DOCUMENT READY ===');
         // Flag untuk mencegah multiple execution
         var isAddingRow = false;
         
@@ -228,14 +228,14 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
             e.preventDefault();
             e.stopPropagation();
             
-            console.log('=== ADD BRAND CLICKED ===');
-            console.log('Event target:', e.target);
-            console.log('Current target:', e.currentTarget);
-            console.log('Button element:', this);
+            // console.log('=== ADD BRAND CLICKED ===');
+            // console.log('Event target:', e.target);
+            // console.log('Current target:', e.currentTarget);
+            // console.log('Button element:', this);
             
             // Mencegah multiple execution
             if (isAddingRow) {
-                console.log('Already adding row, skipping...');
+                // console.log('Already adding row, skipping...');
                 return;
             }
             
@@ -247,8 +247,8 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
             var table = supplierContainer.find('.brand-feedback-table[data-detail-id="' + detailId + '"] tbody');
             var rowCount = table.find('tr').length;
             
-            console.log('Adding brand row for detail:', detailId, 'current rows:', rowCount);
-            console.log('Supplier container:', supplierContainer);
+            // console.log('Adding brand row for detail:', detailId, 'current rows:', rowCount);
+            // console.log('Supplier container:', supplierContainer);
             
             // Pastikan hanya menambahkan 1 row
             if (rowCount >= 10) {
@@ -330,9 +330,9 @@ if (typeof window.supplierFeedbackInitialized === 'undefined') {
             var supplierContainer = clickedButton.closest('.brand-feedback-container');
             var table = supplierContainer.find('tbody');
             
-            console.log('=== REMOVE BRAND CLICKED ===');
-            console.log('Supplier container:', supplierContainer);
-            console.log('Table rows:', table.find('tr').length);
+            // console.log('=== REMOVE BRAND CLICKED ===');
+            // console.log('Supplier container:', supplierContainer);
+            // console.log('Table rows:', table.find('tr').length);
             
             if (table.find('tr').length > 1) {
                 clickedButton.closest('tr').fadeOut(300, function() {
