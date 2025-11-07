@@ -496,8 +496,7 @@
                                         Jenis Barang
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror"
-                                            id="jenis_barang_id" name="jenis_barang_id" required onchange="handleJenisBarangChange()">
+                                    <select class="form-control form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" id="jenis_barang_id" name="jenis_barang_id" required>
                                         <option value="">Pilih Jenis Barang</option>
                                         @foreach($jenisBarang as $jenis)
                                             <option value="{{ $jenis->id }}"
@@ -1144,10 +1143,10 @@ var spareparts = @json($spareparts);
 var satuan = @json($satuan);
 var merek = @json($merek);
 var existingDetails = @json($details);
-console.log('Raw details from controller:', @json($details));
-console.log('First detail raw:', @json($details[0] ?? null));
-console.log('PPN field check:', @json($details[0]['ppn_percentage'] ?? 'NOT_FOUND'));
-console.log('PPH field check:', @json($details[0]['pph23_percentage'] ?? 'NOT_FOUND'));
+// console.log('Raw details from controller:', @json($details));
+// console.log('First detail raw:', @json($details[0] ?? null));
+// console.log('PPN field check:', @json($details[0]['ppn_percentage'] ?? 'NOT_FOUND'));
+// console.log('PPH field check:', @json($details[0]['pph23_percentage'] ?? 'NOT_FOUND'));
 var isRevisionPO = @json($purchaseOrder->isRevision());
 
 let itemCounter = 0;
@@ -1156,12 +1155,12 @@ let itemIndex = existingDetails.length;
 function renderItems() {
     const tbody = document.getElementById('itemsBody');
     tbody.innerHTML = '';
-    console.log('Existing details:', existingDetails);
+    // console.log('Existing details:', existingDetails);
     existingDetails.forEach((detail, idx) => {
-        console.log('Detail', idx, ':', detail);
-        console.log('PPN %:', detail.ppn_percentage, 'Type:', typeof detail.ppn_percentage);
-        console.log('PPH %:', detail.pph23_percentage, 'Type:', typeof detail.pph23_percentage);
-        console.log('All keys:', Object.keys(detail));
+        // console.log('Detail', idx, ':', detail);
+        // console.log('PPN %:', detail.ppn_percentage, 'Type:', typeof detail.ppn_percentage);
+        // console.log('PPH %:', detail.pph23_percentage, 'Type:', typeof detail.pph23_percentage);
+        // console.log('All keys:', Object.keys(detail));
         addItemRow(detail, idx);
     });
 }
@@ -1959,81 +1958,81 @@ function attachFinancialFieldListeners() {
     });
 }
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM Content Loaded');
+    // console.log('DOM Content Loaded');
 
     // Simple debug first
-    console.log('=== SIMPLE DEBUG START ===');
-    console.log('Testing if script runs...');
+    // console.log('=== SIMPLE DEBUG START ===');
+    // console.log('Testing if script runs...');
 
     attachFinancialFieldListeners();
     calculateTotal();
 
     // Debug Order List
     try {
-        console.log('=== DEBUG ORDER LIST START ===');
+        // console.log('=== DEBUG ORDER LIST START ===');
         const orderListCheckboxes = document.getElementById('order-list-checkboxes');
-        console.log('Order List Checkboxes:', orderListCheckboxes);
+        // console.log('Order List Checkboxes:', orderListCheckboxes);
         if (orderListCheckboxes) {
-            console.log('Order List Checkboxes children:', orderListCheckboxes.children.length);
-            console.log('Order List Checkboxes innerHTML:', orderListCheckboxes.innerHTML.substring(0, 200));
+            // console.log('Order List Checkboxes children:', orderListCheckboxes.children.length);
+            // console.log('Order List Checkboxes innerHTML:', orderListCheckboxes.innerHTML.substring(0, 200));
 
             // Check if any Order List items are visible
             const orderListItems = orderListCheckboxes.querySelectorAll('.order-list-item');
-            console.log('Order List Items found:', orderListItems.length);
+            // console.log('Order List Items found:', orderListItems.length);
             orderListItems.forEach((item, index) => {
-                console.log(`Order List Item ${index}:`, item);
-                console.log(`Order List Item ${index} display:`, window.getComputedStyle(item).display);
-                console.log(`Order List Item ${index} visibility:`, window.getComputedStyle(item).visibility);
+                // console.log(`Order List Item ${index}:`, item);
+                // console.log(`Order List Item ${index} display:`, window.getComputedStyle(item).display);
+                // console.log(`Order List Item ${index} visibility:`, window.getComputedStyle(item).visibility);
 
                 // Check checkbox specifically
                 const checkbox = item.querySelector('input[type="checkbox"]');
                 if (checkbox) {
-                    console.log(`Order List Item ${index} checkbox:`, checkbox);
-                    console.log(`Order List Item ${index} checkbox display:`, window.getComputedStyle(checkbox).display);
-                    console.log(`Order List Item ${index} checkbox visibility:`, window.getComputedStyle(checkbox).visibility);
-                    console.log(`Order List Item ${index} checkbox checked:`, checkbox.checked);
+                    // console.log(`Order List Item ${index} checkbox:`, checkbox);
+                    // console.log(`Order List Item ${index} checkbox display:`, window.getComputedStyle(checkbox).display);
+                    // console.log(`Order List Item ${index} checkbox visibility:`, window.getComputedStyle(checkbox).visibility);
+                    // console.log(`Order List Item ${index} checkbox checked:`, checkbox.checked);
                 } else {
-                    console.log(`Order List Item ${index} checkbox: NOT FOUND`);
+                    // console.log(`Order List Item ${index} checkbox: NOT FOUND`);
                 }
 
                 // Check label specifically
                 const label = item.querySelector('label');
                 if (label) {
-                    console.log(`Order List Item ${index} label:`, label);
-                    console.log(`Order List Item ${index} label display:`, window.getComputedStyle(label).display);
-                    console.log(`Order List Item ${index} label visibility:`, window.getComputedStyle(label).visibility);
+                    // console.log(`Order List Item ${index} label:`, label);
+                    // console.log(`Order List Item ${index} label display:`, window.getComputedStyle(label).display);
+                    // console.log(`Order List Item ${index} label visibility:`, window.getComputedStyle(label).visibility);
                 } else {
-                    console.log(`Order List Item ${index} label: NOT FOUND`);
+                    // console.log(`Order List Item ${index} label: NOT FOUND`);
                 }
             });
         }
-        console.log('=== DEBUG ORDER LIST END ===');
+        // console.log('=== DEBUG ORDER LIST END ===');
     } catch (error) {
-        console.error('Error in Order List debug:', error);
+        // console.error('Error in Order List debug:', error);
     }
 
-    console.log('=== SIMPLE DEBUG END ===');
+    // console.log('=== SIMPLE DEBUG END ===');
 });
 
 // Form validation - Removed duplicate event listener (replaced with SweetAlert2 version below)
 
 // Handle Order List selection
 function handleOrderListSelection(olId, isChecked) {
-    console.log('handleOrderListSelection called:', { olId, isChecked });
+    // console.log('handleOrderListSelection called:', { olId, isChecked });
 
     if (isChecked) {
         selectedOrderLists.push(olId);
         addOrderListHiddenInput(olId);
 
         // Load items from the newly selected Order List only
-        console.log('Loading items for Order List ID:', olId);
+        // console.log('Loading items for Order List ID:', olId);
         loadOrderListItemsForSingleOL(olId);
     } else {
         selectedOrderLists = selectedOrderLists.filter(id => id !== olId);
         removeOrderListHiddenInput(olId);
 
         // Remove items from the deselected Order List
-        console.log('Removing items for Order List ID:', olId);
+        // console.log('Removing items for Order List ID:', olId);
         removeOrderListItems(olId);
     }
 }
@@ -2059,7 +2058,7 @@ function removeOrderListHiddenInput(olId) {
 
 // Load items from a single Order List
 function loadOrderListItemsForSingleOL(olId) {
-    console.log('loadOrderListItemsForSingleOL called for OL ID:', olId);
+    // console.log('loadOrderListItemsForSingleOL called for OL ID:', olId);
 
     // Show loading indicator
     const loadingDiv = document.createElement('div');
@@ -2067,30 +2066,30 @@ function loadOrderListItemsForSingleOL(olId) {
     loadingDiv.innerHTML = '<div class="alert alert-info">Loading items dari Order List...</div>';
     document.querySelector('.card-body').insertBefore(loadingDiv, document.querySelector('.card-body').firstChild);
 
-    console.log('Fetching from URL:', `/purchase-order/order-list/${olId}/items`);
+    // console.log('Fetching from URL:', `/purchase-order/order-list/${olId}/items`);
 
     fetch(`/purchase-order/order-list/${olId}/items`)
         .then(response => {
-            console.log('API Response status:', response.status);
+            // console.log('API Response status:', response.status);
             return response.json();
         })
         .then(items => {
-            console.log('API Response items:', items);
+            // console.log('API Response items:', items);
             let totalItems = 0;
             items.forEach(item => {
-                console.log('Processing item:', item);
+                // console.log('Processing item:', item);
                 // Check if this item already exists from the same Order List
                 const existingOlItem = document.querySelector(`tr.ol-item[data-ol-id="${olId}"] .sparepart-select option[value="${item.sparepart_id}"]`);
 
-                console.log('Existing OL item check:', existingOlItem);
+                // console.log('Existing OL item check:', existingOlItem);
 
                 // Only skip if the item already exists from the same Order List
                 if (!existingOlItem) {
-                    console.log('Adding item from Order List:', item);
+                    // console.log('Adding item from Order List:', item);
                     addItemFromOrderList(item, olId);
                     totalItems++;
                 } else {
-                    console.log('Item already exists from this Order List, skipping:', item);
+                    // console.log('Item already exists from this Order List, skipping:', item);
                 }
             });
 
@@ -3020,15 +3019,15 @@ function updateBiayaNama(select) {
 }
 
 function initializeBiayaTambahan() {
-    console.log('initializeBiayaTambahan called');
+    // console.log('initializeBiayaTambahan called');
     // Add first biaya tambahan row if table is empty
     const tbody = document.getElementById('biayaTambahanTableBody');
-    console.log('Tbody children length:', tbody ? tbody.children.length : 'tbody not found');
+    // console.log('Tbody children length:', tbody ? tbody.children.length : 'tbody not found');
     if (tbody && tbody.children.length === 0) {
-        console.log('Adding empty biaya tambahan row');
+        // console.log('Adding empty biaya tambahan row');
         addBiayaTambahan();
     } else {
-        console.log('Table not empty, skipping empty row addition');
+        // console.log('Table not empty, skipping empty row addition');
     }
 }
 
@@ -3069,21 +3068,21 @@ function handleJenisBarangChange() {
 }
 
 function loadExistingBiayaTambahan() {
-    console.log('loadExistingBiayaTambahan called');
+    // console.log('loadExistingBiayaTambahan called');
 
     // Clear existing empty rows first
     const tbody = document.getElementById('biayaTambahanTableBody');
     if (tbody) {
-        console.log('Clearing existing rows. Current rows:', tbody.children.length);
+        // console.log('Clearing existing rows. Current rows:', tbody.children.length);
         tbody.innerHTML = '';
         biayaTambahanIndex = 0; // Reset index
     }
 
     // Load existing biaya tambahan data from PHP
     @if($purchaseOrder->biayaTambahan->count() > 0)
-        console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} biaya tambahan');
+        // console.log('Found {{ $purchaseOrder->biayaTambahan->count() }} biaya tambahan');
         @foreach($purchaseOrder->biayaTambahan as $biaya)
-            console.log('Loading biaya: {{ $biaya->nama_biaya }} (ID: {{ $biaya->id }}, Nominal: {{ $biaya->nominal }})');
+            // console.log('Loading biaya: {{ $biaya->nama_biaya }} (ID: {{ $biaya->id }}, Nominal: {{ $biaya->nominal }})');
             addBiayaTambahanWithData({
                 master_biaya_tambahan_id: '{{ $biaya->master_biaya_tambahan_id }}',
                 nama_biaya: '{{ $biaya->nama_biaya }}',
@@ -3092,35 +3091,35 @@ function loadExistingBiayaTambahan() {
             });
         @endforeach
     @else
-        console.log('No biaya tambahan found');
+        // console.log('No biaya tambahan found');
     @endif
 
     // Debug: Check if data was loaded correctly
     setTimeout(() => {
         const tbody = document.getElementById('biayaTambahanTableBody');
         if (tbody) {
-            console.log('Final tbody children length:', tbody.children.length);
+            // console.log('Final tbody children length:', tbody.children.length);
             const rows = tbody.querySelectorAll('.biaya-tambahan-row');
             rows.forEach((row, index) => {
                 const select = row.querySelector('.biaya-tambahan-select');
                 const nominalInput = row.querySelector('.nominal-biaya');
                 const namaBiayaInput = row.querySelector('.nama-biaya');
-                console.log(`Row ${index}:`, {
-                    selectValue: select ? select.value : 'N/A',
-                    nominalValue: nominalInput ? nominalInput.value : 'N/A',
-                    namaBiayaValue: namaBiayaInput ? namaBiayaInput.value : 'N/A'
-                });
+                // console.log(`Row ${index}:`, {
+                //     selectValue: select ? select.value : 'N/A',
+                //     nominalValue: nominalInput ? nominalInput.value : 'N/A',
+                //     namaBiayaValue: namaBiayaInput ? namaBiayaInput.value : 'N/A'
+                // });
             });
         }
     }, 500);
 }
 
 function addBiayaTambahanWithData(data) {
-    console.log('addBiayaTambahanWithData called with:', data);
+    // console.log('addBiayaTambahanWithData called with:', data);
     const template = document.getElementById('biayaTambahanTemplate');
     const tbody = document.getElementById('biayaTambahanTableBody');
-    console.log('Template found:', !!template);
-    console.log('Tbody found:', !!tbody);
+    // console.log('Template found:', !!template);
+    // console.log('Tbody found:', !!tbody);
     const clone = template.content.cloneNode(true);
 
     // Replace {index} placeholder
@@ -3138,28 +3137,28 @@ function addBiayaTambahanWithData(data) {
     const namaBiayaInput = lastRow.querySelector('.nama-biaya');
     const keteranganInput = lastRow.querySelector('input[name*="[keterangan]"]');
 
-    console.log('Elements found:', {
-        select: !!select,
-        nominalInput: !!nominalInput,
-        namaBiayaInput: !!namaBiayaInput,
-        keteranganInput: !!keteranganInput
-    });
+    // console.log('Elements found:', {
+    //     select: !!select,
+    //     nominalInput: !!nominalInput,
+    //     namaBiayaInput: !!namaBiayaInput,
+    //     keteranganInput: !!keteranganInput
+    // });
 
     if (select) {
         select.value = data.master_biaya_tambahan_id;
-        console.log('Select value set to:', data.master_biaya_tambahan_id);
+        // console.log('Select value set to:', data.master_biaya_tambahan_id);
     }
     if (nominalInput) {
         nominalInput.value = formatNumber(data.nominal);
-        console.log('Nominal value set to:', formatNumber(data.nominal));
+        // console.log('Nominal value set to:', formatNumber(data.nominal));
     }
     if (namaBiayaInput) {
         namaBiayaInput.value = data.nama_biaya;
-        console.log('Nama biaya value set to:', data.nama_biaya);
+        // console.log('Nama biaya value set to:', data.nama_biaya);
     }
     if (keteranganInput) {
         keteranganInput.value = data.keterangan;
-        console.log('Keterangan value set to:', data.keterangan);
+        // console.log('Keterangan value set to:', data.keterangan);
     }
 
     biayaTambahanIndex++;
@@ -3226,7 +3225,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Get which button was clicked
             const actionType = e.submitter ? e.submitter.value : 'update';
-            console.log('PO Edit action type:', actionType);
+            // console.log('PO Edit action type:', actionType);
 
             // Client-side validation
             const jenisBarangSelect = document.getElementById('jenis_barang_id');
@@ -3331,16 +3330,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    console.log('Form submission confirmed');
+                    // console.log('Form submission confirmed');
                     try {
                         // Unformat all number inputs before submission
                         const numberInputs = form.querySelectorAll('.qty-requested, .qty-ordered, .unit-price, .nominal-biaya, #discount_amount');
-                        console.log('Found number inputs:', numberInputs.length);
+                        // console.log('Found number inputs:', numberInputs.length);
                         numberInputs.forEach(input => {
                             if (input.value) {
                                 const unformatted = unformatNumber(input.value);
                                 input.value = unformatted;
-                                console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
+                                // console.log('Unformatted input:', input.name, 'from', input.value, 'to', unformatted);
                             }
                         });
 
@@ -3360,7 +3359,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         actionTypeInput.value = actionType;
                         this.appendChild(actionTypeInput);
 
-                        console.log('PO Edit submitting with action:', actionType);
+                        // console.log('PO Edit submitting with action:', actionType);
 
                         // Submit the form
                         this.submit();

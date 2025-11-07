@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             window.feather.replace({ width: 14, height: 14 });
         } catch (error) {
-            console.log('Scroll-top button icon initialized');
+            // console.log('Scroll-top button icon initialized');
         }
     }
 });
@@ -32,7 +32,7 @@ if (typeof $ !== 'undefined') {
                 try {
                     window.feather.replace({ width: 14, height: 14 });
                 } catch (error) {
-                    console.log('Scroll-top button icon updated');
+                    // console.log('Scroll-top button icon updated');
                 }
             }
         }

@@ -561,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     var isDuplicate = false;
                     var duplicateRow = null;
 
-                    console.log('Checking for duplicate sparepart:', selectedSparepartId);
+                    // console.log('Checking for duplicate sparepart:', selectedSparepartId);
 
                     // Check all existing sparepart selections
                     $('#items-table tbody tr').each(function() {
@@ -570,17 +570,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
                         // Skip the current row being edited
                         if (currentRow[0] === row) {
-                            console.log('Skipping current row');
+                            // console.log('Skipping current row');
                             return;
                         }
 
                         var currentSparepartId = currentSparepartSelect.val();
-                        console.log('Checking row sparepart ID:', currentSparepartId, 'Type:', typeof currentSparepartId);
-                        console.log('Selected sparepart ID:', selectedSparepartId, 'Type:', typeof selectedSparepartId);
+                        // console.log('Checking row sparepart ID:', currentSparepartId, 'Type:', typeof currentSparepartId);
+                        // console.log('Selected sparepart ID:', selectedSparepartId, 'Type:', typeof selectedSparepartId);
 
                         // Convert both to string for comparison
                         if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
-                            console.log('Duplicate found!');
+                            // console.log('Duplicate found!');
                             isDuplicate = true;
                             duplicateRow = currentRow;
                             return false; // Break the loop
@@ -717,9 +717,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Form validation
     if (form) {
-        console.log('Form found, adding submit listener');
+        // console.log('Form found, adding submit listener');
         form.addEventListener('submit', function(e) {
-            console.log('Form submit event triggered');
+            // console.log('Form submit event triggered');
             e.preventDefault();
 
             var itemCount = tableBody.querySelectorAll('tr').length;
@@ -737,9 +737,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Get which button was clicked
             var actionType = e.submitter ? e.submitter.value : 'draft';
-            console.log('Action type:', actionType);
-            console.log('Submitter element:', e.submitter);
-            console.log('All form data before submit:', new FormData(form));
+            // console.log('Action type:', actionType);
+            // console.log('Submitter element:', e.submitter);
+            // console.log('All form data before submit:', new FormData(form));
 
             var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Draft';
             var text = actionType === 'submit' ?
@@ -748,7 +748,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var confirmText = actionType === 'submit' ? 'Ya, Submit!' : 'Ya, Simpan Draft!';
             var confirmColor = actionType === 'submit' ? '#28a745' : '#6c757d';
 
-            console.log('Showing SweetAlert2 with action:', actionType);
+            // console.log('Showing SweetAlert2 with action:', actionType);
             Swal.fire({
                 title: title,
                 text: text,
@@ -759,7 +759,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 confirmButtonText: confirmText,
                 cancelButtonText: 'Batal'
             }).then((result) => {
-                console.log('SweetAlert2 result:', result);
+                // console.log('SweetAlert2 result:', result);
                 if (result.isConfirmed) {
                     // Convert formatted QTY values back to plain numbers before submit
                     var qtyInputs = form.querySelectorAll('.qty-input');
@@ -776,8 +776,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     actionTypeInput.value = actionType;
                     form.appendChild(actionTypeInput);
 
-                    console.log('Final form data before submit:', new FormData(form));
-                    console.log('Action type being sent:', actionType);
+                    // console.log('Final form data before submit:', new FormData(form));
+                    // console.log('Action type being sent:', actionType);
 
                     // Submit the form
                     form.submit();
@@ -804,7 +804,7 @@ $(document).on('select2:select', '.sparepart-select', function(e) {
     var row = this.closest('tr');
 
     if (row && selectedData) {
-        console.log('Global validation - Checking for duplicate sparepart:', selectedData.id);
+        // console.log('Global validation - Checking for duplicate sparepart:', selectedData.id);
 
         // Check for duplicate sparepart selection
         var selectedSparepartId = selectedData.id;
@@ -825,7 +825,7 @@ $(document).on('select2:select', '.sparepart-select', function(e) {
 
             // Convert both to string for comparison
             if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
-                console.log('Global validation - Duplicate found!');
+                // console.log('Global validation - Duplicate found!');
                 isDuplicate = true;
                 duplicateRow = currentRow;
                 return false; // Break the loop
