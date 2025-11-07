@@ -1485,7 +1485,7 @@ function removeWorkOrderItems(woId) {
 }
 
 function addItemFromWorkOrder(item) {
-    console.log('addItemFromWorkOrder', item);
+    // console.log('addItemFromWorkOrder', item);
     itemCounter++;
     var tbody = document.getElementById('items-tbody');
     var row = document.createElement('tr');
@@ -1706,9 +1706,9 @@ function removeSparepartExistsWarning(rowNumber) {
 }
 
 // Form validation with SweetAlert2
-console.log('Setting up form submit listener...');
+// console.log('Setting up form submit listener...');
 document.getElementById('order-list-form').addEventListener('submit', function(e) {
-    console.log('Form submit event triggered');
+    // console.log('Form submit event triggered');
     e.preventDefault();
 
     var form = this;
@@ -1760,7 +1760,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
 
     // Get which button was clicked
     var actionType = e.submitter ? e.submitter.value : 'update';
-    console.log('Order List Edit action type:', actionType);
+    // console.log('Order List Edit action type:', actionType);
 
     var title = actionType === 'submit' ? 'Konfirmasi Submit to HO' : 'Konfirmasi Simpan Perubahan';
     var text = actionType === 'submit' ?
@@ -1788,7 +1788,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
             actionTypeInput.value = actionType;
             form.appendChild(actionTypeInput);
 
-            console.log('Order List Edit submitting with action:', actionType);
+            // console.log('Order List Edit submitting with action:', actionType);
 
             // Submit the form
             form.submit();

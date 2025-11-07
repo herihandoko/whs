@@ -1811,11 +1811,11 @@ function addItemFromWorkOrder(item) {
 
     if (firstEmptyRow) {
         // Isi row kosong yang sudah ada
-        console.log('Found empty row, filling with item:', item.nomor_part);
+        // console.log('Found empty row, filling with item:', item.nomor_part);
         fillEmptyRow(firstEmptyRow, item);
     } else {
         // Buat row baru
-        console.log('No empty row found, creating new row for item:', item.nomor_part);
+        // console.log('No empty row found, creating new row for item:', item.nomor_part);
         createNewWorkOrderRow(item);
     }
 }
@@ -1868,7 +1868,7 @@ function fillEmptyRow(emptyRow, item) {
     // Initialize QTY input formatting for WO items
     initializeQtyInput(emptyRow);
 
-    console.log('Filled empty row with item:', item.nomor_part);
+    // console.log('Filled empty row with item:', item.nomor_part);
 }
 
 function createNewWorkOrderRow(item) {
@@ -2256,7 +2256,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
 
     // Get which button was clicked
     var actionType = e.submitter ? e.submitter.value : 'draft';
-    console.log('Order List action type:', actionType);
+    // console.log('Order List action type:', actionType);
 
     var title = actionType === 'submit' ? 'Konfirmasi Submit to HO' : 'Konfirmasi Simpan Draft';
     var text = actionType === 'submit' ?
@@ -2292,7 +2292,7 @@ document.getElementById('order-list-form').addEventListener('submit', function(e
             actionTypeInput.value = actionType;
             this.appendChild(actionTypeInput);
 
-            console.log('Order List submitting with action:', actionType);
+            // console.log('Order List submitting with action:', actionType);
 
             // Submit the form
             this.submit();
