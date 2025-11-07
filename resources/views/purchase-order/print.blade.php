@@ -574,28 +574,58 @@
         <!-- Signatures -->
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 10px; font-size: 10px;">
             <tr>
-                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">ISSUE BY</td>
-                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">APPROVED BY</td>
-                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">ACKNOWLEDGED BY</td>
+                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">
+                    @if($purchaseOrder->creator)
+                        ISSUE BY
+                    @endif
+                </td>
+                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">
+                    @if($purchaseOrder->approver)
+                        APPROVED BY
+                    @endif
+                </td>
+                <td width="33%" style="text-align: center; font-size: 10px; padding-bottom: 10px;">
+                    @if($purchaseOrder->acknowledger)
+                        ACKNOWLEDGED BY
+                    @endif
+                </td>
             </tr>
             <tr>
                 <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        ({{ $purchaseOrder->creator->name ?? 'ABI' }})
-                    </div>
+                    @if($purchaseOrder->creator)
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
+                        @if($purchaseOrder->creator->signature)
+                            <img src="{{ route('test.signature', $purchaseOrder->creator->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                        @endif
+                        </div>
+                        <div style="font-size: 10px; margin-top: 5px;">
+                            ({{ $purchaseOrder->creator->name ?? 'ABI' }})
+                        </div>
+                    @endif
                 </td>
                 <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        ({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})
-                    </div>
+                    @if($purchaseOrder->approver)
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
+                            @if($purchaseOrder->acknowledger->signature)
+                                <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                            @endif
+                        </div>
+                        <div style="font-size: 10px; margin-top: 5px;">
+                            ({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})
+                        </div>
+                    @endif
                 </td>
                 <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
-                    <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
-                    <div style="font-size: 10px; margin-top: 5px;">
-                        ({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})
-                    </div>
+                    @if($purchaseOrder->acknowledger)
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
+                            @if($purchaseOrder->acknowledger->signature)
+                                <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                            @endif
+                        </div>
+                        <div style="font-size: 10px; margin-top: 5px;">
+                            ({{ $purchaseOrder->acknowledger->name ?? 'OEY TON HOA' }})
+                        </div>
+                    @endif
                 </td>
             </tr>
         </table>

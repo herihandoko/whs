@@ -772,7 +772,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Get which button was clicked
             var actionType = e.submitter ? e.submitter.value : 'update';
-            console.log('Edit form action type:', actionType);
+            // console.log('Edit form action type:', actionType);
 
             var title = actionType === 'submit' ? 'Konfirmasi Submit' : 'Konfirmasi Simpan Perubahan';
             var text = actionType === 'submit' ?
@@ -807,7 +807,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     actionTypeInput.value = actionType;
                     form.appendChild(actionTypeInput);
 
-                    console.log('Edit form submitting with action:', actionType);
+                    // console.log('Edit form submitting with action:', actionType);
 
                     // Submit the form
                     form.submit();
@@ -843,7 +843,7 @@ $(document).on('select2:select', '.sparepart-select', function(e) {
     var row = this.closest('tr');
 
     if (row && selectedData) {
-        console.log('Global validation - Checking for duplicate sparepart:', selectedData.id);
+        // console.log('Global validation - Checking for duplicate sparepart:', selectedData.id);
 
         // Check for duplicate sparepart selection
         var selectedSparepartId = selectedData.id;
@@ -864,7 +864,7 @@ $(document).on('select2:select', '.sparepart-select', function(e) {
 
             // Convert both to string for comparison
             if (currentSparepartId && String(currentSparepartId) === String(selectedSparepartId)) {
-                console.log('Global validation - Duplicate found!');
+                // console.log('Global validation - Duplicate found!');
                 isDuplicate = true;
                 duplicateRow = currentRow;
                 return false; // Break the loop

@@ -508,8 +508,7 @@
                                         Jenis Barang
                                         <span class="required">*</span>
                                     </label>
-                                    <select class="form-control select-two form-control-enhanced @error('jenis_barang_id') is-invalid @enderror"
-                                            id="jenis_barang_id" name="jenis_barang_id" required onchange="handleJenisBarangChange()">
+                                    <select class="form-control select-two form-control-enhanced @error('jenis_barang_id') is-invalid @enderror" id="jenis_barang_id" name="jenis_barang_id" required>
                                         <option value="">Pilih Jenis Barang</option>
                                         @foreach($jenisBarang as $jenis)
                                             <option value="{{ $jenis->id }}"
@@ -2279,7 +2278,7 @@ function showAlert(message, type) {
 // Initialize Select2 for sparepart dropdowns
 function initializeSparepartSelect2(element) {
     if (typeof $ === 'undefined' || !$.fn.select2) {
-        console.log('jQuery or Select2 not available');
+        // console.log('jQuery or Select2 not available');
         return;
     }
 
@@ -2362,7 +2361,7 @@ function initializeSparepartSelect2(element) {
 // Initialize Select2 for merek dropdowns
 function initializeMerekSelect2(element) {
     if (typeof $ === 'undefined' || !$.fn.select2) {
-        console.log('jQuery or Select2 not available');
+        // console.log('jQuery or Select2 not available');
         return;
     }
 
@@ -2673,7 +2672,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (jenisBarangSelect) {
         // Add event listener as backup
         jenisBarangSelect.addEventListener('change', function() {
-            console.log('Jenis barang changed via event listener'); // Debug log
+            // console.log('Jenis barang changed via event listener'); // Debug log
             handleJenisBarangChange();
         });
 
@@ -2778,7 +2777,7 @@ function attachEventListenersToExistingItems() {
 // Number formatting functions
 function formatNumber(value) {
     if (!value) return '';
-    console.log('formatNumber input:', value, 'Type:', typeof value);
+    // console.log('formatNumber input:', value, 'Type:', typeof value);
 
     // Remove existing separators and convert to number
     var num = parseFloat(value.toString().replace(/[.,]/g, ''));
@@ -2789,13 +2788,13 @@ function formatNumber(value) {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
     });
-    console.log('formatNumber result:', formatted);
+    // console.log('formatNumber result:', formatted);
     return formatted;
 }
 
 function unformatNumber(value) {
     if (!value) return '';
-    console.log('unformatNumber input:', value, 'Type:', typeof value);
+    // console.log('unformatNumber input:', value, 'Type:', typeof value);
 
     // Convert to string
     let result = value.toString();
@@ -2805,23 +2804,23 @@ function unformatNumber(value) {
     result = result.replace(/,/g, ''); // Remove all commas
     result = result.replace(/\./g, ''); // Remove all dots
 
-    console.log('unformatNumber result:', result);
+    // console.log('unformatNumber result:', result);
     return result;
 }
 
 // Input formatting functions for real-time formatting
 function formatNumberInput(input) {
     var value = input.value;
-    console.log('formatNumberInput called with:', value);
+    // console.log('formatNumberInput called with:', value);
 
     if (value) {
         // Remove all non-numeric characters except decimal point and comma
         value = value.replace(/[^0-9.,]/g, '');
-        console.log('After cleaning:', value);
+        // console.log('After cleaning:', value);
 
         if (value) {
             var formatted = formatNumber(value);
-            console.log('Formatted result:', formatted);
+            // console.log('Formatted result:', formatted);
             input.value = formatted;
         }
     }
@@ -2830,11 +2829,11 @@ function formatNumberInput(input) {
 
 function unformatNumberInput(input) {
     var value = input.value;
-    console.log('unformatNumberInput called with:', value);
+    // console.log('unformatNumberInput called with:', value);
 
     if (value) {
         var unformatted = unformatNumber(value);
-        console.log('Unformatted result:', unformatted);
+        // console.log('Unformatted result:', unformatted);
         input.value = unformatted;
     }
 }
@@ -2910,41 +2909,41 @@ function initializeBiayaTambahan() {
 
 // Handle Jenis Barang Change
 function handleJenisBarangChange() {
-    console.log('handleJenisBarangChange called'); // Debug log
+    // console.log('handleJenisBarangChange called'); // Debug log
 
     const jenisBarangSelect = document.getElementById('jenis_barang_id');
     if (!jenisBarangSelect) {
-        console.log('jenis_barang_id not found'); // Debug log
+        // console.log('jenis_barang_id not found'); // Debug log
         return;
     }
 
     const selectedOption = jenisBarangSelect.options[jenisBarangSelect.selectedIndex];
     const isOthers = selectedOption && selectedOption.text === 'OTHERS';
 
-    console.log('Selected option:', selectedOption ? selectedOption.text : 'none'); // Debug log
-    console.log('Is OTHERS:', isOthers); // Debug log
+    // console.log('Selected option:', selectedOption ? selectedOption.text : 'none'); // Debug log
+    // console.log('Is OTHERS:', isOthers); // Debug log
 
     // Get all item rows
     const itemRows = document.querySelectorAll('.item-row');
-    console.log('Found item rows:', itemRows.length); // Debug log
+    // console.log('Found item rows:', itemRows.length); // Debug log
 
     itemRows.forEach((row, index) => {
-        console.log(`Processing row ${index + 1}`); // Debug log
+        // console.log(`Processing row ${index + 1}`); // Debug log
 
         const sparepartSelect = row.querySelector('.sparepart-select');
         const merekSelect = row.querySelector('.merek-select');
         const manualMerekInput = row.querySelector('.manual-merek-input');
         const manualInputFields = row.querySelector('.manual-input-fields');
 
-        console.log('Elements found:', {
-            sparepartSelect: !!sparepartSelect,
-            merekSelect: !!merekSelect,
-            manualMerekInput: !!manualMerekInput,
-            manualInputFields: !!manualInputFields
-        }); // Debug log
+        // console.log('Elements found:', {
+        //     sparepartSelect: !!sparepartSelect,
+        //     merekSelect: !!merekSelect,
+        //     manualMerekInput: !!manualMerekInput,
+        //     manualInputFields: !!manualInputFields
+        // }); // Debug log
 
         if (isOthers) {
-            console.log(`Row ${index + 1}: Switching to OTHERS mode`); // Debug log
+            // console.log(`Row ${index + 1}: Switching to OTHERS mode`); // Debug log
 
             // Hide sparepart dropdown, show manual input fields
             if (sparepartSelect) {
@@ -2954,11 +2953,11 @@ function handleJenisBarangChange() {
                 if (select2Container && select2Container.classList.contains('select2-container')) {
                     select2Container.style.display = 'none';
                 }
-                console.log(`Row ${index + 1}: Hidden sparepart dropdown`); // Debug log
+                // console.log(`Row ${index + 1}: Hidden sparepart dropdown`); // Debug log
             }
             if (manualInputFields) {
                 manualInputFields.style.display = 'block';
-                console.log(`Row ${index + 1}: Shown manual input fields`); // Debug log
+                // console.log(`Row ${index + 1}: Shown manual input fields`); // Debug log
             }
 
             // Hide merek dropdown, show manual merek input
@@ -2969,11 +2968,11 @@ function handleJenisBarangChange() {
                 if (select2Container && select2Container.classList.contains('select2-container')) {
                     select2Container.style.display = 'none';
                 }
-                console.log(`Row ${index + 1}: Hidden merek dropdown`); // Debug log
+                // console.log(`Row ${index + 1}: Hidden merek dropdown`); // Debug log
             }
             if (manualMerekInput) {
                 manualMerekInput.style.display = 'block';
-                console.log(`Row ${index + 1}: Shown manual merek input`); // Debug log
+                // console.log(`Row ${index + 1}: Shown manual merek input`); // Debug log
             }
 
             // Clear dropdown values
@@ -2993,7 +2992,7 @@ function handleJenisBarangChange() {
             }
             if (manualMerekInput) manualMerekInput.setAttribute('required', 'required');
         } else {
-            console.log(`Row ${index + 1}: Switching to dropdown mode`); // Debug log
+            // console.log(`Row ${index + 1}: Switching to dropdown mode`); // Debug log
 
             // Show sparepart dropdown, hide manual input fields
             if (sparepartSelect) {
@@ -3003,11 +3002,11 @@ function handleJenisBarangChange() {
                 if (select2Container && select2Container.classList.contains('select2-container')) {
                     select2Container.style.display = 'block';
                 }
-                console.log(`Row ${index + 1}: Shown sparepart dropdown`); // Debug log
+                // console.log(`Row ${index + 1}: Shown sparepart dropdown`); // Debug log
             }
             if (manualInputFields) {
                 manualInputFields.style.display = 'none';
-                console.log(`Row ${index + 1}: Hidden manual input fields`); // Debug log
+                // console.log(`Row ${index + 1}: Hidden manual input fields`); // Debug log
             }
 
             // Show merek dropdown, hide manual merek input
@@ -3018,11 +3017,11 @@ function handleJenisBarangChange() {
                 if (select2Container && select2Container.classList.contains('select2-container')) {
                     select2Container.style.display = 'block';
                 }
-                console.log(`Row ${index + 1}: Shown merek dropdown`); // Debug log
+                // console.log(`Row ${index + 1}: Shown merek dropdown`); // Debug log
             }
             if (manualMerekInput) {
                 manualMerekInput.style.display = 'none';
-                console.log(`Row ${index + 1}: Hidden manual merek input`); // Debug log
+                // console.log(`Row ${index + 1}: Hidden manual merek input`); // Debug log
             }
 
             // Clear manual input values
@@ -3044,7 +3043,7 @@ function handleJenisBarangChange() {
         }
     });
 
-    console.log('handleJenisBarangChange completed'); // Debug log
+    // console.log('handleJenisBarangChange completed'); // Debug log
 }
 
 // Show validation errors and session alerts with SweetAlert2
@@ -3093,13 +3092,13 @@ document.addEventListener('DOMContentLoaded', function() {
 // Form submit handler with SweetAlert2 confirmation
     const form = document.getElementById('poForm');
     if (form) {
-        console.log('Form found, adding submit listener');
+        // console.log('Form found, adding submit listener');
         form.addEventListener('submit', function(e) {
             e.preventDefault();
 
             // Get which button was clicked
             const actionType = e.submitter ? e.submitter.value : 'save';
-            console.log('PO action type:', actionType);
+            // console.log('PO action type:', actionType);
 
             // Client-side validation
             const jenisBarangSelect = document.getElementById('jenis_barang_id');
@@ -3204,18 +3203,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    console.log('Form submit confirmed - unformatting number inputs');
+                    // console.log('Form submit confirmed - unformatting number inputs');
 
                     // Unformat all number inputs before submission
                     const numberInputs = document.querySelectorAll('.nominal-biaya, .qty-ordered, .unit-price, .total-price, #discount_amount, .qty-requested, #pph23_percentage');
-                    console.log('Found number inputs:', numberInputs.length);
+                    // console.log('Found number inputs:', numberInputs.length);
 
                     numberInputs.forEach(input => {
                         if (input.value) {
-                            console.log('Before unformat:', input.name, input.value);
+                            // console.log('Before unformat:', input.name, input.value);
                             const unformatted = unformatNumber(input.value);
                             input.value = unformatted;
-                            console.log('After unformat:', input.name, input.value, '→', unformatted);
+                            // console.log('After unformat:', input.name, input.value, '→', unformatted);
                         }
                     });
 
@@ -3226,7 +3225,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     actionTypeInput.value = actionType;
                     this.appendChild(actionTypeInput);
 
-                    console.log('PO submitting with action:', actionType);
+                    // console.log('PO submitting with action:', actionType);
 
                     // Submit the form
                     this.submit();
@@ -3234,7 +3233,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     } else {
-        console.log('Form not found!');
+        // console.log('Form not found!');
     }
 
     // Add event listener for priority select to allow manual override
