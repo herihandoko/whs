@@ -53,7 +53,7 @@ class OrderListController extends Controller
         $totalOrderLists = $baseQuery->count();
 
         // For total items, use the same logic as base query
-        $totalItemsQuery = OrderListDetail::whereHas('orderList', function($q) {
+        $totalItemsQuery = OrderListDetail::whereHas('orderList', function ($q) {
             $this->locationService->applyLocationFilter($q, 'lokasi_id');
         });
         $totalItems = $totalItemsQuery->sum('jumlah_permintaan');
@@ -249,7 +249,7 @@ class OrderListController extends Controller
         // If user is not HO or super-admin, filter by their location
         if (!$currentUser->roles->whereIn('name', ['ho', 'super-admin'])->count()) {
             $query->where('lokasi_id', $currentUser->id_lokasi);
-        }else{
+        } else {
             $query->whereIn('status', [OrderList::STATUS_SUBMITTED, OrderList::STATUS_REVISION, OrderList::STATUS_PROCESSED_TO_PO, OrderList::STATUS_PROCESSED_TO_DO, OrderList::STATUS_OUTSTANDING_PO, OrderList::STATUS_CLOSED, OrderList::STATUS_CANCELLED]);
         }
 
@@ -301,22 +301,22 @@ class OrderListController extends Controller
         }
 
         if ($request->filled('nomor_sparepart')) {
-            $query->whereHas('details', function($q) use ($request) {
+            $query->whereHas('details', function ($q) use ($request) {
                 $q->where('nomor_part', 'like', '%' . $request->nomor_sparepart . '%');
             });
         }
 
         // Apply PO filter
         if ($request->filled('nomor_po')) {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 // Check in purchaseOrders relationship
-                $q->whereHas('purchaseOrders', function($subQ) use ($request) {
+                $q->whereHas('purchaseOrders', function ($subQ) use ($request) {
                     $subQ->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
                 })
-                // Check in poItems relationship
-                ->orWhereHas('poItems', function($subQ) use ($request) {
-                    $subQ->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
-                });
+                    // Check in poItems relationship
+                    ->orWhereHas('poItems', function ($subQ) use ($request) {
+                        $subQ->where('nomor_po', 'like', '%' . $request->nomor_po . '%');
+                    });
             });
         }
 
@@ -356,7 +356,7 @@ class OrderListController extends Controller
             ->distinct()
             ->whereNotNull('status')
             ->pluck('status')
-            ->mapWithKeys(function($status) {
+            ->mapWithKeys(function ($status) {
                 return [$status => OrderList::getStatusLabels()[$status] ?? ucfirst(str_replace('_', ' ', $status))];
             })
             ->toArray();
@@ -378,7 +378,7 @@ class OrderListController extends Controller
             ->distinct()
             ->whereNotNull('category')
             ->pluck('category')
-            ->mapWithKeys(function($category) {
+            ->mapWithKeys(function ($category) {
                 return [$category => OrderList::getCategoryLabels()[$category] ?? ucfirst($category)];
             })
             ->toArray();
@@ -458,8 +458,8 @@ class OrderListController extends Controller
 
             // Determine status based on action_type
             $status = $request->input('action_type') === 'submit' ?
-                     OrderList::STATUS_SUBMITTED :
-                     OrderList::STATUS_DRAFT;
+                OrderList::STATUS_SUBMITTED :
+                OrderList::STATUS_DRAFT;
 
             \Log::info('Order List Store - Determined Status: ' . $status);
 
@@ -493,7 +493,7 @@ class OrderListController extends Controller
 
                 // Check if this is a non-inventory item (global setting or individual)
                 $isNonInventory = $request->has('global_non_inventory') ||
-                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+                    (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isNonInventory) {
                     // Non-inventory item - check if sparepart already exists
@@ -502,8 +502,8 @@ class OrderListController extends Controller
 
                     // Try to find existing sparepart with same nomor_part
                     $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
-                                         ->whereNull('deleted_at')
-                                         ->first();
+                        ->whereNull('deleted_at')
+                        ->first();
 
                     if (!$sparepart) {
                         // Create new sparepart if doesn't exist
@@ -552,11 +552,10 @@ class OrderListController extends Controller
             DB::commit();
 
             $successMessage = $status === OrderList::STATUS_SUBMITTED ?
-                             'Order List berhasil dibuat dan disubmit ke HO!' :
-                             'Order List berhasil dibuat sebagai draft!';
+                'Order List berhasil dibuat dan disubmit ke HO!' :
+                'Order List berhasil dibuat sebagai draft!';
 
             return redirect()->route('order-list.index')->with('success', $successMessage);
-
         } catch (\Exception $e) {
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -617,13 +616,13 @@ class OrderListController extends Controller
             ->pluck('permohonan_barang_id')->toArray();
 
         $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
-            ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
+            ->where(function ($query) use ($usedWOIds, $currentOLWorkOrderIds) {
                 $query->whereNotIn('id', $usedWOIds)
-                      ->orWhereIn('id', $currentOLWorkOrderIds);
+                    ->orWhereIn('id', $currentOLWorkOrderIds);
             })
             ->get();
 
-        $details = $orderList->details->map(function($d) {
+        $details = $orderList->details->map(function ($d) {
             return [
                 'id' => $d->id, // Add detail ID for revision
                 'sparepart_id' => $d->sparepart_id,
@@ -722,6 +721,7 @@ class OrderListController extends Controller
 
                 foreach ($request->details as $detailData) {
                     if (isset($detailData['id'])) {
+                        // Existing item - update it
                         $updatedDetails[$detailData['id']] = [
                             'jumlah_permintaan' => $detailData['jumlah_permintaan'],
                             'keterangan' => $detailData['keterangan'] ?? null
@@ -732,9 +732,89 @@ class OrderListController extends Controller
                             'new_qty' => $detailData['jumlah_permintaan']
                         ]);
                     } else {
-                        \Log::warning('Order List Revision - Detail without ID', [
+                        // New item - create it directly
+                        \Log::info('Order List Revision - New item detected, creating detail', [
                             'detail_data' => $detailData
                         ]);
+
+                        $newDetailData = [
+                            'order_list_id' => $orderList->id,
+                            'satuan_id' => $detailData['satuan_id'] ?? null,
+                            'jumlah_permintaan' => $detailData['jumlah_permintaan'],
+                            'qty_po' => 0,
+                            'keterangan' => $detailData['keterangan'] ?? null,
+                            'created_by' => Auth::id()
+                        ];
+
+                        // Check if this is a non-inventory item
+                        $isNonInventory = $request->has('global_non_inventory') ||
+                            (isset($detailData['is_non_inventory']) && $detailData['is_non_inventory']);
+
+                        $sparepartId = $detailData['sparepart_id'] ?? null;
+                        $manualNomorPart = $detailData['manual_nomor_part'] ?? '';
+
+                        // For new items: if sparepart_id is empty but manual fields exist, treat as non-inventory
+                        if (empty($sparepartId) && !empty($manualNomorPart)) {
+                            $isNonInventory = true;
+                        }
+
+                        if ($isNonInventory) {
+                            // Non-inventory item
+                            if (empty($manualNomorPart)) {
+                                \Log::warning('Order List Revision - New non-inventory item without manual_nomor_part', [
+                                    'detail' => $detailData
+                                ]);
+                                continue;
+                            }
+
+                            $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                ->whereNull('deleted_at')
+                                ->first();
+
+                            if (!$sparepart) {
+                                $sparepart = Sparepart::create([
+                                    'nomor_part' => $manualNomorPart,
+                                    'nama_part' => $detailData['manual_nama_part'] ?? '',
+                                    'ukuran_sparepart' => '',
+                                    'description_sparepart' => '',
+                                    'jenis_barang_id' => 8,
+                                    'peringatan_stock' => 0,
+                                    'is_non_inventory' => true,
+                                    'created_by' => Auth::id()
+                                ]);
+                            }
+
+                            $newDetailData['is_non_inventory'] = true;
+                            $newDetailData['sparepart_id'] = $sparepart->id;
+                            $newDetailData['nomor_part'] = $sparepart->nomor_part;
+                            $newDetailData['nama_part'] = $sparepart->nama_part;
+                            $newDetailData['nama_merek'] = '-';
+                        } else {
+                            // Inventory item
+                            if (empty($sparepartId)) {
+                                \Log::warning('Order List Revision - New inventory item without sparepart_id', [
+                                    'detail' => $detailData
+                                ]);
+                                continue;
+                            }
+
+                            $sparepart = Sparepart::find($sparepartId);
+                            if (!$sparepart) {
+                                \Log::warning('Order List Revision - Sparepart not found for new item', [
+                                    'sparepart_id' => $sparepartId,
+                                    'detail' => $detailData
+                                ]);
+                                continue;
+                            }
+
+                            $newDetailData['is_non_inventory'] = false;
+                            $newDetailData['sparepart_id'] = $sparepart->id;
+                            $newDetailData['nomor_part'] = $sparepart->nomor_part;
+                            $newDetailData['nama_part'] = $sparepart->nama_part;
+                            $newDetailData['nama_merek'] = '-';
+                        }
+
+                        OrderListDetail::create($newDetailData);
                     }
                 }
 
@@ -801,70 +881,124 @@ class OrderListController extends Controller
                 $orderList->details()->delete();
 
                 // Create new details
-            \Log::info('Order List Update - Processing details: ' . json_encode($request->details));
-            foreach ($request->details as $index => $detail) {
-                \Log::info('Order List Update - Processing detail ' . $index . ': ' . json_encode($detail));
-                $detailData = [
-                    'order_list_id' => $orderList->id,
-                    'satuan_id' => $detail['satuan_id'] ?? null,
-                    'jumlah_permintaan' => $detail['jumlah_permintaan'],
-                    'qty_po' => 0,
-                    'keterangan' => $detail['keterangan'] ?? null,
-                    'created_by' => Auth::id()
-                ];
+                \Log::info('Order List Update - Processing details: ' . json_encode($request->details));
+                foreach ($request->details as $index => $detail) {
+                    \Log::info('Order List Update - Processing detail ' . $index . ': ' . json_encode($detail));
+                    $detailData = [
+                        'order_list_id' => $orderList->id,
+                        'satuan_id' => $detail['satuan_id'] ?? null,
+                        'jumlah_permintaan' => $detail['jumlah_permintaan'],
+                        'qty_po' => 0,
+                        'keterangan' => $detail['keterangan'] ?? null,
+                        'created_by' => Auth::id()
+                    ];
 
-                // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') ||
-                                 (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
+                    // Check if this is a non-inventory item (global setting or individual)
+                    $isNonInventory = $request->has('global_non_inventory') ||
+                        (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
-                if ($isNonInventory) {
-                    // Non-inventory item - check if sparepart already exists
-                    $manualNomorPart = $detail['manual_nomor_part'] ?? '';
-                    $manualNamaPart = $detail['manual_nama_part'] ?? '';
+                    if ($isNonInventory) {
+                        // Non-inventory item - check if sparepart already exists
+                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                        $manualNamaPart = $detail['manual_nama_part'] ?? '';
 
-                    // Try to find existing sparepart with same nomor_part
-                    $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
-                                         ->whereNull('deleted_at')
-                                         ->first();
+                        // Try to find existing sparepart with same nomor_part
+                        $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                            ->whereNull('deleted_at')
+                            ->first();
 
-                    if (!$sparepart) {
-                        // Create new sparepart if doesn't exist
-                        $sparepart = Sparepart::create([
-                            'nomor_part' => $manualNomorPart,
-                            'nama_part' => $manualNamaPart,
-                            'ukuran_sparepart' => '',
-                            'description_sparepart' => '',
-                            'jenis_barang_id' => 8, // Use valid jenis_barang_id
-                            'peringatan_stock' => 0,
-                            'is_non_inventory' => true,
-                            'created_by' => Auth::id()
-                        ]);
+                        if (!$sparepart) {
+                            // Create new sparepart if doesn't exist
+                            $sparepart = Sparepart::create([
+                                'nomor_part' => $manualNomorPart,
+                                'nama_part' => $manualNamaPart,
+                                'ukuran_sparepart' => '',
+                                'description_sparepart' => '',
+                                'jenis_barang_id' => 8, // Use valid jenis_barang_id
+                                'peringatan_stock' => 0,
+                                'is_non_inventory' => true,
+                                'created_by' => Auth::id()
+                            ]);
+                        }
+
+                        // Use the sparepart_id (either existing or newly created)
+                        $detailData['is_non_inventory'] = true;
+                        $detailData['sparepart_id'] = $sparepart->id;
+                        $detailData['nomor_part'] = $sparepart->nomor_part;
+                        $detailData['nama_part'] = $sparepart->nama_part;
+                        $detailData['nama_merek'] = '-';
+                        $detailData['manual_nomor_part'] = null;
+                        $detailData['manual_nama_part'] = null;
+                        $detailData['manual_nama_merek'] = null;
+                    } else {
+                        // Inventory item - use existing sparepart data
+                        $sparepartId = $detail['sparepart_id'] ?? null;
+
+                        // Check if this is a new item without sparepart_id but has manual fields
+                        $isNewItem = !isset($detail['id']) || empty($detail['id']);
+                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+
+                        // For new items: if sparepart_id is empty but manual fields exist, treat as non-inventory
+                        if ($isNewItem && empty($sparepartId) && !empty($manualNomorPart)) {
+                            // Treat as non-inventory
+                            $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
+                                ->whereNull('deleted_at')
+                                ->first();
+
+                            if (!$sparepart) {
+                                $sparepart = Sparepart::create([
+                                    'nomor_part' => $manualNomorPart,
+                                    'nama_part' => $detail['manual_nama_part'] ?? '',
+                                    'ukuran_sparepart' => '',
+                                    'description_sparepart' => '',
+                                    'jenis_barang_id' => 8,
+                                    'peringatan_stock' => 0,
+                                    'is_non_inventory' => true,
+                                    'created_by' => Auth::id()
+                                ]);
+                            }
+
+                            $detailData['is_non_inventory'] = true;
+                            $detailData['sparepart_id'] = $sparepart->id;
+                            $detailData['nomor_part'] = $sparepart->nomor_part;
+                            $detailData['nama_part'] = $sparepart->nama_part;
+                            $detailData['nama_merek'] = '-';
+                            $detailData['manual_nomor_part'] = null;
+                            $detailData['manual_nama_part'] = null;
+                            $detailData['manual_nama_merek'] = null;
+                        } else {
+                            // Regular inventory item
+                            if (empty($sparepartId)) {
+                                \Log::warning('Order List Update - Inventory item without sparepart_id', [
+                                    'detail' => $detail,
+                                    'index' => $index
+                                ]);
+                                continue; // Skip this item
+                            }
+
+                            $sparepart = Sparepart::find($sparepartId);
+                            if (!$sparepart) {
+                                \Log::warning('Order List Update - Sparepart not found', [
+                                    'sparepart_id' => $sparepartId,
+                                    'detail' => $detail,
+                                    'index' => $index
+                                ]);
+                                continue; // Skip this item
+                            }
+
+                            $detailData['is_non_inventory'] = false;
+                            $detailData['sparepart_id'] = $sparepart->id;
+                            $detailData['nomor_part'] = $sparepart->nomor_part;
+                            $detailData['nama_part'] = $sparepart->nama_part;
+                            $detailData['nama_merek'] = '-';
+                            $detailData['manual_nomor_part'] = null;
+                            $detailData['manual_nama_part'] = null;
+                            $detailData['manual_nama_merek'] = null;
+                        }
                     }
 
-                    // Use the sparepart_id (either existing or newly created)
-                    $detailData['is_non_inventory'] = true;
-                    $detailData['sparepart_id'] = $sparepart->id;
-                    $detailData['nomor_part'] = $sparepart->nomor_part;
-                    $detailData['nama_part'] = $sparepart->nama_part;
-                    $detailData['nama_merek'] = '-';
-                    $detailData['manual_nomor_part'] = null;
-                    $detailData['manual_nama_part'] = null;
-                    $detailData['manual_nama_merek'] = null;
-                } else {
-                    // Inventory item - use existing sparepart data
-                    $sparepart = Sparepart::find($detail['sparepart_id']);
-                    $detailData['is_non_inventory'] = false;
-                    $detailData['sparepart_id'] = $detail['sparepart_id'];
-                    $detailData['nomor_part'] = $sparepart->nomor_part;
-                    $detailData['nama_part'] = $sparepart->nama_part;
-                    $detailData['nama_merek'] = '-';
-                    $detailData['manual_nomor_part'] = null;
-                    $detailData['manual_nama_part'] = null;
-                    $detailData['manual_nama_merek'] = null;
+                    OrderListDetail::create($detailData);
                 }
-
-                OrderListDetail::create($detailData);
-            }
             } // End of if (!$isRevision)
 
             // Sync work orders
@@ -873,8 +1007,8 @@ class OrderListController extends Controller
             DB::commit();
 
             $successMessage = $shouldSubmit ?
-                             'Order List berhasil diupdate dan disubmit ke HO!' :
-                             'Order List berhasil diupdate!';
+                'Order List berhasil diupdate dan disubmit ke HO!' :
+                'Order List berhasil diupdate!';
 
             // For revisions, redirect to show page to see updated data
             if ($isRevision) {
@@ -882,7 +1016,6 @@ class OrderListController extends Controller
             }
 
             return redirect()->route('order-list.index')->with('success', $successMessage);
-
         } catch (\Exception $e) {
             DB::rollback();
             // Log error details
@@ -911,7 +1044,6 @@ class OrderListController extends Controller
 
             DB::commit();
             return redirect()->route('order-list.index')->with('success', 'Order List berhasil dihapus!');
-
         } catch (\Exception $e) {
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -1096,7 +1228,6 @@ class OrderListController extends Controller
 
             return redirect()->route('order-list.show', $id)
                 ->with('success', 'Order List berhasil direvisi!');
-
         } catch (\Exception $e) {
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan saat merevisi Order List: ' . $e->getMessage());
@@ -1106,7 +1237,7 @@ class OrderListController extends Controller
     /**
      * Request revision for Order List
      */
-public function requestRevision(Request $request, string $id)
+    public function requestRevision(Request $request, string $id)
     {
         $orderList = OrderList::findOrFail($id);
 
@@ -1260,9 +1391,9 @@ public function requestRevision(Request $request, string $id)
 
             $workOrders = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
                 ->where('unit_code', $unitCode)
-                ->where(function($query) use ($usedWOIds, $currentOLWorkOrderIds) {
+                ->where(function ($query) use ($usedWOIds, $currentOLWorkOrderIds) {
                     $query->whereNotIn('id', $usedWOIds)
-                          ->orWhereIn('id', $currentOLWorkOrderIds);
+                        ->orWhereIn('id', $currentOLWorkOrderIds);
                 })
                 ->select('id', 'nomor_permohonan', 'keperluan', 'priority', 'tanggal_periode', 'status')
                 ->with(['details'])
@@ -1336,9 +1467,9 @@ public function requestRevision(Request $request, string $id)
 
             $query = PermohonanBarang::where('status', PermohonanBarang::STATUS_APPROVED)
                 ->where('unit_code', $unitCode)
-                ->where(function($q) use ($usedWOIds, $currentOLWorkOrderIds) {
+                ->where(function ($q) use ($usedWOIds, $currentOLWorkOrderIds) {
                     $q->whereNotIn('id', $usedWOIds)
-                      ->orWhereIn('id', $currentOLWorkOrderIds);
+                        ->orWhereIn('id', $currentOLWorkOrderIds);
                 });
         } else {
             // Create mode: exclude all WO used in any OL
@@ -1351,10 +1482,10 @@ public function requestRevision(Request $request, string $id)
         // Search by nomor_permohonan, keperluan, or status
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nomor_permohonan', 'like', '%' . $search . '%')
-                  ->orWhere('keperluan', 'like', '%' . $search . '%')
-                  ->orWhere('status', 'like', '%' . $search . '%');
+                    ->orWhere('keperluan', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%');
             });
         }
 
@@ -1366,7 +1497,7 @@ public function requestRevision(Request $request, string $id)
         // Limit results for performance
         $workOrders = $query->limit(50)->get();
 
-        $formattedWorkOrders = $workOrders->map(function($wo) {
+        $formattedWorkOrders = $workOrders->map(function ($wo) {
             $priorityClass = $wo->priority === 'urgent' ? 'bg-danger' : 'bg-info';
             $priorityText = $wo->priority === 'urgent' ? 'Urgent' : 'Normal';
 
@@ -1395,9 +1526,9 @@ public function requestRevision(Request $request, string $id)
 
         // If search term is provided, filter by it
         if ($request->filled('search') && $request->search !== '') {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('nomor_part', 'like', '%' . $request->search . '%')
-                  ->orWhere('nama_part', 'like', '%' . $request->search . '%');
+                    ->orWhere('nama_part', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -1453,7 +1584,6 @@ public function requestRevision(Request $request, string $id)
 
             DB::commit();
             return back()->with('success', 'Informasi PO berhasil ditambahkan!');
-
         } catch (\Exception $e) {
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -1572,8 +1702,8 @@ public function requestRevision(Request $request, string $id)
 
         // Check if sparepart exists (both inventory and non-inventory)
         $sparepart = Sparepart::where('nomor_part', $nomorPart)
-                             ->whereNull('deleted_at')
-                             ->first();
+            ->whereNull('deleted_at')
+            ->first();
 
         if ($sparepart) {
             return response()->json([
