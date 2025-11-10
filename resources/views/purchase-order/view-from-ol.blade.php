@@ -97,7 +97,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Lokasi:</strong></td>
-                                <td>{{ $purchaseOrder->lokasi->lokasi_nama }}</td>
+                                <td>{{ $purchaseOrder->lokasi->lokasi_nama ?? '-' }}</td>
                             </tr>
                             {{-- <tr>
                                 <td><strong>Total Amount:</strong></td>

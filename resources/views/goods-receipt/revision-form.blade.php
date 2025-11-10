@@ -30,6 +30,73 @@
                         </div>
                     </div>
 
+                    <!-- Header Information -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="file" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Informasi Goods Receipt
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="tanggal_gr" class="form-label">
+                                            Tanggal GR <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="date" class="form-control" id="tanggal_gr" name="tanggal_gr" value="{{ old('tanggal_gr', $goodsReceipt->tanggal_gr ? $goodsReceipt->tanggal_gr->format('Y-m-d') : '') }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="priority" class="form-label">
+                                            Priority <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-control" id="priority" name="priority" required>
+                                            <option value="">Pilih Priority</option>
+                                            <option value="normal" {{ old('priority', $goodsReceipt->priority) == 'normal' ? 'selected' : '' }}>
+                                                📋 Normal
+                                            </option>
+                                            <option value="urgent" {{ old('priority', $goodsReceipt->priority) == 'urgent' ? 'selected' : '' }}>
+                                                🚨 Urgent
+                                            </option>
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            <i class="fas fa-info-circle"></i> Pilih prioritas berdasarkan urgensi kebutuhan
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan & Remarks -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="mb-2">
+                                <i data-feather="edit-3" class="me-1" style="width: 16px; height: 16px;"></i>
+                                Keterangan & Remarks
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="keterangan" class="form-label">
+                                            Keterangan
+                                        </label>
+                                        <textarea class="form-control" id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan">{{ old('keterangan', $goodsReceipt->keterangan) }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="remarks" class="form-label">
+                                            Remarks
+                                        </label>
+                                        <textarea class="form-control" id="remarks" name="remarks" rows="3" placeholder="Catatan khusus">{{ old('remarks', $goodsReceipt->remarks) }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Shipping Information -->
                     <div class="row mb-4 d-none">
                         <div class="col-12">
@@ -177,38 +244,9 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Check if there are any changes (quantity OR shipping)
-        let hasChanges = false;
-
-        // Check quantity changes
-        document.querySelectorAll('.qty-input').forEach(function(input) {
-            const originalValue = input.getAttribute('data-original-value') || input.value;
-            if (input.value !== originalValue) {
-                hasChanges = true;
-            }
-        });
-
-        // Check shipping changes
-        const jalurSelect = document.getElementById('jalur_pengiriman');
-        const jasaInput = document.getElementById('jasa_pengiriman');
-
-        if (jalurSelect && jalurSelect.value !== '') {
-            hasChanges = true;
-        }
-        if (jasaInput && jasaInput.value !== '') {
-            hasChanges = true;
-        }
-
-        if (!hasChanges) {
-            Swal.fire({
-                title: 'Error!',
-                text: 'Tidak ada perubahan yang dilakukan.',
-                icon: 'error',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK'
-            });
-            return;
-        }
+        // Note: We allow submission even if only header fields (tanggal_gr, priority, keterangan, remarks) are changed
+        // The revision reason is required, so there's always a reason for the revision
+        // No need to check for changes - all fields are editable in revision form
 
         Swal.fire({
             title: 'Konfirmasi Revisi',

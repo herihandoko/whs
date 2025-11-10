@@ -117,13 +117,93 @@
                                     <input type="checkbox" class="form-check-input" id="selectAllCheckbox">
                                 </th>
                                 <th width="5%">No</th>
-                                <th width="12%">Nomor PO</th>
-                                <th width="12%">Supplier</th>
-                                <th width="8%">Tanggal PO</th>
-                                <th width="8%">Status</th>
-                                <th width="6%">Priority</th>
+                                <th width="12%">
+                                    @php
+                                        $currentSort = request('sort_by');
+                                        $currentDirection = request('sort_direction', 'desc');
+                                        $newDirection = ($currentSort === 'nomor_po' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'nomor_po', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                        <span>Nomor PO</span>
+                                        @if($currentSort === 'nomor_po')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th width="12%">
+                                    @php
+                                        $newDirection = ($currentSort === 'supplier' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'supplier', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                        <span>Supplier</span>
+                                        @if($currentSort === 'supplier')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th width="8%">
+                                    @php
+                                        $newDirection = ($currentSort === 'tanggal_po' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'tanggal_po', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                        <span>Tanggal PO</span>
+                                        @if($currentSort === 'tanggal_po')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th width="8%">
+                                    @php
+                                        $newDirection = ($currentSort === 'status' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'status', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                        <span>Status</span>
+                                        @if($currentSort === 'status')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th width="6%">
+                                    @php
+                                        $newDirection = ($currentSort === 'priority' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'priority', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-between">
+                                        <span>Priority</span>
+                                        @if($currentSort === 'priority')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
                                 <th width="8%">Type</th>
-                                <th width="10%">Total Amount</th>
+                                <th width="10%">
+                                    @php
+                                        $newDirection = ($currentSort === 'total_amount' && $currentDirection === 'asc') ? 'desc' : 'asc';
+                                        $sortUrl = request()->fullUrlWithQuery(['sort_by' => 'total_amount', 'sort_direction' => $newDirection, 'page' => 1]);
+                                    @endphp
+                                    <a href="{{ $sortUrl }}" class="text-decoration-none text-dark d-flex align-items-center justify-content-end">
+                                        <span>Total Amount</span>
+                                        @if($currentSort === 'total_amount')
+                                            <i class="fas fa-sort-{{ $currentDirection === 'asc' ? 'up' : 'down' }} ms-1"></i>
+                                        @else
+                                            <i class="fas fa-sort ms-1 text-muted"></i>
+                                        @endif
+                                    </a>
+                                </th>
                                 <th width="12%">Attendance</th>
                                 <th width="12%">Action</th>
                             </tr>
