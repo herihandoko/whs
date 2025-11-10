@@ -111,12 +111,42 @@ class PurchaseOrderController extends Controller
     {
         ini_set('memory_limit', '2048M');
 
-        $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi']);
+        $query = PurchaseOrder::with(['supplier', 'creator', 'approver', 'lokasi', 'details', 'biayaTambahan']);
 
         // Apply location-based filtering using service
         $this->locationService->applyLocationFilter($query, 'lokasi_id');
 
-        $query->orderBy('created_at', 'desc');
+        // Sorting
+        $sortBy = $request->input('sort_by', 'nomor_po');
+        $sortDirection = $request->input('sort_direction', 'desc');
+
+        // Validate sort direction
+        $sortDirection = in_array(strtolower($sortDirection), ['asc', 'desc']) ? strtolower($sortDirection) : 'desc';
+
+        // Handle different sort columns
+        $allowedSortColumns = [
+            'nomor_po',
+            'tanggal_po',
+            'tanggal_dibutuhkan',
+            'status',
+            'priority',
+            'created_at',
+            'total_amount',
+            'supplier'
+        ];
+
+        if (in_array($sortBy, $allowedSortColumns)) {
+            if ($sortBy === 'supplier') {
+                // Sort by supplier name using leftJoin to avoid conflicts
+                $query->leftJoin('master_suppliers', 'purchase_orders.supplier_id', '=', 'master_suppliers.id')
+                      ->select('purchase_orders.*')
+                      ->orderBy('master_suppliers.nama_supplier', $sortDirection);
+            } else {
+                $query->orderBy($sortBy, $sortDirection);
+            }
+        } else {
+            $query->orderBy('nomor_po', 'desc');
+        }
 
         // Filter by status
         if ($request->filled('status')) {
@@ -243,6 +273,34 @@ class PurchaseOrderController extends Controller
         $completionStatus = $request->input('completion_status');
 
         $purchaseOrders = $query->paginate(10);
+
+        // Calculate total amount for each PO and apply sorting if needed
+        if ($sortBy === 'total_amount') {
+            $purchaseOrders->getCollection()->transform(function ($po) {
+                // Calculate total amount
+                $subtotal = 0;
+                $totalPPN = 0;
+                $totalPPH23 = 0;
+                foreach($po->details as $detail) {
+                    $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                    $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                    $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                    $subtotal += $itemSubtotal;
+                    $totalPPN += $itemPPN;
+                    $totalPPH23 += $itemPPH23;
+                }
+                $discountTotal = $po->calculated_discount_total ?? 0;
+                $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
+                $biayaTambahanTotal = $po->biayaTambahan->sum('nominal');
+                $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+                $po->calculated_total_amount = $grandTotal;
+                return $po;
+            });
+
+            // Sort by calculated total amount
+            $sorted = $purchaseOrders->getCollection()->sortBy('calculated_total_amount', SORT_REGULAR, $sortDirection === 'desc');
+            $purchaseOrders->setCollection($sorted->values());
+        }
 
         // Apply completion status filter after pagination
         if ($completionStatus) {

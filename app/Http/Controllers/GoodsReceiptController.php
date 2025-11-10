@@ -1086,6 +1086,10 @@ class GoodsReceiptController extends Controller
             $request->validate([
                 'revision_reason' => 'required|string|max:500',
                 'details' => 'required|array',
+                'tanggal_gr' => 'required|date',
+                'priority' => 'required|in:normal,urgent',
+                'keterangan' => 'nullable|string|max:1000',
+                'remarks' => 'nullable|string|max:1000',
                 'jalur_pengiriman' => 'nullable|in:darat,laut,udara',
                 'jasa_pengiriman' => 'nullable|string|max:100'
             ]);
@@ -1139,26 +1143,33 @@ class GoodsReceiptController extends Controller
                 }
             }
 
-            // FORCE UPDATE SHIPPING - Always update if fields exist
-            $shippingUpdates = [];
-            if ($request->jalur_pengiriman !== null) {
-                $shippingUpdates['jalur_pengiriman'] = $request->jalur_pengiriman;
+            // Update Goods Receipt header fields
+            $grUpdates = [
+                'tanggal_gr' => $request->tanggal_gr,
+                'priority' => $request->priority,
+                'keterangan' => $request->keterangan,
+                'remarks' => $request->remarks,
+            ];
+
+            // Update shipping fields if provided
+            if ($request->has('jalur_pengiriman')) {
+                $grUpdates['jalur_pengiriman'] = $request->jalur_pengiriman;
             }
-            if ($request->jasa_pengiriman !== null) {
-                $shippingUpdates['jasa_pengiriman'] = $request->jasa_pengiriman;
+            if ($request->has('jasa_pengiriman')) {
+                $grUpdates['jasa_pengiriman'] = $request->jasa_pengiriman;
             }
 
-            // Always update shipping if there are any values
-            if (!empty($shippingUpdates) || $request->has('jalur_pengiriman') || $request->has('jasa_pengiriman')) {
-                $goodsReceipt->update([
-                    'jalur_pengiriman' => $request->jalur_pengiriman,
-                    'jasa_pengiriman' => $request->jasa_pengiriman
-                ]);
-                Log::info('Shipping FORCE updated:', [
-                    'jalur' => $request->jalur_pengiriman,
-                    'jasa' => $request->jasa_pengiriman
-                ]);
-            }
+            // Update Goods Receipt
+            $goodsReceipt->update($grUpdates);
+            
+            Log::info('GR updated in revision:', [
+                'tanggal_gr' => $request->tanggal_gr,
+                'priority' => $request->priority,
+                'keterangan' => $request->keterangan ? 'provided' : 'empty',
+                'remarks' => $request->remarks ? 'provided' : 'empty',
+                'jalur' => $request->jalur_pengiriman ?? 'not provided',
+                'jasa' => $request->jasa_pengiriman ?? 'not provided'
+            ]);
 
             // Recalculate total amount
             $goodsReceipt->calculateTotalAmount();
