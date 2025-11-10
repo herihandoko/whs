@@ -248,7 +248,7 @@
         .signature-label {
             font-size: 11px;
             font-weight: bold;
-            margin-bottom: 60px;
+            /* margin-bottom: 60px; */
         }
 
         .signature-name {

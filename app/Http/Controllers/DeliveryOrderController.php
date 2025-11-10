@@ -115,7 +115,7 @@ class DeliveryOrderController extends Controller
                       ->orWhere('status', PurchaseOrder::STATUS_PROCESSED)
                       ->orWhere('status', PurchaseOrder::STATUS_CLOSED);
             })
-            ->whereIn('lokasi_id', [18, 19]) // Temporary hardcoded for debugging
+            // ->whereIn('lokasi_id', [18, 19]) // Temporary hardcoded for debugging
             ->orderBy('created_at', 'desc')
             ->get()
             ->filter(function($po) {
