@@ -167,15 +167,9 @@
 // Script hanya dijalankan sekali untuk semua supplier feedback forms
 if (typeof window.supplierFeedbackInitialized === 'undefined') {
     window.supplierFeedbackInitialized = true;
-<<<<<<< HEAD
-
-    console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
-
-=======
 
     // console.log('=== SUPPLIER FEEDBACK SCRIPT LOADED (ONCE) ===');
 
->>>>>>> main-heros
     $(document).ready(function() {
         // console.log('=== DOCUMENT READY ===');
         // Flag untuk mencegah multiple execution
