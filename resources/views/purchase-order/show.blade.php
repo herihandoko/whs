@@ -5,23 +5,64 @@
 @section('content')
 @php
     // Calculate financial totals from items (per item PPN/PPH)
+    // Always calculate from detail items to ensure accuracy
+    // Make sure to reload details to get fresh data
+    $purchaseOrder->load('details');
+    
     $subtotal = 0;
     $totalPPN = 0;
     $totalPPH23 = 0;
+    
+    // Debug: Log details count
+    \Log::info('PO Show - Details count', [
+        'po_id' => $purchaseOrder->id,
+        'details_count' => $purchaseOrder->details->count(),
+        'details' => $purchaseOrder->details->map(function($d) {
+            return [
+                'id' => $d->id,
+                'nomor_part' => $d->nomor_part,
+                'qty_ordered' => $d->qty_ordered,
+                'unit_price' => $d->unit_price,
+                'total_price' => $d->total_price,
+                'calculated' => $d->qty_ordered * $d->unit_price
+            ];
+        })->toArray()
+    ]);
+    
     foreach($purchaseOrder->details as $detail) {
+        // Always calculate from qty_ordered * unit_price to ensure accuracy
+        // Don't rely on total_price as it might be outdated or incorrect
         $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
-        $itemPPN = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
-        $itemPPH23 = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+        
+        // Use stored ppn_amount and pph23_amount if available, otherwise calculate
+        $itemPPN = $detail->ppn_amount ?? (($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100);
+        $itemPPH23 = $detail->pph23_amount ?? (($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100);
 
         $subtotal += $itemSubtotal;
         $totalPPN += $itemPPN;
         $totalPPH23 += $itemPPH23;
     }
 
+    // Always use calculated values from detail items (more accurate)
+    // Don't rely on calculated_subtotal from PO as it might be outdated or incorrect
     $discountTotal = $purchaseOrder->calculated_discount_total ?? 0;
     $subtotalAfterDiscount = max(0, $subtotal - $discountTotal);
     $biayaTambahanTotal = $purchaseOrder->biayaTambahan->sum('nominal');
+    
+    // Calculate grand total: subtotalAfterDiscount + totalPPN + totalPPH23 + biayaTambahanTotal
     $grandTotal = $subtotalAfterDiscount + $totalPPN + $totalPPH23 + $biayaTambahanTotal;
+    
+    // Debug: Log final calculation
+    \Log::info('PO Show - Final calculation', [
+        'po_id' => $purchaseOrder->id,
+        'subtotal' => $subtotal,
+        'totalPPN' => $totalPPN,
+        'totalPPH23' => $totalPPH23,
+        'discountTotal' => $discountTotal,
+        'subtotalAfterDiscount' => $subtotalAfterDiscount,
+        'biayaTambahanTotal' => $biayaTambahanTotal,
+        'grandTotal' => $grandTotal
+    ]);
 @endphp
 <div class="row" style="font-size: 12px;">
     <div class="col-12">
@@ -238,10 +279,11 @@
                                 <tbody>
                                     @foreach($purchaseOrder->details as $index => $detail)
                                     @php
-                                        $subtotal = $detail->qty_ordered * $detail->unit_price;
-                                        $ppnAmount = ($subtotal * ($detail->ppn_percentage ?? 0)) / 100;
-                                        $pph23Amount = ($subtotal * ($detail->pph23_percentage ?? 0)) / 100;
-                                        $totalPrice = $subtotal + $ppnAmount + $pph23Amount;
+                                        // Use different variable name to avoid conflict with main $subtotal
+                                        $itemSubtotal = $detail->qty_ordered * $detail->unit_price;
+                                        $ppnAmount = ($itemSubtotal * ($detail->ppn_percentage ?? 0)) / 100;
+                                        $pph23Amount = ($itemSubtotal * ($detail->pph23_percentage ?? 0)) / 100;
+                                        $totalPrice = $itemSubtotal + $ppnAmount + $pph23Amount;
                                     @endphp
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
@@ -345,6 +387,7 @@
                                             <td><strong>Subtotal:</strong></td>
                                             <td class="text-end">
                                                 <span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                                                {{-- Debug: {{ $purchaseOrder->details->count() }} items, Subtotal calculated: {{ $subtotal }} --}}
                                             </td>
                                         </tr>
                                         @if($discountTotal > 0)
