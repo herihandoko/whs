@@ -15,6 +15,31 @@
         }
     }
 
+    // Helper to get signature as data URI for PDF
+    if (!function_exists('getSignatureDataUri')) {
+        function getSignatureDataUri($signatureBase64)
+        {
+            if (!$signatureBase64) {
+                return null;
+            }
+
+            $signatureData = base64_decode($signatureBase64);
+            if (!$signatureData) {
+                return null;
+            }
+
+            // Detect image type from binary data
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mimeType = finfo_buffer($finfo, $signatureData);
+            finfo_close($finfo);
+
+            // Default to jpeg if detection fails
+            $mimeType = $mimeType ?: 'image/jpeg';
+
+            return 'data:' . $mimeType . ';base64,' . $signatureBase64;
+        }
+    }
+
     // Helper to estimate total pages for PDF
     function estimateTotalPages($purchaseOrder)
     {
@@ -595,7 +620,12 @@
                     @if($purchaseOrder->creator)
                         <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
                         @if($purchaseOrder->creator->signature)
-                            <img src="{{ route('test.signature', $purchaseOrder->creator->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                            @php
+                                $signatureUri = getSignatureDataUri($purchaseOrder->creator->signature);
+                            @endphp
+                            @if($signatureUri)
+                                <img src="{{ $signatureUri }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                            @endif
                         @endif
                         </div>
                         <div style="font-size: 10px; margin-top: 5px;">
@@ -606,8 +636,13 @@
                 <td style="height: 80px; vertical-align: top; padding-top: 10px; text-align: center; width: 33%;">
                     @if($purchaseOrder->approver)
                         <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
-                            @if($purchaseOrder->acknowledger->signature)
-                                <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                            @if($purchaseOrder->approver->signature)
+                                @php
+                                    $signatureUri = getSignatureDataUri($purchaseOrder->approver->signature);
+                                @endphp
+                                @if($signatureUri)
+                                    <img src="{{ $signatureUri }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                                @endif
                             @endif
                         </div>
                         <div style="font-size: 10px; margin-top: 5px;">
@@ -619,7 +654,12 @@
                     @if($purchaseOrder->acknowledger)
                         <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;">
                             @if($purchaseOrder->acknowledger->signature)
-                                <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                                @php
+                                    $signatureUri = getSignatureDataUri($purchaseOrder->acknowledger->signature);
+                                @endphp
+                                @if($signatureUri)
+                                    <img src="{{ $signatureUri }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                                @endif
                             @endif
                         </div>
                         <div style="font-size: 10px; margin-top: 5px;">
