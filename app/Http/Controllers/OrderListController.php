@@ -507,7 +507,8 @@ class OrderListController extends Controller
                         $timestamp = now()->format('YmdHis');
                         $nonInventoryCounter++;
                         $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT); // 001, 002, etc.
-                        $manualNomorPart = 'OL' . $timestamp . '-' . $itemIndex;
+                        // $manualNomorPart = 'OL' . $timestamp . '-' . $itemIndex;
+                        $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                     }
 
                     // Try to find existing sparepart with same nomor_part
@@ -772,14 +773,14 @@ class OrderListController extends Controller
                         if ($isNonInventory) {
                             // Non-inventory item
                             $manualNomorPart = trim($manualNomorPart ?? '');
-                            
+
                             // Auto-generate nomor_part if empty with pattern "OL{timestamp}-{counter}"
                             // Using counter to ensure uniqueness within the same revision (starting from 001)
                             if (empty($manualNomorPart)) {
                                 $timestamp = now()->format('YmdHis');
                                 $nonInventoryCounter++;
                                 $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
-                                $manualNomorPart = 'OL' . $timestamp . '-' . $itemIndex;
+                                $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                             }
 
                             $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
@@ -924,7 +925,7 @@ class OrderListController extends Controller
                             $timestamp = now()->format('YmdHis');
                             $nonInventoryCounter++;
                             $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
-                            $manualNomorPart = 'OL' . $timestamp . '-' . $itemIndex;
+                            $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                         }
 
                         // Try to find existing sparepart with same nomor_part
@@ -971,9 +972,9 @@ class OrderListController extends Controller
                                 $timestamp = now()->format('YmdHis');
                                 $nonInventoryCounter++;
                                 $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
-                                $manualNomorPart = 'OL' . $timestamp . '-' . $itemIndex;
+                                $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                             }
-                            
+
                             // Treat as non-inventory
                             $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
                                 ->whereNull('deleted_at')
