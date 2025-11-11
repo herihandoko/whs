@@ -621,7 +621,7 @@ class PurchaseOrderController extends Controller
                             $timestamp = now()->format('YmdHis');
                             $nonInventoryCounter++;
                             $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
-                            $manualNomorPart = 'PO' . $timestamp . '-' . $itemIndex;
+                            $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                         }
 
                         // Try to find existing sparepart with same nomor_part
@@ -1184,7 +1184,7 @@ class PurchaseOrderController extends Controller
                             $timestamp = now()->format('YmdHis');
                             $nonInventoryCounter++;
                             $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
-                            $manualNomorPart = 'PO' . $timestamp . '-' . $itemIndex;
+                            $manualNomorPart = 'NI' . $timestamp . '-' . $itemIndex;
                         }
 
                         // Try to find existing sparepart with same nomor_part
