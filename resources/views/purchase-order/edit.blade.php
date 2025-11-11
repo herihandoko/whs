@@ -871,7 +871,7 @@
 
             <!-- Non-Inventory Manual Input Fields -->
             <div class="non-inventory-input-fields" style="display: none;">
-                <input type="text" class="form-control" name="details[{index}][manual_nomor_part]" placeholder="Nomor Part">
+                <input type="text" class="form-control" name="details[{index}][manual_nomor_part]" placeholder="Nomor Part (optional, akan auto-generate jika kosong)">
                 <input type="text" class="form-control mt-1" name="details[{index}][manual_nama_part]" placeholder="Nama Part">
             </div>
         </td>
@@ -1307,7 +1307,12 @@ function addItemRow(detail = null, idx = null) {
         if (nonInventoryInputFields) {
             nonInventoryInputFields.querySelectorAll('input').forEach(input => {
                 input.disabled = false;
-                input.required = true;
+                // manual_nomor_part is optional - will be auto-generated if empty
+                if (input.name.includes('manual_nomor_part')) {
+                    input.required = false;
+                } else {
+                    input.required = true;
+                }
             });
         }
         if (nonInventoryMerekInput) {
@@ -1437,7 +1442,12 @@ function addItemRow(detail = null, idx = null) {
         if (nonInventoryInputFields) {
             nonInventoryInputFields.querySelectorAll('input').forEach(input => {
                 input.disabled = false;
-                input.required = true;
+                // manual_nomor_part is optional - will be auto-generated if empty
+                if (input.name.includes('manual_nomor_part')) {
+                    input.required = false;
+                } else {
+                    input.required = true;
+                }
             });
         }
         if (nonInventoryMerekInput) {
@@ -3272,9 +3282,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } else if (isGlobalNonInventory) {
                     // For non-inventory mode, check manual inputs
-                    if (!manualNomorPartInput || !manualNomorPartInput.value.trim()) {
-                        validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
-                    }
+                    // manual_nomor_part is optional - will be auto-generated if empty
+                    // if (!manualNomorPartInput || !manualNomorPartInput.value.trim()) {
+                    //     validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
+                    // }
                     if (!manualNamaPartInput || !manualNamaPartInput.value.trim()) {
                         validationErrors.push(`Baris ${index + 1}: Nama Part wajib diisi`);
                     }

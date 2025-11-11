@@ -558,6 +558,7 @@ class PurchaseOrderController extends Controller
             ]);
 
             // Create PO details
+            $nonInventoryCounter = 0; // Counter for non-inventory items that need auto-generation
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
@@ -610,9 +611,18 @@ class PurchaseOrderController extends Controller
                 } else {
                     if ($isNonInventory) {
                         // Non-inventory item - check if sparepart already exists
-                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                        $manualNomorPart = trim($detail['manual_nomor_part'] ?? '');
                         $manualNamaPart = $detail['manual_nama_part'] ?? '';
                         $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
+
+                        // Auto-generate nomor_part if empty with pattern "PO{timestamp}-{counter}"
+                        // Using counter to ensure uniqueness within the same PO (starting from 001)
+                        if (empty($manualNomorPart)) {
+                            $timestamp = now()->format('YmdHis');
+                            $nonInventoryCounter++;
+                            $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
+                            $manualNomorPart = 'PO' . $timestamp . '-' . $itemIndex;
+                        }
 
                         // Try to find existing sparepart with same nomor_part
                         $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
@@ -1125,6 +1135,7 @@ class PurchaseOrderController extends Controller
             $purchaseOrder->details()->delete();
 
             // Create new PO details
+            $nonInventoryCounter = 0; // Counter for non-inventory items that need auto-generation
             foreach ($request->details as $detail) {
                 $satuan = \App\Models\MasterSatuan::findOrFail($detail['satuan_id']);
 
@@ -1163,9 +1174,18 @@ class PurchaseOrderController extends Controller
                 } else {
                     if ($isNonInventory) {
                         // Non-inventory item - check if sparepart already exists
-                        $manualNomorPart = $detail['manual_nomor_part'] ?? '';
+                        $manualNomorPart = trim($detail['manual_nomor_part'] ?? '');
                         $manualNamaPart = $detail['manual_nama_part'] ?? '';
                         $manualNamaMerek = $detail['manual_nama_merek'] ?? '';
+
+                        // Auto-generate nomor_part if empty with pattern "PO{timestamp}-{counter}"
+                        // Using counter to ensure uniqueness within the same PO (starting from 001)
+                        if (empty($manualNomorPart)) {
+                            $timestamp = now()->format('YmdHis');
+                            $nonInventoryCounter++;
+                            $itemIndex = str_pad($nonInventoryCounter, 3, '0', STR_PAD_LEFT);
+                            $manualNomorPart = 'PO' . $timestamp . '-' . $itemIndex;
+                        }
 
                         // Try to find existing sparepart with same nomor_part
                         $sparepart = Sparepart::where('nomor_part', $manualNomorPart)
