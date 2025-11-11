@@ -109,7 +109,7 @@ class DeliveryOrderController extends Controller
 
         // Get PO that can be used for DO creation (accessible locations)
         // Allow multiple DOs from the same PO as long as there are remaining quantities
-        $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts'])
+        $purchaseOrders = PurchaseOrder::with(['lokasi', 'supplier', 'goodsReceipts', 'details'])
             ->where(function($query) {
                 $query->where('status', PurchaseOrder::STATUS_APPROVED)
                       ->orWhere('status', PurchaseOrder::STATUS_PROCESSED)
@@ -120,7 +120,20 @@ class DeliveryOrderController extends Controller
             ->get()
             ->filter(function($po) {
                 // Only include PO that can be used for DO creation
-                return $po->canBeUsedForDO();
+                $canBeUsed = $po->canBeUsedForDO();
+                
+                // Debug logging
+                Log::info('DO Create: Checking PO eligibility', [
+                    'po_id' => $po->id,
+                    'nomor_po' => $po->nomor_po,
+                    'status' => $po->status,
+                    'has_gr' => $po->hasReceivedGoodsReceipt(),
+                    'remaining_qty' => $po->getRemainingQuantity(),
+                    'has_active_do' => $po->hasActiveDeliveryOrders(),
+                    'can_be_used' => $canBeUsed
+                ]);
+                
+                return $canBeUsed;
             });
 
         // Get Order Lists that can be used for DO creation (with stock availability check)

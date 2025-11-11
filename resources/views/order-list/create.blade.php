@@ -996,7 +996,7 @@ function addItem() {
         </td>
         <td>
             <input type="text" class="form-control" name="details[${rowNumber}][nomor_part]" id="nomor-part-${rowNumber}" readonly style="display: ${isGlobalNonInventory ? 'none' : 'block'};">
-            <input type="text" class="form-control manual-input" name="details[${rowNumber}][manual_nomor_part]" id="manual-nomor-part-${rowNumber}" placeholder="Nomor Part" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" ${isGlobalNonInventory ? 'required' : ''} oninput="checkSparepartExists(${rowNumber})">
+            <input type="text" class="form-control manual-input" name="details[${rowNumber}][manual_nomor_part]" id="manual-nomor-part-${rowNumber}" placeholder="Nomor Part (optional, akan auto-generate jika kosong)" style="display: ${isGlobalNonInventory ? 'block' : 'none'};" oninput="checkSparepartExists(${rowNumber})">
         </td>
         <td>
             <input type="text" class="form-control" name="details[${rowNumber}][nama_part]" id="nama-part-${rowNumber}" readonly style="display: ${isGlobalNonInventory ? 'none' : 'block'};">
@@ -1217,7 +1217,8 @@ function toggleGlobalNonInventory() {
             // Enable manual inputs
             manualNomorPartInput.disabled = false;
             manualNamaPartInput.disabled = false;
-            manualNomorPartInput.required = true;
+            // manualNomorPartInput is optional - will be auto-generated if empty
+            manualNomorPartInput.required = false;
             manualNamaPartInput.required = true;
 
             // Add oninput event listener for checking sparepart existence
