@@ -409,18 +409,63 @@ class DeliveryOrderController extends Controller
                     throw $e;
                 }
 
+                // Validate quantities against remaining quantities in OL
+                foreach ($request->ol_items as $index => $olItem) {
+                    // Find the corresponding OL detail - prioritize detail_id over index
+                    $olDetail = null;
+                    if (isset($olItem['detail_id'])) {
+                        $olDetail = $orderList->details->firstWhere('id', $olItem['detail_id']);
+                    }
+                    // Fallback to index if detail_id not found
+                    if (!$olDetail) {
+                        $olDetail = $orderList->details->get($index);
+                    }
+                    
+                    if (!$olDetail) {
+                        throw new \Exception("Order List detail tidak ditemukan untuk index {$index}");
+                    }
+                    
+                    $qtyToDeliver = $olItem['qty_deliver'] ?? $olDetail->jumlah_permintaan;
+                    
+                    // Get remaining quantity for this OL detail
+                    $remainingQty = $olDetail->getRemainingQtyForDO();
+                    
+                    if ($qtyToDeliver > $remainingQty) {
+                        throw new \Exception("Quantity untuk item {$olDetail->nomor_part} melebihi quantity yang tersisa. Tersisa: {$remainingQty}, Diminta: {$qtyToDeliver}");
+                    }
+                }
+
                 // Create DO details from OL details
                 try {
-                    Log::info('DO Store: Creating DO details from OL', ['details_count' => $orderList->details->count()]);
+                    Log::info('DO Store: Creating DO details from OL', ['details_count' => count($request->ol_items)]);
 
-                    foreach ($orderList->details as $index => $olDetail) {
-                        // Get qty to deliver from request, default to original qty if not provided
-                        $qtyToDeliver = $request->ol_items[$index]['qty_deliver'] ?? $olDetail->jumlah_permintaan;
+                    foreach ($request->ol_items as $index => $olItem) {
+                        // Find the corresponding OL detail - prioritize detail_id over index
+                        $olDetail = null;
+                        if (isset($olItem['detail_id'])) {
+                            $olDetail = $orderList->details->firstWhere('id', $olItem['detail_id']);
+                        }
+                        // Fallback to index if detail_id not found
+                        if (!$olDetail) {
+                            $olDetail = $orderList->details->get($index);
+                        }
+                        
+                        if (!$olDetail) {
+                            Log::warning('DO Store: OL detail not found, skipping', [
+                                'index' => $index,
+                                'detail_id' => $olItem['detail_id'] ?? null
+                            ]);
+                            continue; // Skip if detail not found
+                        }
+                        
+                        // Get qty to deliver from request
+                        $qtyToDeliver = $olItem['qty_deliver'] ?? $olDetail->jumlah_permintaan;
 
                         Log::info('DO Store: Creating DO detail', [
                             'ol_detail_id' => $olDetail->id,
                             'sparepart_id' => $olDetail->sparepart_id,
-                            'original_qty' => $olDetail->jumlah_permintaan,
+                            'jumlah_permintaan' => $olDetail->jumlah_permintaan,
+                            'remaining_qty' => $olDetail->getRemainingQtyForDO(),
                             'qty_to_deliver' => $qtyToDeliver
                         ]);
 
@@ -452,16 +497,36 @@ class DeliveryOrderController extends Controller
                     throw $e;
                 }
 
-                // Update Order List status to "Processed to DO"
+                // Update Order List status only if all items are fully delivered
+                // Check if all details have no remaining qty for DO
                 try {
-                    Log::info('DO Store: Updating Order List status', ['order_list_id' => $orderList->id]);
-
-                    $orderList->update([
-                        'status' => 'processed_to_do',
-                        'updated_by' => Auth::id(),
-                    ]);
-
-                    Log::info('DO Store: Order List status updated successfully');
+                    Log::info('DO Store: Checking if Order List should be marked as processed_to_do', ['order_list_id' => $orderList->id]);
+                    
+                    $allFullyDelivered = $orderList->details->every(function($detail) {
+                        return $detail->getRemainingQtyForDO() <= 0;
+                    });
+                    
+                    if ($allFullyDelivered) {
+                        Log::info('DO Store: All items fully delivered, updating Order List status to processed_to_do', ['order_list_id' => $orderList->id]);
+                        $orderList->update([
+                            'status' => 'processed_to_do',
+                            'updated_by' => Auth::id(),
+                        ]);
+                        Log::info('DO Store: Order List status updated successfully');
+                    } else {
+                        Log::info('DO Store: Order List still has remaining qty, keeping status as submitted', [
+                            'order_list_id' => $orderList->id,
+                            'remaining_details' => $orderList->details->filter(function($detail) {
+                                return $detail->getRemainingQtyForDO() > 0;
+                            })->map(function($detail) {
+                                return [
+                                    'id' => $detail->id,
+                                    'nomor_part' => $detail->nomor_part,
+                                    'remaining_qty' => $detail->getRemainingQtyForDO()
+                                ];
+                            })
+                        ]);
+                    }
                 } catch (\Exception $e) {
                     Log::error('DO Store: Error updating Order List status', ['error' => $e->getMessage()]);
                     throw $e;
@@ -1332,18 +1397,33 @@ class DeliveryOrderController extends Controller
                 'details_count' => $orderList->details->count()
             ]);
 
-            $details = $orderList->details->map(function($detail) {
-                return [
-                    'id' => $detail->id,
-                    'sparepart_id' => $detail->sparepart_id,
-                    'nomor_part' => $detail->nomor_part,
-                    'nama_part' => $detail->nama_part,
-                    'satuan_id' => $detail->satuan_id ?? null,
-                    'satuan_name' => $detail->satuan ? $detail->satuan->nama_satuan : null,
-                    'jumlah_permintaan' => $detail->jumlah_permintaan,
-                    'keterangan' => $detail->keterangan,
-                ];
-            });
+            // Filter details to only show those with remaining quantities for DO
+            $details = $orderList->details
+                ->filter(function($detail) {
+                    $remainingQty = $detail->getRemainingQtyForDO();
+                    Log::info('DO getOLDetails: Checking detail remaining quantity for DO', [
+                        'detail_id' => $detail->id,
+                        'nomor_part' => $detail->nomor_part,
+                        'jumlah_permintaan' => $detail->jumlah_permintaan,
+                        'remaining_qty_for_do' => $remainingQty,
+                        'has_remaining' => $remainingQty > 0
+                    ]);
+                    return $remainingQty > 0;
+                })
+                ->map(function($detail) {
+                    $remainingQty = $detail->getRemainingQtyForDO();
+                    return [
+                        'id' => $detail->id,
+                        'sparepart_id' => $detail->sparepart_id,
+                        'nomor_part' => $detail->nomor_part,
+                        'nama_part' => $detail->nama_part,
+                        'satuan_id' => $detail->satuan_id ?? null,
+                        'satuan_name' => $detail->satuan ? $detail->satuan->nama_satuan : null,
+                        'jumlah_permintaan' => $detail->jumlah_permintaan,
+                        'qty_remaining' => $remainingQty,
+                        'keterangan' => $detail->keterangan,
+                    ];
+                });
 
             $response = [
                 'ol' => [

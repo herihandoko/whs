@@ -140,6 +140,23 @@ class OrderListDetail extends Model
         return max(0, $remaining); // Return 0 if negative
     }
 
+    // Get remaining quantity for DO (jumlah_permintaan - total qty yang sudah di-DO)
+    public function getRemainingQtyForDO()
+    {
+        $qtyRequested = $this->jumlah_permintaan;
+        
+        // Get total qty yang sudah di-deliver via DO dari OL ini
+        $totalDeliveredQty = \App\Models\DeliveryOrderDetail::where('order_list_detail_id', $this->id)
+            ->whereHas('deliveryOrder', function($query) {
+                // Only count DO yang tidak cancelled
+                $query->where('status', '!=', \App\Models\DeliveryOrder::STATUS_CANCELLED);
+            })
+            ->sum('qty_ordered');
+        
+        $remaining = $qtyRequested - $totalDeliveredQty;
+        return max(0, $remaining); // Return 0 if negative
+    }
+
     // Check if item is fully processed
     public function isFullyProcessed()
     {

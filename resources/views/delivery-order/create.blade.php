@@ -749,27 +749,32 @@ $(document).ready(function() {
                 if (response.ol && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-sm">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th><th>Qty to Deliver</th></tr></thead>';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th><th>Qty Remaining</th><th>Qty to Deliver</th></tr></thead>';
                     html += '<tbody>';
                     
                     response.details.forEach(function(detail, index) {
+                        var qtyRemaining = detail.qty_remaining || detail.jumlah_permintaan;
+                        var defaultValue = qtyRemaining; // Default to remaining qty
+                        
                         html += '<tr>';
                         html += '<td>' + (index + 1) + '</td>';
                         html += '<td>' + (detail.nomor_part || '-') + '</td>';
                         html += '<td>' + (detail.nama_part || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.jumlah_permintaan + '</td>';
-                        html += '<td><input type="number" class="form-control form-control-sm ol-qty-deliver" name="ol_items[' + index + '][qty_deliver]" value="' + detail.jumlah_permintaan + '" min="1" max="' + detail.jumlah_permintaan + '" style="width: 80px;" data-original-qty="' + detail.jumlah_permintaan + '"></td>';
+                        html += '<td>' + qtyRemaining + '</td>';
+                        html += '<td><input type="number" class="form-control form-control-sm ol-qty-deliver" name="ol_items[' + index + '][qty_deliver]" value="' + defaultValue + '" min="1" max="' + qtyRemaining + '" style="width: 80px;" data-original-qty="' + qtyRemaining + '">';
+                        html += '<input type="hidden" name="ol_items[' + index + '][detail_id]" value="' + detail.id + '"></td>';
                         html += '</tr>';
                     });
                     
                     html += '</tbody></table>';
-                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Requested)</small></div>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Remaining)</small></div>';
                     html += '</div>';
                     
                     $('#ol-details-preview').html(html);
                 } else {
-                    $('#ol-details-preview').html('<p class="text-muted">Tidak ada detail items untuk OL ini</p>');
+                    $('#ol-details-preview').html('<p class="text-muted">Tidak ada detail items untuk OL ini atau semua item sudah terpenuhi</p>');
                 }
             },
             error: function(xhr, status, error) {
