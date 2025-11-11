@@ -743,7 +743,12 @@ class PurchaseOrder extends Model
     public function hasReceivedGoodsReceipt()
     {
         return $this->goodsReceipts()
-            ->whereIn('status', [GoodsReceipt::STATUS_SUBMITTED])
+            ->whereIn('status', [
+                GoodsReceipt::STATUS_SUBMITTED,
+                GoodsReceipt::STATUS_ACKNOWLEDGED,
+                GoodsReceipt::STATUS_APPROVED,
+                GoodsReceipt::STATUS_RECEIVED
+            ])
             ->exists();
     }
 
@@ -803,23 +808,65 @@ class PurchaseOrder extends Model
     {
         // Check if PO status allows DO creation
         if (!in_array($this->status, [self::STATUS_APPROVED, self::STATUS_PROCESSED, self::STATUS_CLOSED])) {
+            \Illuminate\Support\Facades\Log::info('PO canBeUsedForDO: Status check failed', [
+                'po_id' => $this->id,
+                'nomor_po' => $this->nomor_po,
+                'status' => $this->status
+            ]);
             return false;
         }
 
         // Check if PO has received Goods Receipt
         if (!$this->hasReceivedGoodsReceipt()) {
+            \Illuminate\Support\Facades\Log::info('PO canBeUsedForDO: No GR found', [
+                'po_id' => $this->id,
+                'nomor_po' => $this->nomor_po,
+                'gr_count' => $this->goodsReceipts()->count(),
+                'gr_statuses' => $this->goodsReceipts()->pluck('status')->toArray()
+            ]);
             return false;
         }
 
         // Check if there are remaining quantities to deliver
-        if ($this->getRemainingQuantity() <= 0) {
+        // Use details-level check instead of PO-level check
+        $hasRemainingQty = $this->details->filter(function($detail) {
+            return $detail->getRemainingQuantity() > 0;
+        })->count() > 0;
+        
+        if (!$hasRemainingQty) {
+            \Illuminate\Support\Facades\Log::info('PO canBeUsedForDO: No remaining quantity', [
+                'po_id' => $this->id,
+                'nomor_po' => $this->nomor_po,
+                'po_remaining_qty' => $this->getRemainingQuantity(),
+                'details_count' => $this->details->count(),
+                'details_remaining' => $this->details->map(function($d) {
+                    return [
+                        'id' => $d->id,
+                        'nomor_part' => $d->nomor_part,
+                        'qty_ordered' => $d->qty_ordered,
+                        'remaining_qty' => $d->getRemainingQuantity()
+                    ];
+                })->toArray()
+            ]);
             return false;
         }
 
         // Check if there are no active (in-progress) DOs
         if ($this->hasActiveDeliveryOrders()) {
+            \Illuminate\Support\Facades\Log::info('PO canBeUsedForDO: Has active DO', [
+                'po_id' => $this->id,
+                'nomor_po' => $this->nomor_po,
+                'active_do_count' => $this->deliveryOrders()
+                    ->whereIn('status', ['draft', 'submitted', 'acknowledged', 'approved', 'in_transit'])
+                    ->count()
+            ]);
             return false;
         }
+
+        \Illuminate\Support\Facades\Log::info('PO canBeUsedForDO: All checks passed', [
+            'po_id' => $this->id,
+            'nomor_po' => $this->nomor_po
+        ]);
 
         return true;
     }
