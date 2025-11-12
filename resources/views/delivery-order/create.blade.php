@@ -805,8 +805,14 @@ $(document).ready(function() {
             },
             success: function(response) {
                 console.log('PO details response:', response);
+                console.log('PO details response type:', typeof response);
+                console.log('PO details response.po:', response.po);
+                console.log('PO details response.details:', response.details);
+                console.log('PO details response.details type:', typeof response.details);
+                console.log('PO details response.details length:', response.details ? response.details.length : 'N/A');
+                console.log('PO details response.details isArray:', Array.isArray(response.details));
 
-                if (response.po && response.details && response.details.length > 0) {
+                if (response && response.po && response.details && Array.isArray(response.details) && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
                     html += '<table class="table table-striped" id="po-items-table">';
                     html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty Remaining</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th><th width="5%">Action</th></tr></thead>';
