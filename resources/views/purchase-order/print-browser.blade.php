@@ -462,7 +462,8 @@
                                 'total_price' => $itemTotalPrice,
                                 'total_price_original' => $detail->total_price,
                                 'ppn_percentage' => $detail->ppn_percentage ?? 0,
-                                'pph23_percentage' => $detail->pph23_percentage ?? 0
+                                'pph23_percentage' => $detail->pph23_percentage ?? 0,
+                                'is_non_inventory' => $detail->is_non_inventory ?? 0
                             ];
 
                             $subtotal += $itemSubtotal;
@@ -484,7 +485,11 @@
                         <td>{{ number_format($item['total_qty']) }}</td>
                         <td>{{ $item['kode_satuan'] }}</td>
                         <td>
-                            <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
+                            @if($item['is_non_inventory'] == 1)
+                                <strong>{{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
+                            @else
+                                <strong>{{ $item['nomor_part'] }} - {{ $item['nama_part'] }} </strong> | {{ $item['kode_merek'] }}
+                            @endif
                         </td>
                         <td class="right-align">{{ formatCurrency($item['unit_price']) }}</td>
                         <td class="right-align">{{ formatCurrency($item['total_price_original']) }}</td>
