@@ -70,7 +70,7 @@
                 <form action="{{ route('delivery-order.store') }}" method="POST" id="do-form">
                     @csrf
                     <input type="hidden" name="_debug" value="1">
-                            
+
                             <!-- Workflow Selection -->
                             <div class="row mb-3">
                                 <div class="col-12">
@@ -128,7 +128,7 @@
                                             <select class="form-control select2" id="order_list_id" name="order_list_id" required>
                                                 <option value="">Pilih Order List</option>
                                                 @foreach($orderLists ?? [] as $ol)
-                                                    <option value="{{ $ol->id }}" 
+                                                    <option value="{{ $ol->id }}"
                                                             data-site-lokasi-id="{{ $ol->lokasi_id }}"
                                                             data-site-lokasi-nama="{{ $ol->lokasi->lokasi_nama ?? 'Unknown' }}"
                                                             data-category="{{ $ol->category }}">
@@ -156,8 +156,8 @@
                                             <select class="form-control select2" id="purchase_order_id" name="purchase_order_id" required>
                                                 <option value="">Pilih Purchase Order</option>
                                                 @foreach($purchaseOrders as $po)
-                                                    <option value="{{ $po->id }}" 
-                                                            data-supplier-id="{{ $po->supplier_id }}" 
+                                                    <option value="{{ $po->id }}"
+                                                            data-supplier-id="{{ $po->supplier_id }}"
                                                             data-supplier-name="{{ $po->supplier_name }}"
                                                             data-po-lokasi-id="{{ $po->lokasi_id }}"
                                                             data-priority="{{ $po->priority }}">
@@ -346,7 +346,7 @@
                                                 <select class="form-control select2" id="sending_lokasi_id" name="sending_lokasi_id" required>
                                                     <option value="">Pilih Lokasi Pengirim</option>
                                                     @foreach($locations as $location)
-                                                        <option value="{{ $location->id }}" 
+                                                        <option value="{{ $location->id }}"
                                                                 {{ old('sending_lokasi_id') == $location->id ? 'selected' : '' }}>
                                                             {{ $location->lokasi_nama }}
                                                         </option>
@@ -362,7 +362,7 @@
                                                 <select class="form-control select2" id="receiving_lokasi_id" name="receiving_lokasi_id" required>
                                                     <option value="">Pilih Lokasi Tujuan</option>
                                                     @foreach($locations as $location)
-                                                        <option value="{{ $location->id }}" 
+                                                        <option value="{{ $location->id }}"
                                                                 {{ old('receiving_lokasi_id') == $location->id ? 'selected' : '' }}>
                                                             {{ $location->lokasi_nama }}
                                                         </option>
@@ -406,7 +406,7 @@
                                                 <label for="jasa_pengiriman" class="form-label">
                                                     Jasa Pengiriman
                                                 </label>
-                                                <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman" 
+                                                <input type="text" class="form-control" id="jasa_pengiriman" name="jasa_pengiriman"
                                                        value="{{ old('jasa_pengiriman') }}" placeholder="Contoh: JNE, TIKI, SiCepat, dll">
                                             </div>
                                         </div>
@@ -456,26 +456,26 @@ $(document).ready(function() {
         var sendingLocation = $('#sending_lokasi_id').val();
         var receivingLocation = $('#receiving_lokasi_id').val();
         var totalLocations = @json($locations->count());
-        
+
         // Remove existing error styling
         $('#sending_lokasi_id, #receiving_lokasi_id').removeClass('is-invalid');
         $('.location-error-message').remove();
-        
+
         // If only one location available, allow same location for sending and receiving
         if (totalLocations === 1) {
             return true;
         }
-        
+
         if (sendingLocation && receivingLocation && sendingLocation === receivingLocation) {
             // Add error styling
             $('#receiving_lokasi_id').addClass('is-invalid');
-            
+
             // Add error message
             $('#receiving_lokasi_id').after('<div class="invalid-feedback location-error-message">Lokasi tujuan tidak boleh sama dengan lokasi pengirim</div>');
-            
+
             return false;
         }
-        
+
         return true;
     }
 
@@ -484,15 +484,15 @@ $(document).ready(function() {
         var selectedSendingLocation = $(this).val();
         var receivingLocationSelect = $('#receiving_lokasi_id');
         var currentReceivingLocation = receivingLocationSelect.val();
-        
+
         // Reset receiving location select
         receivingLocationSelect.empty();
         receivingLocationSelect.append('<option value="">Pilih Lokasi Tujuan</option>');
-        
+
         // Count total available locations
         var totalLocations = @json($locations->count());
         var availableLocations = 0;
-        
+
         // Add all locations except the selected sending location
         @foreach($locations as $location)
             if ('{{ $location->id }}' !== selectedSendingLocation) {
@@ -500,7 +500,7 @@ $(document).ready(function() {
                 availableLocations++;
             }
         @endforeach
-        
+
         // If only one location available and user selected it as sending location,
         // allow the same location as receiving location to prevent empty dropdown
         if (totalLocations === 1 && availableLocations === 0) {
@@ -510,7 +510,7 @@ $(document).ready(function() {
             // Show warning message
             $('#location-filter-info').html('<i data-feather="alert-triangle" class="me-1" style="width: 12px; height: 12px;"></i>Peringatan: Lokasi pengirim dan tujuan sama karena hanya ada 1 lokasi yang dapat diakses');
         }
-        
+
         // If current receiving location is the same as sending location, clear it
         if (currentReceivingLocation === selectedSendingLocation) {
             receivingLocationSelect.val('');
@@ -518,10 +518,10 @@ $(document).ready(function() {
             // Try to maintain current selection if it's still valid
             receivingLocationSelect.val(currentReceivingLocation);
         }
-        
+
         // Trigger change event to update Select2
         receivingLocationSelect.trigger('change');
-        
+
         // Validate locations
         validateLocations();
     });
@@ -542,42 +542,42 @@ $(document).ready(function() {
     // Handle workflow selection
     $('input[name="do_source"]').on('change', function() {
         var source = $(this).val();
-        
+
         // Hide all source sections
         $('.do-source-section').hide();
-        
+
         // Show selected source section
         if (source === 'ol') {
             $('#ol-source-section').show();
             $('#order_list_id').prop('required', true);
             $('#purchase_order_id').prop('required', false);
-            
 
-            
+
+
             // Update details preview
             $('#details-title-ol').show();
             $('#details-title-po').hide();
             $('#ol-details-preview').show();
             $('#po-details-preview').hide();
-            
+
             // Update supplier field
             $('#supplier_id').prop('required', false);
             $('#supplier_required').hide();
             $('#supplier_note').text('*Tidak diperlukan untuk DO dari Order List');
-            
+
         } else if (source === 'po') {
             $('#po-source-section').show();
             $('#purchase_order_id').prop('required', true);
             $('#order_list_id').prop('required', false);
-            
 
-            
+
+
             // Update details preview
             $('#details-title-po').show();
             $('#details-title-ol').hide();
             $('#po-details-preview').show();
             $('#ol-details-preview').hide();
-            
+
             // Update supplier field
             $('#supplier_id').prop('required', true);
             $('#supplier_required').show();
@@ -586,7 +586,7 @@ $(document).ready(function() {
             $('#manual-source-section').show();
             $('#purchase_order_id').prop('required', false);
             $('#order_list_id').prop('required', false);
-            
+
             // Update details preview
             $('#details-title-manual').show();
             $('#details-title-ol').hide();
@@ -594,13 +594,13 @@ $(document).ready(function() {
             $('#manual-details-preview').show();
             $('#ol-details-preview').hide();
             $('#po-details-preview').hide();
-            
+
             // Update supplier field
             $('#supplier_id').prop('required', false);
             $('#supplier_required').hide();
             $('#supplier_note').text('*Tidak diperlukan untuk DO Manual Input');
         }
-        
+
         // Clear selections when switching
         $('#order_list_id, #purchase_order_id').val('').trigger('change');
         $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
@@ -643,25 +643,25 @@ $(document).ready(function() {
         var supplierId = $(this).find('option[value="' + data.id + '"]').data('supplier-id');
         var supplierName = $(this).find('option[value="' + data.id + '"]').data('supplier-name');
         var poPriority = $(this).find('option[value="' + data.id + '"]').data('priority');
-        
+
         console.log('PO selected:', data.id, 'Supplier ID:', supplierId, 'Priority:', poPriority);
-        
+
         if (supplierId) {
             $('#supplier_id').val(supplierId).trigger('change');
             loadPODetails(data.id);
-            
+
             // Auto-fill sending location based on PO location
             var poLocationId = $(this).find('option[value="' + data.id + '"]').data('po-lokasi-id');
             if (poLocationId) {
                 $('#sending_lokasi_id').val(poLocationId).trigger('change');
             }
-            
+
             // Auto-fill receiving location as current user location
             var currentUserLocationId = '{{ Auth::user()->id_lokasi }}';
             if (currentUserLocationId) {
                 $('#receiving_lokasi_id').val(currentUserLocationId).trigger('change');
             }
-            
+
             // Auto-set priority from PO
             if (poPriority) {
                 $('#priority').val(poPriority);
@@ -691,20 +691,20 @@ $(document).ready(function() {
         var siteLokasiId = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-id');
         var siteLokasiNama = $(this).find('option[value="' + data.id + '"]').data('site-lokasi-nama');
         var olCategory = $(this).find('option[value="' + data.id + '"]').data('category');
-        
+
         console.log('OL selected:', data.id, 'Site Lokasi:', siteLokasiNama, 'Category:', olCategory);
-        
+
         // Auto-fill receiving location as site location
         if (siteLokasiId) {
             $('#receiving_lokasi_id').val(siteLokasiId).trigger('change');
         }
-        
+
         // Auto-fill sending location as HO location
         var hoLokasiId = '{{ Auth::user()->id_lokasi }}';
         if (hoLokasiId) {
             $('#sending_lokasi_id').val(hoLokasiId).trigger('change');
         }
-        
+
         // Auto-set priority from OL category
         if (olCategory) {
             var priority = (olCategory === 'urgent') ? 'urgent' : 'normal';
@@ -717,7 +717,7 @@ $(document).ready(function() {
             }
             showAutoPriorityMessage('Priority set to ' + priority + ' based on selected Order List category');
         }
-        
+
         loadOLDetails(data.id);
     });
 
@@ -731,12 +731,12 @@ $(document).ready(function() {
             $('#ol-details-preview').html('<p class="text-muted">Pilih Order List untuk melihat detail items</p>');
             return;
         }
-        
+
         console.log('Loading OL details for ID:', olId);
-        
+
         // Show loading indicator
         $('#ol-details-preview').html('<p class="text-muted"><i class="fas fa-spinner fa-spin"></i> Loading OL details...</p>');
-        
+
         $.ajax({
             url: '{{ route("delivery-order.ol.details", ":id") }}'.replace(':id', olId),
             type: 'GET',
@@ -745,31 +745,38 @@ $(document).ready(function() {
             },
             success: function(response) {
                 console.log('OL details response:', response);
-                
+
                 if (response.ol && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
-                    html += '<table class="table table-sm">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th><th>Qty to Deliver</th></tr></thead>';
-                    html += '<tbody>';
-                    
+                    html += '<table class="table table-sm" id="ol-items-table">';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Satuan</th><th>Qty Requested</th><th>Qty Remaining</th><th>Qty to Deliver</th><th width="5%">Action</th></tr></thead>';
+                    html += '<tbody id="ol-items-tbody">';
+
                     response.details.forEach(function(detail, index) {
-                        html += '<tr>';
-                        html += '<td>' + (index + 1) + '</td>';
+                        var qtyRemaining = detail.qty_remaining || detail.jumlah_permintaan;
+                        var defaultValue = qtyRemaining; // Default to remaining qty
+
+                        html += '<tr data-detail-id="' + detail.id + '" data-index="' + index + '">';
+                        html += '<td class="row-number">' + (index + 1) + '</td>';
                         html += '<td>' + (detail.nomor_part || '-') + '</td>';
                         html += '<td>' + (detail.nama_part || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.jumlah_permintaan + '</td>';
-                        html += '<td><input type="number" class="form-control form-control-sm ol-qty-deliver" name="ol_items[' + index + '][qty_deliver]" value="' + detail.jumlah_permintaan + '" min="1" max="' + detail.jumlah_permintaan + '" style="width: 80px;" data-original-qty="' + detail.jumlah_permintaan + '"></td>';
+                        html += '<td>' + qtyRemaining + '</td>';
+                        html += '<td><input type="number" class="form-control form-control-sm ol-qty-deliver" name="ol_items[' + index + '][qty_deliver]" value="' + defaultValue + '" min="1" max="' + qtyRemaining + '" style="width: 80px;" data-original-qty="' + qtyRemaining + '">';
+                        html += '<input type="hidden" name="ol_items[' + index + '][detail_id]" value="' + detail.id + '"></td>';
+                        html += '<td><button type="button" class="btn btn-danger btn-sm remove-ol-item" title="Hapus item"><i data-feather="trash-2" style="width: 14px; height: 14px;"></i></button></td>';
                         html += '</tr>';
                     });
-                    
+
                     html += '</tbody></table>';
-                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Requested)</small></div>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Remaining). Klik tombol hapus untuk mengeluarkan item dari DO.</small></div>';
                     html += '</div>';
-                    
+
                     $('#ol-details-preview').html(html);
+                    feather.replace(); // Reinitialize feather icons
                 } else {
-                    $('#ol-details-preview').html('<p class="text-muted">Tidak ada detail items untuk OL ini</p>');
+                    $('#ol-details-preview').html('<p class="text-muted">Tidak ada detail items untuk OL ini atau semua item sudah terpenuhi</p>');
                 }
             },
             error: function(xhr, status, error) {
@@ -784,12 +791,12 @@ $(document).ready(function() {
             $('#po-details-preview').html('<p class="text-muted">Pilih Purchase Order untuk melihat detail items</p>');
             return;
         }
-        
+
         console.log('Loading PO details for ID:', poId);
-        
+
         // Show loading indicator
         $('#po-details-preview').html('<p class="text-muted"><i class="fas fa-spinner fa-spin"></i> Loading PO details...</p>');
-        
+
         $.ajax({
             url: '{{ route("delivery-order.po.details", ":id") }}'.replace(':id', poId),
             type: 'GET',
@@ -798,34 +805,37 @@ $(document).ready(function() {
             },
             success: function(response) {
                 console.log('PO details response:', response);
-                
+
                 if (response.po && response.details && response.details.length > 0) {
                     var html = '<div class="table-responsive">';
-                    html += '<table class="table table-striped">';
-                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty Remaining</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th></tr></thead>';
-                    html += '<tbody>';
-                    
+                    html += '<table class="table table-striped" id="po-items-table">';
+                    html += '<thead><tr><th>No</th><th>Part Number</th><th>Nama Part</th><th>Merek</th><th>Satuan</th><th>Qty Ordered</th><th>Qty Remaining</th><th>Qty to Deliver</th><th>Unit Price</th><th>Total Price</th><th width="5%">Action</th></tr></thead>';
+                    html += '<tbody id="po-items-tbody">';
+
                     response.details.forEach(function(detail, index) {
-                        html += '<tr>';
-                        html += '<td>' + (index + 1) + '</td>';
+                        html += '<tr data-detail-id="' + detail.id + '" data-index="' + index + '">';
+                        html += '<td class="row-number">' + (index + 1) + '</td>';
                         html += '<td>' + (detail.nomor_part || '-') + '</td>';
                         html += '<td>' + (detail.nama_part || '-') + '</td>';
                         html += '<td>' + (detail.nama_merek || '-') + '</td>';
                         html += '<td>' + (detail.satuan_name || '-') + '</td>';
                         html += '<td>' + detail.qty_ordered + '</td>';
                         html += '<td>' + detail.qty_remaining + '</td>';
-                        html += '<td><input type="number" class="form-control form-control-sm po-qty-deliver" name="po_items[' + index + '][qty_deliver]" value="' + detail.qty_remaining + '" min="1" max="' + detail.qty_remaining + '" style="width: 80px;" data-original-qty="' + detail.qty_remaining + '"></td>';
+                        html += '<td><input type="number" class="form-control form-control-sm po-qty-deliver" name="po_items[' + index + '][qty_deliver]" value="' + detail.qty_remaining + '" min="1" max="' + detail.qty_remaining + '" style="width: 80px;" data-original-qty="' + detail.qty_remaining + '">';
+                        html += '<input type="hidden" name="po_items[' + index + '][detail_id]" value="' + detail.id + '"></td>';
                         html += '<td>' + formatCurrency(detail.unit_price) + '</td>';
                         html += '<td>' + formatCurrency(detail.total_price) + '</td>';
+                        html += '<td><button type="button" class="btn btn-danger btn-sm remove-po-item" title="Hapus item"><i data-feather="trash-2" style="width: 14px; height: 14px;"></i></button></td>';
                         html += '</tr>';
                     });
-                    
+
                     html += '</tbody></table>';
-                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Remaining)</small></div>';
+                    html += '<div class="mt-2"><small class="text-muted">*Qty to Deliver dapat diubah sesuai kebutuhan (maksimal sesuai Qty Remaining). Klik tombol hapus untuk mengeluarkan item dari DO.</small></div>';
                     html += '<div class="mt-2"><strong>Total Amount: ' + formatCurrency(response.po.total_amount) + '</strong></div>';
                     html += '</div>';
-                    
+
                     $('#po-details-preview').html(html);
+                    feather.replace(); // Reinitialize feather icons
                 } else {
                     $('#po-details-preview').html('<p class="text-muted">Tidak ada detail items untuk PO ini</p>');
                 }
@@ -848,19 +858,19 @@ $(document).ready(function() {
     function showAutoPriorityMessage(message) {
         // Remove existing message
         $('.auto-priority-message').remove();
-        
+
         // Create new message
         var messageDiv = $('<div class="alert alert-info alert-sm auto-priority-message mt-2">' +
             '<i data-feather="info" class="me-1" style="width: 14px; height: 14px;"></i>' +
             message +
             '</div>');
-        
+
         // Insert after priority select
         var prioritySelect = $('#priority');
         if (prioritySelect && prioritySelect.parentNode) {
             prioritySelect.parent().append(messageDiv);
         }
-        
+
         // Auto-hide message after 5 seconds
         setTimeout(function() {
             $('.auto-priority-message').fadeOut();
@@ -880,21 +890,21 @@ $(document).ready(function() {
         if (submitter && submitter.name === 'action_type' && submitter.value === 'submit') {
             // This is the submit button, show confirmation
             e.preventDefault();
-            
+
             // Validate form first
             var selectedSource = $('input[name="do_source"]:checked').val();
             var missingFields = [];
-            
+
             // Common required fields
             var commonRequiredFields = ['nomor_do', 'priority', 'tanggal_do', 'sending_lokasi_id', 'receiving_lokasi_id'];
-            
+
             commonRequiredFields.forEach(function(fieldName) {
                 var field = $('#' + fieldName);
                 if (field.length && field.prop('required') && !field.val()) {
                     missingFields.push(fieldName);
                 }
             });
-            
+
             // Workflow-specific validation
             if (selectedSource === 'ol') {
                 if (!$('#order_list_id').val()) {
@@ -918,7 +928,7 @@ $(document).ready(function() {
                         var merek = $(this).find('.manual-merek-select').val();
                         var satuan = $(this).find('.manual-satuan-select').val();
                         var qty = $(this).find('.manual-qty').val();
-                        
+
                         if (!sparepart) {
                             missingFields.push('manual_items[' + index + '][sparepart_id]');
                         }
@@ -934,7 +944,7 @@ $(document).ready(function() {
                     });
                 }
             }
-            
+
             if (missingFields.length > 0) {
                 console.error('Missing required fields:', missingFields);
                 Swal.fire({
@@ -953,14 +963,14 @@ $(document).ready(function() {
                 });
                 return false;
             }
-            
+
             // Validate locations
             if (!validateLocations()) {
                 var totalLocations = @json($locations->count());
-                var errorMessage = totalLocations === 1 ? 
+                var errorMessage = totalLocations === 1 ?
                     'Tidak ada lokasi tujuan yang tersedia. Silakan hubungi administrator untuk menambahkan akses lokasi.' :
                     'Lokasi tujuan tidak boleh sama dengan lokasi pengirim';
-                    
+
                 Swal.fire({
                     title: 'Perhatian!',
                     text: errorMessage,
@@ -970,7 +980,7 @@ $(document).ready(function() {
                 });
                 return false;
             }
-            
+
             // Show confirmation for submit
             Swal.fire({
                 title: 'Konfirmasi Submit Delivery Order',
@@ -990,11 +1000,11 @@ $(document).ready(function() {
         }
         // For save button, let it submit normally
     });
-    
+
     // Handle manual item addition
     $(document).on('click', '#add-manual-item-btn', function() {
         var itemIndex = $('#manual-items-tbody tr').length;
-        
+
         // Create hidden form fields for the item
         var hiddenFields = `
             <input type="hidden" name="manual_items[${itemIndex}][sparepart_id]" class="manual-sparepart-id">
@@ -1002,10 +1012,10 @@ $(document).ready(function() {
             <input type="hidden" name="manual_items[${itemIndex}][merek_id]" class="manual-merek-id">
             <input type="hidden" name="manual_items[${itemIndex}][satuan_id]" class="manual-satuan-id">
         `;
-        
+
         // Add hidden fields to form
         $('#do-form').append(hiddenFields);
-        
+
         // Create table row
         var rowHtml = `
             <tr data-index="${itemIndex}">
@@ -1014,8 +1024,8 @@ $(document).ready(function() {
                     <select class="form-control form-control-sm manual-sparepart-select" style="width: 100%;">
                         <option value="">Pilih Sparepart</option>
                         @foreach(\App\Models\Sparepart::orderBy('nomor_part')->get() as $sparepart)
-                            <option value="{{ $sparepart->id }}" 
-                                    data-part-number="{{ $sparepart->nomor_part }}" 
+                            <option value="{{ $sparepart->id }}"
+                                    data-part-number="{{ $sparepart->nomor_part }}"
                                     data-name="{{ $sparepart->nama_part }}">
                                 {{ $sparepart->nomor_part }} - {{ $sparepart->nama_part }}
                             </option>
@@ -1049,38 +1059,38 @@ $(document).ready(function() {
                 </td>
             </tr>
         `;
-        
+
         $('#manual-items-tbody').append(rowHtml);
-        
+
         // Initialize Select2 for new item
         $('#manual-items-tbody tr:last-child .manual-sparepart-select').select2({
             theme: 'bootstrap-5',
             width: '100%'
         });
-        
+
         // Initialize Feather icons
         feather.replace();
     });
-    
+
     // Handle manual item removal
     $(document).on('click', '.remove-manual-item', function() {
         var row = $(this).closest('tr');
         var index = row.data('index');
-        
+
         // Remove hidden fields
         $('input[name="manual_items[' + index + '][sparepart_id]"]').remove();
         $('input[name="manual_items[' + index + '][qty]"]').remove();
         $('input[name="manual_items[' + index + '][merek_id]"]').remove();
         $('input[name="manual_items[' + index + '][satuan_id]"]').remove();
-        
+
         // Remove table row
         row.remove();
-        
+
         // Reindex remaining rows
         $('#manual-items-tbody tr').each(function(newIndex) {
             $(this).attr('data-index', newIndex);
             $(this).find('td:first').text(newIndex + 1);
-            
+
             // Update hidden field names
             var oldIndex = $(this).data('index');
             if (oldIndex !== newIndex) {
@@ -1090,70 +1100,156 @@ $(document).ready(function() {
                 $('input[name="manual_items[' + oldIndex + '][satuan_id]"]').attr('name', 'manual_items[' + newIndex + '][satuan_id]');
             }
         });
-        
+
 
     });
-    
+
     // Handle sparepart selection for manual items
     $(document).on('change', '.manual-sparepart-select', function() {
         var selectedOption = $(this).find('option:selected');
         var row = $(this).closest('tr');
         var index = row.data('index');
-        
+
         if (selectedOption.val()) {
             var partNumber = selectedOption.data('part-number');
             var partName = selectedOption.data('name');
-            
+
             // Update table cell
             row.find('.manual-part-name').text(partName);
-            
+
             // Update hidden field
             $('input[name="manual_items[' + index + '][sparepart_id]"]').val(selectedOption.val());
         } else {
             // Clear table cell
             row.find('.manual-part-name').text('-');
-            
+
             // Clear hidden field
             $('input[name="manual_items[' + index + '][sparepart_id]"]').val('');
         }
     });
-    
+
     // Handle merek selection for manual items
     $(document).on('change', '.manual-merek-select', function() {
         var row = $(this).closest('tr');
         var index = row.data('index');
         var merekId = $(this).val();
-        
+
         // Update hidden field
         $('input[name="manual_items[' + index + '][merek_id]"]').val(merekId);
     });
-    
+
     // Handle satuan selection for manual items
     $(document).on('change', '.manual-satuan-select', function() {
         var row = $(this).closest('tr');
         var index = row.data('index');
         var satuanId = $(this).val();
-        
+
         // Update hidden field
         $('input[name="manual_items[' + index + '][satuan_id]"]').val(satuanId);
     });
-    
+
     // Handle quantity input for manual items
     $(document).on('input', '.manual-qty', function() {
         var row = $(this).closest('tr');
         var index = row.data('index');
         var qty = parseFloat($(this).val()) || 0;
-        
+
         // Update hidden field
         $('input[name="manual_items[' + index + '][qty]"]').val(qty);
     });
-    
+
+    // Handle remove OL item
+    $(document).on('click', '.remove-ol-item', function() {
+        var row = $(this).closest('tr');
+        var table = $('#ol-items-table');
+        var tbody = $('#ol-items-tbody');
+
+        // Remove the row
+        row.remove();
+
+        // Reindex remaining rows
+        reindexOLItems();
+
+        // Check if no items left
+        if (tbody.find('tr').length === 0) {
+            $('#ol-details-preview').html('<p class="text-muted">Tidak ada item yang dipilih untuk DO. Silakan pilih Order List lagi.</p>');
+        }
+
+        // Reinitialize feather icons
+        feather.replace();
+    });
+
+    // Handle remove PO item
+    $(document).on('click', '.remove-po-item', function() {
+        var row = $(this).closest('tr');
+        var table = $('#po-items-table');
+        var tbody = $('#po-items-tbody');
+
+        // Remove the row
+        row.remove();
+
+        // Reindex remaining rows
+        reindexPOItems();
+
+        // Check if no items left
+        if (tbody.find('tr').length === 0) {
+            $('#po-details-preview').html('<p class="text-muted">Tidak ada item yang dipilih untuk DO. Silakan pilih Purchase Order lagi.</p>');
+        }
+
+        // Reinitialize feather icons
+        feather.replace();
+    });
+
+    // Function to reindex OL items
+    function reindexOLItems() {
+        $('#ol-items-tbody tr').each(function(newIndex) {
+            var row = $(this);
+            var oldIndex = row.data('index');
+
+            // Update row number
+            row.find('.row-number').text(newIndex + 1);
+
+            // Update data-index
+            row.attr('data-index', newIndex);
+
+            // Update input names
+            row.find('input[name^="ol_items[' + oldIndex + ']"]').each(function() {
+                var input = $(this);
+                var name = input.attr('name');
+                var newName = name.replace('ol_items[' + oldIndex + ']', 'ol_items[' + newIndex + ']');
+                input.attr('name', newName);
+            });
+        });
+    }
+
+    // Function to reindex PO items
+    function reindexPOItems() {
+        $('#po-items-tbody tr').each(function(newIndex) {
+            var row = $(this);
+            var oldIndex = row.data('index');
+
+            // Update row number
+            row.find('.row-number').text(newIndex + 1);
+
+            // Update data-index
+            row.attr('data-index', newIndex);
+
+            // Update input names
+            row.find('input[name^="po_items[' + oldIndex + ']"]').each(function() {
+                var input = $(this);
+                var name = input.attr('name');
+                var newName = name.replace('po_items[' + oldIndex + ']', 'po_items[' + newIndex + ']');
+                input.attr('name', newName);
+            });
+        });
+    }
+
     // Initialize supplier field based on default selection (OL)
     $('#supplier_id').prop('required', false);
     $('#supplier_required').hide();
-    
+
     // Initialize required fields based on default selection (OL)
     $('#purchase_order_id').prop('required', false);
 });
 </script>
-@endpush 
+@endpush

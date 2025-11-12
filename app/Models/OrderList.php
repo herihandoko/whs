@@ -393,8 +393,12 @@ class OrderList extends Model
         $statusCheck = $this->status === self::STATUS_SUBMITTED;
         $expiredCheck = !$this->isExpired();
         $cancelledCheck = $this->status !== self::STATUS_CANCELLED;
-        $processedToDOCheck = $this->status !== self::STATUS_PROCESSED_TO_DO;
         $poRelationshipCheck = !$this->hasPurchaseOrderRelationship();
+        
+        // Check if there's remaining qty for DO (allow multiple DOs)
+        $hasRemainingQty = $this->details->some(function($detail) {
+            return $detail->getRemainingQtyForDO() > 0;
+        });
 
         \Illuminate\Support\Facades\Log::info('OrderList canBeUsedForDO check', [
             'ol_id' => $this->id,
@@ -404,9 +408,9 @@ class OrderList extends Model
             'expired' => $this->isExpired(),
             'expired_check' => $expiredCheck,
             'cancelled_check' => $cancelledCheck,
-            'processed_to_do_check' => $processedToDOCheck,
             'po_relationship_check' => $poRelationshipCheck,
-            'final_result' => $statusCheck && $expiredCheck && $cancelledCheck && $processedToDOCheck && $poRelationshipCheck
+            'has_remaining_qty' => $hasRemainingQty,
+            'final_result' => $statusCheck && $expiredCheck && $cancelledCheck && $poRelationshipCheck && $hasRemainingQty
         ]);
 
         // Check basic conditions
@@ -422,12 +426,13 @@ class OrderList extends Model
             return false;
         }
 
-        if (!$processedToDOCheck) {
+        // Check if OL has relationship with PO - if yes, it should not be used for DO
+        if (!$poRelationshipCheck) {
             return false;
         }
 
-        // Check if OL has relationship with PO - if yes, it should not be used for DO
-        if (!$poRelationshipCheck) {
+        // Check if there's remaining qty for DO (allow multiple DOs as long as there's remaining qty)
+        if (!$hasRemainingQty) {
             return false;
         }
 
