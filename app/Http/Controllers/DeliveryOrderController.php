@@ -549,7 +549,20 @@ class DeliveryOrderController extends Controller
 
                 // Validate quantities against remaining quantities in PO
                 foreach ($request->po_items as $index => $poItem) {
-                    $poDetail = $purchaseOrder->details[$index];
+                    // Find the corresponding PO detail - prioritize detail_id over index
+                    $poDetail = null;
+                    if (isset($poItem['detail_id'])) {
+                        $poDetail = $purchaseOrder->details->firstWhere('id', $poItem['detail_id']);
+                    }
+                    // Fallback to index if detail_id not found
+                    if (!$poDetail) {
+                        $poDetail = $purchaseOrder->details->get($index);
+                    }
+                    
+                    if (!$poDetail) {
+                        continue; // Skip if detail not found (item was removed)
+                    }
+                    
                     $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
 
                     // Get remaining quantity for this PO detail
@@ -596,10 +609,28 @@ class DeliveryOrderController extends Controller
                     'delivered_at' => $status === DeliveryOrder::STATUS_DELIVERED ? now() : null,
                 ]);
 
-                // Create DO details from PO details
-                foreach ($purchaseOrder->details as $index => $poDetail) {
-                    // Get qty to deliver from request, default to original qty if not provided
-                    $qtyToDeliver = $request->po_items[$index]['qty_deliver'] ?? $poDetail->qty_ordered;
+                // Create DO details from PO details (only items that are in request)
+                foreach ($request->po_items as $index => $poItem) {
+                    // Find the corresponding PO detail - prioritize detail_id over index
+                    $poDetail = null;
+                    if (isset($poItem['detail_id'])) {
+                        $poDetail = $purchaseOrder->details->firstWhere('id', $poItem['detail_id']);
+                    }
+                    // Fallback to index if detail_id not found
+                    if (!$poDetail) {
+                        $poDetail = $purchaseOrder->details->get($index);
+                    }
+                    
+                    if (!$poDetail) {
+                        Log::warning('DO Store: PO detail not found, skipping', [
+                            'index' => $index,
+                            'detail_id' => $poItem['detail_id'] ?? null
+                        ]);
+                        continue; // Skip if detail not found (item was removed)
+                    }
+                    
+                    // Get qty to deliver from request
+                    $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
 
                     // Calculate adjusted total price based on qty to deliver
                     $adjustedTotalPrice = ($poDetail->unit_price * $qtyToDeliver);
