@@ -121,7 +121,7 @@ class DeliveryOrderController extends Controller
             ->filter(function($po) {
                 // Only include PO that can be used for DO creation
                 $canBeUsed = $po->canBeUsedForDO();
-                
+
                 // Debug logging
                 Log::info('DO Create: Checking PO eligibility', [
                     'po_id' => $po->id,
@@ -132,7 +132,7 @@ class DeliveryOrderController extends Controller
                     'has_active_do' => $po->hasActiveDeliveryOrders(),
                     'can_be_used' => $canBeUsed
                 ]);
-                
+
                 return $canBeUsed;
             });
 
@@ -420,16 +420,16 @@ class DeliveryOrderController extends Controller
                     if (!$olDetail) {
                         $olDetail = $orderList->details->get($index);
                     }
-                    
+
                     if (!$olDetail) {
                         throw new \Exception("Order List detail tidak ditemukan untuk index {$index}");
                     }
-                    
+
                     $qtyToDeliver = $olItem['qty_deliver'] ?? $olDetail->jumlah_permintaan;
-                    
+
                     // Get remaining quantity for this OL detail
                     $remainingQty = $olDetail->getRemainingQtyForDO();
-                    
+
                     if ($qtyToDeliver > $remainingQty) {
                         throw new \Exception("Quantity untuk item {$olDetail->nomor_part} melebihi quantity yang tersisa. Tersisa: {$remainingQty}, Diminta: {$qtyToDeliver}");
                     }
@@ -449,7 +449,7 @@ class DeliveryOrderController extends Controller
                         if (!$olDetail) {
                             $olDetail = $orderList->details->get($index);
                         }
-                        
+
                         if (!$olDetail) {
                             Log::warning('DO Store: OL detail not found, skipping', [
                                 'index' => $index,
@@ -457,7 +457,7 @@ class DeliveryOrderController extends Controller
                             ]);
                             continue; // Skip if detail not found
                         }
-                        
+
                         // Get qty to deliver from request
                         $qtyToDeliver = $olItem['qty_deliver'] ?? $olDetail->jumlah_permintaan;
 
@@ -501,11 +501,11 @@ class DeliveryOrderController extends Controller
                 // Check if all details have no remaining qty for DO
                 try {
                     Log::info('DO Store: Checking if Order List should be marked as processed_to_do', ['order_list_id' => $orderList->id]);
-                    
+
                     $allFullyDelivered = $orderList->details->every(function($detail) {
                         return $detail->getRemainingQtyForDO() <= 0;
                     });
-                    
+
                     if ($allFullyDelivered) {
                         Log::info('DO Store: All items fully delivered, updating Order List status to processed_to_do', ['order_list_id' => $orderList->id]);
                         $orderList->update([
@@ -558,11 +558,11 @@ class DeliveryOrderController extends Controller
                     if (!$poDetail) {
                         $poDetail = $purchaseOrder->details->get($index);
                     }
-                    
+
                     if (!$poDetail) {
                         continue; // Skip if detail not found (item was removed)
                     }
-                    
+
                     $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
 
                     // Get remaining quantity for this PO detail
@@ -620,7 +620,7 @@ class DeliveryOrderController extends Controller
                     if (!$poDetail) {
                         $poDetail = $purchaseOrder->details->get($index);
                     }
-                    
+
                     if (!$poDetail) {
                         Log::warning('DO Store: PO detail not found, skipping', [
                             'index' => $index,
@@ -628,7 +628,7 @@ class DeliveryOrderController extends Controller
                         ]);
                         continue; // Skip if detail not found (item was removed)
                     }
-                    
+
                     // Get qty to deliver from request
                     $qtyToDeliver = $poItem['qty_deliver'] ?? $poDetail->qty_ordered;
 
@@ -1321,7 +1321,7 @@ class DeliveryOrderController extends Controller
             return response()->json([]);
         }
 
-        $po = PurchaseOrder::with(['details.sparepart'])
+        $po = PurchaseOrder::with(['details.sparepart', 'details.deliveryOrderDetails.deliveryOrder'])
             ->find($poId);
 
         if (!$po) {
@@ -1364,7 +1364,7 @@ class DeliveryOrderController extends Controller
                 ];
             });
 
-        // If no details have remaining quantities, return empty response
+        // If no details have remaining quantities, return response with empty details array
         if ($details->isEmpty()) {
             Log::info('DO getPODetails: No details with remaining quantities', [
                 'po_id' => $po->id,
@@ -1372,7 +1372,21 @@ class DeliveryOrderController extends Controller
                 'total_details' => $po->details->count(),
                 'filtered_details' => $details->count()
             ]);
-            return response()->json([]);
+
+            // Return response with empty details array instead of empty array
+            $response = [
+                'po' => [
+                    'id' => $po->id,
+                    'nomor_po' => $po->nomor_po,
+                    'supplier_id' => $po->supplier_id,
+                    'supplier_name' => $po->supplier_name,
+                    'priority' => $po->priority,
+                    'total_amount' => $po->total_amount,
+                ],
+                'details' => []
+            ];
+
+            return response()->json($response);
         }
 
         Log::info('DO getPODetails: Details filtered successfully', [
@@ -1391,13 +1405,20 @@ class DeliveryOrderController extends Controller
                 'priority' => $po->priority,
                 'total_amount' => $po->total_amount,
             ],
-            'details' => $details
+            'details' => $details->values()->toArray() // Convert collection to array and reset keys
         ];
 
         Log::info('DO getPODetails: Response prepared', [
             'po_id' => $po->id,
             'details_count' => $details->count(),
-            'response_keys' => array_keys($response)
+            'details_array_count' => count($response['details']),
+            'response_keys' => array_keys($response),
+            'response_structure' => [
+                'has_po' => isset($response['po']),
+                'has_details' => isset($response['details']),
+                'details_is_array' => is_array($response['details']),
+                'details_length' => is_array($response['details']) ? count($response['details']) : 'N/A'
+            ]
         ]);
 
         return response()->json($response);

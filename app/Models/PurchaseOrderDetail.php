@@ -231,6 +231,7 @@ class PurchaseOrderDetail extends Model
     {
         // Calculate total quantity that has been ordered through DOs
         // Use qty_ordered from DO details, not qty_delivered
+        // Only count DO details that are not soft deleted and belong to DOs with valid statuses
         $orderedQty = $this->deliveryOrderDetails()
             ->whereHas('deliveryOrder', function($query) {
                 // Include all DO statuses except draft, cancelled, and in-progress ones
@@ -238,7 +239,24 @@ class PurchaseOrderDetail extends Model
             })
             ->sum('qty_ordered');
 
-        return max(0, $this->qty_ordered - $orderedQty);
+        $remainingQty = max(0, $this->qty_ordered - $orderedQty);
+
+        // Debug logging
+        \Illuminate\Support\Facades\Log::info('PurchaseOrderDetail getRemainingQuantity', [
+            'detail_id' => $this->id,
+            'nomor_part' => $this->nomor_part,
+            'qty_ordered' => $this->qty_ordered,
+            'ordered_qty_from_do' => $orderedQty,
+            'remaining_qty' => $remainingQty,
+            'do_details_count' => $this->deliveryOrderDetails()->count(),
+            'do_details_with_valid_status' => $this->deliveryOrderDetails()
+                ->whereHas('deliveryOrder', function($query) {
+                    $query->whereNotIn('status', ['draft', 'cancelled', 'submitted', 'acknowledged', 'approved', 'in_transit']);
+                })
+                ->count()
+        ]);
+
+        return $remainingQty;
     }
 
     // Check if this detail is fully invoiced
