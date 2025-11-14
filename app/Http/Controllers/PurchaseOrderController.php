@@ -602,7 +602,8 @@ class PurchaseOrderController extends Controller
                 \Log::info('PO CREATE: Data to be saved', $detailData);
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') ||
+                $poType = $request->input('po_type', 'inventory');
+                $isNonInventory = ($poType === 'non-inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isManualInput) {
@@ -629,11 +630,26 @@ class PurchaseOrderController extends Controller
                                              ->where('is_non_inventory', true)
                                              ->first();
 
+                        // Determine nama_part: use from sparepart if exists and not empty, otherwise use from request
+                        $finalNamaPart = '';
+                        if ($sparepart && !empty($sparepart->nama_part)) {
+                            // Use nama_part from existing sparepart
+                            $finalNamaPart = $sparepart->nama_part;
+                        } else {
+                            // Use nama_part from request (manual_nama_part)
+                            $finalNamaPart = $manualNamaPart;
+
+                            // If sparepart exists but nama_part is empty, update it
+                            if ($sparepart && empty($sparepart->nama_part) && !empty($manualNamaPart)) {
+                                $sparepart->update(['nama_part' => $manualNamaPart]);
+                            }
+                        }
+
                         if (!$sparepart) {
                             // Create new sparepart if doesn't exist
                             $sparepart = Sparepart::create([
                                 'nomor_part' => $manualNomorPart,
-                                'nama_part' => $manualNamaPart,
+                                'nama_part' => $finalNamaPart,
                                 'ukuran_sparepart' => '',
                                 'description_sparepart' => '',
                                 'jenis_barang_id' => 8, // Use valid jenis_barang_id
@@ -651,7 +667,7 @@ class PurchaseOrderController extends Controller
                             'purchase_order_id' => $purchaseOrder->id,
                             'sparepart_id' => $sparepart->id,
                             'nomor_part' => $sparepart->nomor_part,
-                            'nama_part' => $sparepart->nama_part,
+                            'nama_part' => $finalNamaPart,
                             'nama_merek' => $merek->nama_merek,
                             'kode_merek' => $merek->kode_merek,
                             'nama_satuan' => $satuan->nama_satuan,
@@ -1147,7 +1163,8 @@ class PurchaseOrderController extends Controller
                 $pph23Amount = ($subtotal * $pph23Percentage) / 100;
 
                 // Check if this is a non-inventory item (global setting or individual)
-                $isNonInventory = $request->has('global_non_inventory') ||
+                $poType = $request->input('po_type', 'inventory');
+                $isNonInventory = ($poType === 'non-inventory') ||
                                  (isset($detail['is_non_inventory']) && $detail['is_non_inventory']);
 
                 if ($isManualInput) {
@@ -1192,11 +1209,26 @@ class PurchaseOrderController extends Controller
                                              ->where('is_non_inventory', true)
                                              ->first();
 
+                        // Determine nama_part: use from sparepart if exists and not empty, otherwise use from request
+                        $finalNamaPart = '';
+                        if ($sparepart && !empty($sparepart->nama_part)) {
+                            // Use nama_part from existing sparepart
+                            $finalNamaPart = $sparepart->nama_part;
+                        } else {
+                            // Use nama_part from request (manual_nama_part)
+                            $finalNamaPart = $manualNamaPart;
+
+                            // If sparepart exists but nama_part is empty, update it
+                            if ($sparepart && empty($sparepart->nama_part) && !empty($manualNamaPart)) {
+                                $sparepart->update(['nama_part' => $manualNamaPart]);
+                            }
+                        }
+
                         if (!$sparepart) {
                             // Create new sparepart if doesn't exist
                             $sparepart = Sparepart::create([
                                 'nomor_part' => $manualNomorPart,
-                                'nama_part' => $manualNamaPart,
+                                'nama_part' => $finalNamaPart,
                                 'ukuran_sparepart' => '',
                                 'description_sparepart' => '',
                                 'jenis_barang_id' => 8, // Use valid jenis_barang_id
@@ -1214,7 +1246,7 @@ class PurchaseOrderController extends Controller
                             'purchase_order_id' => $purchaseOrder->id,
                             'sparepart_id' => $sparepart->id,
                             'nomor_part' => $sparepart->nomor_part,
-                            'nama_part' => $sparepart->nama_part,
+                            'nama_part' => $finalNamaPart,
                             'nama_merek' => $merek->nama_merek,
                             'kode_merek' => $merek->kode_merek,
                             'nama_satuan' => $satuan->nama_satuan,
@@ -1967,10 +1999,21 @@ class PurchaseOrderController extends Controller
             $isFullyProcessed = $detail->isFullyProcessed();
             $isPartiallyProcessed = $detail->isPartiallyProcessed();
 
+            // For non-inventory items, use manual fields if available
+            $nomorPart = $detail->is_non_inventory && $detail->manual_nomor_part
+                ? $detail->manual_nomor_part
+                : $detail->nomor_part;
+            $namaPart = $detail->is_non_inventory && $detail->manual_nama_part
+                ? $detail->manual_nama_part
+                : $detail->nama_part;
+
             return [
                 'sparepart_id' => $detail->sparepart_id,
-                'nomor_part' => $detail->nomor_part,
-                'nama_part' => $detail->nama_part,
+                'nomor_part' => $nomorPart,
+                'nama_part' => $namaPart,
+                'manual_nomor_part' => $detail->manual_nomor_part,
+                'manual_nama_part' => $detail->manual_nama_part,
+                'is_non_inventory' => $detail->is_non_inventory,
                 'nama_merek' => $detail->nama_merek,
                 'merek_id' => $detail->merek_id,
                 'satuan_id' => $detail->satuan_id,
@@ -2021,6 +2064,7 @@ class PurchaseOrderController extends Controller
         $formattedOrderLists = $orderLists->map(function($ol) {
             $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
             $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+            $orderListType = $ol->getOrderListType();
 
             return [
                 'id' => $ol->id,
@@ -2031,6 +2075,7 @@ class PurchaseOrderController extends Controller
                 'category_text' => $categoryText,
                 'tanggal_ol' => $ol->tanggal_ol->format('d/m/Y'),
                 'item_count' => $ol->details->count(),
+                'type' => $orderListType['type'],
                 'display_text' => $ol->nomor_ol . ' - ' . $ol->unit_name . ' (' . $categoryText . ') - ' . $ol->details->count() . ' items'
             ];
         });
