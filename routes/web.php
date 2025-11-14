@@ -279,6 +279,46 @@ Route::resource('stock-management', App\Http\Controllers\StockManagementControll
     Route::get('profile/avatar/{id}', [ProfileController::class, 'getAvatar'])->name('profile.avatar');
     Route::get('profile/signature/{id}', [ProfileController::class, 'getSignature'])->name('profile.signature');
 
+    // View Environment Variables
+    Route::get('view-env', function() {
+        $envPath = base_path('.env');
+        
+        if (!file_exists($envPath)) {
+            return response()->json([
+                'error' => 'File .env tidak ditemukan',
+                'path' => $envPath
+            ], 404);
+        }
+
+        $envContent = file_get_contents($envPath);
+        $lines = explode("\n", $envContent);
+        
+        $envVars = [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            
+            // Skip empty lines and comments
+            if (empty($line) || strpos($line, '#') === 0) {
+                continue;
+            }
+            
+            // Parse KEY=VALUE format
+            if (strpos($line, '=') !== false) {
+                list($key, $value) = explode('=', $line, 2);
+                $key = trim($key);
+                $value = trim($value);
+                
+                // Remove quotes if present
+                $value = trim($value, '"\'');
+                
+                $envVars[$key] = $value;
+            }
+        }
+        
+        // Return HTML view
+        return view('view-env', ['envVars' => $envVars]);
+    })->name('view-env');
+
     // Brand Routes
     Route::resource('brand', BrandController::class);
 

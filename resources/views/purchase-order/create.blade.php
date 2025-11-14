@@ -296,6 +296,43 @@
                 <form method="POST" action="{{ route('purchase-order.store') }}" id="poForm">
                     @csrf
 
+                    <!-- Type PO Section -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <div class="icon">
+                                <i data-feather="tag"></i>
+                            </div>
+                            <h5>Type PO</h5>
+                        </div>
+
+                        <div class="card" style="opacity: 1; transform: translateY(0px); transition: 0.6s;">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="po_type" id="po-type-inventory" value="inventory" checked>
+                                            <label class="form-check-label" for="po-type-inventory">
+                                                <strong>Inventory</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="po_type" id="po-type-non-inventory" value="non-inventory">
+                                            <label class="form-check-label" for="po-type-non-inventory">
+                                                <strong>Non Inventory</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted d-block mt-2">
+                                    Pilih "Inventory" untuk items dari master sparepart, atau "Non Inventory" untuk input manual (tidak dari master sparepart).
+                                    Untuk "Inventory" akan muncul list OL yang type-nya Inventory, untuk "Non Inventory" akan muncul OL yang type-nya Non Inventory.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Order List Selection Section -->
                     <div class="form-section">
                         <div class="form-section-header">
@@ -342,11 +379,13 @@
                                     @php
                                         $categoryClass = $ol->category === 'urgent' ? 'bg-danger' : 'bg-info';
                                         $categoryText = $ol->category === 'urgent' ? 'Urgent' : 'Normal';
+                                        $orderListType = $ol->getOrderListType();
                                     @endphp
                                     <div class="form-check mb-1 order-list-item"
                                          data-nomor="{{ $ol->nomor_ol }}"
                                          data-unit="{{ $ol->unit_name }}"
-                                         data-category="{{ $ol->category }}">
+                                         data-category="{{ $ol->category }}"
+                                         data-type="{{ $orderListType['type'] }}">
                                         <input type="checkbox" class="form-check-input order-list-checkbox"
                                                id="order-list-{{ $ol->id }}" value="{{ $ol->id }}"
                                                onchange="handleOrderListSelection({{ $ol->id }}, this.checked)">
@@ -405,21 +444,6 @@
                                 <i data-feather="package"></i>
                             </div>
                             <h5>Detail Items</h5>
-                        </div>
-
-                        <!-- Non-Inventory Items Option -->
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="global-non-inventory" name="global_non_inventory" value="1">
-                                    <label class="form-check-label" for="global-non-inventory">
-                                        <strong>Non-Inventory Items</strong>
-                                    </label>
-                                    <small class="form-text text-muted d-block mt-1">
-                                        Jika dicentang, semua items akan menggunakan input manual (tidak dari master sparepart)
-                                    </small>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="table-responsive">
@@ -1180,7 +1204,7 @@ function addItem() {
     attachEventListeners();
 
     // Check if non-inventory mode is active
-    const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    const isGlobalNonInventory = document.getElementById('po-type-non-inventory').checked;
 
     if (isGlobalNonInventory) {
         // Apply non-inventory mode to the new row
@@ -1277,7 +1301,7 @@ function attachEventListeners() {
 
     if (lastRow) {
         // Check if non-inventory mode is active
-        const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+        const isGlobalNonInventory = document.getElementById('po-type-non-inventory')?.checked || false;
 
         // Initialize Select2 for sparepart dropdown with AJAX (only if not in non-inventory mode)
         const sparepartSelect = lastRow.querySelector('.sparepart-select');
@@ -1749,6 +1773,55 @@ function addOrderListHiddenInput(olId) {
     container.appendChild(input);
 }
 
+// Filter Order Lists based on PO type
+function filterOrderListsByPOType() {
+    const poTypeInventory = document.getElementById('po-type-inventory');
+    const poTypeNonInventory = document.getElementById('po-type-non-inventory');
+
+    if (!poTypeInventory || !poTypeNonInventory) return;
+
+    // Get selected PO type
+    const selectedPOType = poTypeInventory.checked ? 'inventory' : 'non-inventory';
+
+    // Get all Order List items
+    const orderListItems = document.querySelectorAll('.order-list-item');
+
+    orderListItems.forEach(item => {
+        const olType = item.getAttribute('data-type');
+
+        // Show/hide based on PO type
+        if (selectedPOType === 'inventory') {
+            // Show only Inventory type OL (hide Non-Inventory and Mixed)
+            if (olType === 'Inventory') {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+                // Uncheck if hidden
+                const checkbox = item.querySelector('.order-list-checkbox');
+                if (checkbox && checkbox.checked) {
+                    checkbox.checked = false;
+                    const olId = checkbox.value;
+                    handleOrderListSelection(olId, false);
+                }
+            }
+        } else if (selectedPOType === 'non-inventory') {
+            // Show only Non-Inventory type OL (hide Inventory and Mixed)
+            if (olType === 'Non-Inventory') {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+                // Uncheck if hidden
+                const checkbox = item.querySelector('.order-list-checkbox');
+                if (checkbox && checkbox.checked) {
+                    checkbox.checked = false;
+                    const olId = checkbox.value;
+                    handleOrderListSelection(olId, false);
+                }
+            }
+        }
+    });
+}
+
 function autoSelectPriorityBasedOnOrderLists(selectedOLs) {
     if (selectedOLs.length === 0) {
         // If no OL selected, set to normal
@@ -2004,6 +2077,7 @@ function advancedSearchOrderLists() {
                 div.setAttribute('data-nomor', ol.nomor_ol);
                 div.setAttribute('data-unit', ol.unit_name);
                 div.setAttribute('data-category', ol.category);
+                div.setAttribute('data-type', ol.type || 'Inventory');
 
                 div.innerHTML = `
                     <input type="checkbox" class="form-check-input order-list-checkbox"
@@ -2025,6 +2099,9 @@ function advancedSearchOrderLists() {
 
                 checkboxesContainer.appendChild(div);
             });
+
+            // Apply filter based on PO type after rendering
+            filterOrderListsByPOType();
 
             // Initialize Feather icons for new dynamic content
             if (typeof window.feather !== 'undefined' && window.feather.replace) {
@@ -2082,6 +2159,17 @@ function addItemFromOrderList(item, olId) {
     lastRow.querySelector('.nomor-part').value = item.nomor_part;
     lastRow.querySelector('.nama-part').value = item.nama_part;
     lastRow.querySelector('.nama-merek').value = item.nama_merek || '-';
+
+    // Set manual fields for non-inventory items
+    const manualNomorPartInput = lastRow.querySelector('input[name*="[manual_nomor_part]"]');
+    const manualNamaPartInput = lastRow.querySelector('input[name*="[manual_nama_part]"]');
+    if (manualNomorPartInput) {
+        manualNomorPartInput.value = item.manual_nomor_part || item.nomor_part || '';
+    }
+    if (manualNamaPartInput) {
+        manualNamaPartInput.value = item.manual_nama_part || item.nama_part || '';
+    }
+
     if (item.merek_id) {
         lastRow.querySelector('.merek-select').value = item.merek_id;
     }
@@ -2228,6 +2316,13 @@ function addItemFromOrderList(item, olId) {
                 return data.text;
             }
         });
+    }
+
+    // Apply non-inventory mode if active
+    const isGlobalNonInventory = document.getElementById('po-type-non-inventory')?.checked || false;
+    if (isGlobalNonInventory && typeof toggleGlobalNonInventory === 'function') {
+        // Apply toggle to the newly added row
+        toggleGlobalNonInventory();
     }
 
     itemIndex++;
@@ -3126,7 +3221,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let validationErrors = [];
 
             // Check if non-inventory mode is active
-            const isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+            const isGlobalNonInventory = document.getElementById('po-type-non-inventory')?.checked || false;
 
             itemRows.forEach((row, index) => {
                 const sparepartSelect = row.querySelector('.sparepart-select');
@@ -3134,8 +3229,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 const manualMerekInput = row.querySelector('.manual-merek-input');
                 const nomorPartInput = row.querySelector('input[name*="[nomor_part]"]');
                 const namaPartInput = row.querySelector('input[name*="[nama_part]"]');
+                const nonInventoryInputFields = row.querySelector('.non-inventory-input-fields');
                 const manualNomorPartInput = row.querySelector('input[name*="[manual_nomor_part]"]');
                 const manualNamaPartInput = row.querySelector('input[name*="[manual_nama_part]"]');
+
+                // Check if non-inventory fields are visible
+                const isNonInventoryVisible = nonInventoryInputFields &&
+                    window.getComputedStyle(nonInventoryInputFields).display !== 'none';
+
+                // Check if sparepart select is visible (inventory mode)
+                const isSparepartVisible = sparepartSelect &&
+                    window.getComputedStyle(sparepartSelect).display !== 'none';
 
                 if (isOthers) {
                     // For OTHERS, check manual inputs
@@ -3149,19 +3253,23 @@ document.addEventListener('DOMContentLoaded', function() {
                         validationErrors.push(`Baris ${index + 1}: Nama Merek wajib diisi`);
                     }
                 } else if (isGlobalNonInventory) {
-                    // For non-inventory mode, check manual inputs
-                    // manual_nomor_part is optional - will be auto-generated if empty
-                    // if (!manualNomorPartInput || !manualNomorPartInput.value.trim()) {
-                    //     validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
-                    // }
-                    if (!manualNamaPartInput || !manualNamaPartInput.value.trim()) {
-                        validationErrors.push(`Baris ${index + 1}: Nama Part wajib diisi`);
+                    // For non-inventory mode, check non-inventory manual inputs
+                    // Only validate if non-inventory fields are visible (meaning this row is in non-inventory mode)
+                    if (isNonInventoryVisible && manualNamaPartInput) {
+                        // manual_nomor_part is optional - will be auto-generated if empty
+                        // if (!manualNomorPartInput || !manualNomorPartInput.value.trim()) {
+                        //     validationErrors.push(`Baris ${index + 1}: Nomor Part wajib diisi`);
+                        // }
+                        if (!manualNamaPartInput.value || !manualNamaPartInput.value.trim()) {
+                            validationErrors.push(`Baris ${index + 1}: Nama Part wajib diisi`);
+                        }
+                        if (!merekSelect || !merekSelect.value) {
+                            validationErrors.push(`Baris ${index + 1}: Merek wajib dipilih`);
+                        }
                     }
-                    if (!merekSelect || !merekSelect.value) {
-                        validationErrors.push(`Baris ${index + 1}: Merek wajib dipilih`);
-                    }
-                } else {
-                    // For inventory mode, check dropdowns
+                    // Skip validation for rows that are not yet in non-inventory mode
+                } else if (!isGlobalNonInventory && isSparepartVisible) {
+                    // For inventory mode, check dropdowns (only if sparepart select is visible)
                     if (!sparepartSelect || !sparepartSelect.value) {
                         validationErrors.push(`Baris ${index + 1}: Sparepart wajib dipilih`);
                     }
@@ -3382,7 +3490,7 @@ function clearAutoLocationMessage() {
 
 // Toggle global non-inventory setting for all items
 function toggleGlobalNonInventory() {
-    var isGlobalNonInventory = document.getElementById('global-non-inventory').checked;
+    var isGlobalNonInventory = document.getElementById('po-type-non-inventory').checked;
     var rows = document.querySelectorAll('.item-row');
     var table = document.getElementById('itemsTable');
 
@@ -3599,13 +3707,24 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Add event listener for global non-inventory checkbox
-    var globalNonInventoryCheckbox = document.getElementById('global-non-inventory');
-    if (globalNonInventoryCheckbox) {
-        globalNonInventoryCheckbox.addEventListener('change', function() {
+    // Add event listener for PO type radio buttons
+    var poTypeInventory = document.getElementById('po-type-inventory');
+    var poTypeNonInventory = document.getElementById('po-type-non-inventory');
+    if (poTypeInventory) {
+        poTypeInventory.addEventListener('change', function() {
             toggleGlobalNonInventory();
+            filterOrderListsByPOType();
         });
     }
+    if (poTypeNonInventory) {
+        poTypeNonInventory.addEventListener('change', function() {
+            toggleGlobalNonInventory();
+            filterOrderListsByPOType();
+        });
+    }
+
+    // Initial filter on page load
+    filterOrderListsByPOType();
 
 
 });

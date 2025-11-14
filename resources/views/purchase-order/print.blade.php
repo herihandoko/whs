@@ -369,7 +369,7 @@
         <!-- Order Details -->
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 5px;">
             <tr>
-                <td width="20%" style="padding: 5px 0; font-size: 10px;"><strong>DATE</strong></td>
+                <td width="7%" style="padding: 5px 0; font-size: 10px;"><strong>DATE</strong></td>
                 <td width="2%" style="padding: 5px 0; font-size: 10px;">:</td>
                 <td width="28%" style="padding: 5px 0; font-size: 10px;">{{ formatDate($purchaseOrder->tanggal_po) }}</td>
                 <td width="50%" style="padding: 5px 0; font-size: 10px; text-align: right;" colspan="3"><strong>PURCHASE ORDER: {{ $purchaseOrder->nomor_po }}</strong></td>
@@ -378,15 +378,9 @@
                 <td style="padding: 5px 0; font-size: 10px;"><strong>TO</strong></td>
                 <td style="padding: 5px 0; font-size: 10px;">:</td>
                 <td style="padding: 5px 0; font-size: 10px;">{{ $purchaseOrder->supplier_name }}</td>
-                <td style="padding: 5px 0; font-size: 10px;"></td>
-                <td style="padding: 5px 0; font-size: 10px;">
+                <td style="padding: 5px 0; font-size: 10px; text-align: right;" colspan="3">
                     @if($purchaseOrder->isRevision())
-                        REVISION:
-                    @endif
-                </td>
-                <td style="padding: 5px 0; font-size: 10px;">
-                    @if($purchaseOrder->isRevision())
-                        {{ $purchaseOrder->revisi_no }}
+                        <strong>REVISION: {{ $purchaseOrder->revisi_no }}</strong>
                     @endif
                 </td>
             </tr>
