@@ -253,8 +253,8 @@
 
         .signature-name {
             font-size: 11px;
-            border-top: 1px solid #333;
-            padding-top: 5px;
+            /* border-top: 1px solid #333; */
+            /* padding-top: 5px; */
         }
 
         .ol-number {
@@ -394,7 +394,7 @@
                 <div class="detail-section">
                     <table style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 15%; font-weight: bold; font-size: 11px;">DATE</td>
+                            <td style="width: 5%; font-weight: bold; font-size: 11px;">DATE</td>
                             <td style="width: 35%; font-size: 11px;">:&nbsp;{{ formatDate($purchaseOrder->tanggal_po) }}</td>
                         </tr>
                         <tr>
@@ -619,24 +619,30 @@
             <!-- Signatures -->
             <div class="signatures">
                 <div class="signature-block">
-                    <div class="signature-label">ISSUE BY,</div>
+                    <div class="signature-label">ISSUE BY</div>
                     @if($purchaseOrder->creator && $purchaseOrder->creator->signature)
                         <img src="{{ route('test.signature', $purchaseOrder->creator->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto;"></div>
+                    @else
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
                     @endif
                     <div class="signature-name">({{ $purchaseOrder->creator->name ?? 'ABI' }})</div>
                 </div>
                 @if($purchaseOrder->approver)
                 <div class="signature-block">
-                    <div class="signature-label">APPROVED BY,</div>
+                    <div class="signature-label">APPROVED BY</div>
                     @if($purchaseOrder->approver->signature)
                         <img src="{{ route('test.signature', $purchaseOrder->approver->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
+                    @else
+                        <div style="border-bottom: 1px solid #000; width: 33%; margin: 0 auto; height: 40px;"></div>
                     @endif
                     <div class="signature-name">({{ $purchaseOrder->approver->name ?? 'ANDREAS SALIM' }})</div>
                 </div>
                 @endif
                 @if($purchaseOrder->acknowledger)
                 <div class="signature-block">
-                    <div class="signature-label">ACKNOWLEDGED BY,</div>
+                    <div class="signature-label">ACKNOWLEDGED BY</div>
                     @if($purchaseOrder->acknowledger->signature)
                         <img src="{{ route('test.signature', $purchaseOrder->acknowledger->id) . '?t=' . time() }}" style="max-height: 40px; max-width: 120px; margin: 10px 0;" alt="Signature">
                     @endif
