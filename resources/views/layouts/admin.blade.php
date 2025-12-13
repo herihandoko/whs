@@ -52,7 +52,7 @@
     <!-- Select2 CSS -->
     <link href="{{ asset("assets/offline/select2.min.css") }}" rel="stylesheet" />
     <link href="{{ asset("assets/offline/select2-bootstrap-5-theme.min.css") }}" rel="stylesheet" />
-    
+
     <!-- Font Awesome CSS -->
     <link rel="stylesheet" href="{{ asset("assets/offline/font-awesome.min.css") }}" integrity="sha512-iOc5iTkILmYB8c01bOT4yqsjUym6Rjno95zwplQPdXzI+JTwukB7iioq9wuIUAs6d1PJosMIV4o/6MB1+eX/fA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
@@ -61,8 +61,8 @@
             --primary: {{ config_app('primary_color', '#7367f0') }};
         }
         .main-menu.menu-light .navigation > li ul .active {
-            background: #048001 !important;
-            box-shadow: 0 0 10px 1px rgba(4, 128, 1, 0.7) !important;
+            background: #160a4b !important; /* Dark Purple from hsp.png logo */
+            box-shadow: 0 0 10px 1px rgba(22, 10, 75, 0.7) !important;
             border-radius: 4px;
             z-index: 1;
         }
@@ -121,7 +121,7 @@
 
     <!-- Stack JS (untuk chart dashboard, dsb) -->
     @stack('js')
-    
+
     <!-- Stack Scripts (untuk inquiry, dsb) -->
     @stack('scripts')
 
@@ -133,7 +133,7 @@
           feather.replace({ width: 14, height: 14 });
         }
       });
-      
+
       $(window).on('load', function() {
         // Re-initialize Feather icons after all content is loaded
         if (typeof feather !== 'undefined') {
@@ -155,7 +155,7 @@
             '{{ route("home") }}',
             '{{ route("login") }}'
           ];
-          
+
           // Check if URL is an API endpoint (contains /api/ or ends with common API patterns)
           var apiPatterns = [
             '/api/',
@@ -165,17 +165,17 @@
             '/count',
             '/status'
           ];
-          
+
           // If it's an API endpoint, it's not a valid redirect
           for (var i = 0; i < apiPatterns.length; i++) {
             if (url.includes(apiPatterns[i])) {
               return false;
             }
           }
-          
+
           return true;
         }
-        
+
         // Override window.location.href to prevent redirects to API endpoints
         var originalLocationHref = Object.getOwnPropertyDescriptor(window.location, 'href');
         if (originalLocationHref && originalLocationHref.configurable) {
@@ -192,20 +192,20 @@
             get: originalLocationHref.get
           });
         }
-        
+
         // Setup global AJAX error handler for authentication errors
         $(document).ajaxError(function(event, xhr, settings, thrownError) {
           // Handle 401 Unauthorized and 403 Forbidden responses
           if (xhr.status === 401 || xhr.status === 403) {
             try {
               var response = JSON.parse(xhr.responseText);
-              
+
               // If response contains redirect URL, validate it first
               if (response.redirect && isValidRedirectUrl(response.redirect)) {
                 window.location.href = response.redirect;
                 return;
               }
-              
+
               // If response contains error message, show it
               if (response.message) {
                 Swal.fire({
@@ -223,7 +223,7 @@
             } catch (e) {
               // If JSON parsing fails, handle as regular error
             }
-            
+
             // Default behavior for 401/403 errors
             Swal.fire({
               title: 'Session Expired',
@@ -237,7 +237,7 @@
             });
           }
         });
-        
+
         // Setup global AJAX success handler to check for authentication issues
         $(document).ajaxSuccess(function(event, xhr, settings) {
           // Check if response contains authentication error indicators

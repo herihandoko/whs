@@ -1,133 +1,156 @@
-/* Override primary color in various components */
+/*
+ * ====================================================================
+ * Color Palette from hsp.png Logo
+ * ====================================================================
+ *
+ * Primary Colors:
+ * - Dark Purple: #160a4b (RGB 22,10,75) - Main brand color, used for primary buttons, links, etc.
+ * - Dark Purple Variants: #120648, #080040, #15094a - For hover/darker states
+ *
+ * Accent Colors:
+ * - Yellow: #fcef24 (RGB 252,239,36) - Accent color for highlights
+ * - Orange: #e29e38 (RGB 226,158,56) - Accent color for secondary highlights
+ *
+ * Alert/Status Colors:
+ * - Red: #f0213d (RGB 240,33,61) - For notifications and alerts
+ * - Dark Red: #9e1a2d (RGB 158,26,45) - For status badges (e.g., "Habis")
+ *
+ * Secondary Colors:
+ * - Purple Gray: #8983a4 (RGB 137,131,164) - Secondary text/elements
+ *
+ * ====================================================================
+ */
+
+/* Override primary color in various components - Using colors from hsp.png logo */
 .btn-primary {
-    border-color: #048001 !important;
-    background-color: #048001 !important;
+    border-color: #160a4b !important;
+    background-color: #160a4b !important;
 }
 
 .btn-primary:focus,
 .btn-primary:active,
 .btn-primary.active {
-    background-color: #036801 !important;
+    background-color: #120648 !important;
 }
 
 .btn-primary:hover:not(.disabled):not(:disabled) {
-    box-shadow: 0 8px 25px -8px #048001;
+    box-shadow: 0 8px 25px -8px #160a4b;
 }
 
 .btn-check:checked + .btn-primary,
 .btn-check:active + .btn-primary {
-    background-color: #036801 !important;
+    background-color: #120648 !important;
 }
 
 .btn-flat-primary {
-    color: #048001;
+    color: #160a4b;
 }
 
 .btn-flat-primary:hover:not(.disabled):not(:disabled) {
-    background-color: rgba(4, 128, 1, 0.12);
+    background-color: rgba(22, 10, 75, 0.12);
 }
 
 .btn-flat-primary:active,
 .btn-flat-primary.active,
 .btn-flat-primary:focus {
-    background-color: rgba(4, 128, 1, 0.2);
-    color: #048001;
+    background-color: rgba(22, 10, 75, 0.2);
+    color: #160a4b;
 }
 
 .btn-outline-primary {
-    border: 1px solid #048001 !important;
-    color: #048001;
+    border: 1px solid #160a4b !important;
+    color: #160a4b;
 }
 
 .btn-outline-primary:hover:not(.disabled):not(:disabled) {
-    background-color: rgba(4, 128, 1, 0.04);
-    color: #048001;
+    background-color: rgba(22, 10, 75, 0.04);
+    color: #160a4b;
 }
 
 .btn-outline-primary:active,
 .btn-outline-primary.active,
 .btn-outline-primary:focus {
-    background-color: rgba(4, 128, 1, 0.2);
-    color: #048001;
+    background-color: rgba(22, 10, 75, 0.2);
+    color: #160a4b;
 }
 
 .badge-light-primary {
-    background-color: rgba(4, 128, 1, 0.12);
-    color: #048001 !important;
+    background-color: rgba(22, 10, 75, 0.12);
+    color: #160a4b !important;
 }
 
 .bg-primary,
 .bg-gradient-primary {
-    background: #048001 !important;
+    background: #160a4b !important;
 }
 
 .border-primary {
-    border-color: #048001 !important;
+    border-color: #160a4b !important;
 }
 
 .text-primary {
-    color: #048001 !important;
+    color: #160a4b !important;
 }
 
-/* Form Control Focus Styles */
+/* Form Control Focus Styles - Using Dark Purple from logo */
 .form-control:focus {
-    border-color: #048001 !important;
-    box-shadow: 0 3px 10px 0 rgba(4, 128, 1, 0.1) !important;
+    border-color: #160a4b !important;
+    box-shadow: 0 3px 10px 0 rgba(22, 10, 75, 0.1) !important;
 }
 
 .form-control:focus ~ .form-control-position i {
-    color: #048001 !important;
+    color: #160a4b !important;
 }
 
 .form-control-position:hover i {
-    color: #048001 !important;
+    color: #160a4b !important;
 }
 
 /* Input Group Focus */
 .input-group:focus-within .input-group-text {
-    border-color: #048001 !important;
+    border-color: #160a4b !important;
 }
 
 /* Form Select Focus */
 select.form-control:focus {
-    border-color: #048001 !important;
+    border-color: #160a4b !important;
 }
 
 /* Custom Select Focus */
 .custom-select:focus {
-    border-color: #048001 !important;
-    box-shadow: 0 3px 10px 0 rgba(4, 128, 1, 0.1) !important;
+    border-color: #160a4b !important;
+    box-shadow: 0 3px 10px 0 rgba(22, 10, 75, 0.1) !important;
 }
 
 /* Form Check Focus */
 .form-check-input:focus {
-    border-color: #048001 !important;
-    box-shadow: 0 2px 4px 0 rgba(4, 128, 1, 0.4) !important;
+    border-color: #160a4b !important;
+    box-shadow: 0 2px 4px 0 rgba(22, 10, 75, 0.4) !important;
 }
 
 /* Input Group Text Focus */
 .input-group-text:focus {
-    border-color: #048001 !important;
+    border-color: #160a4b !important;
 }
 
 /* Form Password Toggle */
 .form-password-toggle .input-group-text {
-    color: #048001;
+    color: #160a4b;
 }
 
 .form-password-toggle .input-group-text:hover {
-    color: #036801;
+    color: #120648;
 }
 
 .input-group.input-group-merge.form-password-toggle .form-control:focus ~ .input-group-text {
-    border-color: #048001 !important;
-    color: #048001;
+    border-color: #160a4b !important;
+    color: #160a4b;
 }
 
-/* Menu Styles */
+/* Menu Styles - Using Dark Purple gradient from logo */
 .main-menu.menu-light .navigation > li.active > a {
-    background: linear-gradient(118deg, #048001, rgba(4, 128, 1, .7));
-    box-shadow: 0 0 10px 1px rgba(4, 128, 1, .7);
+    background: linear-gradient(118deg, #160a4b, rgba(22, 10, 75, .7));
+    box-shadow: 0 0 10px 1px rgba(22, 10, 75, .7);
     color: #fff !important;
 }
 
@@ -157,7 +180,7 @@ select.form-control:focus {
     letter-spacing: -0.2px;
 } */
 
-/* Navbar notification badge */
+/* Navbar notification badge - Using Red from logo #f0213d */
 #notification-count {
     position: absolute;
     top: -8px;
@@ -177,14 +200,14 @@ select.form-control:focus {
     overflow: visible;
     text-overflow: clip;
     z-index: 10;
-    background-color: #ea5455 !important;
+    background-color: #f0213d !important;
     color: #fff !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(240, 33, 61, 0.3);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     letter-spacing: -0.2px;
 }
 
-/* Sidebar notification badge */
+/* Sidebar notification badge - Using Red from logo #f0213d */
 #sidebar-notification-count {
     font-size: 11px;
     width: 18px;
@@ -200,39 +223,80 @@ select.form-control:focus {
     white-space: nowrap;
     overflow: visible;
     text-overflow: clip;
-    background-color: #ea5455 !important;
+    background-color: #f0213d !important;
     color: #fff !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     letter-spacing: -0.2px;
 }
 
-/* Pagination styles */
+/* Pagination styles - Using Dark Purple from logo */
 .page-link {
-    color: #048001 !important;
+    color: #160a4b !important;
     background-color: #fff;
     border: 1px solid #dee2e6;
 }
 
 .page-link:hover {
     color: #fff !important;
-    background-color: #048001;
-    border-color: #048001;
+    background-color: #160a4b;
+    border-color: #160a4b;
 }
 
 .page-item.active .page-link {
     color: #fff !important;
-    background-color: #048001 !important;
-    border-color: #048001 !important;
+    background-color: #160a4b !important;
+    border-color: #160a4b !important;
 }
 
-/* Tambahan khusus untuk badge status Habis di inventory */
+/* Tambahan khusus untuk badge status Habis di inventory - Using darker red from logo #9e1a2d */
 .badge-habis {
-    background-color: #ff6f61 !important; /* Merah coral, beda dengan notifikasi */
+    background-color: #9e1a2d !important; /* Darker red from logo, different from notification */
     color: #fff !important;
     font-weight: 600;
 }
 
 /* Custom CSS for WMS Application */
+
+/* Accent colors from logo - Yellow #fcef24 and Orange #e29e38 */
+.btn-accent-yellow {
+    background-color: #fcef24 !important;
+    border-color: #fcef24 !important;
+    color: #160a4b !important;
+}
+
+.btn-accent-yellow:hover:not(.disabled):not(:disabled) {
+    background-color: #e6d920 !important;
+    border-color: #e6d920 !important;
+    box-shadow: 0 8px 25px -8px #fcef24;
+}
+
+.btn-accent-orange {
+    background-color: #e29e38 !important;
+    border-color: #e29e38 !important;
+    color: #fff !important;
+}
+
+.btn-accent-orange:hover:not(.disabled):not(:disabled) {
+    background-color: #cc8e32 !important;
+    border-color: #cc8e32 !important;
+    box-shadow: 0 8px 25px -8px #e29e38;
+}
+
+.text-accent-yellow {
+    color: #fcef24 !important;
+}
+
+.text-accent-orange {
+    color: #e29e38 !important;
+}
+
+.bg-accent-yellow {
+    background-color: #fcef24 !important;
+}
+
+.bg-accent-orange {
+    background-color: #e29e38 !important;
+}
 
 /* Location dropdown styling in navbar */
 .dropdown-location .nav-link {
@@ -254,7 +318,7 @@ select.form-control:focus {
 }
 
 .dropdown-location .dropdown-item i {
-    color: #7367f0;
+    color: #160a4b; /* Using Dark Purple from logo */
 }
 
 /* Responsive adjustments */
@@ -298,13 +362,13 @@ select.form-control:focus {
     .alert {
         display: none !important;
     }
-    
+
     /* Show print header and footer */
     .print-header,
     .print-footer {
         display: block !important;
     }
-    
+
     /* Reset layout untuk print */
     body {
         margin: 0 !important;
@@ -314,7 +378,7 @@ select.form-control:focus {
         font-size: 12pt !important;
         line-height: 1.4 !important;
     }
-    
+
     /* Container untuk print */
     .app-content {
         margin: 0 !important;
@@ -322,7 +386,7 @@ select.form-control:focus {
         padding-bottom: 50px !important;
         width: 100% !important;
     }
-    
+
     /* Card styling untuk print */
     .card {
         border: 1px solid #ddd !important;
@@ -330,26 +394,26 @@ select.form-control:focus {
         margin-bottom: 20px !important;
         page-break-inside: avoid !important;
     }
-    
+
     .card-header {
         background: #f8f9fa !important;
         border-bottom: 2px solid #ddd !important;
         padding: 15px !important;
         margin: 0 !important;
     }
-    
+
     .card-title {
         color: #333 !important;
         font-size: 18pt !important;
         font-weight: bold !important;
         margin: 0 !important;
     }
-    
+
     .card-body {
         padding: 20px !important;
         margin: 0 !important;
     }
-    
+
     /* Table styling untuk print */
     .table {
         width: 100% !important;
@@ -357,7 +421,7 @@ select.form-control:focus {
         margin-bottom: 15px !important;
         font-size: 10pt !important;
     }
-    
+
     .table th,
     .table td {
         border: 1px solid #ddd !important;
@@ -365,17 +429,17 @@ select.form-control:focus {
         text-align: left !important;
         vertical-align: top !important;
     }
-    
+
     .table th {
         background: #f8f9fa !important;
         font-weight: bold !important;
         color: #333 !important;
     }
-    
+
     .table-striped tbody tr:nth-of-type(odd) {
         background: #f9f9f9 !important;
     }
-    
+
     /* Badge styling untuk print */
     .badge {
         border: 1px solid #333 !important;
@@ -385,28 +449,28 @@ select.form-control:focus {
         padding: 2px 6px !important;
         font-size: 9pt !important;
     }
-    
+
     /* Header information styling */
     .table-borderless th,
     .table-borderless td {
         border: none !important;
         padding: 4px 0 !important;
     }
-    
+
     .table-borderless strong {
         color: #333 !important;
         font-weight: bold !important;
     }
-    
+
     /* Page breaks */
     .page-break {
         page-break-before: always !important;
     }
-    
+
     .no-break {
         page-break-inside: avoid !important;
     }
-    
+
     /* Summary section */
     .bg-light {
         background: #f8f9fa !important;
@@ -414,33 +478,33 @@ select.form-control:focus {
         padding: 15px !important;
         margin: 15px 0 !important;
     }
-    
+
     /* Hide icons in print */
     [data-feather] {
         display: none !important;
     }
-    
+
     /* Text colors for print */
     .text-muted {
         color: #666 !important;
     }
-    
+
     .text-primary {
         color: #333 !important;
     }
-    
+
     /* Responsive adjustments for print */
     .row {
         display: block !important;
     }
-    
+
     .col-md-6,
     .col-12 {
         width: 100% !important;
         float: none !important;
         margin-bottom: 15px !important;
     }
-    
+
     /* Print header */
     .print-header {
         text-align: center !important;
@@ -449,19 +513,19 @@ select.form-control:focus {
         padding-bottom: 10px !important;
         display: block !important;
     }
-    
+
     .print-header h1 {
         font-size: 24pt !important;
         margin: 0 !important;
         color: #333 !important;
     }
-    
+
     .print-header p {
         margin: 5px 0 !important;
         font-size: 10pt !important;
         color: #666 !important;
     }
-    
+
     /* Footer for print */
     .print-footer {
         position: fixed !important;
@@ -476,20 +540,20 @@ select.form-control:focus {
         background: white !important;
         display: block !important;
     }
-    
+
     /* Page numbers */
     @page {
         margin: 1in !important;
         size: A4 !important;
     }
-    
+
     /* Avoid breaking important elements */
     .card,
     .table,
     .bg-light {
         page-break-inside: avoid !important;
     }
-    
+
     /* Force page break before certain elements */
     .page-break-before {
         page-break-before: always !important;

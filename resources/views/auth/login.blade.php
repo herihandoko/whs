@@ -7,7 +7,7 @@
         <div class="card mb-0">
             <div class="card-body">
                 <a href="javascript:void(0);" class="brand-logo">
-                    <img src="{{ asset('app-assets/images/logo/logo-runa.svg') }}" alt="Logo" height="60">
+                    <img src="{{ asset('app-assets/images/logo/hsp.png') }}" alt="Logo" height="60">
                 </a>
 
                 <h4 class="card-title mb-1">Welcome to WMS! 👋</h4>

@@ -4,7 +4,7 @@
         <ul class="nav navbar-nav flex-row">
             <li class="nav-item me-auto">
                 <a class="navbar-brand" href="{{ route('home') }}">
-                    <img src="{{ config_app_url('app_logo', asset('app-assets/images/logo/logo-runa.svg')) }}"
+                    <img src="{{ config_app_url('app_logo', asset('app-assets/images/logo/hsp.png')) }}"
                          alt="{{ config_app('app_name', 'WMS') }}"
                          height="40">
                 </a>
